@@ -29,7 +29,7 @@ Guies de configuració pas a pas: [guides/firebase-setup.md](../guides/firebase-
 | Refresc | `refreshToken` (força `getIdToken(true)`), `reloadUser` (Firebase + backend + idioma), `refreshUserData` (només backend) |
 | Altres | `setFavouriteRefugeIds`, `setVisitedRefugeIds`, `enterOfflineMode`, `exitOfflineMode` |
 
-Errors a la UI: `t(AuthService.getErrorMessageKey(error.code))` amb `useCustomAlert`.
+Errors a la UI: `t(AuthService.getErrorMessageKey(error.code))` al camp o sota el botó.
 
 ## Configuració (només noms)
 Variables a `.env.example` (i `.env` local, ignorat per git a `.gitignore:42`): `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `FIREBASE_MEASUREMENT_ID`, `FIREBASE_WEB_CLIENT_ID`.

@@ -3,6 +3,19 @@
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 > Inventari. Resolts per la feature `images` (octubre 2026): M4, M5, B12, part de B3, B5 i B7 (marcats ~~ratllats~~). B14 (docs antigues de `README/` que descrivien comportament inexistent) està **resolt**: la carpeta s'ha eliminat i el contingut vàlid s'ha migrat a `docs/` (octubre 2026).
 
+## Redisseny (desembre 2026)
+Les files d'aquest document que citen `src/screens` o `src/components` parlen de codi esborrat; es conserven per saber què s'havia trobat.
+
+Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta).
+
+| # | Deute nou | On | Severitat |
+|---|---|---|---|
+| R1 | Queden claus de text de la interfície anterior, ja esborrada (`visited`, `refuge`, `createRefuge`, `profile.stats`) | `src/i18n/locales` | Baix |
+| R2 | L'app demana `visited_on` i `/text-reports/`, que el backend té a [#96](https://github.com/jordirev/RefugisLliures_Backend/pull/96) i [#97](https://github.com/jordirev/RefugisLliures_Backend/pull/97) però **no estan desplegats** (23/12/2026). **No publicar l'app abans que el backend**: la data es perdria sense cap error i denunciar un text fallaria. `capabilities` permet tornar-ho a amagar | `src/repositories/http/index.ts` | Alt |
+| R3 | Descarregar una zona del mapa demana moltes tiles seguides a OpenTopoMap, i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
+| R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
+| R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
+
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |
 |---|---|---|---|
@@ -63,7 +76,6 @@
 | I2 | Overlays d'`AppNavigator` amagats amb `display:none` per mostrar `ReportMedia`/`MediaReports` (solució provisional fins a unificar overlays i pila) | `src/components/AppNavigator.tsx` (`ROUTES_ABOVE_OVERLAYS`) | Baix |
 | I3 | Esborrat d'avatar encara sense hook (crida `UsersService.deleteAvatar` directament) | `src/components/AvatarPopup.tsx` | Baix |
 | I4 | Sense mòdul natiu de compressió (Expo Go/web) els vídeos es pugen sense recomprimir | `src/services/MediaUploadService.ts` (`compressVideo`) | Baix |
-| I6 | `@ptomasroos/react-native-multi-slider` no es manté i requereix `prop-types` implícitament (per això es conserva `prop-types`); considerar substituir-lo | `package.json` | Baix |
 | ~~I7~~ | ~~`react-test-renderer` obsolet~~ **Resolt**: tests migrats a `@testing-library/react-native` 14 amb `test-renderer` (render/fireEvent/act asíncrons) | `package.json`, tests | FET |
 | I5 | En mode offline no hi ha `backendUser`: l'AgeGate no s'aplica fins que hi ha connexió | `src/components/AppNavigator.tsx` | Baix |
 | I8 | TypeScript 6 activa `strict` per defecte: `tsconfig.json` el fixa a `false` per mantenir el comportament anterior. Activar-lo implica arreglar ~50 errors de nul·labilitat a `src/` i ~70 als tests | `tsconfig.json` | Baix |

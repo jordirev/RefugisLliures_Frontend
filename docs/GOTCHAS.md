@@ -2,6 +2,15 @@
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
+## Interfície (desembre 2026)
+> Els punts d'aquest document que citen `src/screens`, `src/components`, `CustomAlert`, `RefromDetail` o `ROUTES_ABOVE_OVERLAYS` parlen de la interfície anterior, que ja no és al codi.
+
+- **NO escriguis colors, mides de lletra ni ombres a una pantalla**, ni cridis un servei: tokens i repositoris. Un test ho comprova.
+- **NO posis `animationName` dins de `StyleSheet.create`**: Reanimated avisa per consola i l'animació no va. Va a un `const motion` a part.
+- **NO facis esperar el servidor amb un `Button`**: `SubmitButton` és qui bloqueja la pantalla i posa el límit de 15 segons.
+- **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
+- **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
+
 ## Serveis i xarxa
 1. **NO retornis `null`/`false` per amagar errors HTTP.** `UsersService` ho fa (`src/services/UsersService.ts:50-61,112-123,209-227,...`) i provoca que les mutacions reportin èxit i no facin rollback **[FET]**. Llança un `Error` amb `status`.
 2. **NO facis `fetch` directe** al backend: usa `apiGet/apiPost/...` de `src/services/apiClient.ts` (token + reintent 401). Excepcions actuals: `MapCacheService.ts:326`.
@@ -22,7 +31,7 @@
 ## React / hooks
 13. **NO cridis hooks condicionalment** (`ProposalsScreen.tsx:66-68`), dins `try/catch` (`EditRefugeScreen.tsx:35-43`) ni dins render-props de `Tab.Screen` (`TabsNavigator.tsx:70-84`) **[FET]**.
 14. Usa `setState` funcional quan el nou valor depèn de l'anterior (`useFavourite.ts:40,47` no ho fa) **[FET]**.
-15. `CustomAlert` crida `onDismiss` **després** de l'`onPress` del botó (`src/components/CustomAlert.tsx:35-42`): un `showAlert` síncron dins un `onPress` es tanca immediatament **[FET]**.
+15. *(Retirat: parlava de `CustomAlert`, esborrat amb la interfície anterior.)*
 16. Revisa el nom de ruta exacte: `RefromDetail` (renovation) és el registrat; `EditRefugeScreen.tsx:70` navega a `'RefugeDetails'`, que no existeix **[FET]**.
 16b. React Navigation 7: `navigate('X')` cap a una ruta ja existent a la pila **ja no** retrocedeix (v6 sí). Per mantenir-ho, usa `navigation.popTo('Settings')`, `popTo('RefromDetail', params)` o `navigate('MainTabs', { screen }, { pop: true })`. Els `Navigator` necessiten `id={undefined}` pel desajust de tipus `native` 7.5.1 / `core` 7.24 **[FET]**.
 

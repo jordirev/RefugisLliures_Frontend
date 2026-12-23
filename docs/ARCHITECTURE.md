@@ -7,7 +7,8 @@
 |---|---|---|
 | Framework | Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Strict TypeScript API de RN (tipus `*Instance` per als refs), Hermes v1 per defecte, New Architecture i edge-to-edge obligatoris | `package.json`, `app.config.js:36` |
 | Llenguatge | TypeScript 6 a `src/` (`App.js`, `index.js` en JS); `tsconfig.json` fixa `strict: false` i `types: ["jest","node"]` | `tsconfig.json` |
-| Navegació | React Navigation 7 (native-stack + bottom-tabs) | `src/components/AppNavigator.tsx`, `src/components/TabsNavigator.tsx` |
+| Navegació | React Navigation 7 (native-stack + bottom-tabs) | `src/shell/navigation/` |
+| Interfície | Sistema de disseny propi amb tokens; Reanimated 4 per al moviment, Gesture Handler per als gestos | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | Estat del servidor | TanStack React Query 5 | `src/config/queryClient.ts` |
 | Estat de sessió | React Context (`AuthContext`) | `src/contexts/AuthContext.tsx` |
 | Auth | Firebase JS SDK 12 + Google Sign-In natiu | `src/services/firebase.ts`, `src/services/AuthService.ts` |
@@ -21,48 +22,52 @@
 ## 2. Estructura
 ```
 index.js                substitueix global.fetch per fetchWithLog i registra App
-App.js                  providers + tria Login/SignUp vs AppNavigator
+App.js                  exporta src/shell/App
 app.config.js           config Expo + injecció de Firebase (extra) i google-services.json
 src/
-  screens/              pantalles (23)
-  components/           components i navegadors (AppNavigator, TabsNavigator, LeafletWebMap, formularis, modals)
-  hooks/                use*Query.ts (React Query) + useFavourite, useVisited, useCustomAlert, useTranslation
-  services/             *Service.ts (classes estàtiques), apiClient, fetchWithLog, firebase
-    dto/                forma JSON del backend
-    mappers/            DTO → model
+  shell/                App.tsx (proveïdors) i navigation/ (RootNavigator, TabsNavigator, rutes tipades, enllaços)
+  design-system/        tokens, icones, primitives i components comuns (docs/DESIGN_SYSTEM.md)
+  features/<àrea>/      entry, map, refuge, saved, renovations, profile, proposals, moderation
+    index.ts            porta d'entrada: el que fan servir les altres àrees
+    screens/ components/ i hooks façana (useRefugeSheet, useSavedLists, useRenovationDetail...)
+  features/shared/      el que fan servir diverses àrees (refugeView, outbox, useSavedRefuge...)
+  repositories/         types.ts (contractes), http/ (API i dispositiu), mock/ (dades de prova), index.ts (tria)
+  hooks/                use*Query.ts (React Query) + useMediaUpload, useFavourite, useVisited, useTranslation
+  services/             *Service.ts (classes estàtiques), apiClient, fetchWithLog, firebase, dto/, mappers/
   models/index.ts       interfícies de domini (Location = refugi, User, Renovation, ...)
-  contexts/AuthContext.tsx
-  config/queryClient.ts defaults + registre queryKeys
-  i18n/                 index.ts + locales/{ca,es,en,fr}.json
-  utils/                authUtils (isUserAdmin), mockData (sense ús)
-  __tests__/            unit_tests/, integration/ (MSW), E2E/, i duplicats a services/, hooks/
+  contexts/AuthContext.tsx · config/queryClient.ts · i18n/ · utils/
+  __tests__/            unit_tests/, integration/ (MSW i app/, amb els repositoris de prova), E2E/
 docs/                   aquesta documentació (índex a docs/README.md)
 ```
 
-## 3. Capes (patró de referència: renovations)
+## 3. Capes
 ```
-Screen/Component → hook use*Query (useQuery/useMutation) → *Service (static) → apiClient → fetchWithLog → Backend
-                 ↑ mapper DTO→Model dins el queryFn/mutationFn            ↑ Bearer de Firebase + reintent en 401
+Screen → hook façana de l'àrea → hook use*Query (React Query) → repositori (contracte)
+                                                                 ├ http/ → *Service → apiClient → fetchWithLog → Backend
+                                                                 └ mock/ → dades en memòria
 ```
 | Capa | Contracte | Exemple |
 |---|---|---|
-| Pantalla | Consumeix hooks i `useAuth()`; alertes amb `useCustomAlert`; textos `t()` | `src/screens/RenovationsScreen.tsx` |
-| Hook | `queryKey` + `queryFn` que crida el servei i mapeja; mutacions invaliden claus a `onSuccess` | `src/hooks/useRenovationsQuery.ts:14-171` |
-| Servei | `static async`, construeix URL amb `API_BASE_URL`, retorna DTO (refugis, usuaris, propostes i visites ja retornen model); errors: **llança** o **retorna null** segons el servei | `src/services/RenovationService.ts:41-154` |
-| Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts:11-22` |
-| Model | Interfície TS | `src/models/index.ts:93` |
+| Pantalla | Pinta i navega. Cap color, cap servei, textos amb `t()` | `src/features/refuge/screens/RefugeScreen.tsx` |
+| Façana | Ajunta les consultes i accions d'una pantalla en un sol objecte | `src/features/refuge/useRefugeSheet.ts` |
+| Hook de dades | `queryKey` + repositori; les mutacions invaliden claus a `onSuccess` | `src/hooks/useRenovationsQuery.ts` |
+| Repositori | Interfície per domini; torna **models**, mai DTO, i **llança** en error | `src/repositories/types.ts` |
+| Servei | HTTP i codis d'error; torna DTO | `src/services/RenovationService.ts` |
+| Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts` |
 
-Patrons aplicats (capes, Repository, DTO, Mapper, Facade, Decorator, Optimistic update…) amb diagrames: [architecture/design-patterns.md](architecture/design-patterns.md).
+- **Funcions pures a part**: filtres, cerca, dates, esborranys i textos de propostes viuen fora dels components (`features/map/filters.ts`, `features/proposals/refugeDraft.ts`...) i tenen tests propis.
+- **Sense backend**: `EXPO_PUBLIC_USE_MOCKS=1 npm start -- --web` (vegeu [guides/getting-started.md](guides/getting-started.md)).
+- **Funcions que depenen de la versió del backend**: `capabilities` a `repositories/types.ts`. Posar-hi `false` les amaga de tota l'app.
+
+Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/design-patterns.md).
 
 ## 4. Navegació
-- **Pre-login** (sense navigator): `App.js` alterna `LoginScreen`/`SignUpScreen` per estat; entra a `AppNavigator` si `isAuthenticated` (Firebase user + `emailVerified`) o `isOfflineMode` (`App.js:59-72`, `AuthContext.tsx:245`).
-- **AppNavigator** (native-stack, `src/components/AppNavigator.tsx:181-260`): `MainTabs`, `Settings`, `ChangePassword`, `ChangeEmail`, `EditProfile`, `HelpSupport`, `AboutTheApp`, `CreateRenovation`, `CreateRefuge`, `EditRefuge`, `EditRenovation`, `Proposals`, `ProposalDetail`, `DoubtsScreen`, `ExperiencesScreen`, `ReportMedia` (denúncia d'un mitjà), `MediaReports` (admin), `RefromDetail` (detall de renovation, amb errata), `RefugeDetail`.
-- **AgeGate**: si `backendUser.age_confirmed === false`, `AppNavigator` retorna `AgeGateScreen` (bloquejant) en lloc de la pila.
-- `ReportMedia` i `MediaReports` són a `ROUTES_ABOVE_OVERLAYS`: mentre són al cim de la pila (llegit amb `screenListeners.state`) els overlays s'amaguen sense desmuntar-se i el botó enrere d'Android torna a la pila.
-- **Overlays per estat** a `AppNavigator` (L44-55, 262-348): bottom sheet, detall de refugi, edició, dubtes, experiències, popup d'eliminació. Diverses pantalles existeixen **alhora** com a overlay i com a ruta.
-- **Tabs** (`src/components/TabsNavigator.tsx`): Map, Favorites, Renovations, Profile.
-- Navigators tipats: `RootStackParamList` exportat des d'`AppNavigator.tsx` i `TabParamList` local a `TabsNavigator.tsx`; cada `Navigator` necessita `id={undefined}` (desajust de tipus entre `@react-navigation/native` 7.5.1 i `core` 7.24) **[FET]**.
-- Semàntica v7: `navigate` a una ruta existent ja no torna enrere; el codi usa `popTo(...)` / `navigate(..., { pop: true })` per mantenir el comportament de v6 (vegeu GOTCHAS) **[FET]**.
+- **Una sola pila** (`src/shell/navigation/RootNavigator.tsx`) amb tres etapes segons la sessió: entrada, confirmar l'edat i app. No hi ha overlays per estat ni finestres emergents: cada cosa és una pantalla i «enrere» sempre hi funciona.
+- **Pestanyes**: Mapa, Desats, Reformes i Perfil (`TabsNavigator.tsx`).
+- **Rutes i paràmetres**: `RootStackParamList` a `navigation/types.ts`. A les pantalles, `useAppNavigation()`.
+- **Adreces**: `navigation/linking.ts`; al web cada pantalla es pot obrir directament.
+- React Navigation 7: `navigate` a una ruta que ja és a la pila no torna enrere; usa `popTo(...)`.
+- Bloqueig d'«enrere»: `usePreventRemove` mentre s'espera el servidor i entre els passos de «Refugi nou».
 
 ## 5. Estat
 | Tipus | On | Notes |
@@ -76,7 +81,7 @@ Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a r
 
 ## 6. Autenticació i autorització (resum)
 - Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts:36-79`).
-- Admin a la UI: `isUserAdmin()` (`src/utils/authUtils.ts`) només a `SettingsScreen` per mostrar l'opció de gestió de propostes; la resta de pantalles confien en el param `mode`. **L'autorització real és al backend.**
+- Admin a la UI: `useIsAdmin()` decideix si es veuen les opcions d'administració. **L'autorització real és al backend.**
 - Propietat (editar/eliminar experiències, dubtes, fotos, renovations) només es comprova **visualment** comparant `uid`s.
 - Detall: [flows/02](flows/02-login-logout-session.md), [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md).
 
@@ -84,22 +89,19 @@ Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a r
 - **Idioma**: comentaris, JSDoc i missatges d'error dels serveis en **català**; identificadors en anglès; UI via i18n (amb excepcions hard-coded, vegeu [TECH_DEBT](TECH_DEBT.md); detall a [architecture/i18n.md](architecture/i18n.md)).
 - **Noms**: pantalles `XScreen.tsx` amb export amb nom; serveis `XService` classe estàtica; hooks `useX` / `useXQuery.ts`; DTO `XDTO`; mapper `mapXFromDTO`.
 - **Models** mantenen snake_case del backend (`creator_uid`, `ini_date`); el refugi és `Location`.
-- **Alertes**: `useCustomAlert` + `<CustomAlert/>` (no `Alert.alert`, amb excepcions).
+- **Missatges**: `useSnackbar()`; els errors d'un formulari, al costat del camp. Cap finestra emergent.
 - **Logs**: `console.log/error` abundants; `fetchWithLog` registra totes les peticions.
-- **Colors**: taronja `#f97316` / `#FF6900` hard-coded als estils; degradat `#FF8904 → #F54900` a capçaleres i botons de Login/SignUp.
+- **Estils**: només tokens ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)).
 
 ## 8. Excepcions al patró [FET]
 | Excepció | On |
 |---|---|
-| Servei cridat directament des de UI sense hook (sense invalidacions) | pujada/esborrat de fotos (`RefugeDetailScreen.tsx:587`, `QuickActionsMenu.tsx:210`, `PhotoViewerModal.tsx:156-164`), avatar (`AvatarPopup.tsx`), autocompletar refugi (`RenovationForm.tsx:115-135`) |
-| `fetch` directe | `MapCacheService.ts:326-327`, `RefugeForm.tsx:152` (Open-Elevation), `AvatarPopup.tsx:100` (blob local) |
-| Serveis que retornen `null`/`false` en lloc de llançar | `UsersService.ts` (gairebé tot), `RefugisService.getRefugiById`, `RenovationService.getRenovationById` |
-| Hooks que sempre llancen (deprecats) | `useCreateRefuge/useUpdateRefuge/useDeleteRefuge` (`useRefugesQuery.ts:76-130`) |
-| Hook condicional | `ProposalsScreen.tsx:66-68` |
-| Hooks dins render-props / try-catch | `TabsNavigator.tsx:70-84`, `EditRefugeScreen.tsx:35-43`, `ExperiencesScreen.tsx:72-77`, `DoubtsScreen.tsx:105-110` |
-| Claus de cache divergents | `PhotoViewerModal.tsx:109` (`['user', uid]`) |
+| Serveis que retornen `null`/`false` en lloc de llançar | `UsersService.ts` (el repositori HTTP ho torna a convertir en error, `orFail`), `RefugisService.getRefugiById`, `RenovationService.getRenovationById` |
+| Hooks que sempre llancen (deprecats) | `useCreateRefuge/useUpdateRefuge/useDeleteRefuge` (`useRefugesQuery.ts`) |
+| `fetch` directe | `MapCacheService.ts` |
 
 ## 9. Tests
+- App nova: `integration/app/screens.test.tsx` obre les 41 pantalles amb els repositoris de prova i falla si falta un text; `integration/app/behaviour.test.tsx` cobreix bloquejar en confirmar, desfer i els errors. S'hi arriba amb `testHelpers/renderScreen.tsx`. Funcions pures a `unit_tests/features`, regles d'arquitectura a `unit_tests/design-system`, claus de text a `unit_tests/i18n/keys.test.ts`.
 - Unitaris: `src/__tests__/unit_tests/{components,screens,hooks,services,mappers,i18n,utils,endpoints}` (molts amb snapshots a `__snapshots__/`). `jest.setup.js` mocka `BackHandler` amb `jest.spyOn` sobre l'API pública de `react-native` (sense mocks de `react-native/Libraries/*`) i mocka globalment `react-native-compressor`, `expo-image`, `expo-image-manipulator`, `expo-image-picker`, `expo-file-system` (`File`/`Directory`/`Paths`) i `expo-file-system/legacy` (només `createUploadTask`).
 - Testing Library 14: `render`, `renderHook`, `fireEvent.*`, `rerender` i `act` són asíncrons (`await render(...)`, `await fireEvent.press(...)`). Només hi ha elements host (`container`/`root`; sense `UNSAFE_*`); per cercar per component s'usa `src/__tests__/testHelpers/findByType.ts`. Els snapshots usen `toJSON()` del nou renderer.
 - Integració: `src/__tests__/integration/{components,screens,services}` amb MSW (inclou el flux intent→PUT→confirm, `services/MediaUpload.integration.test.tsx`) (`setup/mswServer.ts`, `mswHandlers.ts`) i mocks de Firebase (`setup/firebaseMocks.ts`).

@@ -11,6 +11,7 @@ App mòbil Expo / React Native (TypeScript). Documentació generada a partir del
 
 ## Índex
 - [ARCHITECTURE.md](ARCHITECTURE.md) — stack, estructura, capes, navegació, estat, convencions, excepcions, tests.
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — tokens, components comuns, bloqueig en confirmar, moviment i mides de pantalla.
 - [GOTCHAS.md](GOTCHAS.md) — què NO fer.
 - [TECH_DEBT.md](TECH_DEBT.md) — bugs i deute per severitat.
 

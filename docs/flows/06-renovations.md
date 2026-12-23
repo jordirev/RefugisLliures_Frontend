@@ -1,5 +1,11 @@
 # Flux 6 — Renovations (reformes)
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/renovations`): `RenovationsScreen`, `RenovationScreen` (visitant, apuntat i organitzador), `RenovationFormScreen`.
+- **Hooks**: `useRenovationDetail`.
+- El material és un sol text: cada línia surt com una fila. L'enllaç del grup s'accepta de qualsevol aplicació i avisa si no porta cap invitació (`renovationView.ts`). Compartir una reforma és una funció nova.
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 És el **domini de referència** del patró de capes del frontend (vegeu [ARCHITECTURE §3](../ARCHITECTURE.md)).

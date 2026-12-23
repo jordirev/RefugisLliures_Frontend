@@ -1,5 +1,11 @@
 # Flux 3 — Perfil, avatar, configuració, idioma i esborrat de compte
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/profile`): `ProfileScreen`, `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
+- **Hooks**: `useProfileSummary`, `useNotices`.
+- L'avatar es canvia des d'«Editar el perfil», sense retall previ. Canviar d'idioma torna a demanar els refugis, perquè les descripcions arriben traduïdes (`Accept-Language` a `apiClient`).
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Pantalles i peces

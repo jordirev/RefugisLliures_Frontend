@@ -56,8 +56,8 @@ export function useRenovationSummary(id?: string) {
 - Exporta el hook a `src/hooks/index.ts` amb **export amb nom** (`export *` no reexporta `default`).
 
 ## 6. UI
-- Consumeix el hook; mostra estats `isLoading`/`isError`; errors amb `useCustomAlert` + `t('...')`.
-- No cridis `showAlert` de manera síncrona dins l'`onPress` d'un altre alert: `CustomAlert` el tanca just després (`src/components/CustomAlert.tsx:35-42`).
+- Consumeix el hook; mostra estats `isLoading`/`isError`; errors al camp o amb `useSnackbar` + `t('...')`.
+- Si l'acció espera el servidor, `SubmitButton` ([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md)).
 - Textos nous a **les quatre** locales `src/i18n/locales/{ca,es,en,fr}.json`.
 
 ## 7. Tests
