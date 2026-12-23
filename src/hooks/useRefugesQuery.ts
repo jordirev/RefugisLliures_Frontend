@@ -3,21 +3,22 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefugisService } from '../services/RefugisService';
+import { refugeRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { Location } from '../models';
 
 /**
  * Hook to fetch all refuges with optional filters
  */
-export function useRefuges(filters?: Record<string, any>) {
+export function useRefuges(filters?: Record<string, any>, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: queryKeys.refugesList(filters),
     queryFn: async () => {
       if (!filters || Object.keys(filters).length === 0) {
-        return await RefugisService.getRefugis();
+        return await refugeRepository.list();
       }
-      return await RefugisService.getRefugis(filters);
+      return await refugeRepository.list(filters);
     },
     // Uses default staleTime from queryClient (10 minutes)
   });
@@ -31,7 +32,7 @@ export function useRefuge(id: string | undefined) {
     queryKey: id ? queryKeys.refuge(id) : ['refuges', 'detail', 'undefined'],
     queryFn: async () => {
       if (!id) throw new Error('Refuge ID is required');
-      return await RefugisService.getRefugiById(id);
+      return await refugeRepository.getById(id);
     },
     enabled: !!id,
   });
@@ -50,7 +51,7 @@ export function useRefugesBatch(ids: string[] | undefined) {
       const results = await Promise.all(
         ids.map(async (id) => {
           try {
-            return await RefugisService.getRefugiById(id);
+            return await refugeRepository.getById(id);
           } catch (error) {
             console.error(`Error loading refuge ${id}:`, error);
             return null;

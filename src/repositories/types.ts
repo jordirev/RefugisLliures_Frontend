@@ -1,0 +1,176 @@
+/**
+ * Contractes d'accés a dades (patró Repository).
+ *
+ * La interfície i els hooks només coneixen aquestes interfícies i els models de domini.
+ * D'on surten les dades (API, memòria) es decideix a `index.ts`.
+ */
+import type {
+  Answer, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
+  RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
+} from '../models';
+import type { LoginData, SignUpData } from '../services/AuthService';
+import type { CreateRenovationRequest, UpdateRenovationRequest } from '../services/RenovationService';
+import type { MediaUploadResult, PickedAsset, PreparedMediaFile, UploadFilesParams } from '../services/MediaUploadService';
+import type { UserUpdateData } from '../services/UsersService';
+
+export type { PreparedMediaFile } from '../services/MediaUploadService';
+
+/** La part de l'usuari de Firebase que fa servir l'app. */
+export interface SessionUser {
+  uid: string;
+  email: string | null;
+  emailVerified: boolean;
+  getIdToken: (forceRefresh?: boolean) => Promise<string>;
+}
+
+export interface SessionRepository {
+  onChange(callback: (user: SessionUser | null) => void): () => void;
+  currentUser(): SessionUser | null;
+  signIn(data: LoginData): Promise<unknown>;
+  signInWithGoogle(): Promise<unknown>;
+  signUp(data: SignUpData): Promise<unknown>;
+  signOut(): Promise<void>;
+  deleteAccount(password?: string): Promise<void>;
+  sendPasswordReset(email: string): Promise<void>;
+  resendVerification(): Promise<void>;
+  reload(): Promise<void>;
+  refreshToken(): Promise<string | null>;
+  changePassword(current: string, next: string): Promise<void>;
+  changeEmail(password: string, email: string): Promise<void>;
+  isAdmin(): Promise<boolean>;
+  usesPassword(): boolean;
+  canUseGoogle(): boolean;
+}
+
+export interface UserRepository {
+  getById(uid: string, token?: string): Promise<User | null>;
+  update(uid: string, data: UserUpdateData, token?: string): Promise<User | null>;
+  confirmAge(uid: string, birthDate: string): Promise<User | null>;
+  deleteAvatar(uid: string): Promise<boolean>;
+  listFavourites(uid: string): Promise<Location[] | null>;
+  addFavourite(uid: string, refugeId: string): Promise<Location | null>;
+  removeFavourite(uid: string, refugeId: string): Promise<boolean>;
+  listVisited(uid: string): Promise<Location[] | null>;
+  listVisitedWithDates(uid: string): Promise<VisitedRefuge[]>;
+  /** `visitedOn` és el dia de la visita (AAAA-MM-DD). Si ja era visitat, només n'actualitza la data. */
+  addVisited(uid: string, refugeId: string, visitedOn?: string): Promise<Location | null>;
+  removeVisited(uid: string, refugeId: string): Promise<boolean>;
+}
+
+export interface RefugeRepository {
+  list(filters?: Record<string, any>): Promise<Location[]>;
+  getById(id: string): Promise<Location | null>;
+  getElevation(lat: number, lng: number): Promise<number | null>;
+}
+
+export interface CreateExperienceInput { refuge_id: string; comment: string; condition: number; visited_on?: string }
+export interface UpdateExperienceInput { comment?: string; condition: number; visited_on?: string }
+
+export interface ExperienceRepository {
+  listByRefuge(refugeId: string): Promise<Experience[]>;
+  create(input: CreateExperienceInput): Promise<{ experience: Experience; message?: string }>;
+  update(id: string, input: UpdateExperienceInput): Promise<{ experience?: Experience; message?: string }>;
+  remove(id: string): Promise<void>;
+}
+
+export interface DoubtRepository {
+  listByRefuge(refugeId: string): Promise<Doubt[]>;
+  create(input: { refuge_id: string; message: string }): Promise<Doubt>;
+  remove(id: string): Promise<void>;
+  answer(doubtId: string, message: string): Promise<Answer>;
+  reply(doubtId: string, parentId: string, message: string): Promise<Answer>;
+  removeAnswer(doubtId: string, answerId: string): Promise<void>;
+}
+
+export interface VisitRepository {
+  listByRefuge(refugeId: string): Promise<RefugeVisit[]>;
+  listByUser(uid: string): Promise<RefugeVisit[]>;
+  create(refugeId: string, date: string, people: number): Promise<RefugeVisit>;
+  update(refugeId: string, date: string, people: number): Promise<RefugeVisit>;
+  remove(refugeId: string, date: string): Promise<boolean>;
+}
+
+export interface RenovationRepository {
+  list(): Promise<Renovation[]>;
+  getById(id: string): Promise<Renovation | null>;
+  listByRefuge(refugeId: string): Promise<Renovation[]>;
+  create(input: CreateRenovationRequest): Promise<Renovation>;
+  update(id: string, input: UpdateRenovationRequest): Promise<Renovation>;
+  remove(id: string): Promise<void>;
+  join(id: string): Promise<Renovation>;
+  removeParticipant(id: string, uid: string): Promise<Renovation>;
+}
+
+export interface ProposalRepository {
+  listAll(status?: RefugeProposalStatus, refugeId?: string): Promise<RefugeProposal[]>;
+  listMine(status?: RefugeProposalStatus): Promise<RefugeProposal[]>;
+  approve(id: string): Promise<unknown>;
+  reject(id: string, reason?: string): Promise<unknown>;
+  proposeCreate(payload: Location, comment?: string): Promise<RefugeProposal>;
+  proposeUpdate(refugeId: string, payload: Partial<Location>, comment?: string): Promise<RefugeProposal>;
+  proposeDelete(refugeId: string, comment?: string): Promise<RefugeProposal>;
+}
+
+export interface MediaRepository {
+  listByRefuge(refugeId: string): Promise<ImageMetadata[]>;
+  remove(refugeId: string, key: string): Promise<boolean>;
+  /** Obre la galeria del telèfon. `null` si es cancel·la, `denied` si no hi ha permís. */
+  pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | 'denied' | null>;
+  /** Valida i comprimeix. Falla amb un codi si el fitxer no s'accepta. */
+  prepare(asset: PickedAsset, options: { avatar: boolean }): Promise<PreparedMediaFile>;
+  upload(params: UploadFilesParams): Promise<MediaUploadResult>;
+}
+
+export interface ModerationRepository {
+  reportMedia(input: { refugeId: string; mediaKey: string; reason: MediaReportReason; details?: string }): Promise<void>;
+  reportText(input: { kind: TextReportKind; id: string; reason: MediaReportReason; details?: string }): Promise<void>;
+  listReports(status: 'pending' | 'resolved'): Promise<MediaReport[]>;
+  listTextReports(status: 'pending' | 'resolved'): Promise<TextReport[]>;
+  resolveReport(id: string, action: MediaReportAction, statement: string): Promise<unknown>;
+  resolveTextReport(id: string, action: MediaReportAction, statement: string): Promise<unknown>;
+  listNotices(uid: string): Promise<ModerationNotice[]>;
+}
+
+export interface UserCoordinates { latitude: number; longitude: number }
+export interface LocationRepository {
+  /** Demana permís si cal. `null` si l'usuari no el dona o el GPS no respon. */
+  getCurrent(): Promise<UserCoordinates | null>;
+  /** Última posició coneguda sense demanar cap permís. */
+  getLastKnown(): Promise<UserCoordinates | null>;
+}
+
+export interface OfflineMapStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }
+export interface OfflineMapRepository {
+  /** Fals on no es poden desar fitxers (navegador). */
+  isAvailable: boolean;
+  /** `null` si no s'ha baixat res. */
+  status(): Promise<OfflineMapStatus | null>;
+  /** Baixa el que falti. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
+  download(onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
+  clear(): Promise<void>;
+  /** Peça del mapa com a `data:`, o `null` si no està baixada. */
+  readTile(z: number, x: number, y: number): Promise<string | null>;
+  listRefuges(): Promise<Location[]>;
+}
+
+/** Què sap fer l'origen de dades. La interfície amaga el que encara no existeix al backend. */
+export interface Capabilities {
+  reportText: boolean;
+  visitDates: boolean;
+}
+
+export interface Repositories {
+  capabilities: Capabilities;
+  session: SessionRepository;
+  users: UserRepository;
+  refuges: RefugeRepository;
+  experiences: ExperienceRepository;
+  doubts: DoubtRepository;
+  visits: VisitRepository;
+  renovations: RenovationRepository;
+  proposals: ProposalRepository;
+  media: MediaRepository;
+  moderation: ModerationRepository;
+  location: LocationRepository;
+  offlineMap: OfflineMapRepository;
+}

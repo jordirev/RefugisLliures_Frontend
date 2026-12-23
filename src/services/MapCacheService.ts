@@ -33,6 +33,12 @@ interface BasicRefugeInfo {
   surname?: string | null;
   coord: { lat: number; long: number };
   geohash?: string;
+  type?: string;
+  altitude?: number | null;
+  places?: number | null;
+  condition?: number | null;
+  region?: string | null;
+  departement?: string | null;
 }
 
 export class MapCacheService {
@@ -130,7 +136,8 @@ export class MapCacheService {
     minZoom: number = 6,
     maxZoom: number = 14,
     onProgress?: (downloaded: number, total: number, percentage: number) => void,
-    onComplete?: (success: boolean) => void
+    onComplete?: (success: boolean) => void,
+    signal?: AbortSignal
   ): Promise<boolean> {
     try {
       await this.initializeCache();
@@ -165,7 +172,7 @@ export class MapCacheService {
 
       // Descarregar tiles en petits lots per evitar sobrecarregar
       const batchSize = 5;
-      for (let i = 0; i < tiles.length; i += batchSize) {
+      for (let i = 0; i < tiles.length && !signal?.aborted; i += batchSize) {
         const batch = tiles.slice(i, i + batchSize);
         
         const batchPromises = batch.map(async (tile) => {
@@ -344,7 +351,14 @@ export class MapCacheService {
           lat: refuge.coord?.lat || 0,
           long: refuge.coord?.long || 0
         },
-        geohash: refuge.geohash || null
+        geohash: refuge.geohash || null,
+        // El que cal per ensenyar la fitxa curta i filtrar sense connexió
+        type: refuge.type,
+        altitude: refuge.altitude,
+        places: refuge.places,
+        condition: refuge.condition,
+        region: refuge.region,
+        departement: refuge.departement
       }));
 
       // Guardar a AsyncStorage

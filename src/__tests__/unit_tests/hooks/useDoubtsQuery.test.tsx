@@ -298,11 +298,11 @@ describe('useDoubtsQuery Hooks', () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-1',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
-      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { text: 'Nova resposta' });
+      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { message: 'Nova resposta' });
     });
   });
 
@@ -319,14 +319,14 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
       expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
         'doubt-1',
         'answer-1',
-        { text: 'Resposta a resposta' }
+        { message: 'Resposta a resposta' }
       );
     });
   });
@@ -471,7 +471,7 @@ describe('useDoubtsQuery Hooks', () => {
         await createResult.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-1',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
@@ -492,11 +492,11 @@ describe('useDoubtsQuery Hooks', () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-no-cache',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
-      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { text: 'Nova resposta' });
+      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { message: 'Nova resposta' });
     });
   });
 
@@ -530,7 +530,7 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
@@ -552,14 +552,14 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-no-cache',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
       expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
         'doubt-1',
         'answer-1',
-        { text: 'Resposta a resposta' }
+        { message: 'Resposta a resposta' }
       );
     });
   });

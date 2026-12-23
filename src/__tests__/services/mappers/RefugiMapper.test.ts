@@ -191,7 +191,7 @@ describe('RefugiMapper', () => {
       expect(result.images_metadata?.[0].key).toBe('image-1');
     });
 
-    it('should determine condition based on info_comp amenities', () => {
+    it('no inventa la condició a partir dels equipaments', () => {
       const dtoWithInfoComp = {
         ...validDTO,
         condition: undefined,
@@ -213,11 +213,10 @@ describe('RefugiMapper', () => {
 
       const result = mapRefugiFromDTO(dtoWithInfoComp);
 
-      // 10 amenities >= 8, so condition should be 3
-      expect(result.condition).toBe(3);
+      expect(result.condition).toBeUndefined();
     });
 
-    it('should set condition to 0 if missing a wall', () => {
+    it('no inventa la condició si falta un mur', () => {
       const dtoWithMissingWall = {
         ...validDTO,
         condition: undefined,
@@ -239,7 +238,7 @@ describe('RefugiMapper', () => {
 
       const result = mapRefugiFromDTO(dtoWithMissingWall);
 
-      expect(result.condition).toBe(0);
+      expect(result.condition).toBeUndefined();
     });
   });
 

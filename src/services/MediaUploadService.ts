@@ -85,7 +85,7 @@ export const CONFIRM_FAILURE_REASONS = [
 
 export type UploadTarget = 'refuge' | 'experience' | 'avatar';
 
-/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset / crop-picker) */
+/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset) */
 export interface PickedAsset {
   uri: string;
   mimeType?: string | null;

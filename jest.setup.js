@@ -499,3 +499,44 @@ afterEach(() => {
     throw new Error(`El test ha intentat fer peticions de xarxa reals (afegeix un handler MSW o mocka-les):\n  ${list}`);
   }
 });
+
+// Animacions, gestos i vibració: a Node no hi ha fil d'interfície
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (work, ...args) => work(...args), scheduleOnUI: (work, ...args) => work(...args) }));
+jest.mock('react-native-reanimated', () => {
+  const { View, Text, Image, ScrollView } = require('react-native');
+  // FadeIn.duration(200).delay(50)...: cada crida torna el mateix objecte
+  const chain = () => new Proxy(function () {}, { get: (_target, key) => (key === 'then' || typeof key === 'symbol' ? undefined : () => chain()) });
+  return {
+    __esModule: true,
+    default: { View, Text, Image, ScrollView, createAnimatedComponent: (Component) => Component },
+    Easing: { bezier: () => (x) => x, out: (x) => x, inOut: (x) => x, cubic: (x) => x, linear: (x) => x },
+    ReduceMotion: { System: 'system', Never: 'never', Always: 'always' },
+    FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
+    cubicBezier: (...points) => ({ points }),
+    useAnimatedStyle: (style) => style(),
+    useReducedMotion: () => true,
+    useSharedValue: (initial) => require('react').useRef({ value: initial, get() { return this.value; }, set(next) { this.value = typeof next === 'function' ? next(this.value) : next; } }).current,
+    withTiming: (value) => value,
+  };
+});
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = require('react-native');
+  const gesture = () => new Proxy({}, { get: (_target, key) => (typeof key === 'symbol' ? undefined : () => gesture()) });
+  return { __esModule: true, GestureHandlerRootView: View, GestureDetector: ({ children }) => children, Gesture: new Proxy({}, { get: () => () => gesture() }) };
+});
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()), notificationAsync: jest.fn(() => Promise.resolve()), NotificationFeedbackType: { Success: 'success' } }));
+jest.mock('expo-location', () => ({
+  Accuracy: { Balanced: 3 },
+  requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
+  getForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
+  getCurrentPositionAsync: jest.fn(() => Promise.resolve(null)),
+  getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
+}));
+jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock'));
+jest.mock('react-native-webview', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { WebView: React.forwardRef((props, ref) => { React.useImperativeHandle(ref, () => ({ injectJavaScript: jest.fn(), postMessage: jest.fn() })); return React.createElement(View, { testID: props.testID }); }) };
+});
+jest.mock('expo-video', () => ({ VideoView: require('react-native').View, useVideoPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })) })) }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));

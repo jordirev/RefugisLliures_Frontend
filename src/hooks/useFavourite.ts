@@ -37,15 +37,13 @@ export default function useFavourite(refugeId?: string) {
         await removeFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
         
         // Update context
-        setFavouriteRefugeIds(favouriteRefugeIds.filter(id => id !== refugeId));
+        setFavouriteRefugeIds((ids) => ids.filter((id) => id !== refugeId));
       } else {
         console.log('[useFavourite] Adding refuge to favourites:', refugeId);
         await addFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
         
-        // Update context (avoid duplicates)
-        if (!favouriteRefugeIds.includes(refugeId)) {
-          setFavouriteRefugeIds([...favouriteRefugeIds, refugeId]);
-        }
+        // Sobre la llista del moment: tocar dos cors seguits no en pot perdre cap
+        setFavouriteRefugeIds((ids) => (ids.includes(refugeId) ? ids : [...ids, refugeId]));
       }
       
       // Clear optimistic state after successful mutation

@@ -1,0 +1,27 @@
+import { useMemo } from 'react';
+import { useExperiences } from '../../hooks/useExperiencesQuery';
+import { useRefugeVisits } from '../../hooks/useRefugeVisitsQuery';
+import { useRefugeMedia } from '../../hooks/useRefugeMediaQuery';
+import { toISODate, weekOf } from '../../utils/dates';
+import type { ImageMetadata } from '../../models';
+import { useKnownRefuge } from '../shared/useKnownRefuge';
+
+const newestFirst = (a: ImageMetadata, b: ImageMetadata) => b.uploaded_at.localeCompare(a.uploaded_at);
+export function useRefugePhotos(id: string) {
+  const query = useRefugeMedia(id);
+  const photos = useMemo(() => [...(query.data ?? [])].sort(newestFirst), [query.data]);
+  return { ...query, photos };
+}
+
+/** Façana de la fitxa: ajunta refugi, experiències, fotos i gent apuntada. */
+export function useRefugeSheet(id: string) {
+  const known = useKnownRefuge(id);
+  const { data: experiences } = useExperiences(id);
+  const { photos, isPending: photosPending } = useRefugePhotos(id);
+  const { data: visits } = useRefugeVisits(id);
+  const people = useMemo(() => Object.fromEntries((visits ?? []).map((visit) => [visit.date.slice(0, 10), visit.total_visitors])), [visits]);
+  const today = toISODate(new Date());
+  const week = useMemo(() => weekOf(today).map((date) => ({ date, people: people[date] ?? 0 })), [people, today]);
+  const lastExperience = useMemo(() => (experiences ?? []).map((item) => item.visited_on ?? item.modified_at).sort().at(-1) ?? null, [experiences]);
+  return { ...known, today, week, photos, photosReady: !photosPending, experienceCount: experiences?.length ?? null, lastExperience };
+}

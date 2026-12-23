@@ -1,0 +1,30 @@
+import { cubicBezier } from 'react-native-reanimated';
+
+/** Entrar i respondre: arrenca de pressa i frena. */
+export const EASE_OUT_POINTS = [0.23, 1, 0.32, 1] as const;
+/** Moure's d'un lloc a un altre: accelera i després frena. */
+export const EASE_IN_OUT_POINTS = [0.77, 0, 0.175, 1] as const;
+export const easeOut = cubicBezier(...EASE_OUT_POINTS);
+export const easeInOut = cubicBezier(...EASE_IN_OUT_POINTS);
+
+/** Durades en mil·lisegons. */
+export const duration = {
+  press: 140,
+  color: 180,
+  menu: 180,
+  pill: 240,
+  fold: 260,
+  snack: 280,
+  check: 320,
+  marker: 320,
+  card: 340,
+  heart: 420,
+  ring: 500,
+  step: 850,
+  stepDelay: 120,
+  spinner: 800,
+  skeleton: 1100,
+} as const;
+
+/** Temps màxim que una acció pot tenir la pantalla bloquejada. */
+export const SUBMIT_TIMEOUT_MS = 15_000;

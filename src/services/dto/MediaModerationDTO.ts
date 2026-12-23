@@ -50,6 +50,10 @@ export interface ModerationNoticeDTO {
   automated?: boolean | null;
   /** Informació sobre vies de recurs (art. 17 DSA) */
   redress?: string | null;
+  /** 'media' | 'experience' | 'doubt' | 'answer' */
+  content_type?: string | null;
+  /** null a les fotos */
+  content_id?: string | null;
   media_key?: string | null;
   refuge_id?: string | null;
   action?: string | null;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { isUserAdmin } from '../utils/authUtils';
+import { sessionRepository } from '../repositories';
 
 /**
  * Indica si l'usuari actual és admin (claim `role` del token de Firebase).
@@ -16,7 +16,7 @@ export function useIsAdmin(): boolean {
       setIsAdmin(false);
       return undefined;
     }
-    isUserAdmin()
+    sessionRepository.isAdmin()
       .then((admin) => {
         if (!cancelled) setIsAdmin(admin);
       })

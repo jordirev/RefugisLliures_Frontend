@@ -393,7 +393,7 @@ describe('useRemoveFavouriteRefuge', () => {
     expect(cachedRefuges).toHaveLength(2);
   });
 
-  it('should handle when success returns false', async () => {
+  it('si el servidor diu que no, falla i la llista torna com estava', async () => {
     mockedService.removeFavouriteRefuge.mockResolvedValue(false);
     
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], mockRefugesList);
@@ -403,7 +403,7 @@ describe('useRemoveFavouriteRefuge', () => {
     });
 
     await act(async () => {
-      await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' });
+      await expect(result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' })).rejects.toMatchObject({ code: 'request_failed' });
     });
 
     // Cache should not be modified if success is false
@@ -694,7 +694,7 @@ describe('useRemoveVisitedRefuge', () => {
     expect(cachedRefuges).toHaveLength(2);
   });
 
-  it('should handle when success returns false', async () => {
+  it('si el servidor diu que no, falla i la llista torna com estava', async () => {
     mockedService.removeVisitedRefuge.mockResolvedValue(false);
     
     queryClient.setQueryData(['users', 'user-123', 'visitedRefuges'], mockRefugesList);
@@ -704,7 +704,7 @@ describe('useRemoveVisitedRefuge', () => {
     });
 
     await act(async () => {
-      await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' });
+      await expect(result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' })).rejects.toMatchObject({ code: 'request_failed' });
     });
 
     // Cache should not be modified if success is false

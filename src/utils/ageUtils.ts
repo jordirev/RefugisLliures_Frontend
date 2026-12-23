@@ -43,3 +43,15 @@ export function computeAge(isoDate: string, today: Date = new Date()): number {
 export function isUnderMinAge(isoDate: string, today: Date = new Date()): boolean {
   return computeAge(isoDate, today) < MIN_AGE;
 }
+
+/** Posa les barres de dd/mm/aaaa mentre s'escriu. */
+export function formatBirthDateInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
+}
+
+/** «14/03/1994» a ISO, o `null` si no és una data real. */
+export function parseBirthDate(text: string): string | null {
+  const [day = '', month = '', year = ''] = text.split('/');
+  return buildBirthDate(day, month, year);
+}

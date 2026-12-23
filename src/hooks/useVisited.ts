@@ -37,15 +37,13 @@ export default function useVisited(refugeId?: string) {
         await removeVisitedMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
         
         // Update context
-        setVisitedRefugeIds(visitedRefugeIds.filter(id => id !== refugeId));
+        setVisitedRefugeIds((ids) => ids.filter((id) => id !== refugeId));
       } else {
         console.log('[useVisited] Adding refuge to visited:', refugeId);
         await addVisitedMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
         
-        // Update context (avoid duplicates)
-        if (!visitedRefugeIds.includes(refugeId)) {
-          setVisitedRefugeIds([...visitedRefugeIds, refugeId]);
-        }
+        // Sobre la llista del moment: tocar dos cors seguits no en pot perdre cap
+        setVisitedRefugeIds((ids) => (ids.includes(refugeId) ? ids : [...ids, refugeId]));
       }
       
       // Clear optimistic state after successful mutation

@@ -3,9 +3,9 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RenovationService, CreateRenovationRequest, UpdateRenovationRequest } from '../services/RenovationService';
+import type { CreateRenovationRequest, UpdateRenovationRequest } from '../services/RenovationService';
+import { renovationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
-import { mapRenovationFromDTO } from '../services/mappers/RenovationMapper';
 import { Renovation } from '../models';
 
 /**
@@ -15,8 +15,7 @@ export function useRenovations() {
   return useQuery({
     queryKey: ['renovations', 'list'],
     queryFn: async () => {
-      const renovationsDTO = await RenovationService.getAllRenovations();
-      return renovationsDTO.map(mapRenovationFromDTO);
+      return await renovationRepository.list();
     },
   });
 }
@@ -29,9 +28,9 @@ export function useRenovation(id: string | undefined) {
     queryKey: id ? ['renovations', 'detail', id] : ['renovations', 'detail', 'undefined'],
     queryFn: async () => {
       if (!id) throw new Error('Renovation ID is required');
-      const renovationDTO = await RenovationService.getRenovationById(id);
-      if (!renovationDTO) throw new Error('Renovation not found');
-      return mapRenovationFromDTO(renovationDTO);
+      const renovation = await renovationRepository.getById(id);
+      if (!renovation) throw new Error('Renovation not found');
+      return renovation;
     },
     enabled: !!id,
   });
@@ -45,8 +44,7 @@ export function useRefugeRenovations(refugeId: string | undefined) {
     queryKey: refugeId ? ['renovations', 'refuge', refugeId] : ['renovations', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
-      const renovationsDTO = await RenovationService.getRenovationsByRefugeId(refugeId);
-      return renovationsDTO.map(mapRenovationFromDTO);
+      return await renovationRepository.listByRefuge(refugeId);
     },
     enabled: !!refugeId,
   });
@@ -60,8 +58,7 @@ export function useCreateRenovation() {
 
   return useMutation({
     mutationFn: async (renovation: CreateRenovationRequest) => {
-      const renovationDTO = await RenovationService.createRenovation(renovation);
-      return mapRenovationFromDTO(renovationDTO);
+      return await renovationRepository.create(renovation);
     },
     onSuccess: (data) => {
       // Invalidate renovations queries
@@ -84,8 +81,7 @@ export function useUpdateRenovation() {
 
   return useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateRenovationRequest }) => {
-      const renovationDTO = await RenovationService.updateRenovation(id, updates);
-      return mapRenovationFromDTO(renovationDTO);
+      return await renovationRepository.update(id, updates);
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists
@@ -106,7 +102,7 @@ export function useDeleteRenovation() {
 
   return useMutation({
     mutationFn: async ({ id, refugeId }: { id: string; refugeId?: string }) => {
-      await RenovationService.deleteRenovation(id);
+      await renovationRepository.remove(id);
       return { id, refugeId };
     },
     onSuccess: ({ id, refugeId }) => {
@@ -138,8 +134,7 @@ export function useJoinRenovation() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const renovationDTO = await RenovationService.joinRenovation(id);
-      return mapRenovationFromDTO(renovationDTO);
+      return await renovationRepository.join(id);
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists
@@ -160,8 +155,7 @@ export function useLeaveRenovation() {
 
   return useMutation({
     mutationFn: async ({ renovationId, participantUid }: { renovationId: string; participantUid: string }) => {
-      const renovationDTO = await RenovationService.removeParticipant(renovationId, participantUid);
-      return mapRenovationFromDTO(renovationDTO);
+      return await renovationRepository.removeParticipant(renovationId, participantUid);
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists

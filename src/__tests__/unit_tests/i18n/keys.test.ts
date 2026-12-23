@@ -1,0 +1,38 @@
+/** Cap text pot faltar: ni als quatre idiomes ni entre els que demana el codi. */
+import { readdirSync, readFileSync, statSync } from 'fs';
+import { join } from 'path';
+import ca from '../../../i18n/locales/ca.json';
+import en from '../../../i18n/locales/en.json';
+import es from '../../../i18n/locales/es.json';
+import fr from '../../../i18n/locales/fr.json';
+
+const flatten = (node: object, prefix = ''): string[] =>
+  Object.entries(node).flatMap(([key, value]) => (value && typeof value === 'object' && !Array.isArray(value) ? flatten(value, `${prefix}${key}.`) : [`${prefix}${key}`]));
+const base = (key: string) => key.replace(/_(zero|one|two|few|many|other)$/, '');
+const keysOf = (locale: object) => new Set(flatten(locale).map(base));
+const known = keysOf(ca);
+// Seccions de la interfície anterior: les pantalles noves no les fan servir
+const isCurrent = (key: string) => !/^(visited|refuge|createRefuge|profile\.stats)\./.test(key);
+
+const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? files(path) : /\.tsx?$/.test(name) ? [path] : [];
+});
+const SRC = join(__dirname, '../../..');
+
+describe('Textos', () => {
+  it.each([['es', es], ['en', en], ['fr', fr]])('%s té les mateixes claus que el català', (_name, locale) => {
+    const other = keysOf(locale);
+    expect([...known].filter((key) => isCurrent(key) && !other.has(key))).toEqual([]);
+    expect([...other].filter((key) => isCurrent(key) && !known.has(key))).toEqual([]);
+  });
+
+  it('totes les claus que demana el codi existeixen', () => {
+    const missing = ['features', 'design-system', 'shell'].flatMap((folder) => files(join(SRC, folder))).flatMap((path) =>
+      [...readFileSync(path, 'utf8').matchAll(/['"]([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)['"]/g)]
+        .map((match) => match[1])
+        .filter((key) => key.split('.')[0] in ca && !known.has(key))
+        .map((key) => `${path.slice(SRC.length + 1)}: ${key}`));
+    expect(missing).toEqual([]);
+  });
+});
