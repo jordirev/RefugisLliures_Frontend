@@ -2,6 +2,7 @@
  * Tests for DoubtsService
  */
 
+import { API_BASE_URL } from '../../config/api';
 import { DoubtsService } from '../../services/DoubtsService';
 import { apiGet, apiPost, apiDelete } from '../../services/apiClient';
 
@@ -51,7 +52,7 @@ describe('DoubtsService', () => {
 
       expect(result).toEqual([mockDoubtDTO]);
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/?refuge_id=refuge-1'
+        `${API_BASE_URL}/doubts/?refuge_id=refuge-1`
       );
     });
 
@@ -108,7 +109,7 @@ describe('DoubtsService', () => {
 
       expect(result).toEqual(mockDoubtDTO);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/',
+        `${API_BASE_URL}/doubts/`,
         request
       );
     });
@@ -152,7 +153,7 @@ describe('DoubtsService', () => {
 
       await expect(DoubtsService.deleteDoubt('doubt-1')).resolves.toBeUndefined();
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/doubt-1/'
+        `${API_BASE_URL}/doubts/doubt-1/`
       );
     });
 
@@ -192,7 +193,7 @@ describe('DoubtsService', () => {
 
       expect(result).toEqual(mockAnswerDTO);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/doubt-1/answers/',
+        `${API_BASE_URL}/doubts/doubt-1/answers/`,
         request
       );
     });
@@ -234,7 +235,7 @@ describe('DoubtsService', () => {
 
       expect(result).toEqual(replyDTO);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/doubt-1/answers/answer-1/',
+        `${API_BASE_URL}/doubts/doubt-1/answers/answer-1/`,
         request
       );
     });
@@ -271,7 +272,7 @@ describe('DoubtsService', () => {
 
       await expect(DoubtsService.deleteAnswer('doubt-1', 'answer-1')).resolves.toBeUndefined();
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/doubt-1/answers/answer-1/'
+        `${API_BASE_URL}/doubts/doubt-1/answers/answer-1/`
       );
     });
 

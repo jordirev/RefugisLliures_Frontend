@@ -2,6 +2,7 @@
  * Tests for RenovationService
  */
 
+import { API_BASE_URL } from '../../config/api';
 import { RenovationService } from '../../services/RenovationService';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../services/apiClient';
 
@@ -45,7 +46,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual([mockRenovationDTO]);
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/'
+        `${API_BASE_URL}/renovations/`
       );
     });
 
@@ -73,7 +74,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(mockRenovationDTO);
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/renovation-1/'
+        `${API_BASE_URL}/renovations/renovation-1/`
       );
     });
 
@@ -113,7 +114,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual([mockRenovationDTO]);
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/refuges/refuge-1/renovations/'
+        `${API_BASE_URL}/refuges/refuge-1/renovations/`
       );
     });
 
@@ -149,7 +150,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(mockRenovationDTO);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/',
+        `${API_BASE_URL}/renovations/`,
         createRequest
       );
     });
@@ -201,7 +202,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(updatedRenovation);
       expect(mockedApiPatch).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/renovation-1/?id=renovation-1',
+        `${API_BASE_URL}/renovations/renovation-1/?id=renovation-1`,
         { description: 'Updated' }
       );
     });
@@ -255,7 +256,7 @@ describe('RenovationService', () => {
 
       await expect(RenovationService.deleteRenovation('renovation-1')).resolves.toBeUndefined();
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/renovation-1/'
+        `${API_BASE_URL}/renovations/renovation-1/`
       );
     });
 
@@ -296,7 +297,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(joinedRenovation);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/renovation-1/participants/',
+        `${API_BASE_URL}/renovations/renovation-1/participants/`,
         {}
       );
     });
@@ -339,7 +340,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(updatedRenovation);
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/renovations/renovation-1/participants/user-456/'
+        `${API_BASE_URL}/renovations/renovation-1/participants/user-456/`
       );
     });
 

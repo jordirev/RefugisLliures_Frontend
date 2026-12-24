@@ -16,7 +16,7 @@
 2. **NO facis `fetch` directe** al backend: usa `apiGet/apiPost/...` de `src/services/apiClient.ts` (token + reintent 401). Excepcions actuals: `MapCacheService.ts:326`.
 3. **NO fixis `Content-Type` amb `FormData`**: deixa que RN posi el boundary. Per a fotos/vídeos **no** facis multipart: usa `useMediaUpload` (URL PUT prefirmada).
 3b. **El PUT a la URL prefirmada de R2 no ha de passar per `apiClient`** ni portar `Authorization`; envia exactament les `headers` de l'intent (el `Content-Type` i la mida estan signats) (`MediaUploadService.putFile`) **[FET]**.
-4. L'URL del backend està **hard-coded a 9 serveis**; si la canvies, canvia-la a tots (o centralitza-la). No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
+4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
 5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
 

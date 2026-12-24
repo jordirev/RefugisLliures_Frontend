@@ -33,6 +33,7 @@ jest.mock('../../../services/AuthService', () => ({
   },
 }));
 
+import { API_BASE_URL } from '../../../config/api';
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -45,7 +46,7 @@ import { useMediaUpload } from '../../../hooks/useMediaUpload';
 
 setupMSW();
 
-const API = 'https://refugislliures-backend.onrender.com/api';
+const API = API_BASE_URL;
 
 const files = [
   { uri: 'file:///cache/a.webp', contentType: 'image/webp', size: 2048, mediaType: 'image' as const },

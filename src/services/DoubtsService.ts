@@ -1,8 +1,7 @@
 import { apiGet, apiPost, apiDelete } from './apiClient';
 import { DoubtDTO, AnswerDTO } from './dto/DoubtDTO';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per crear un nou dubte

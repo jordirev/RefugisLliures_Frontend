@@ -4,8 +4,7 @@
 > Aquest document descriu el costat frontend. El contracte detallat de cada endpoint és a la documentació del backend (`Backend/RefugisLliures_Backend/docs/`). La integració completa es documentarà al nivell `TFG/`.
 
 ## URL base
-`https://refugislliures-backend.onrender.com/api`, **hard-coded** com a constant `API_BASE_URL` a cada servei **[FET]**:
-`src/services/UsersService.ts:6`, `MediaUploadService.ts`, `MediaModerationService.ts`, `RenovationService.ts:4`, `RefugeVisitService.ts:19`, `RefugisService.ts:6`, `ExperienceService.ts:10`, `DoubtsService.ts:4`, `RefugeMediaService.ts:8`, `RefugeProposalsService.ts:15` i `MapCacheService.ts:43`. No hi ha variable d'entorn ni manera d'apuntar a un backend local sense editar codi. `__mocks__/env.js` defineix `API_URL`, però el codi no el llegeix.
+`https://refugislliures-api.onrender.com/api`, a la constant `API_BASE_URL` de `src/config/api.ts`: **l'únic lloc** on s'escriu; els serveis i els tests la importen **[FET]**. És un servei provisional de Render (Frankfurt, pla gratuït, base de dades `dev`): s'adorm al cap de 15 minuts sense ús i la primera petició pot trigar prop d'un minut. No hi ha config per entorn.
 
 ## Client HTTP (`src/services/apiClient.ts`)
 | Funció | Comportament |

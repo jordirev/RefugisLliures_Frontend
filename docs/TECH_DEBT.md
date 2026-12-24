@@ -54,7 +54,7 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 ## Baix
 | # | Problema | Evidència |
 |---|---|---|
-| B1 | URL del backend duplicada a 9 serveis, sense config | `src/services/*Service.ts` (vegeu `docs/integrations/backend-api.md`) |
+| B1 | ~~URL del backend duplicada a cada servei~~ (resolt); continua sense config per entorn | `src/config/api.ts` |
 | B2 | `fetchWithLog` actiu en producció i llegeix tots els cossos | `index.js:4-17`, `src/services/fetchWithLog.ts:33-45` |
 | B3 | `queryKeys` no usat de manera consistent (~~clau `['user', uid]` del visor~~ resolta) | `src/hooks/useRenovationsQuery.ts`, `useRefugeVisitsQuery.ts`, `PhotoViewerModal.tsx:109` |
 | B4 | Bloc d'actualització de llistes de propostes copiat 5 vegades | `src/hooks/useProposalsQuery.ts` |

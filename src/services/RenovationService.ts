@@ -1,8 +1,7 @@
 import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
 import { RenovationDTO } from './dto/RenovationDTO';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per crear una nova renovation

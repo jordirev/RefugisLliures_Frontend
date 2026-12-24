@@ -6,7 +6,7 @@ Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[IN
 ## Stack
 - Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
 - Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + bottom-tabs, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
-- Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL fixa a cada servei).
+- Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
 - Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
 - i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`.
 - Tests: Jest 30 (`@react-native/jest-preset`), React Native Testing Library 14 sobre `test-renderer` (APIs asíncrones: sempre `await render/fireEvent`), MSW 3 i emulador d'Auth (firebase-tools 15).
@@ -58,7 +58,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 
 ## Seguretat
 - **No llegeixis ni imprimeixis** `.env`, `google-services.json`, `GoogleService-Info.plist` ni secrets d'EAS; només noms de variables.
-- L'URL de producció del backend està hard-coded a `src/services/*Service.ts`; no hi ha config per entorn.
+- L'URL del backend és només a `src/config/api.ts` (`API_BASE_URL`); no hi ha config per entorn.
 
 ## Índex de docs
 - `docs/DESIGN_SYSTEM.md` — tokens, components, confirmar, moviment, mides.

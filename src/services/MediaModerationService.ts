@@ -11,8 +11,7 @@ import {
   MediaReportResolveDTO,
   ModerationNoticeDTO,
 } from './dto/MediaModerationDTO';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /** Extreu una llista d'una resposta que pot ser un array o un objecte paginat */
 function extractList<T>(data: any, keys: string[]): T[] {

@@ -12,8 +12,7 @@ import { mapRefugeProposalFromDTO, mapRefugeProposalsFromDTO } from './mappers/R
 import { mapPartialRefugiToDTO } from './mappers/RefugiMapper';
 import { apiGet, apiPost } from './apiClient';
 import { ApiError, CONTENT_WRITE_ERROR_CODES, extractApiErrorCode } from './apiErrors';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per la resposta d'errors de l'API
