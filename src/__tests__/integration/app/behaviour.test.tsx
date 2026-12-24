@@ -161,7 +161,7 @@ describe('Entrar', () => {
     await press('login-submit');
     expect(await screen.findByText(t('entry.errors.email'))).toBeTruthy();
     await act(async () => { fireEvent.changeText(screen.getByTestId('login-email'), 'marta@exemple.com'); });
-    await act(async () => { fireEvent.changeText(screen.getByTestId('login-password'), 'malament'); });
+    await act(async () => { fireEvent.changeText(screen.getByTestId('login-password'), 'dolenta'); });
     await press('login-submit');
     expect(await screen.findByText(t('ds.retry'))).toBeTruthy();
   });

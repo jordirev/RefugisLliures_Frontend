@@ -70,7 +70,6 @@ const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.
 
 /* ---------------------------------- Sessió ---------------------------------- */
 
-const PASSWORD = 'Refugi24!';
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
 let offlineMap: OfflineMapStatus | null = null;
@@ -81,8 +80,9 @@ const setCurrent = (next: SessionUser | null) => {
   listeners.forEach((listener) => listener(next));
 };
 const authError = (code: string) => Object.assign(new Error(code), { code });
-const checkPassword = (password?: string) => {
-  if (password !== PASSWORD) throw authError('auth/wrong-password');
+/** Cap contrasenya al codi: amb dades de prova val qualsevol de vuit caràcters o més, i les més curtes fallen. */
+const checkPassword = (password = '') => {
+  if (password.length < 8) throw authError('auth/wrong-password');
 };
 
 const createProposal = (action: RefugeProposal['action'], refugeId: string | null, payload: any, comment?: string) =>
