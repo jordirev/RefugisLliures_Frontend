@@ -28,8 +28,9 @@ import { SavedScreen } from '../../../features/saved';
 import { locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 
 isolateTests();
-beforeEach(() => { mockSent.length = 0; });
-const emit = (event: MapEvent) => act(async () => { mockEmit(event); });
+beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () => { throw new Error('El mapa encara no s\'ha pintat'); }; });
+const mapShown = () => screen.findByTestId('refuge-map', {}, WAIT);
+const emit = async (event: MapEvent) => { await mapShown(); await act(async () => { mockEmit(event); }); };
 const sent = (type: string) => mockSent.filter((command) => command.type === type);
 /** Filtres i mapa alhora: comparteixen l'estat com a l'app. */
 const FiltersAndList = () => <><FiltersScreen /><ExplorerScreen /></>;
@@ -39,6 +40,7 @@ const SearchAndMap = () => <><SearchScreen /><ExplorerScreen /></>;
 describe('Mapa', () => {
   it('hi envia els refugis quan és a punt, i triar-ne un obre la targeta', async () => {
     await renderScreen(ExplorerScreen);
+    await mapShown();
     expect(mockOptions).toMatchObject({ picker: false });
     expect(mockSent).toHaveLength(0);
     await emit({ type: 'ready' } as MapEvent);
@@ -95,6 +97,7 @@ describe('Mapa', () => {
 describe('Situar un refugi nou', () => {
   it('el centre del mapa omple les coordenades, i les escrites mouen el mapa', async () => {
     await renderScreen(RefugeFormScreen);
+    await mapShown();
     expect(mockOptions).toMatchObject({ picker: true });
     await emit({ type: 'ready' } as MapEvent);
     await emit({ type: 'move', lat: 42.7, lng: 0.6 } as MapEvent);
