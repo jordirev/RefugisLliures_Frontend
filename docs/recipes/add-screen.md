@@ -1,14 +1,11 @@
 # Recepta — Afegir una pantalla nova
 
-1. **Fitxer** `src/screens/<Nom>Screen.tsx`, component funcional amb `export function <Nom>Screen` (convenció de `LoginScreen`, `SignUpScreen`).
-2. **Registre**:
-   - Pantalla de pila → `<Stack.Screen name="<Nom>" component={...} />` a `src/components/AppNavigator.tsx:181-260`.
-   - Pestanya → `<Tab.Screen>` a `src/components/TabsNavigator.tsx` (avui: Map, Favorites, Renovations, Profile).
-   - Pantalles pre-login (Login/SignUp) **no** usen navigator: es trien per estat a `App.js:59-72`.
-3. **Navegació**: no hi ha `ParamList` tipada; es fa servir `navigation.navigate('<Nom>', params)` amb `any`. Comprova el nom exacte de la ruta (existeix l'errata `RefromDetail` per al detall de renovation).
-4. **Dades**: hooks de `src/hooks/` (React Query) i `useAuth()` per a usuari/sessió; no cridis serveis directament des de la pantalla si ja hi ha hook.
-5. **Textos**: `const { t } = useTranslation()` (`src/hooks/useTranslation.ts`) i claus a les **quatre** locales.
-6. **Alertes**: `useCustomAlert()` + `<CustomAlert />`, no `Alert.alert`.
-7. **Mode offline**: si la pantalla és accessible sense login (`isOfflineMode`), no assumeixis `firebaseUser`/`backendUser`.
-8. **Hooks dins render-props**: no posis `useEffect` dins la funció fill d'un `Tab.Screen` (patró fràgil a `src/components/TabsNavigator.tsx:70-84`); crea un component.
-9. **Tests**: `src/__tests__/unit_tests/screens/<Nom>Screen.test.tsx` (snapshot + interacció) i, si cal, integració a `src/__tests__/integration/screens/` amb MSW. Recorda que CI fa `-u` i no detecta canvis de snapshot.
+1. **Fitxer** a `src/features/<àrea>/screens/<Nom>Screen.tsx` amb `export function <Nom>Screen`, i exporta-la des de l'`index.ts` de l'àrea.
+2. **Ruta**: nom i paràmetres a `RootStackParamList` (`src/shell/navigation/types.ts`), adreça a `linking.ts` i `<Stack.Screen>` a `RootNavigator.tsx`.
+3. **Esquelet**: `<Screen>` + `<Header>` + `<Body>` i, si hi ha una acció, `<Footer>`. Tot surt de `src/design-system`; no escriguis cap color, mida de lletra ni ombra. Si falta un component que farà servir més d'una pantalla, crea'l allà.
+4. **Dades**: un hook de `src/hooks/`. Si la pantalla n'ajunta uns quants, fes una façana a l'àrea (`useRefugeSheet.ts`). Un endpoint nou passa pel contracte de `src/repositories/types.ts` i té dues implementacions, `http/` i `mock/`.
+5. **Confirmar**: `SubmitButton`, que bloqueja la pantalla fins que contesta el servidor ([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#confirmar-contra-el-servidor)).
+6. **Textos**: `t()` amb la clau a les **quatre** locales.
+7. **Sense cobertura ni sessió**: amb `isOfflineMode` no hi ha `firebaseUser` ni `backendUser`.
+8. **Navegació**: `useAppNavigation()`; per tornar a una pantalla que ja és a la pila, `popTo`.
+9. **Tests**: afegeix-la a la llista de `src/__tests__/integration/app/screens.test.tsx` i, si fa alguna cosa pròpia, a `behaviour.test.tsx`.

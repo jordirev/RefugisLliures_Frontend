@@ -5,6 +5,18 @@
 >
 > **Correccions respecte a l'original** [FET]: (1) on es fa el mapatge DTO→model és **mixt**: `RefugisService`, `UsersService`, `RefugeProposalsService` i `RefugeVisitService` mapegen dins el servei, mentre que renovations, experiències i dubtes retornen DTO i mapegen al hook (el patró de referència, vegeu [ARCHITECTURE §3](../ARCHITECTURE.md)); (2) preferits usen `POST`/`DELETE /users/{uid}/favorite-refuges/`, no `PATCH .../favourite_refuges/add`; (3) `UsersService` retorna `null` en error, de manera que la branca d'error de l'optimistic update gairebé mai s'executa; (4) l'idioma es desa a la clau `@refugis_app_language`.
 
+## Patrons de la interfície actual (desembre 2026)
+| Patró | On | Per a què |
+|---|---|---|
+| Repository | `src/repositories` (`types.ts` + `http/` + `mock/`) | Les pantalles no saben d'on surten les dades; provar sense backend és canviar una variable |
+| Facade | `useRefugeSheet`, `useSavedLists`, `useRenovationDetail`, `useProfileSummary`, `useExplorer` | Una pantalla parla amb un sol objecte |
+| Composition root | `src/repositories/index.ts`, `src/shell/App.tsx` | Un sol lloc que tria les implementacions i munta els proveïdors |
+| Design tokens | `src/design-system/tokens` | Un canvi d'estil es fa un cop |
+| Outbox | `src/features/shared/outbox.ts` | El que s'escriu sense cobertura s'envia després |
+| Mòduls per àrea | `src/features/<àrea>/index.ts` | Cada àrea ensenya només el que les altres necessiten |
+
+La resta del document descriu serveis, mappers i hooks de dades (vigents) i exemples de la interfície anterior.
+
 ## Índex
 - Arquitectònics: [capes](#1-arquitectura-per-capes) · [components](#2-arquitectura-basada-en-components) · [container/presentational](#3-containerpresentational) · [flux unidireccional](#4-flux-unidireccional-de-dades)
 - Disseny: [Repository](#5-repository) · [DTO](#6-data-transfer-object-dto) · [Mapper](#7-mapper) · [Provider](#8-provider-context) · [Custom hook](#9-custom-hook) · [Facade](#10-facade) · [Observer](#11-observer) · [Singleton](#12-singleton) · [Strategy](#13-strategy) · [Decorator / interceptor](#14-decorator--interceptor) · [Optimistic update](#15-optimistic-update) · [Composite](#16-composite)
@@ -18,11 +30,11 @@
 Separació de responsabilitats a `src/`:
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ PRESENTACIÓ   screens/, components/                          │
-│   MapScreen, RefugeDetailScreen, RefugeCard, FilterPanel…    │
+│ PRESENTACIÓ   features/, design-system/, shell/              │
+│   ExplorerScreen, RefugeScreen, RefugeCard, Calendar…        │
 ├──────────────────────────────────────────────────────────────┤
 │ APLICACIÓ     hooks/, contexts/, config/queryClient.ts        │
-│   useRefugesQuery, useFavourite, useCustomAlert, AuthContext │
+│   useRefugesQuery, useFavourite, AuthContext                 │
 ├──────────────────────────────────────────────────────────────┤
 │ DOMINI        models/index.ts                                │
 │   Location (refugi), User, Renovation, Coord, Filters…       │
@@ -34,7 +46,7 @@ Separació de responsabilitats a `src/`:
 Excepcions al patró (fetch directe, serveis cridats des de la UI): [ARCHITECTURE §8](../ARCHITECTURE.md#8-excepcions-al-patró-fet).
 
 ### 2. Arquitectura basada en components
-Components reutilitzables i composables a `src/components/` i `src/screens/`: `AppNavigator`, `TabsNavigator`, `RefugeCard`, `FilterPanel`, `CustomAlert`, `RefugeBottomSheet`, `LeafletWebMap`…
+Components reutilitzables i composables a `src/design-system/components` (comuns a tota l'app) i a `src/features/<àrea>/components` (d'una sola àrea).
 
 ### 3. Container/Presentational
 - **Containers** (dades, hooks, navegació): `MapScreen`, `RefugeDetailScreen`, `RenovationsScreen`.
@@ -114,7 +126,7 @@ sequenceDiagram
 ```
 
 ### 9. Custom hook
-Lògica reutilitzable a `src/hooks/`: `useRefugesQuery`, `useProposalsQuery`, `useRenovationsQuery`, `useDoubtsQuery`, `useExperiencesQuery`, `useUsersQuery`, `useFavourite`, `useVisited`, `useCustomAlert`, `useTranslation`.
+Lògica reutilitzable a `src/hooks/`: `useRefugesQuery`, `useProposalsQuery`, `useRenovationsQuery`, `useDoubtsQuery`, `useExperiencesQuery`, `useUsersQuery`, `useFavourite`, `useVisited`, `useTranslation`.
 
 ```mermaid
 sequenceDiagram

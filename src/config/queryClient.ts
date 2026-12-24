@@ -72,5 +72,7 @@ export const queryKeys = {
   // Moderació
   mediaReports: (status?: string) =>
     status ? ['mediaReports', status] : ['mediaReports'] as const,
+  textReports: (status?: string) =>
+    status ? ['textReports', status] : ['textReports'] as const,
   moderationNotices: (uid: string) => ['users', uid, 'moderationNotices'] as const,
 } as const;

@@ -4,16 +4,18 @@ App mòbil Expo / React Native (TypeScript) per consultar refugis lliures: mapa,
 Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[INFERÈNCIA]** / **[NO VERIFICAT]**.
 
 ## Stack
-- Expo SDK ~54, React Native 0.81.5, React 19.1 (New Architecture). Android via EAS; no hi ha `ios/`.
-- React Navigation 6 (native-stack + bottom-tabs); TanStack React Query 5; Context per a la sessió.
-- Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL fixa a cada servei).
-- Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM, Leaflet via CDN unpkg).
+- Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
+- Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + bottom-tabs, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
+- Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
+- Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
 - i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`.
+- Tests: Jest 30 (`@react-native/jest-preset`), React Native Testing Library 14 sobre `test-renderer` (APIs asíncrones: sempre `await render/fireEvent`), MSW 3 i emulador d'Auth (firebase-tools 15).
 
 ## Comandes
 ```bash
 npm install
-npm start                 # expo start (Google Sign-In i crop-picker requereixen build nativa / dev client)
+npm start                 # expo start (Google Sign-In requereix build nativa / dev client)
+EXPO_PUBLIC_USE_MOCKS=1 npx expo start --web   # sense backend ni Firebase, amb dades de prova
 npm run android           # expo run:android
 npm run test:unit         # jest unit_tests
 npm run test:integration  # jest + MSW
@@ -22,39 +24,44 @@ npm run test:e2e          # emulador Firebase Auth (firebase-tools)
 ```
 Config local: `.env` amb els noms de `.env.example` (no llegir ni imprimir valors).
 
-## Capes (patró de referència: renovations)
+## Capes
 ```
-Screen → hook use*Query (React Query) → *Service (static, retorna DTO) → apiClient (Bearer + reintent 401) → fetchWithLog → Backend
-                     └ mapper DTO→Model (src/services/mappers) dins queryFn/mutationFn
+Screen → hook façana de l'àrea → hook use*Query (React Query) → repositori (contracte)
+                                                                 ├ http/ → *Service (static, DTO) → apiClient (Bearer + reintent 401) → fetchWithLog → Backend
+                                                                 └ mock/ → dades de prova (EXPO_PUBLIC_USE_MOCKS=1)
 ```
-- `src/screens/` pantalles · `src/components/` (incl. `AppNavigator`, `TabsNavigator`, `LeafletWebMap`) · `src/hooks/` · `src/services/{dto,mappers}` · `src/models/index.ts` · `src/contexts/AuthContext.tsx` · `src/config/queryClient.ts` · `src/i18n/`.
-- Pre-login sense navigator: `App.js` alterna Login/SignUp; entra a `AppNavigator` si Firebase user amb email verificat o mode offline.
-- Rutes de pila a `src/components/AppNavigator.tsx` (ull: errata `RefromDetail` = detall de renovation); tabs Map, Favorites, Renovations, Profile.
+- `src/shell/` arrencada i navegació · `src/design-system/` tokens i components comuns · `src/features/<àrea>/` pantalles, components i façanes (entry, map, refuge, saved, renovations, profile, proposals, moderation, shared) · `src/repositories/` · `src/hooks/` · `src/services/{dto,mappers}` · `src/models/index.ts` · `src/contexts/AuthContext.tsx` · `src/i18n/`.
+- Una sola pila a `src/shell/navigation/RootNavigator.tsx`; pestanyes Mapa, Desats, Reformes i Perfil. Sense finestres emergents.
+- `src/screens/` i `src/components/` ja **no existeixen**: els documents que els citen parlen de la interfície anterior, que és a l'historial de git.
 
 ## Convencions
 - Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 4 locales**.
+- Estils només amb tokens de `src/design-system` (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
+- Les pantalles no criden serveis: passen per un hook i un repositori. Un repositori torna models i **llança** en error.
+- Tot el que espera el servidor es confirma amb `SubmitButton`; missatges amb `useSnackbar`, errors de formulari al camp.
 - Serveis: `export class XService { static async ... }`; DTO `XDTO`; mapper `mapXFromDTO`; models amb camps snake_case del backend (el refugi és `Location`).
-- Alertes: `useCustomAlert` + `<CustomAlert/>`.
 - Claus de query: registre `queryKeys` a `src/config/queryClient.ts` (no sempre respectat).
 - Defaults React Query: staleTime 9 min, gcTime 15 min, retry 2 (queries), 0 (mutacions).
 
 ## Top gotchas (llista completa: docs/GOTCHAS.md)
-1. Els serveis han de **llançar** en error; `UsersService` retorna `null` i les mutacions creuen que han anat bé.
-2. Mutacions sempre via hook amb invalidacions; fotos/vídeos/avatar només amb `useMediaUpload` (URL PUT prefirmada, el PUT a R2 sense Bearer) i renderitzats amb `MediaImage` (expo-image, `cacheKey` = clau).
-3. `mutate()` amb el tipus exacte de `mutationFn` (eliminar renovation està trencat per això).
-4. La cache de React Query **no es buida** al logout; la sessió Firebase **no persisteix** entre arrencades.
+1. Els serveis han de **llançar** en error; `UsersService` retorna `null` i el repositori HTTP ho converteix en error (`orFail`).
+2. Mutacions sempre via hook amb invalidacions; fotos/vídeos/avatar només amb `useMediaUpload` (URL PUT prefirmada, el PUT a R2 sense Bearer) i renderitzats amb expo-image i `mediaSource` (`cacheKey` = clau).
+3. `mutate()` amb el tipus exacte de `mutationFn`.
+4. La cache de React Query **no es buida** al logout; la sessió Firebase **sí persisteix** (expo-secure-store → Keystore/Keychain).
 5. La UI no és seguretat: comprovacions d'autor/admin són visuals; autoritza el backend.
 6. Cap hook condicional, dins `try/catch` o dins render-props de `Tab.Screen`.
-7. No decideixis èxit/error pel text del missatge (`RefugeForm` mostra èxit si l'error conté "coord").
-8. `CustomAlert` es tanca després d'`onPress`: no encadenis `showAlert` síncrons.
-9. Els mapes offline no funcionen (tiles mai llegides, Leaflet via CDN).
-10. CI fa `test:coverage -- -u`: els snapshots no fallen mai a CI.
+7. No decideixis èxit/error pel text del missatge: usa el codi (`ApiError.code`).
+8. `animationName` va fora de `StyleSheet.create`.
+9. El mapa descarregat s'usa sense connexió, però no s'ha provat en un telèfon; les tiles són l'única petició del mapa a tercers (`docs/integrations/maps-leaflet-tiles.md`).
+10. React Navigation 7: `navigate` a una ruta existent ja no fa tornar enrere; usa `popTo(...)` o `navigate(..., { pop: true })`.
+11. CI fa `test:coverage -- -u`: els snapshots no fallen mai a CI.
 
 ## Seguretat
 - **No llegeixis ni imprimeixis** `.env`, `google-services.json`, `GoogleService-Info.plist` ni secrets d'EAS; només noms de variables.
-- L'URL de producció del backend està hard-coded a `src/services/*Service.ts`; no hi ha config per entorn.
+- L'URL del backend és només a `src/config/api.ts` (`API_BASE_URL`); no hi ha config per entorn.
 
 ## Índex de docs
+- `docs/DESIGN_SYSTEM.md` — tokens, components, confirmar, moviment, mides.
 - `docs/ARCHITECTURE.md` — stack, estructura, capes, navegació, estat, convencions, excepcions, tests.
 - `docs/GOTCHAS.md` — què NO fer · `docs/TECH_DEBT.md` — bugs i deute per severitat.
 - `docs/flows/` — 01 registre · 02 login/sessió · 03 perfil/compte · 04 preferits/visitats · 05 ocupació · 06 renovations · 07 mapa · 08 detall refugi · 09 fotos · 10 propostes · 11 experiències · 12 dubtes.

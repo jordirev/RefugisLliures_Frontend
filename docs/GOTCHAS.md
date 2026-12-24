@@ -2,18 +2,27 @@
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
+## Interfície (desembre 2026)
+> Els punts d'aquest document que citen `src/screens`, `src/components`, `CustomAlert`, `RefromDetail` o `ROUTES_ABOVE_OVERLAYS` parlen de la interfície anterior, que ja no és al codi.
+
+- **NO escriguis colors, mides de lletra ni ombres a una pantalla**, ni cridis un servei: tokens i repositoris. Un test ho comprova.
+- **NO posis `animationName` dins de `StyleSheet.create`**: Reanimated avisa per consola i l'animació no va. Va a un `const motion` a part.
+- **NO facis esperar el servidor amb un `Button`**: `SubmitButton` és qui bloqueja la pantalla i posa el límit de 15 segons.
+- **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
+- **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
+
 ## Serveis i xarxa
 1. **NO retornis `null`/`false` per amagar errors HTTP.** `UsersService` ho fa (`src/services/UsersService.ts:50-61,112-123,209-227,...`) i provoca que les mutacions reportin èxit i no facin rollback **[FET]**. Llança un `Error` amb `status`.
 2. **NO facis `fetch` directe** al backend: usa `apiGet/apiPost/...` de `src/services/apiClient.ts` (token + reintent 401). Excepcions actuals: `MapCacheService.ts:326`.
 3. **NO fixis `Content-Type` amb `FormData`**: deixa que RN posi el boundary. Per a fotos/vídeos **no** facis multipart: usa `useMediaUpload` (URL PUT prefirmada).
 3b. **El PUT a la URL prefirmada de R2 no ha de passar per `apiClient`** ni portar `Authorization`; envia exactament les `headers` de l'intent (el `Content-Type` i la mida estan signats) (`MediaUploadService.putFile`) **[FET]**.
-4. L'URL del backend està **hard-coded a 9 serveis**; si la canvies, canvia-la a tots (o centralitza-la). No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
+4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
 5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
 
 ## React Query
 7. **NO cridis serveis de mutació directament des de la UI**: passa per un hook amb invalidacions. Fotos/vídeos/avatar: `useMediaUpload`; esborrat: `useDeleteRefugeMedia`; invalidacions comunes a `src/hooks/mediaInvalidation.ts`. Queda pendent l'esborrat d'avatar (`AvatarPopup`) **[FET]**.
-8. Crida `mutate()` amb el **tipus exacte** que espera `mutationFn` (bug de `useDeleteRenovation`, `RenovationDetailScreen.tsx:199`) **[FET]**.
+8. Crida `mutate()` amb el **tipus exacte** que espera `mutationFn` (bug resolt a `useDeleteRenovation`: ara es passa `{ id, refugeId }`) **[FET]**.
 9. Usa el registre `queryKeys` (`src/config/queryClient.ts`); claus divergents dupliquen dades. (`PhotoViewerModal` ja usa `useUser` → `['users','detail',uid]`.)
 10. **NO facis `.sort()` in-place** sobre arrays que vénen de la cache o de props (`useUsersQuery.ts:391`, `useRefugesQuery.ts:46`) **[FET]**.
 11. En canviar d'usuari, la cache **no es buida** (cap `queryClient.clear()` a `src/`) **[FET]**: si afegeixes dades per usuari, inclou l'`uid` a la clau.
@@ -22,15 +31,16 @@
 ## React / hooks
 13. **NO cridis hooks condicionalment** (`ProposalsScreen.tsx:66-68`), dins `try/catch` (`EditRefugeScreen.tsx:35-43`) ni dins render-props de `Tab.Screen` (`TabsNavigator.tsx:70-84`) **[FET]**.
 14. Usa `setState` funcional quan el nou valor depèn de l'anterior (`useFavourite.ts:40,47` no ho fa) **[FET]**.
-15. `CustomAlert` crida `onDismiss` **després** de l'`onPress` del botó (`src/components/CustomAlert.tsx:35-42`): un `showAlert` síncron dins un `onPress` es tanca immediatament **[FET]**.
+15. *(Retirat: parlava de `CustomAlert`, esborrat amb la interfície anterior.)*
 16. Revisa el nom de ruta exacte: `RefromDetail` (renovation) és el registrat; `EditRefugeScreen.tsx:70` navega a `'RefugeDetails'`, que no existeix **[FET]**.
+16b. React Navigation 7: `navigate('X')` cap a una ruta ja existent a la pila **ja no** retrocedeix (v6 sí). Per mantenir-ho, usa `navigation.popTo('Settings')`, `popTo('RefromDetail', params)` o `navigate('MainTabs', { screen }, { pop: true })`. Els `Navigator` necessiten `id={undefined}` pel desajust de tipus `native` 7.5.1 / `core` 7.24 **[FET]**.
 
 ## Auth i seguretat
 17. La UI **no és una barrera de seguretat**: botons d'eliminar/editar i el mode admin depenen de comparacions locals de `uid` i de paràmetres de ruta. El backend és qui autoritza **[FET]**.
-18. Sense persistència de sessió (`src/services/firebase.ts:60-61`): no assumeixis que l'usuari continua loguejat després de reiniciar **[INFERÈNCIA]**.
+18. La sessió Firebase **és persistent** (Keystore/Keychain via `secureAuthStorage`): no guardis tokens ni contrasenyes en cap altre lloc; les accions sensibles han de reautenticar (vegeu `AuthService.deleteAccount`).
 19. `isUserAdmin()` no força refresc del token: un rol nou no es veu immediatament **[FET]**.
 20. **NO llegeixis ni imprimeixis** `.env`, `google-services.json` ni `GoogleService-Info.plist`. Només s'esmenten noms de variables (`.env.example`).
-21. Abans d'operacions sensibles de Firebase (`user.delete()`, `updatePassword`), cal **reautenticar**; `deleteAccount` no ho fa i esborra primer el backend (`AuthService.ts:328-335`) **[FET]**.
+21. Abans d'operacions sensibles de Firebase (`user.delete()`, `updatePassword`), cal **reautenticar**; `deleteAccount` reautentica i després delega l'esborrat al backend (`DELETE /users/{uid}/` esborra dades i compte de Firebase); el client no crida `user.delete()` i només fa `signOut` local **[FET]**. No hi tornis a afegir `user.delete()`: amb el backend nou fallaria (compte inexistent).
 
 ## i18n i textos
 22. Afegeix cada clau a **les quatre** locales (`src/i18n/locales/{ca,es,en,fr}.json`). Hi ha claus que falten i es mostren crues (`proposals.errorLoading`) **[FET]**.
@@ -42,7 +52,7 @@
 26. **NO filtris errors per text** per decidir si és èxit: `RefugeForm.tsx:515-541` mostra èxit si el missatge conté "coord" **[FET]**.
 
 ## Mapa
-27. Les tiles offline es descarreguen però **no s'usen**; Leaflet ve de CDN. No prometis funcionalitat offline del mapa **[FET]**.
+27. Les tiles offline es descarreguen però **no s'usen**; Leaflet ja és local (`src/vendor/leaflet`). No prometis funcionalitat offline del mapa **[FET]**.
 28. L'efecte que injecta marcadors ignora llistes buides (`LeafletWebMap.tsx:54`) **[FET]**.
 
 ## Mitjans (feature `images`)
@@ -51,9 +61,22 @@
 34. Un `<Modal>` sempre queda per sobre de la pila: **tanca'l abans de `navigate`** (p. ex. visor → `ReportMedia`). Les rutes que han de tapar els overlays d'`AppNavigator` s'han d'afegir a `ROUTES_ABOVE_OVERLAYS` **[FET]**.
 35. Renderitza mitjans amb `MediaImage`/`MediaThumbnail` (expo-image, `cacheKey` = clau R2, `blurhash`): una `Image` amb la URL prefirmada no aprofita mai la cache perquè la URL canvia **[FET]**.
 36. `react-native-compressor` és un mòdul natiu: requereix build EAS/dev client; el codi el carrega amb `require` i, si falla, puja el vídeo original **[FET]**. Als tests està mockejat a `jest.setup.js` (també `expo-image`, `expo-image-manipulator`, `expo-image-picker`).
-37. Els codis d'error (`age_not_confirmed`, `user_blocked`, `not_owner`, `underage`) es llegeixen de l'`ApiError.code`, mai del text **[FET]**.
+37. Els codis d'error (`age_not_confirmed`, `user_blocked`, `not_owner`, `underage`, `expelled`) es llegeixen de l'`ApiError.code`, mai del text **[FET]**. Les escriptures de visites, reformes i dubtes (`POST`/`PATCH`) poden respondre 403 amb `user_blocked`/`age_not_confirmed`: el servei ha de llançar `ApiError` (`buildApiError`) i la UI usar `getContentErrorMessage` (`src/utils/apiErrorMessage.ts`) en lloc de `error.message` **[FET]**.
+37b. `RenovationDTO.group_link` és **opcional**: el backend l'omet a qui no és creador/participant/admin i a les reformes d'un creador esborrat. No facis `.trim()`/`.startsWith()` sense comprovar-lo **[FET]**.
 
 ## Tests i CI
 29. CI fa `npm run test:coverage -- -u`: **els snapshots s'actualitzen sols** i mai fallen a CI (`.github/workflows/main.yml:33`) **[FET]**. Revisa snapshots en local.
 30. Hi ha tests duplicats a `src/__tests__/services` i `src/__tests__/unit_tests/services` (i `hooks`, `mappers`): actualitza tots dos o elimina'n un **[FET]**.
 31. `@env` es mapeja a `__mocks__/env.js` als tests: afegeix-hi qualsevol variable nova.
+32. RNTL 14 usa `test-renderer` (no `react-test-renderer`, obsolet): la línia de `test-renderer` ha de coincidir amb la minor de React (1.3 per a React 19.3). `babel-preset-expo` és devDependency perquè jest el necessita hoisted **[FET]**.
+33. TypeScript 6 activa `strict` per defecte i buida `types`; `tsconfig.json` fixa `strict: false` (el mode anterior; amb `strict` sortirien ~50 errors a `src/` fora de tests) i `types: ["jest","node"]` (sense això els tests perden els globals de jest) **[FET]**.
+34. `StyleSheet.absoluteFillObject` s'ha eliminat dels tipus de RN 0.85: usa `StyleSheet.absoluteFill` **[FET]**.
+35. RN 0.85 mou el preset de jest a `@react-native/jest-preset` (devDependency; `jest.config.js` el referencia) **[FET]**. La seva versió ha de ser **exactament** la de `react-native` (ara 0.88.0, sense `~`/`^`); si no, `npm install` falla amb ERESOLVE. Cal pujar-les juntes en cada canvi de RN **[FET]**.
+36. No facis imports ni `jest.mock` profunds de `react-native/Libraries/*` (ex. `BackHandler`, `Linking`): amb l'Strict TypeScript API de RN 0.87+ no són API suportada. Usa `jest.spyOn(require('react-native').BackHandler, ...)` / `jest.spyOn(Linking, ...)`. `BackHandler.removeEventListener` ja no existeix **[FET]**.
+37. Refs: amb RN 0.88 `ScrollView`/`TextInput`/`View` són funcions, no classes: tipa els refs amb `ScrollViewInstance`, `TextInputInstance`, `ViewInstance` (exportats per `react-native`), no amb `useRef<ScrollView>` **[FET]**.
+38. Jest 30 reescriu la capçalera dels `.snap` en la primera execució; `jest.config.e2e.js` ha d'usar el preset `@react-native/jest-preset` **[FET]**.
+39. `expo-file-system` 58: `File.write()` és asíncron (cal `await`; els dobles de test han de retornar promeses) **[FET]**.
+40. Builds natives locals a **Windows**: amb RN 0.88 / `react-native-safe-area-context` 5.10 les rutes dels `.o` de CMake superen 260 caràcters (`ninja: error: ... Filename longer than 260 characters`). Cal (1) activar els camins llargs de Windows (admin: `Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 1`) i (2) compilar amb CMake ≥ 3.31 (ninja ≥ 1.12; el 3.22.1 per defecte d'AGP porta ninja 1.10, que no admet camins llargs): instal·la `cmake;3.31.6` a l'SDK d'Android i força la versió als mòduls natius amb un init script **global** de Gradle a `%USERPROFILE%\.gradle\init.d\cmake-long-paths.gradle` que, només a Windows, fa `androidComponents.finalizeDsl { a -> a.externalNativeBuild.cmake.version = '3.31.6' }` a tots els projectes amb el plugin `com.android.application`/`com.android.library`. Ha de ser a `init.d` (Gradle l'aplica sol): passat amb `-I` no s'aplica a `npm run android`, i aleshores falla amb `ninja: error: mkdir(CMakeFiles/...): No such file or directory` (p. ex. a `react-native-nitro-modules`). `subst` a l'arrel d'una unitat **no** funciona (l'autolinking d'Expo no troba `package.json`). EAS (Linux) no es veu afectat **[FET]**.
+41. RNTL 14: `render`, `renderHook`, `fireEvent.*`, `rerender`, `unmount` i `act` són **asíncrons**: sempre `await` (`await render(<X/>)`, `await fireEvent.press(el)`, `await act(() => ...)`) i el test/callback ha de ser `async`. Un `await` oblidat no falla: l'assert s'executa abans de l'actualització. No usis `forEach(async ...)` per prémer elements: usa `for...of` **[FET]**.
+42. RNTL 14 només veu elements **host** (View, Text...): `UNSAFE_root`, `UNSAFE_getBy*`, `findAllByType` i `update` han desaparegut. Usa `container`/`root` i, per cercar per component, l'ajudant `src/__tests__/testHelpers/findByType.ts` (`findAllByType(container, TouchableOpacity)`), que retorna l'host més extern; les seves `props` són les de l'host, no les del component **[FET]**.
+43. `GET /refuges/` **sense filtres només dona `id`, `name`, `coord` i `geohash`**; amb qualsevol filtre dona el refugi sencer, però un filtre d'altitud o places exclou els que no en tenen. Per a la llista completa fes servir `RefugisService.getAllRefugis()` (`src/services/allRefuges.ts`), que ajunta les dues respostes **[FET]**.

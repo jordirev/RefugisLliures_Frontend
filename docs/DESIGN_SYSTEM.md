@@ -1,0 +1,46 @@
+# Sistema de disseny
+
+> **[FET]** comprovat al codi. Viu a `src/design-system` i les pantalles l'importen només per `src/design-system/index.ts`.
+
+## Capes
+```
+tokens/      valors: palette → colors, typography, layout (spacing, radius, breakpoints), shadows, motion
+icons/       traços de les icones i dels marcadors
+primitives/  Text, Icon, Row/Column, Press i el bloqueig en confirmar (submit)
+components/  Button, Field, Card, Calendar, Steps, Menu, Snackbar, RefugeCard, TabBar...
+```
+Cada capa només coneix les de sobre. El sistema de disseny no importa mai `features`, `repositories` ni `contexts`.
+
+## Canviar una cosa a tot arreu
+| Vull canviar | On |
+|---|---|
+| El verd de l'app | `BRAND_HUE` a `tokens/palette.ts`: tots els verds i neutres en surten (HSV) |
+| Un color pel seu paper (error, avís, text suau...) | `tokens/colors.ts` |
+| El color d'un tipus o d'un estat de refugi | `kindColors` / `conditionColors` a `tokens/colors.ts` |
+| Una mida de lletra o la família | `tokens/typography.ts` |
+| Espais, cantonades, amplada màxima, mida tàctil | `tokens/layout.ts` |
+| La durada o la corba d'un moviment | `tokens/motion.ts` |
+| Quant s'espera el servidor abans de desbloquejar | `SUBMIT_TIMEOUT_MS` a `tokens/motion.ts` |
+
+`src/__tests__/unit_tests/design-system/architecture.test.ts` falla si una pantalla escriu un color a mà, se salta la porta d'entrada o crida un servei del backend.
+
+## Confirmar contra el servidor
+Tot el que espera el servidor fa servir `SubmitButton`:
+```tsx
+<SubmitButton label={t('visits.join')} validate={isValid} action={() => join(date)} onDone={goBack} errorText={errorText} />
+```
+- Mentre no contesta: el botó s'aclareix amb el loader al mig i no es pot tocar res més, ni «enrere» (botó del telèfon inclòs).
+- Als 15 segons, o si falla, la pantalla es desbloqueja i el botó diu «Torna-ho a provar».
+- `errorText` tradueix l'error; si torna `null`, vol dir que la pantalla ja l'ensenya al seu camp.
+- Les pujades de fitxers passen `timeoutMs={UPLOAD_TIMEOUT_MS}`.
+
+Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l'instant i, si falla, torna enrere i ho diu. Eliminar tampoc no pregunta: es pot desfer durant 5 segons (`features/shared/useUndoableRemoval.ts`).
+
+## Moviment
+- Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
+- Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`.
+- Pestanyes i cerca canvien a l'instant: es toquen contínuament.
+- Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
+
+## Mides de pantalla
+El contingut es queda en una columna de 600 px com a màxim. Per sota de 350 px (`breakpoints.compact`) les graelles perden una columna i les etiquetes s'encongeixen. Provat a 320, 360, 390 i 820 px d'ample, al navegador; **no** en un telèfon real.

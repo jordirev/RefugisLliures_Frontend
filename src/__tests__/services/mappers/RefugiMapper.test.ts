@@ -191,7 +191,7 @@ describe('RefugiMapper', () => {
       expect(result.images_metadata?.[0].key).toBe('image-1');
     });
 
-    it('should determine condition based on info_comp amenities', () => {
+    it('no inventa la condició a partir dels equipaments', () => {
       const dtoWithInfoComp = {
         ...validDTO,
         condition: undefined,
@@ -213,11 +213,10 @@ describe('RefugiMapper', () => {
 
       const result = mapRefugiFromDTO(dtoWithInfoComp);
 
-      // 10 amenities >= 8, so condition should be 3
-      expect(result.condition).toBe(3);
+      expect(result.condition).toBeUndefined();
     });
 
-    it('should set condition to 0 if missing a wall', () => {
+    it('no inventa la condició si falta un mur', () => {
       const dtoWithMissingWall = {
         ...validDTO,
         condition: undefined,
@@ -239,7 +238,7 @@ describe('RefugiMapper', () => {
 
       const result = mapRefugiFromDTO(dtoWithMissingWall);
 
-      expect(result.condition).toBe(0);
+      expect(result.condition).toBeUndefined();
     });
   });
 
@@ -300,6 +299,17 @@ describe('RefugiMapper', () => {
       expect(result.coord).toEqual({ long: 1.5, lat: 42.5 });
       expect(result.places).toBe(20);
       expect(result.region).toBe('Catalunya');
+    });
+
+    it('keeps the refuge type (needed to pick the default image)', () => {
+      const result = mapperUserRefugiInfoDTO({
+        id: 'refuge-1',
+        name: 'Test Refuge',
+        type: 'orri',
+        coord: { long: 1.5, lat: 42.5 },
+      });
+
+      expect(result.type).toBe('orri');
     });
 
     it('should throw error if coord is missing', () => {

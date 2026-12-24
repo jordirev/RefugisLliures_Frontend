@@ -124,10 +124,13 @@ export interface RefugisSimpleResponseDTO {
 export interface UserRefugiInfoDTO {
   id: string;
   name: string;
+  type?: string;
   coord?: CoordDTO;
   places?: number | null;
   region?: string | null;
   images_metadata?: ImageMetadataDTO[];
+  /** Només als visitats: dia de la visita (AAAA-MM-DD) o null si no se sap */
+  visited_on?: string | null;
 }
 
 /**

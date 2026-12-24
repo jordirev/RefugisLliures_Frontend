@@ -1,0 +1,280 @@
+/** La fitxa del refugi: experiències, fotos, dubtes, com arribar-hi i emergències. */
+import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { t } from '../../testHelpers/realCatalan';
+import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Linking } from 'react-native';
+import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
+import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
+import { doubtRepository, experienceRepository, locationRepository, mediaRepository, visitRepository } from '../../../repositories';
+import { getTodayMadridDateString } from '../../../utils/visitLimits';
+
+isolateTests();
+const open = (section?: string) => renderScreen(RefugeScreen, { id: 'armena', section });
+
+describe('Experiències', () => {
+  it('ensenya el resum i les targetes, i les fotos obren el visor', async () => {
+    await open('experiences');
+    expect(await screen.findByTestId('experience-list', {}, WAIT)).toBeTruthy();
+    expect(screen.getByText(t('experience.summary', { count: 12 }))).toBeTruthy();
+    expect(screen.getByText(t('experience.you', { name: 'Marta Soler' }))).toBeTruthy();
+    await act(async () => { fireEvent.press(screen.getAllByLabelText(t('refugePage.openPhotos')).at(-1)!); });
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('PhotoViewer', expect.objectContaining({ refugeId: 'armena' }));
+  });
+
+  it('la meva es pot editar, i la d\'un altre es pot denunciar', async () => {
+    await open('experiences');
+    await press('more-marta');
+    await press('edit-e1');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ExperienceForm', { refugeId: 'armena', experienceId: 'e1' });
+    await press('more-pau');
+    await press('report-e2');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Report', { target: 'experience', id: 'e2', refugeId: 'armena' });
+  });
+
+  it('eliminar-la es pot desfer; si no es desfà, s\'esborra al servidor', async () => {
+    const remove = jest.spyOn(experienceRepository, 'remove');
+    await open('experiences');
+    await press('more-marta');
+    await screen.findByTestId('delete-e1', {}, WAIT);
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('delete-e1')); });
+    expect(screen.queryByTestId('delete-e1')).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId('snackbar-action')); });
+    await wait(UNDO_MS + 100);
+    expect(remove).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.press(screen.getByTestId('more-marta')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('delete-e1')); });
+    await wait(UNDO_MS + 100);
+    expect(remove).toHaveBeenCalledWith('e1');
+  });
+
+  it('si el servidor no l\'esborra, torna a sortir i s\'avisa', async () => {
+    jest.spyOn(experienceRepository, 'remove').mockRejectedValue(new Error('500'));
+    await open('experiences');
+    await press('more-julia');
+    await screen.findByTestId('delete-e3', {}, WAIT);
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('delete-e3')); });
+    await wait(UNDO_MS + 100);
+    expect(screen.getByText(t('ds.submitFailed'))).toBeTruthy();
+    expect(screen.getByTestId('more-julia')).toBeTruthy();
+  });
+
+  it('sense cap experiència convida a explicar la primera, i un error es pot reintentar', async () => {
+    const list = jest.spyOn(experienceRepository, 'listByRefuge').mockRejectedValue(new Error('500'));
+    await open('experiences');
+    expect(await seeText(t('state.errorGeneric'))).toBeTruthy();
+    list.mockResolvedValue([]);
+    await press('error-retry');
+    expect(await seeText(t('experience.emptyTitle'))).toBeTruthy();
+  });
+});
+
+describe('Fotos', () => {
+  it('s\'agrupen per data i obren el visor', async () => {
+    await open('photos');
+    await press('photo-mock/ext');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('PhotoViewer', { refugeId: 'armena', photoKey: 'mock/ext' });
+  });
+
+  it('sense cap foto ho diu, i un vídeo porta la marca de reproduir', async () => {
+    const list = jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([]);
+    const { unmount } = await open('photos');
+    expect(await seeText(t('photo.emptyTitle'))).toBeTruthy();
+    await unmount();
+    list.mockResolvedValue([{ key: 'v1', url: 'https://x/v.mp4', uploaded_at: '2026-12-01', creator_uid: 'pau', media_type: 'video' }]);
+    await open('photos');
+    expect(await screen.findByLabelText(t('photo.altVideo', { name: 'Pau Ferrer' }), {}, WAIT)).toBeTruthy();
+  });
+
+  const openViewer = async (photoKey: string) => {
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey });
+    await screen.findByTestId('photo-more', {}, WAIT);
+  };
+  it('el visor comença a la foto triada, i passar-les canvia el comptador', async () => {
+    await openViewer('mock/ext');
+    const area = screen.getByTestId('photo-viewer').children[1] as any;
+    await act(async () => { fireEvent(area, 'layout', { nativeEvent: { layout: { width: 750, height: 900 } } }); });
+    const before = screen.getByTestId('photo-count').props.children;
+    const list = screen.getByTestId('photo-pages');
+    await act(async () => { fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: before.startsWith('1 ') ? 750 : 0, y: 0 }, contentSize: { width: 4500, height: 900 }, layoutMeasurement: { width: 750, height: 900 } } }); });
+    expect(screen.getByTestId('photo-count').props.children).not.toBe(before);
+  });
+
+  it('la d\'un altre es denuncia; la meva s\'elimina i es pot desfer', async () => {
+    await openViewer('mock/mun');
+    await press('photo-more');
+    await press('photo-report');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Report', { target: 'media', id: 'mock/mun', refugeId: 'armena' });
+    await screen.unmount();
+    const remove = jest.spyOn(mediaRepository, 'remove');
+    await openViewer('mock/int');
+    await press('photo-more');
+    expect(screen.queryByTestId('photo-report')).toBeNull();
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('photo-delete')); });
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+    await wait(UNDO_MS + 100);
+    expect(remove).toHaveBeenCalledWith('armena', 'mock/int');
+  });
+});
+
+describe('Pujar fotos', () => {
+  it('avisa del vídeo massa llarg, en deixa treure i publica la resta', async () => {
+    const upload = jest.spyOn(mediaRepository, 'upload');
+    // Jest resol totes les imatges a la mateixa adreça; al telèfon cada fitxer té la seva
+    const prepare = mediaRepository.prepare;
+    let count = 0;
+    jest.spyOn(mediaRepository, 'prepare').mockImplementation(async (asset, options) => ({ ...(await prepare(asset, options)), uri: `file://${(count += 1)}.jpg` }));
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    expect(await seeText(t('photo.rejected.too_long', { name: 'IMG_2041' }))).toBeTruthy();
+    const marks = screen.getAllByLabelText(t('photo.remove'));
+    expect(marks).toHaveLength(2);
+    await act(async () => { fireEvent.press(marks[0]); });
+    await press('upload-submit');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Refuge', { id: 'armena', section: 'photos' }), WAIT);
+    expect(upload.mock.calls[0][0].files).toHaveLength(1);
+  });
+
+  it('si no se\'n publica cap, diu per què i no surt de la pantalla', async () => {
+    jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [], failed: [{ reason: 'moderation_blocked' }] } as any);
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    await press('upload-submit');
+    expect(await seeText(t('media.failureReasons.moderation_blocked').toLowerCase())).toBeTruthy();
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+
+  it('sense permís per a la galeria ho explica', async () => {
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue('denied');
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    expect(await seeText(t('photo.upload.denied'))).toBeTruthy();
+  });
+});
+
+describe('Dubtes', () => {
+  it('fa una pregunta i buida el camp quan s\'ha enviat', async () => {
+    const create = jest.spyOn(doubtRepository, 'create');
+    await open('doubts');
+    await type('doubt-input', '  Hi ha llenya?  ');
+    await press('doubt-send');
+    expect(await seeText('Hi ha llenya?')).toBeTruthy();
+    expect(create).toHaveBeenCalledWith({ refuge_id: 'armena', message: 'Hi ha llenya?' });
+    await waitFor(() => expect(screen.getByTestId('doubt-input').props.value).toBe(''));
+  });
+
+  it('respon a algú, i es pot deixar de respondre', async () => {
+    const answer = jest.spyOn(doubtRepository, 'answer');
+    await open('doubts');
+    await press('reply-d2');
+    await waitFor(() => expect(screen.getByTestId('doubt-input').props.placeholder).toBe(t('doubt.replyTo', { name: 'Núria Camps' })), WAIT);
+    await press('cancel-reply');
+    expect(screen.getByTestId('doubt-input').props.placeholder).toBe(t('doubt.ask'));
+    await press('reply-d2');
+    await type('doubt-input', 'Amb raquetes n\'hi ha prou.');
+    await press('doubt-send');
+    await waitFor(() => expect(answer).toHaveBeenCalledWith('d2', 'Amb raquetes n\'hi ha prou.'), WAIT);
+    await gone('cancel-reply');
+  });
+
+  it('si no es pot enviar, el text no es perd', async () => {
+    jest.spyOn(doubtRepository, 'create').mockRejectedValue(Object.assign(new Error('x'), { code: 'user_blocked', status: 403 }));
+    await open('doubts');
+    await type('doubt-input', 'Una altra pregunta');
+    await press('doubt-send');
+    expect(await seeText(t('contentErrors.userBlocked'))).toBeTruthy();
+    expect(screen.getByTestId('doubt-input').props.value).toBe('Una altra pregunta');
+  });
+
+  it('elimina una resposta i una pregunta passat el temps de desfer', async () => {
+    const removeAnswer = jest.spyOn(doubtRepository, 'removeAnswer');
+    const remove = jest.spyOn(doubtRepository, 'remove');
+    await open('doubts');
+    await press('answers-d1');
+    await press('more-julia');
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('delete-a2')); fireEvent.press(screen.getByTestId('delete-d3')); });
+    await wait(UNDO_MS + 200);
+    expect(removeAnswer).toHaveBeenCalledWith('d1', 'a2');
+    expect(remove).toHaveBeenCalledWith('d3');
+  });
+});
+
+describe('Informació del refugi', () => {
+  it('copia les coordenades i desa el punt per al GPS', async () => {
+    await open();
+    await press('copy-coordinates');
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(expect.stringMatching(/^42[.,]52408, 0[.,]34708$/));
+    await press('refuge-more');
+    await press('save-gpx');
+    expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
+    await press('save-kml');
+  });
+
+  it('obre els webs de fora amb l\'adreça bona, i ho diu si no pot', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await open();
+    await press('refuge-more');
+    await press('open-wikiloc');
+    expect(openURL).toHaveBeenCalledWith(expect.stringContaining(`q=${encodeURIComponent('Refuge de Armeña')}`));
+    openURL.mockRejectedValue(new Error('x'));
+    await press('open-windy');
+    expect(await seeText(t('refugePage.linkFailed'))).toBeTruthy();
+  });
+
+  it('porta al mapa, a emergències, a corregir-lo i a desar-lo', async () => {
+    await open();
+    await press('static-map');
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Map', params: { mode: 'map' } });
+    await press('open-emergency');
+    await press('edit-refuge');
+    await press('delete-refuge');
+    expect(mockNavigation.navigate.mock.calls.map(([name]) => name)).toEqual(expect.arrayContaining(['Emergency', 'EditRefuge', 'DeleteRefuge']));
+    await press('refuge-save');
+    expect(await seeText(t('refugePage.unsaved'))).toBeTruthy();
+    await press('snackbar-action');
+  });
+});
+
+describe('Emergència', () => {
+  it('truca al 112 i canvia les coordenades del refugi per les meves', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await renderScreen(EmergencyScreen, { refugeId: 'armena' });
+    await press('call-112');
+    expect(openURL).toHaveBeenCalledWith('tel:112');
+    expect(await seeText(t('emergency.say'))).toBeTruthy();
+    await press('emergency-location');
+    expect(await seeText(t('emergency.sayMine'))).toBeTruthy();
+    await press('emergency-location');
+    expect(await seeText(t('emergency.say'))).toBeTruthy();
+  });
+
+  it('si el GPS falla ho diu i conserva les del refugi', async () => {
+    jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));
+    await renderScreen(EmergencyScreen, { refugeId: 'armena' });
+    await press('emergency-location');
+    expect(await seeText(t('emergency.noLocation'))).toBeTruthy();
+    expect(screen.getByText(t('emergency.say'))).toBeTruthy();
+  });
+});
+
+describe('Apuntar-se una nit', () => {
+  it('s\'hi apunta, canvia quants són i se\'n desdiu', async () => {
+    const remove = jest.spyOn(visitRepository, 'remove');
+    const today = getTodayMadridDateString();
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await press('visit-join');
+    await press('visit-change');
+    await act(async () => { fireEvent.press(screen.getByLabelText(t('visits.more'))); });
+    expect(screen.getByTestId('stepper-value')).toHaveTextContent('3');
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    await press('visit-leave');
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('armena', today), WAIT);
+    await gone('visit-done');
+  });
+});

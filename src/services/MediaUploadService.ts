@@ -15,15 +15,15 @@
 
 import { Platform } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
-import * as FileSystem from 'expo-file-system/legacy';
+import { File } from 'expo-file-system';
+import { createUploadTask, FileSystemUploadType } from 'expo-file-system/legacy';
 import { apiPost } from './apiClient';
 import { ApiError, extractApiErrorCode, readJsonSafe } from './apiErrors';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
 import * as mediaSession from './mediaSession';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /* ------------------------------------------------------------------ */
 /* Constants del contracte                                             */
@@ -66,6 +66,9 @@ export const IMAGE_WEBP_QUALITY = 0.8;
 /** Codis d'error de l'intent (403) definits al contracte */
 export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', 'not_owner'] as const;
 
+/** Codi del 429 de l'intent: massa pujades pendents (quota de 40 intents per usuari) */
+export const TOO_MANY_PENDING_UPLOADS_CODE = 'too_many_pending_uploads';
+
 /** Motius de fallada del confirm definits al contracte */
 export const CONFIRM_FAILURE_REASONS = [
   'missing_object',
@@ -81,7 +84,7 @@ export const CONFIRM_FAILURE_REASONS = [
 
 export type UploadTarget = 'refuge' | 'experience' | 'avatar';
 
-/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset / crop-picker) */
+/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset) */
 export interface PickedAsset {
   uri: string;
   mimeType?: string | null;
@@ -160,7 +163,8 @@ export interface UploadFilesParams {
 /**
  * Error de pujada amb codi estable per a la UI.
  * Codis: invalid_type | too_large | too_long | compression_failed | age_not_confirmed |
- * user_blocked | not_owner | not_found | validation | too_many_files | put_failed | unknown
+ * user_blocked | not_owner | too_many_pending_uploads | not_found | validation | too_many_files |
+ * put_failed | unknown
  */
 export class MediaUploadError extends ApiError {
   constructor(message: string, code: string, status = 0, details?: unknown) {
@@ -205,8 +209,8 @@ function loadCompressor(): any | null {
 
 async function getFileSize(uri: string, fallback?: number | null): Promise<number> {
   try {
-    const info: any = await FileSystem.getInfoAsync(uri, { size: true } as any);
-    if (info && info.exists && typeof info.size === 'number') return info.size;
+    const localFile = new File(uri);
+    if (localFile.exists && typeof localFile.size === 'number') return localFile.size;
   } catch {
     // ignorem: fem servir el valor de reserva
   }
@@ -277,12 +281,13 @@ export class MediaUploadService {
   ): Promise<PreparedMediaFile> {
     const width = asset.width || 0;
     const height = asset.height || 0;
-    const actions: ImageManipulator.Action[] = [];
+    const context = ImageManipulator.ImageManipulator.manipulate(asset.uri);
     if (width > 0 && height > 0 && Math.max(width, height) > maxEdge) {
-      actions.push({ resize: width >= height ? { width: maxEdge } : { height: maxEdge } });
+      context.resize(width >= height ? { width: maxEdge } : { height: maxEdge });
     }
 
-    const result = await ImageManipulator.manipulateAsync(asset.uri, actions, {
+    const image = await context.renderAsync();
+    const result = await image.saveAsync({
       compress: IMAGE_WEBP_QUALITY,
       format: ImageManipulator.SaveFormat.WEBP,
     });
@@ -385,7 +390,8 @@ export class MediaUploadService {
 
   /**
    * POST /api/media/upload-intents/
-   * @throws MediaUploadError amb codi age_not_confirmed | user_blocked | not_owner | not_found | validation
+   * @throws MediaUploadError amb codi age_not_confirmed | user_blocked | not_owner | too_many_pending_uploads (429, no es reintenta) |
+   *   not_found | validation
    */
   static async createUploadIntents(body: UploadIntentRequestDTO): Promise<UploadIntentDTO[]> {
     if (!body.files.length) {
@@ -434,18 +440,20 @@ export class MediaUploadService {
     onProgress?: (sent: number, total: number) => void
   ): Promise<void> {
     const headers = { ...(intent.headers || {}) };
-    const fs: any = FileSystem;
 
-    if (Platform.OS !== 'web' && typeof fs.createUploadTask === 'function') {
-      const task = fs.createUploadTask(
+    if (Platform.OS !== 'web') {
+      // La pujada es manté a l'API legacy d'expo-file-system (no deprecada a SDK 55):
+      // l'API nova encara no té pujada amb progrés real i `expo/fetch` podria sobreescriure
+      // el Content-Type de la URL prefirmada (risc de 403 a R2).
+      const task = createUploadTask(
         intent.put_url,
         file.uri,
         {
           httpMethod: 'PUT',
-          uploadType: fs.FileSystemUploadType?.BINARY_CONTENT ?? 0,
+          uploadType: FileSystemUploadType.BINARY_CONTENT,
           headers,
         },
-        (data: { totalBytesSent: number; totalBytesExpectedToSend: number }) => {
+        (data) => {
           onProgress?.(data.totalBytesSent, data.totalBytesExpectedToSend || file.size);
         }
       );
@@ -457,7 +465,7 @@ export class MediaUploadService {
       return;
     }
 
-    // Web / entorns sense FileSystem natiu: fetch amb Blob
+    // Web: fetch amb Blob
     const blob = await (await fetch(file.uri)).blob();
     const response = await fetch(intent.put_url, { method: 'PUT', headers, body: blob });
     if (!response.ok) {
@@ -524,6 +532,11 @@ export class MediaUploadService {
     const message = (data && (data.message || data.error || data.detail)) || `Error ${status}`;
     if (status === 403) {
       const code = extractApiErrorCode(data, UPLOAD_INTENT_ERROR_CODES) || 'forbidden';
+      return new MediaUploadError(String(message), code, status, data);
+    }
+    if (status === 429) {
+      // Quota de pujades pendents: codi coherent encara que el cos no en porti
+      const code = extractApiErrorCode(data, [TOO_MANY_PENDING_UPLOADS_CODE]) || TOO_MANY_PENDING_UPLOADS_CODE;
       return new MediaUploadError(String(message), code, status, data);
     }
     if (status === 404) return new MediaUploadError(String(message), 'not_found', status, data);

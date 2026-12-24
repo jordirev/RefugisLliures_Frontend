@@ -10,6 +10,7 @@
  * - Transformació de DTOs a models
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { RefugisService } from '../../../services/RefugisService';
 import * as apiClient from '../../../services/apiClient';
 import { RefugiDTO, RefugisResponseDTO } from '../../../services/dto/RefugiDTO';
@@ -62,7 +63,7 @@ describe('RefugisService', () => {
       const result = await RefugisService.getRefugiById("1");
 
       expect(mockApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/refuges/1/'
+        `${API_BASE_URL}/refuges/1/`
       );
       expect(result).not.toBeNull();
       expect(result?.id).toBe("1");
@@ -480,6 +481,26 @@ describe('RefugisService', () => {
       mockApiGet.mockResolvedValue(mockResponse);
 
       await expect(RefugisService.getRefugis()).rejects.toThrow();
+    });
+  });
+
+  describe('getElevation', () => {
+    it('demana la altitud al backend (no a tercers) i la retorna', async () => {
+      mockApiGet.mockResolvedValue({ ok: true, json: async () => ({ elevation: 2145 }) } as unknown as Response);
+
+      await expect(RefugisService.getElevation(42.5, 1.5)).resolves.toBe(2145);
+      expect(mockApiGet).toHaveBeenCalledWith(expect.stringContaining('/refuges/elevation/?lat=42.5&lng=1.5'));
+    });
+
+    it('retorna null si el backend no en té, falla o la xarxa cau', async () => {
+      mockApiGet.mockResolvedValueOnce({ ok: true, json: async () => ({ elevation: null }) } as unknown as Response);
+      await expect(RefugisService.getElevation(1, 1)).resolves.toBeNull();
+
+      mockApiGet.mockResolvedValueOnce({ ok: false } as unknown as Response);
+      await expect(RefugisService.getElevation(1, 1)).resolves.toBeNull();
+
+      mockApiGet.mockRejectedValueOnce(new Error('network'));
+      await expect(RefugisService.getElevation(1, 1)).resolves.toBeNull();
     });
   });
 });

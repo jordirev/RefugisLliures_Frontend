@@ -3,13 +3,12 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  RefugeVisitService, 
+import { visitRepository } from '../repositories';
+import type { 
   CreateRefugeVisitRequest, 
   UpdateRefugeVisitRequest,
   UserRefugeVisit 
 } from '../services/RefugeVisitService';
-import { mapRefugeVisitFromDTO, mapRefugeVisitsFromDTO } from '../services/mappers/RefugeVisitMapper';
 import { RefugeVisit } from '../models';
 
 /**
@@ -20,7 +19,7 @@ export function useRefugeVisits(refugeId: string | undefined, options?: { enable
     queryKey: refugeId ? ['refugeVisits', 'refuge', refugeId] : ['refugeVisits', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
-      return await RefugeVisitService.getRefugeVisits(refugeId);
+      return await visitRepository.listByRefuge(refugeId);
     },
     enabled: options?.enabled !== undefined ? options.enabled && !!refugeId : !!refugeId,
   });
@@ -34,7 +33,7 @@ export function useUserVisits(uid: string | undefined) {
     queryKey: uid ? ['refugeVisits', 'user', uid] : ['refugeVisits', 'user', 'undefined'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
-      return await RefugeVisitService.getUserVisits(uid);
+      return await visitRepository.listByUser(uid);
     },
     enabled: !!uid,
   });
@@ -56,7 +55,7 @@ export function useCreateRefugeVisit() {
       visitDate: string; 
       request: CreateRefugeVisitRequest 
     }) => {
-      return await RefugeVisitService.createRefugeVisit(refugeId, visitDate, request);
+      return await visitRepository.create(refugeId, visitDate, request.num_visitors);
     },
     onSuccess: (newVisit, variables) => {
       const queryKey = ['refugeVisits', 'refuge', variables.refugeId];
@@ -79,7 +78,7 @@ export function useCreateRefugeVisit() {
       });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }
@@ -100,7 +99,7 @@ export function useUpdateRefugeVisit() {
       visitDate: string; 
       request: UpdateRefugeVisitRequest 
     }) => {
-      return await RefugeVisitService.updateRefugeVisit(refugeId, visitDate, request);
+      return await visitRepository.update(refugeId, visitDate, request.num_visitors);
     },
     onSuccess: (updatedVisit, variables) => {
       const queryKey = ['refugeVisits', 'refuge', variables.refugeId];
@@ -114,7 +113,7 @@ export function useUpdateRefugeVisit() {
       });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }
@@ -133,14 +132,14 @@ export function useDeleteRefugeVisit() {
       refugeId: string; 
       visitDate: string 
     }) => {
-      return await RefugeVisitService.deleteRefugeVisit(refugeId, visitDate);
+      return await visitRepository.remove(refugeId, visitDate);
     },
     onSuccess: (_, variables) => {
       // Invalidate refuge visits to refresh the data since total_visitors may have changed
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'refuge', variables.refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'refuge', variables.refugeId] });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }

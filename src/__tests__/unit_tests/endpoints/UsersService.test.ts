@@ -11,6 +11,7 @@
  * - Transformació de DTOs a models
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { UsersService, UserCreateData, UserUpdateData } from '../../../services/UsersService';
 import * as apiClient from '../../../services/apiClient';
 import { UserDTO } from '../../../services/dto';
@@ -109,7 +110,7 @@ describe('UsersService', () => {
       const result = await UsersService.createUser(mockUserCreateData);
 
       expect(mockApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/',
+        `${API_BASE_URL}/users/`,
         mockUserCreateData
       );
       expect(result).not.toBeNull();
@@ -248,7 +249,7 @@ describe('UsersService', () => {
       const result = await UsersService.getUserByUid('user123');
 
       expect(mockApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/'
+        `${API_BASE_URL}/users/user123/`
       );
       expect(result).not.toBeNull();
       expect(result?.uid).toBe('user123');
@@ -357,7 +358,7 @@ describe('UsersService', () => {
       const result = await UsersService.updateUser('user123', mockUpdateData);
 
       expect(mockApiPatch).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/',
+        `${API_BASE_URL}/users/user123/`,
         mockUpdateData
       );
       expect(result).not.toBeNull();
@@ -532,6 +533,24 @@ describe('UsersService', () => {
     });
   });
 
+  describe('deleteUserWithStatus', () => {
+    it('retorna l status HTTP (204 ok, 500/403 ko) i null si hi ha error de xarxa', async () => {
+      mockApiDelete.mockResolvedValueOnce({ ok: true, status: 204 } as Response);
+      expect(await UsersService.deleteUserWithStatus('u')).toEqual({ ok: true, status: 204 });
+
+      mockApiDelete.mockResolvedValueOnce({
+        ok: false, status: 500, json: jest.fn().mockResolvedValue({ error: 'x', error_id: '1' }),
+      } as unknown as Response);
+      expect(await UsersService.deleteUserWithStatus('u')).toEqual({ ok: false, status: 500 });
+
+      mockApiDelete.mockResolvedValueOnce({ ok: false, status: 403 } as Response);
+      expect(await UsersService.deleteUserWithStatus('u')).toEqual({ ok: false, status: 403 });
+
+      mockApiDelete.mockRejectedValueOnce(new Error('network'));
+      expect(await UsersService.deleteUserWithStatus('u')).toEqual({ ok: false, status: null });
+    });
+  });
+
   describe('deleteUser', () => {
     it('hauria d\'eliminar un usuari correctament', async () => {
       const mockResponse = {
@@ -544,7 +563,7 @@ describe('UsersService', () => {
       const result = await UsersService.deleteUser('user123');
 
       expect(mockApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/'
+        `${API_BASE_URL}/users/user123/`
       );
       expect(result).toBe(true);
     });
@@ -792,7 +811,7 @@ describe('UsersService', () => {
       const result = await UsersService.getFavouriteRefuges('user123');
 
       expect(mockApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/favorite-refuges/'
+        `${API_BASE_URL}/users/user123/favorite-refuges/`
       );
       expect(result).not.toBeNull();
       expect(result).toHaveLength(2);
@@ -890,7 +909,7 @@ describe('UsersService', () => {
       const result = await UsersService.addFavouriteRefuge('user123', "2");
 
       expect(mockApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/favorite-refuges/',
+        `${API_BASE_URL}/users/user123/favorite-refuges/`,
         { refuge_id: "2" }
       );
       expect(result).not.toBeNull();
@@ -959,7 +978,7 @@ describe('UsersService', () => {
       const result = await UsersService.removeFavouriteRefuge('user123', "2");
 
       expect(mockApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/favorite-refuges/2/'
+        `${API_BASE_URL}/users/user123/favorite-refuges/2/`
       );
       expect(result).toBe(true);
     });
@@ -1026,7 +1045,7 @@ describe('UsersService', () => {
       const result = await UsersService.getVisitedRefuges('user123');
 
       expect(mockApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/visited-refuges/'
+        `${API_BASE_URL}/users/user123/visited-refuges/`
       );
       expect(result).not.toBeNull();
       expect(result).toHaveLength(1);
@@ -1097,7 +1116,7 @@ describe('UsersService', () => {
     const result = await UsersService.addVisitedRefuge('user123', "2");
 
       expect(mockApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/visited-refuges/',
+        `${API_BASE_URL}/users/user123/visited-refuges/`,
         { refuge_id: "2" }
       );
       expect(result).not.toBeNull();
@@ -1139,7 +1158,7 @@ describe('UsersService', () => {
       const result = await UsersService.removeVisitedRefuge('user123', "2");
 
       expect(mockApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user123/visited-refuges/2/'
+        `${API_BASE_URL}/users/user123/visited-refuges/2/`
       );
       expect(result).toBe(true);
     });

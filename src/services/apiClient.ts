@@ -1,5 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
+import i18n from '../i18n';
 
 /**
  * Client HTTP amb gestió automàtica de tokens expirats
@@ -49,6 +50,9 @@ export async function apiClient(
       };
     }
   }
+
+  // L'idioma triat a l'app, no el del telèfon: el backend hi tradueix les descripcions dels refugis
+  if (i18n.language) fetchOptions.headers = { 'Accept-Language': i18n.language, ...fetchOptions.headers };
 
   // Fer la petició inicial
   let response = await fetchWithLog(input, fetchOptions);

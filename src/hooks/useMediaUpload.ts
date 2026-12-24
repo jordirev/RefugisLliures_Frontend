@@ -1,329 +1,93 @@
 /**
- * Hook únic de pujada de mitjans (refugi, experiència i avatar).
+ * Pujada de fotos i vídeos (refugi, experiència i avatar):
+ * tria → llista blanca i compressió → upload-intents → PUT directe → confirm → invalidacions.
  *
- * selecció → declaració de drets (1 cop per sessió) → llista blanca → compressió →
- * upload-intents → PUT directe → confirm → invalidacions de React Query.
- *
- * Substitueix les còpies duplicades de RefugeDetailScreen / QuickActionsMenu,
- * la pujada multipart de les experiències i la de l'avatar.
+ * La declaració de drets la fa la pantalla amb el text que hi ha a sobre del botó de publicar;
+ * `upload` en deixa constància abans d'enviar res.
  */
-
-import { useCallback, useRef, useState } from 'react';
-import { Platform } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { useCallback, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from './useTranslation';
+import { mediaRepository } from '../repositories';
+import { confirmRightsForSession } from '../services/mediaSession';
+import type { MediaUploadResult, PreparedMediaFile, UploadTarget } from '../services/MediaUploadService';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
-export { invalidateMediaQueries };
-import {
-  MediaUploadService,
-  MediaUploadError,
-  MediaUploadResult,
-  PickedAsset,
-  PreparedMediaFile,
-  UploadTarget,
-  MAX_FILES_PER_INTENT,
-  AVATAR_MAX_LONG_EDGE,
-  MAX_VIDEO_DURATION_SECONDS,
-} from '../services/MediaUploadService';
-
-type AlertButton = { text: string; onPress?: () => void; style?: 'default' | 'cancel' | 'destructive' };
-type ShowAlert = (title: string | undefined, message: string, buttons?: AlertButton[]) => void;
+export const MAX_FILES = 10;
+/** Un vídeo de 50 MB amb poca cobertura pot trigar molt més que la resta d'accions. */
+export const UPLOAD_TIMEOUT_MS = 10 * 60_000;
 
 export interface UploadMediaVariables {
   target: UploadTarget;
   refugeId?: string;
   experienceId?: string;
-  /** UID de l'usuari actual (per invalidar `['users','detail',uid]`) */
+  /** UID de l'usuari actual, per invalidar-ne el comptador de fotos. */
   uid?: string;
   files: PreparedMediaFile[];
 }
+/** Fitxer que no s'enviarà i per què (codi d'error). */
+export interface RejectedFile { name: string; code: string }
+export type PickResult = { status: 'picked'; files: PreparedMediaFile[]; rejected: RejectedFile[] } | { status: 'cancelled' } | { status: 'denied' };
 
-export interface PickMediaOptions {
-  /** Només imatges (avatar) */
-  imagesOnly?: boolean;
-  /** Selecció múltiple (per defecte true) */
-  multiple?: boolean;
-  /** Assets ja seleccionats (p. ex. del crop-picker): se salta el picker */
-  assets?: PickedAsset[];
-}
+const UPLOAD_ERRORS: Record<string, string> = {
+  invalid_type: 'media.errors.invalidType',
+  too_large: 'media.errors.tooLarge',
+  too_long: 'media.errors.tooLong',
+  too_many_files: 'media.errors.tooManyFiles',
+  age_not_confirmed: 'media.errors.ageNotConfirmed',
+  user_blocked: 'media.errors.userBlocked',
+  not_owner: 'media.errors.notOwner',
+  too_many_pending_uploads: 'media.errors.tooManyPendingUploads',
+  not_found: 'media.errors.notFound',
+};
+/** Clau i18n d'un codi d'error de pujada (client o backend). */
+export const getUploadErrorKey = (code?: string | null) => UPLOAD_ERRORS[code ?? ''] ?? 'media.errors.uploadFailed';
 
-/**
- * Clau i18n per a un codi d'error de pujada (client o backend)
- */
-export function getUploadErrorKey(code?: string | null): string {
-  switch (code) {
-    case 'invalid_type':
-      return 'media.errors.invalidType';
-    case 'too_large':
-      return 'media.errors.tooLarge';
-    case 'too_long':
-      return 'media.errors.tooLong';
-    case 'too_many_files':
-      return 'media.errors.tooManyFiles';
-    case 'age_not_confirmed':
-      return 'media.errors.ageNotConfirmed';
-    case 'user_blocked':
-      return 'media.errors.userBlocked';
-    case 'not_owner':
-      return 'media.errors.notOwner';
-    case 'not_found':
-      return 'media.errors.notFound';
-    default:
-      return 'media.errors.uploadFailed';
-  }
-}
+const FAILURE_REASONS = ['missing_object', 'too_large', 'invalid_type', 'processing_error', 'moderation_blocked', 'put_failed'];
+/** Clau i18n del motiu pel qual un fitxer ja enviat no s'ha publicat. */
+export const getFailureReasonKey = (reason?: string | null) => `media.failureReasons.${reason && FAILURE_REASONS.includes(reason) ? reason : 'unknown'}`;
 
-/**
- * Clau i18n per al motiu d'una fallada del confirm
- */
-export function getFailureReasonKey(reason?: string | null): string {
-  switch (reason) {
-    case 'missing_object':
-    case 'too_large':
-    case 'invalid_type':
-    case 'processing_error':
-    case 'moderation_blocked':
-    case 'put_failed':
-      return `media.failureReasons.${reason}`;
-    default:
-      return 'media.failureReasons.unknown';
-  }
-}
-
-export function useMediaUpload(options: { showAlert?: ShowAlert } = {}) {
-  const { showAlert } = options;
-  const { t } = useTranslation();
+export function useMediaUpload() {
   const queryClient = useQueryClient();
-
   const [progress, setProgress] = useState(0);
   const [isPreparing, setIsPreparing] = useState(false);
-  const [rightsModalVisible, setRightsModalVisible] = useState(false);
-  const rightsResolver = useRef<((accepted: boolean) => void) | null>(null);
-
-  const alert = useCallback(
-    (title: string, message: string) => {
-      if (showAlert) showAlert(title, message);
-      else console.warn(`[useMediaUpload] ${title}: ${message}`);
-    },
-    [showAlert]
-  );
 
   const mutation = useMutation({
-    mutationFn: async (variables: UploadMediaVariables): Promise<MediaUploadResult> => {
+    mutationFn: (variables: UploadMediaVariables): Promise<MediaUploadResult> => {
+      const { uid: _uid, ...params } = variables;
       setProgress(0);
-      return MediaUploadService.uploadFiles({
-        target: variables.target,
-        refugeId: variables.refugeId,
-        experienceId: variables.experienceId,
-        files: variables.files,
-        onProgress: setProgress,
-      });
+      confirmRightsForSession();
+      return mediaRepository.upload({ ...params, onProgress: setProgress });
     },
-    onSuccess: (_data, variables) => {
-      invalidateMediaQueries(queryClient, { refugeId: variables.refugeId, uid: variables.uid });
-    },
+    onSuccess: (_result, variables) => invalidateMediaQueries(queryClient, { refugeId: variables.refugeId, uid: variables.uid }),
   });
 
-  /* ---------------------- Declaració de drets ---------------------- */
-
-  const ensureRightsConfirmed = useCallback((): Promise<boolean> => {
-    if (MediaUploadService.hasConfirmedRightsThisSession()) return Promise.resolve(true);
-    return new Promise<boolean>((resolve) => {
-      rightsResolver.current = resolve;
-      setRightsModalVisible(true);
-    });
-  }, []);
-
-  const resolveRights = useCallback((accepted: boolean) => {
-    if (accepted) MediaUploadService.confirmRightsForSession();
-    setRightsModalVisible(false);
-    const resolver = rightsResolver.current;
-    rightsResolver.current = null;
-    resolver?.(accepted);
-  }, []);
-
-  const rightsModalProps = {
-    visible: rightsModalVisible,
-    onAccept: () => resolveRights(true),
-    onCancel: () => resolveRights(false),
-  };
-
-  /* --------------------------- Errors ------------------------------ */
-
-  const handleUploadError = useCallback(
-    (error: unknown) => {
-      const code = error instanceof MediaUploadError || (error as any)?.code ? (error as any).code : null;
-      const title =
-        code === 'user_blocked' || code === 'age_not_confirmed' || code === 'not_owner'
-          ? t('media.errors.notAllowedTitle')
-          : t('common.error');
-      alert(title, t(getUploadErrorKey(code), { max: MAX_FILES_PER_INTENT, seconds: MAX_VIDEO_DURATION_SECONDS }));
-    },
-    [alert, t]
-  );
-
-  /* ---------------------- Preparació d'assets ---------------------- */
-
-  /**
-   * Valida i comprimeix una llista d'assets. Els rebutjats no s'envien mai.
-   * Mostra un únic avís amb el resum dels rebutjats.
-   */
-  const prepareAssets = useCallback(
-    async (assets: PickedAsset[], prepOptions: { imagesOnly?: boolean } = {}) => {
-      const prepared: PreparedMediaFile[] = [];
-      const rejections: Record<string, number> = {};
-
-      for (const asset of assets) {
+  /** Obre la galeria i torna els fitxers comprimits; els que no s'accepten surten a `rejected`. */
+  const pick = useCallback(async ({ avatar = false, limit = MAX_FILES }: { avatar?: boolean; limit?: number } = {}): Promise<PickResult> => {
+    const picked = await mediaRepository.pick({ imagesOnly: avatar, limit: avatar ? 1 : limit });
+    if (picked === 'denied') return { status: 'denied' };
+    if (!picked) return { status: 'cancelled' };
+    const nameOf = (index: number) => (picked[index].fileName ?? `${index + 1}`).replace(/\.[^.]+$/, '');
+    const files: PreparedMediaFile[] = [];
+    const rejected: RejectedFile[] = [];
+    setIsPreparing(true);
+    try {
+      // D'un en un: comprimir diversos vídeos alhora deixa el telèfon sense memòria
+      for (let index = 0; index < picked.length; index += 1) {
+        if (files.length >= limit) {
+          rejected.push({ name: nameOf(index), code: 'too_many_files' });
+          continue;
+        }
         try {
-          const file = await MediaUploadService.prepareAsset(asset, {
-            imagesOnly: prepOptions.imagesOnly,
-            maxImageEdge: prepOptions.imagesOnly ? AVATAR_MAX_LONG_EDGE : undefined,
-          });
-          prepared.push(file);
+          files.push(await mediaRepository.prepare(picked[index], { avatar }));
         } catch (error: any) {
-          const code = error?.code || 'compression_failed';
-          rejections[code] = (rejections[code] || 0) + 1;
+          rejected.push({ name: nameOf(index), code: error?.code ?? 'compression_failed' });
         }
       }
+    } finally {
+      setIsPreparing(false);
+    }
+    return { status: 'picked', files, rejected };
+  }, []);
 
-      const rejectedCodes = Object.keys(rejections);
-      if (rejectedCodes.length > 0) {
-        const lines = rejectedCodes.map(
-          (code) =>
-            `• ${t(getUploadErrorKey(code), { max: MAX_FILES_PER_INTENT, seconds: MAX_VIDEO_DURATION_SECONDS })} (${rejections[code]})`
-        );
-        alert(t('media.errors.rejectedTitle'), lines.join('\n'));
-      }
-      return prepared;
-    },
-    [alert, t]
-  );
-
-  /**
-   * Obre el selector (només imatges i vídeos; només imatges per a l'avatar), demana la
-   * declaració de drets si cal i retorna els fitxers validats i comprimits.
-   * Retorna null si l'usuari cancel·la.
-   */
-  const pickMedia = useCallback(
-    async (pickOptions: PickMediaOptions = {}): Promise<PreparedMediaFile[] | null> => {
-      const { imagesOnly = false, multiple = true } = pickOptions;
-
-      const accepted = await ensureRightsConfirmed();
-      if (!accepted) return null;
-
-      let assets: PickedAsset[] | undefined = pickOptions.assets;
-      if (!assets) {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (permission.status !== 'granted') {
-          alert(t('media.permissions.title'), t('media.permissions.message'));
-          return null;
-        }
-
-        const result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: imagesOnly ? ['images'] : ['images', 'videos'],
-          allowsMultipleSelection: multiple,
-          selectionLimit: multiple ? MAX_FILES_PER_INTENT : 1,
-          videoMaxDuration: MAX_VIDEO_DURATION_SECONDS,
-          quality: 1, // la compressió la fem nosaltres
-          ...(Platform.OS === 'ios' && {
-            presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
-          }),
-        });
-
-        if (result.canceled || !result.assets || result.assets.length === 0) return null;
-        assets = result.assets as PickedAsset[];
-      }
-
-      if (assets.length > MAX_FILES_PER_INTENT) {
-        alert(t('common.error'), t('media.errors.tooManyFiles', { max: MAX_FILES_PER_INTENT }));
-        assets = assets.slice(0, MAX_FILES_PER_INTENT);
-      }
-
-      setIsPreparing(true);
-      try {
-        return await prepareAssets(assets, { imagesOnly });
-      } finally {
-        setIsPreparing(false);
-      }
-    },
-    [alert, ensureRightsConfirmed, prepareAssets, t]
-  );
-
-  /**
-   * Puja fitxers ja preparats i mostra el resultat. Retorna null si hi ha hagut un error global.
-   */
-  const uploadPrepared = useCallback(
-    async (
-      variables: UploadMediaVariables,
-      uploadOptions: { showResultAlert?: boolean } = {}
-    ): Promise<MediaUploadResult | null> => {
-      const { showResultAlert = true } = uploadOptions;
-      if (variables.files.length === 0) return null;
-      try {
-        const result = await mutation.mutateAsync(variables);
-        if (showResultAlert) {
-          if (result.failed.length === 0) {
-            alert(t('common.success'), t('media.upload.success', { count: result.uploaded.length }));
-          } else {
-            const reasons = Array.from(new Set(result.failed.map((f) => t(getFailureReasonKey(f.reason)))));
-            alert(
-              result.uploaded.length > 0 ? t('common.warning') : t('common.error'),
-              t('media.upload.partial', {
-                uploaded: result.uploaded.length,
-                failed: result.failed.length,
-              }) + `\n${reasons.map((r) => `• ${r}`).join('\n')}`
-            );
-          }
-        }
-        return result;
-      } catch (error) {
-        console.error('[useMediaUpload] Error pujant mitjans:', error);
-        handleUploadError(error);
-        return null;
-      }
-    },
-    [alert, handleUploadError, mutation, t]
-  );
-
-  /**
-   * Selecció + pujada en un sol pas (refugi i avatar)
-   */
-  const pickAndUpload = useCallback(
-    async (
-      variables: Omit<UploadMediaVariables, 'files'>,
-      pickOptions: PickMediaOptions = {},
-      uploadOptions: { showResultAlert?: boolean } = {}
-    ): Promise<MediaUploadResult | null> => {
-      try {
-        const files = await pickMedia({
-          ...pickOptions,
-          imagesOnly: pickOptions.imagesOnly ?? variables.target === 'avatar',
-          multiple: pickOptions.multiple ?? variables.target !== 'avatar',
-        });
-        if (!files || files.length === 0) return null;
-        return await uploadPrepared({ ...variables, files }, uploadOptions);
-      } catch (error) {
-        console.error('[useMediaUpload] Error seleccionant mitjans:', error);
-        handleUploadError(error);
-        return null;
-      }
-    },
-    [handleUploadError, pickMedia, uploadPrepared]
-  );
-
-  return {
-    pickMedia,
-    prepareAssets,
-    uploadPrepared,
-    pickAndUpload,
-    ensureRightsConfirmed,
-    handleUploadError,
-    rightsModalProps,
-    progress,
-    isPreparing,
-    isUploading: isPreparing || mutation.isPending,
-    mutation,
-  };
+  return { pick, upload: mutation.mutateAsync, progress, isPreparing, isUploading: mutation.isPending };
 }

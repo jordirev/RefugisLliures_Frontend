@@ -21,6 +21,7 @@ import type { FirebaseUser } from './firebase';
 // Re-exportar el tipus FirebaseUser perquè estigui disponible per altres mòduls
 export type { FirebaseUser };
 import { UsersService, UserCreateData } from './UsersService';
+import { authErrorKey } from '../utils/authErrors';
 // Import condicional per Google Sign In - només disponible en builds natius
 let GoogleSignin: any = null;
 try {
@@ -30,6 +31,9 @@ try {
   console.warn('Google Sign In no disponible - executant en Expo Go o sense configuració nativa');
 }
 import { FIREBASE_WEB_CLIENT_ID } from '@env';
+
+/** Codis de Firebase que indiquen que la sessió persistida ja no és vàlida (revocada, compte esborrat/inhabilitat) */
+const INVALID_SESSION_CODES = ['auth/user-token-expired', 'auth/user-disabled', 'auth/user-not-found', 'auth/invalid-user-token'];
 
 export interface SignUpData {
   email: string;
@@ -221,10 +225,95 @@ export class AuthService {
   }
 
   /**
+   * Mostra el selector de comptes de Google i retorna l'ID token (sense autenticar amb Firebase)
+   */
+  private static configureGoogle(): void {
+    GoogleSignin.configure({
+      webClientId: FIREBASE_WEB_CLIENT_ID,
+      offlineAccess: false,
+    });
+  }
+
+  private static async getGoogleIdToken(): Promise<string> {
+    AuthService.configureGoogle();
+
+    // Verificar disponibilitat de Google Play Services (només Android)
+    await GoogleSignin.hasPlayServices();
+
+    // Esborrar el compte recordat perquè sempre aparegui el selector de comptes
+    try {
+      await GoogleSignin.signOut();
+    } catch (e) {
+      console.warn("No s'ha pogut netejar el compte de Google anterior:", e);
+    }
+
+    const userInfo = await GoogleSignin.signIn();
+    const { idToken } = userInfo.data || {};
+
+    if (!idToken) {
+      throw new Error("No s'ha pogut obtenir l'ID token de Google");
+    }
+    return idToken;
+  }
+
+  /**
+   * Reautentica l'usuari actual abans d'una acció sensible (esborrar el compte).
+   * La sessió és persistent, així que no n'hi ha prou amb estar "loguejat":
+   * - Compte amb contrasenya: cal la contrasenya actual.
+   * - Compte de Google: es torna a mostrar el selector de comptes.
+   *
+   * @param user - Usuari de Firebase actual
+   * @param password - Contrasenya actual (només comptes email/contrasenya)
+   */
+  private static async reauthenticate(user: FirebaseUser, password?: string): Promise<void> {
+    const usesPassword = user.providerData.some((p) => p.providerId === 'password');
+    if (usesPassword) {
+      if (!password || !user.email) {
+        const error: any = new Error('PASSWORD_REQUIRED');
+        error.code = 'auth/missing-password';
+        throw error;
+      }
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+      return;
+    }
+
+    if (!GoogleSignin) {
+      throw new Error('GOOGLE_SIGNIN_NOT_AVAILABLE');
+    }
+    try {
+      const idToken = await AuthService.getGoogleIdToken();
+      await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
+    } catch (error: any) {
+      if (error.code === 'SIGN_IN_CANCELLED') {
+        throw new Error('LOGIN_CANCELLED');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Indica si el compte actual necessita contrasenya per reautenticar-se
+   */
+  static currentUserUsesPassword(): boolean {
+    return !!auth.currentUser?.providerData.some((p) => p.providerId === 'password');
+  }
+
+  /**
    * Tanca la sessió de l'usuari actual
+   * Esborra la sessió persistida (Keystore/Keychain) i desvincula el compte de Google
    */
   static async logout(): Promise<void> {
     try {
+      if (GoogleSignin) {
+        // signOut necessita el client configurat (amb la sessió restaurada a l'arrencada no ho està)
+        AuthService.configureGoogle();
+        // Perquè el selector no recordi el compte; no ha de bloquejar el logout
+        try {
+          await GoogleSignin.signOut();
+        } catch (e) {
+          console.warn("No s'ha pogut tancar la sessió de Google:", e);
+        }
+      }
       await signOut(auth);
       console.log('Sessió tancada correctament');
     } catch (error: any) {
@@ -287,6 +376,10 @@ export class AuthService {
       return token;
     } catch (error: any) {
       console.error('Error obtenint token d\'autenticació:', error);
+      // Sessió persistida invàlida (refresh token revocat, compte inhabilitat...): tancar-la
+      if (INVALID_SESSION_CODES.includes(error?.code)) {
+        await signOut(auth).catch(() => undefined);
+      }
       return null;
     }
   }
@@ -329,30 +422,56 @@ export class AuthService {
   }
 
   /**
-   * Elimina el compte de l'usuari actual
-   * Elimina l'usuari tant del backend com de Firebase Auth
+   * Elimina el compte de l'usuari actual.
+   * El backend esborra primer les dades i després el compte de Firebase Auth (`DELETE /users/{uid}/`);
+   * el client NO crida `user.delete()`. Si el backend falla, no es toca res i es pot reintentar.
+   * Requereix reautenticació (abans d'esborrar res, perquè no quedi un estat a mitges).
+   *
+   * @param password - Contrasenya actual (només comptes email/contrasenya)
+   * @throws Error amb `code = 'delete_failed'` si el backend falla (5xx/xarxa, després d'un reintent; es pot tornar a provar)
+   *         o `code = 'delete_unauthorized'` si respon 401/403 (cal tornar a iniciar sessió)
    */
-  static async deleteAccount(): Promise<void> {
+  /** Espera abans de l'únic reintent automàtic del DELETE (ms). */
+  static deleteRetryDelayMs = 1500;
+
+  static async deleteAccount(password?: string): Promise<void> {
     try {
       const user = auth.currentUser;
       if (!user) {
         throw new Error('No hi ha cap usuari autenticat');
       }
 
+      // 0. Reautenticar
+      await AuthService.reauthenticate(user, password);
+
       // 1. Obtenir el token d'autenticació
       const token = await user.getIdToken();
 
-      // 2. Eliminar l'usuari del backend primer
-      const backendDeleted = await UsersService.deleteUser(user.uid, token);
-      if (!backendDeleted) {
-        console.warn('No s\'ha pogut eliminar l\'usuari del backend, continuant amb Firebase...');
+      // 2. Demanar al backend que esborri dades i compte de Firebase.
+      //    Si respon 5xx (o no hi ha xarxa) es reintenta un cop amb el mateix token: el DELETE és idempotent
+      //    (després d'un 500 de Firebase les dades ja són esborrades i el reintent retorna 204).
+      //    No es crida mai `user.delete()`/`signOut` abans del 204, o no es podria reintentar.
+      let result = await UsersService.deleteUserWithStatus(user.uid);
+      if (!result.ok && (result.status === null || result.status >= 500)) {
+        await new Promise(resolve => setTimeout(resolve, AuthService.deleteRetryDelayMs));
+        result = await UsersService.deleteUserWithStatus(user.uid);
+      }
+      if (!result.ok) {
+        const unauthorized = result.status === 401 || result.status === 403;
+        const error: any = new Error(unauthorized ? 'DELETE_UNAUTHORIZED' : 'DELETE_FAILED');
+        error.code = unauthorized ? 'delete_unauthorized' : 'delete_failed';
+        throw error;
       }
 
-      // 3. Eliminar l'usuari de Firebase Auth
-      // Firebase automàticament envia un email de confirmació de tancament de compte
-      await user.delete();
-      
-      console.log('Compte eliminat correctament de Firebase i del backend');
+      // 3. El compte de Firebase ja no existeix: tancar la sessió local perquè s'esborri la sessió persistida
+      try {
+        await AuthService.logout();
+      } catch (e) {
+        // El compte ja s'ha esborrat; si falla el tancament local, el listener/getAuthToken netejaran la sessió
+        console.warn("No s'ha pogut tancar la sessió local després d'esborrar el compte:", e);
+      }
+
+      console.log('Compte eliminat correctament (backend i Firebase)');
     } catch (error: any) {
       console.error('Error eliminant compte:', error);
       throw error;
@@ -366,29 +485,7 @@ export class AuthService {
    * @returns Clau de traducció per l'error
    */
   static getErrorMessageKey(errorCode: string): string {
-    switch (errorCode) {
-      case 'auth/email-already-in-use':
-        return 'auth.errors.emailInUse';
-      case 'auth/invalid-email':
-        return 'auth.errors.invalidEmail';
-      case 'auth/operation-not-allowed':
-        return 'auth.errors.operationNotAllowed';
-      case 'auth/weak-password':
-        return 'auth.errors.weakPassword';
-      case 'auth/user-disabled':
-        return 'auth.errors.userDisabled';
-      case 'auth/user-not-found':
-      case 'auth/wrong-password':
-        return 'auth.errors.invalidCredentials';
-      case 'auth/too-many-requests':
-        return 'auth.errors.tooManyRequests';
-      case 'auth/network-request-failed':
-        return 'auth.errors.networkError';
-      case 'GOOGLE_SIGNIN_NOT_AVAILABLE':
-        return 'auth.errors.googleSigninNotAvailable';
-      default:
-        return 'auth.errors.generic';
-    }
+    return authErrorKey(errorCode);
   }
   
   /**

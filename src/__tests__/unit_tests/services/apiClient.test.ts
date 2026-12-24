@@ -19,6 +19,8 @@ import { fetchWithLog } from '../../../services/fetchWithLog';
 // Mock de les dependències
 jest.mock('../../../services/fetchWithLog');
 jest.mock('../../../services/AuthService');
+const mockI18n: { language?: string } = {};
+jest.mock('../../../i18n', () => ({ __esModule: true, get default() { return mockI18n; } }));
 
 const mockedFetchWithLog = fetchWithLog as jest.MockedFunction<typeof fetchWithLog>;
 const mockedAuthService = AuthService as jest.Mocked<typeof AuthService>;
@@ -56,6 +58,15 @@ describe('apiClient', () => {
         })
       );
       expect(response.status).toBe(200);
+    });
+
+    it('demana les dades en l\'idioma triat a l\'app', async () => {
+      mockI18n.language = 'fr';
+      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t');
+      mockedFetchWithLog.mockResolvedValue(new Response('{}', { status: 200 }));
+      await apiClient('https://api.test.com/refuges');
+      expect(mockedFetchWithLog.mock.calls[0][1]?.headers).toEqual({ 'Accept-Language': 'fr', Authorization: 'Bearer t' });
+      mockI18n.language = undefined;
     });
 
     it('ha de fer una petició sense token si skipAuth és true', async () => {

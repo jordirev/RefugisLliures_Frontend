@@ -85,7 +85,7 @@ describe('useDoubtsQuery Hooks', () => {
       defaultOptions: {
         queries: {
           retry: false,
-          gcTime: 0,
+          gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
         },
         mutations: {
           retry: false,
@@ -103,7 +103,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de fer fetch dels dubtes d\'un refugi', async () => {
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([mockDoubtDTO]);
 
-      const { result } = renderHook(() => useDoubts('refuge-1'), {
+      const { result } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -117,7 +117,7 @@ describe('useDoubtsQuery Hooks', () => {
     });
 
     it('no hauria de fer fetch si no hi ha refugeId', async () => {
-      const { result } = renderHook(() => useDoubts(undefined), {
+      const { result } = await renderHook(() => useDoubts(undefined), {
         wrapper: createWrapper(),
       });
 
@@ -130,7 +130,7 @@ describe('useDoubtsQuery Hooks', () => {
         new Error('Network error')
       );
 
-      const { result } = renderHook(() => useDoubts('refuge-1'), {
+      const { result } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -144,7 +144,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de retornar llista buida si no hi ha dubtes', async () => {
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([]);
 
-      const { result } = renderHook(() => useDoubts('refuge-1'), {
+      const { result } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -161,7 +161,7 @@ describe('useDoubtsQuery Hooks', () => {
       const newDoubtDTO = { ...mockDoubtDTO, id: 'doubt-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
-      const { result } = renderHook(() => useCreateDoubt(), {
+      const { result } = await renderHook(() => useCreateDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -182,7 +182,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Primer carreguem dubtes existents
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([mockDoubtDTO]);
       
-      const { result: doubtsResult } = renderHook(() => useDoubts('refuge-1'), {
+      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -194,7 +194,7 @@ describe('useDoubtsQuery Hooks', () => {
       const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-1', text: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
-      const { result: createResult } = renderHook(() => useCreateDoubt(), {
+      const { result: createResult } = await renderHook(() => useCreateDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -215,7 +215,7 @@ describe('useDoubtsQuery Hooks', () => {
         new Error('No tens permisos')
       );
 
-      const { result } = renderHook(() => useCreateDoubt(), {
+      const { result } = await renderHook(() => useCreateDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -240,7 +240,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria d\'eliminar un dubte', async () => {
       (DoubtsService.deleteDoubt as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useDeleteDoubt(), {
+      const { result } = await renderHook(() => useDeleteDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -258,7 +258,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Primer carreguem dubtes existents
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([mockDoubtDTO]);
       
-      const { result: doubtsResult } = renderHook(() => useDoubts('refuge-1'), {
+      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -269,7 +269,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Ara eliminem el dubte
       (DoubtsService.deleteDoubt as jest.Mock).mockResolvedValue(undefined);
 
-      const { result: deleteResult } = renderHook(() => useDeleteDoubt(), {
+      const { result: deleteResult } = await renderHook(() => useDeleteDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -290,7 +290,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de crear una resposta', async () => {
       (DoubtsService.createAnswer as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result } = renderHook(() => useCreateAnswer(), {
+      const { result } = await renderHook(() => useCreateAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -298,11 +298,11 @@ describe('useDoubtsQuery Hooks', () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-1',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
-      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { text: 'Nova resposta' });
+      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { message: 'Nova resposta' });
     });
   });
 
@@ -310,7 +310,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de crear una resposta a una resposta', async () => {
       (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result } = renderHook(() => useCreateAnswerReply(), {
+      const { result } = await renderHook(() => useCreateAnswerReply(), {
         wrapper: createWrapper(),
       });
 
@@ -319,14 +319,14 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
       expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
         'doubt-1',
         'answer-1',
-        { text: 'Resposta a resposta' }
+        { message: 'Resposta a resposta' }
       );
     });
   });
@@ -335,7 +335,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria d\'eliminar una resposta', async () => {
       (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useDeleteAnswer(), {
+      const { result } = await renderHook(() => useDeleteAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -362,7 +362,7 @@ describe('useDoubtsQuery Hooks', () => {
       };
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([doubtWithAnswers]);
       
-      const { result: doubtsResult } = renderHook(() => useDoubts('refuge-1'), {
+      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -370,10 +370,13 @@ describe('useDoubtsQuery Hooks', () => {
         expect(doubtsResult.current.isSuccess).toBe(true);
       });
 
-      // Ara eliminem una resposta
+      // Ara eliminem una resposta; en refer la consulta el backend ja no la retorna
       (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
+      (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([
+        { ...doubtWithAnswers, answers: [doubtWithAnswers.answers[1]], answers_count: 1 },
+      ]);
 
-      const { result: deleteResult } = renderHook(() => useDeleteAnswer(), {
+      const { result: deleteResult } = await renderHook(() => useDeleteAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -392,10 +395,38 @@ describe('useDoubtsQuery Hooks', () => {
       expect(doubtInCache?.answers_count).toBe(1);
     });
 
+    it("hauria d'eliminar el subarbre de la resposta i invalidar la consulta del dubte", async () => {
+      const { collectAnswerSubtreeIds } = require('../../../hooks/useDoubtsQuery');
+      const answers = [
+        { id: 'a1', parent_answer_id: null },
+        { id: 'a2', parent_answer_id: 'a1' },
+        { id: 'a3', parent_answer_id: 'a2' },
+        { id: 'a4', parent_answer_id: null },
+      ];
+      expect(Array.from(collectAnswerSubtreeIds(answers, 'a1')).sort()).toEqual(['a1', 'a2', 'a3']);
+      expect(Array.from(collectAnswerSubtreeIds(answers, 'a4'))).toEqual(['a4']);
+
+      const { result } = await renderHook(() => useDeleteAnswer(), { wrapper: createWrapper() });
+      queryClient.setQueryData(['doubts', 'refuge', 'refuge-1'], [
+        { id: 'doubt-1', answers_count: 4, answers },
+      ]);
+      (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
+      const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+
+      await act(async () => {
+        await result.current.mutateAsync({ doubtId: 'doubt-1', answerId: 'a1', refugeId: 'refuge-1' });
+      });
+
+      const cached = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-1']);
+      expect(cached?.[0].answers.map((a: any) => a.id)).toEqual(['a4']);
+      expect(cached?.[0].answers_count).toBe(1);
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['doubts', 'refuge', 'refuge-1'] });
+    });
+
     it('hauria de gestionar eliminació quan no hi ha cache', async () => {
       (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useDeleteAnswer(), {
+      const { result } = await renderHook(() => useDeleteAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -421,7 +452,7 @@ describe('useDoubtsQuery Hooks', () => {
       };
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([doubtWithoutAnswers]);
       
-      const { result: doubtsResult } = renderHook(() => useDoubts('refuge-1'), {
+      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -432,7 +463,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Ara creem una resposta
       (DoubtsService.createAnswer as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result: createResult } = renderHook(() => useCreateAnswer(), {
+      const { result: createResult } = await renderHook(() => useCreateAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -440,7 +471,7 @@ describe('useDoubtsQuery Hooks', () => {
         await createResult.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-1',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
@@ -453,7 +484,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de gestionar crear resposta quan no hi ha cache', async () => {
       (DoubtsService.createAnswer as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result } = renderHook(() => useCreateAnswer(), {
+      const { result } = await renderHook(() => useCreateAnswer(), {
         wrapper: createWrapper(),
       });
 
@@ -461,11 +492,11 @@ describe('useDoubtsQuery Hooks', () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
           refugeId: 'refuge-no-cache',
-          request: { text: 'Nova resposta' },
+          request: { message: 'Nova resposta' },
         });
       });
 
-      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { text: 'Nova resposta' });
+      expect(DoubtsService.createAnswer).toHaveBeenCalledWith('doubt-1', { message: 'Nova resposta' });
     });
   });
 
@@ -479,7 +510,7 @@ describe('useDoubtsQuery Hooks', () => {
       };
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([doubtWithAnswer]);
       
-      const { result: doubtsResult } = renderHook(() => useDoubts('refuge-1'), {
+      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
         wrapper: createWrapper(),
       });
 
@@ -490,7 +521,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Ara creem una resposta a la resposta
       (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result: createResult } = renderHook(() => useCreateAnswerReply(), {
+      const { result: createResult } = await renderHook(() => useCreateAnswerReply(), {
         wrapper: createWrapper(),
       });
 
@@ -499,7 +530,7 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
@@ -512,7 +543,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de gestionar crear resposta a resposta quan no hi ha cache', async () => {
       (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
-      const { result } = renderHook(() => useCreateAnswerReply(), {
+      const { result } = await renderHook(() => useCreateAnswerReply(), {
         wrapper: createWrapper(),
       });
 
@@ -521,14 +552,14 @@ describe('useDoubtsQuery Hooks', () => {
           doubtId: 'doubt-1',
           parentAnswerId: 'answer-1',
           refugeId: 'refuge-no-cache',
-          request: { text: 'Resposta a resposta' },
+          request: { message: 'Resposta a resposta' },
         });
       });
 
       expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
         'doubt-1',
         'answer-1',
-        { text: 'Resposta a resposta' }
+        { message: 'Resposta a resposta' }
       );
     });
   });
@@ -538,7 +569,7 @@ describe('useDoubtsQuery Hooks', () => {
       const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-no-cache', text: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
-      const { result } = renderHook(() => useCreateDoubt(), {
+      const { result } = await renderHook(() => useCreateDoubt(), {
         wrapper: createWrapper(),
       });
 
@@ -563,7 +594,7 @@ describe('useDoubtsQuery Hooks', () => {
     it('hauria de gestionar eliminació quan no hi ha cache', async () => {
       (DoubtsService.deleteDoubt as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useDeleteDoubt(), {
+      const { result } = await renderHook(() => useDeleteDoubt(), {
         wrapper: createWrapper(),
       });
 

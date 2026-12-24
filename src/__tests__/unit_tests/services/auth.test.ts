@@ -29,6 +29,7 @@ const mockGoogleSignin = {
   configure: jest.fn(),
   hasPlayServices: jest.fn(),
   signIn: jest.fn(),
+  signOut: jest.fn().mockResolvedValue(undefined),
 };
 
 // Mock del credential de GoogleAuthProvider
@@ -64,6 +65,7 @@ describe('AuthService - Tests Unitaris', () => {
     displayName: 'Test User',
     emailVerified: false,
     photoURL: null,
+    providerData: [{ providerId: 'password' }],
     getIdToken: jest.fn().mockResolvedValue('mock-token-123'),
     reload: jest.fn().mockResolvedValue(undefined),
     delete: jest.fn().mockResolvedValue(undefined),
@@ -397,6 +399,27 @@ describe('AuthService - Tests Unitaris', () => {
 
       // Assert
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+      expect(mockGoogleSignin.signOut).toHaveBeenCalled();
+    });
+
+    it("configura Google abans de signOut (sessió restaurada a l'arrencada)", async () => {
+      (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
+      mockGoogleSignin.configure.mockClear();
+
+      await AuthService.logout();
+
+      expect(mockGoogleSignin.configure).toHaveBeenCalled();
+      expect(mockGoogleSignin.configure.mock.invocationCallOrder[0]).toBeLessThan(
+        mockGoogleSignin.signOut.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('no ha de fallar si GoogleSignin.signOut falla', async () => {
+      mockGoogleSignin.signOut.mockRejectedValueOnce(new Error('x'));
+      (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
+
+      await expect(AuthService.logout()).resolves.toBeUndefined();
+      expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
     });
 
     it('hauria de propagar errors de Firebase', async () => {
@@ -475,6 +498,33 @@ describe('AuthService - Tests Unitaris', () => {
       await expect(AuthService.resendVerificationEmail(verifiedUser)).rejects.toThrow(
         'L\'email ja està verificat'
       );
+    });
+  });
+
+  describe('getAuthToken (sessió persistida invàlida)', () => {
+    it('tanca la sessió si el refresh token ja no és vàlid', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockRejectedValueOnce(
+        Object.assign(new Error('expired'), { code: 'auth/user-token-expired' })
+      );
+      (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
+
+      const token = await AuthService.getAuthToken();
+
+      expect(token).toBeNull();
+      expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+    });
+
+    it('no tanca la sessió per un error de xarxa', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockRejectedValueOnce(
+        Object.assign(new Error('net'), { code: 'auth/network-request-failed' })
+      );
+
+      const token = await AuthService.getAuthToken();
+
+      expect(token).toBeNull();
+      expect(firebase.signOut).not.toHaveBeenCalled();
     });
   });
 
@@ -604,33 +654,86 @@ describe('AuthService - Tests Unitaris', () => {
   });
 
   describe('deleteAccount', () => {
-    it('hauria d\'eliminar el compte correctament', async () => {
-      // Arrange
-      mockAuth.currentUser = mockUser;
-      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
-      (UsersService.deleteUser as jest.Mock).mockResolvedValue(true);
-      (mockUser.delete as jest.Mock).mockResolvedValue(undefined);
-
-      // Act
-      await AuthService.deleteAccount();
-
-      // Assert
-      expect(UsersService.deleteUser).toHaveBeenCalledWith(mockUser.uid, 'delete-token');
-      expect(mockUser.delete).toHaveBeenCalled();
+    beforeEach(() => {
+      (mockUser.delete as jest.Mock).mockClear();
+      (firebase.signOut as jest.Mock).mockClear();
+      (UsersService.deleteUserWithStatus as jest.Mock).mockReset();
+      AuthService.deleteRetryDelayMs = 0;
     });
 
-    it('hauria de continuar encara que falli l\'eliminació al backend', async () => {
-      // Arrange
+    it('si el backend va bé, tanca la sessió local i NO crida user.delete()', async () => {
       mockAuth.currentUser = mockUser;
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
-      (UsersService.deleteUser as jest.Mock).mockResolvedValue(false);
-      (mockUser.delete as jest.Mock).mockResolvedValue(undefined);
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: true, status: 204 });
 
-      // Act
-      await AuthService.deleteAccount();
+      await AuthService.deleteAccount('Pass123!');
 
-      // Assert
-      expect(mockUser.delete).toHaveBeenCalled();
+      expect(UsersService.deleteUserWithStatus).toHaveBeenCalledWith(mockUser.uid);
+      expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+      expect(mockUser.delete).not.toHaveBeenCalled();
+    });
+
+    it('500 del backend: reintenta un cop i si va bé (204) tanca la sessió local', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
+      (UsersService.deleteUserWithStatus as jest.Mock)
+        .mockResolvedValueOnce({ ok: false, status: 500 })
+        .mockResolvedValueOnce({ ok: true, status: 204 });
+
+      await AuthService.deleteAccount('Pass123!');
+
+      expect(UsersService.deleteUserWithStatus).toHaveBeenCalledTimes(2);
+      expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+      expect(mockUser.delete).not.toHaveBeenCalled();
+    });
+
+    it('500 persistent: llança delete_failed (reintentable), sense signOut ni user.delete()', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: false, status: 500 });
+
+      await expect(AuthService.deleteAccount('Pass123!')).rejects.toMatchObject({ code: 'delete_failed' });
+
+      expect(UsersService.deleteUserWithStatus).toHaveBeenCalledTimes(2);
+      expect(mockUser.delete).not.toHaveBeenCalled();
+      expect(firebase.signOut).not.toHaveBeenCalled();
+    });
+
+    it('error de xarxa (status null): reintenta un cop i llança delete_failed', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: false, status: null });
+
+      await expect(AuthService.deleteAccount('Pass123!')).rejects.toMatchObject({ code: 'delete_failed' });
+      expect(UsersService.deleteUserWithStatus).toHaveBeenCalledTimes(2);
+      expect(firebase.signOut).not.toHaveBeenCalled();
+    });
+
+    it.each([401, 403])('%i: llança delete_unauthorized sense reintentar ni fer signOut', async (status) => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: false, status });
+
+      await expect(AuthService.deleteAccount('Pass123!')).rejects.toMatchObject({ code: 'delete_unauthorized' });
+      expect(UsersService.deleteUserWithStatus).toHaveBeenCalledTimes(1);
+      expect(firebase.signOut).not.toHaveBeenCalled();
+    });
+
+    it('delete_unauthorized es tradueix a auth.errors.deleteUnauthorized', () => {
+      expect(AuthService.getErrorMessageKey('delete_unauthorized')).toBe('auth.errors.deleteUnauthorized');
+    });
+
+    it('delete_failed es tradueix a auth.errors.deleteFailed', () => {
+      expect(AuthService.getErrorMessageKey('delete_failed')).toBe('auth.errors.deleteFailed');
+    });
+
+    it("si el tancament de sessió local falla després d'esborrar, no llança", async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: true, status: 204 });
+      (firebase.signOut as jest.Mock).mockRejectedValueOnce(new Error('signout failed'));
+
+      await expect(AuthService.deleteAccount('Pass123!')).resolves.toBeUndefined();
     });
 
     it('hauria de fallar si no hi ha usuari', async () => {
@@ -643,16 +746,53 @@ describe('AuthService - Tests Unitaris', () => {
       );
     });
 
-    it('hauria de propagar errors de Firebase', async () => {
-      // Arrange
+    it("hauria de reautenticar amb la contrasenya abans d'esborrar res", async () => {
       mockAuth.currentUser = mockUser;
-      (mockUser.getIdToken as jest.Mock).mockResolvedValue('delete-token');
-      (UsersService.deleteUser as jest.Mock).mockResolvedValue(true);
-      const error = new Error('Delete failed');
-      (mockUser.delete as jest.Mock).mockRejectedValue(error);
+      (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue('pwd-cred');
+      (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
+      (mockUser.getIdToken as jest.Mock).mockResolvedValue('t');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: true, status: 204 });
 
-      // Act & Assert
-      await expect(AuthService.deleteAccount()).rejects.toThrow(error);
+      await AuthService.deleteAccount('Pass123!');
+
+      expect(firebase.reauthenticateWithCredential).toHaveBeenCalledWith(mockUser, 'pwd-cred');
+    });
+
+    it("no ha d'esborrar res si falta la contrasenya (compte email/contrasenya)", async () => {
+      mockAuth.currentUser = mockUser;
+      (UsersService.deleteUserWithStatus as jest.Mock).mockClear();
+
+      await expect(AuthService.deleteAccount()).rejects.toThrow('PASSWORD_REQUIRED');
+      expect(UsersService.deleteUserWithStatus).not.toHaveBeenCalled();
+    });
+
+    it("no ha d'esborrar res si la reautenticació falla", async () => {
+      mockAuth.currentUser = mockUser;
+      (UsersService.deleteUserWithStatus as jest.Mock).mockClear();
+      (firebase.reauthenticateWithCredential as jest.Mock).mockRejectedValueOnce(
+        Object.assign(new Error('bad'), { code: 'auth/invalid-credential' })
+      );
+
+      await expect(AuthService.deleteAccount('wrong')).rejects.toThrow('bad');
+      expect(UsersService.deleteUserWithStatus).not.toHaveBeenCalled();
+      expect(firebase.signOut).not.toHaveBeenCalled();
+    });
+
+    it('compte de Google: reautentica amb el selector de Google', async () => {
+      const googleUser = { ...mockUser, providerData: [{ providerId: 'google.com' }] };
+      mockAuth.currentUser = googleUser;
+      mockGoogleSignin.hasPlayServices.mockResolvedValue({ ok: true, status: 204 });
+      mockGoogleSignin.signIn.mockResolvedValue({ data: { idToken: 'g-id-token' } });
+      (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
+      (googleUser.getIdToken as jest.Mock).mockResolvedValue('t');
+      (UsersService.deleteUserWithStatus as jest.Mock).mockResolvedValue({ ok: true, status: 204 });
+
+      await AuthService.deleteAccount();
+
+      expect(mockGoogleSignin.signIn).toHaveBeenCalled();
+      expect(firebase.reauthenticateWithCredential).toHaveBeenCalled();
+      expect(googleUser.delete).not.toHaveBeenCalled();
+      expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
     });
   });
 

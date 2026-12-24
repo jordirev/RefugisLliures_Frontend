@@ -1,6 +1,7 @@
-import * as FileSystem from 'expo-file-system/legacy';
+import { Directory, File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logApi } from './fetchWithLog';
+import { fetchAllRefuges } from './allRefuges';
 
 interface TileBounds {
   north: number;
@@ -33,14 +34,19 @@ interface BasicRefugeInfo {
   surname?: string | null;
   coord: { lat: number; long: number };
   geohash?: string;
+  type?: string;
+  altitude?: number | null;
+  places?: number | null;
+  condition?: number | null;
+  region?: string | null;
+  departement?: string | null;
 }
 
 export class MapCacheService {
-  private static readonly CACHE_DIR = `${FileSystem.documentDirectory!}map_cache/`;
+  private static readonly CACHE_DIR = `${Paths.document.uri}map_cache/`;
   private static readonly METADATA_KEY = 'map_cache_metadata';
   private static readonly REFUGES_KEY = 'map_cache_refuges';
   private static readonly TILE_SERVER = 'https://a.tile.opentopomap.org';
-  private static readonly API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
   
   // Bounds dels Pirineus (Espanya i França)
   public static readonly PYRENEES_BOUNDS: TileBounds = {
@@ -53,11 +59,11 @@ export class MapCacheService {
   /**
    * Inicialitza el directori de cache
    */
-  static async initializeCache(): Promise<void> {
+  static initializeCache(): void {
     try {
-      const dirInfo = await FileSystem.getInfoAsync(this.CACHE_DIR);
-      if (!dirInfo.exists) {
-        await FileSystem.makeDirectoryAsync(this.CACHE_DIR, { intermediates: true });
+      const dir = new Directory(this.CACHE_DIR);
+      if (!dir.exists) {
+        dir.create({ intermediates: true });
       }
     } catch (error) {
       logApi('ERROR', `Error initializing cache directory: ${error}`);
@@ -106,17 +112,16 @@ export class MapCacheService {
       const tilePath = `${this.CACHE_DIR}${tile.z}_${tile.x}_${tile.y}.png`;
       
       // Comprovar si ja existeix
-      const fileInfo = await FileSystem.getInfoAsync(tilePath);
-      if (fileInfo.exists) {
+      const tileFile = new File(tilePath);
+      if (tileFile.exists) {
         return true;
       }
 
       // Descarregar el tile
-      const downloadResult = await FileSystem.downloadAsync(tileUrl, tilePath);
+      await File.downloadFileAsync(tileUrl, tileFile);
       
       // Verificar si la descàrrega ha estat exitosa
-      const downloadedInfo = await FileSystem.getInfoAsync(tilePath);
-      return downloadedInfo.exists && downloadedInfo.size! > 0;
+      return tileFile.exists && tileFile.size > 0;
     } catch (error) {
       logApi('ERROR', `Error downloading tile ${tile.z}/${tile.x}/${tile.y}: ${error}`);
       return false;
@@ -131,10 +136,11 @@ export class MapCacheService {
     minZoom: number = 6,
     maxZoom: number = 14,
     onProgress?: (downloaded: number, total: number, percentage: number) => void,
-    onComplete?: (success: boolean) => void
+    onComplete?: (success: boolean) => void,
+    signal?: AbortSignal
   ): Promise<boolean> {
     try {
-      await this.initializeCache();
+      this.initializeCache();
       
       const tiles = this.getTilesForBounds(bounds, minZoom, maxZoom);
       const totalTiles = tiles.length;
@@ -166,7 +172,7 @@ export class MapCacheService {
 
       // Descarregar tiles en petits lots per evitar sobrecarregar
       const batchSize = 5;
-      for (let i = 0; i < tiles.length; i += batchSize) {
+      for (let i = 0; i < tiles.length && !signal?.aborted; i += batchSize) {
         const batch = tiles.slice(i, i + batchSize);
         
         const batchPromises = batch.map(async (tile) => {
@@ -211,8 +217,7 @@ export class MapCacheService {
    */
   static async hasTile(tile: TileCoord): Promise<boolean> {
     const tilePath = `${this.CACHE_DIR}${tile.z}_${tile.x}_${tile.y}.png`;
-    const fileInfo = await FileSystem.getInfoAsync(tilePath);
-    return fileInfo.exists;
+    return new File(tilePath).exists;
   }
 
   /**
@@ -262,9 +267,9 @@ export class MapCacheService {
    */
   static async clearCache(): Promise<void> {
     try {
-      const dirInfo = await FileSystem.getInfoAsync(this.CACHE_DIR);
-      if (dirInfo.exists) {
-        await FileSystem.deleteAsync(this.CACHE_DIR);
+      const dir = new Directory(this.CACHE_DIR);
+      if (dir.exists) {
+        dir.delete();
       }
       await AsyncStorage.removeItem(this.METADATA_KEY);
       await AsyncStorage.removeItem(this.REFUGES_KEY);
@@ -284,17 +289,16 @@ export class MapCacheService {
   }> {
     try {
       const metadata = await this.getMetadata();
-      const dirInfo = await FileSystem.getInfoAsync(this.CACHE_DIR);
+      const dir = new Directory(this.CACHE_DIR);
+      const dirExists = dir.exists;
       let sizeInMB = 0;
 
-      if (dirInfo.exists) {
+      if (dirExists) {
         // Calcular mida del directori sumant tots els fitxers
         try {
-          const files = await FileSystem.readDirectoryAsync(this.CACHE_DIR);
-          for (const file of files) {
-            const fileInfo = await FileSystem.getInfoAsync(`${this.CACHE_DIR}${file}`);
-            if (fileInfo.exists && fileInfo.size) {
-              sizeInMB += fileInfo.size;
+          for (const entry of dir.list()) {
+            if (entry instanceof File && entry.exists && entry.size) {
+              sizeInMB += entry.size;
             }
           }
           sizeInMB = sizeInMB / (1024 * 1024);
@@ -304,7 +308,7 @@ export class MapCacheService {
       }
 
       return {
-        isInitialized: dirInfo.exists,
+        isInitialized: dirExists,
         metadata,
         sizeInMB
       };
@@ -323,23 +327,10 @@ export class MapCacheService {
    */
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const url = `${this.API_BASE_URL}/refuges/`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        logApi('ERROR', `Error downloading refuges: ${response.status}`);
-        return false;
-      }
-      
-      const data = await response.json();
-      
-      if (!data || !data.results || !Array.isArray(data.results)) {
-        logApi('ERROR', 'Invalid refuges data structure');
-        return false;
-      }
+      const refuges = await fetchAllRefuges((url) => fetch(url));
 
       // Extreure només la informació bàsica
-      const basicRefuges: BasicRefugeInfo[] = data.results.map((refuge: any) => ({
+      const basicRefuges: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,
         surname: refuge.surname || null,
@@ -347,7 +338,14 @@ export class MapCacheService {
           lat: refuge.coord?.lat || 0,
           long: refuge.coord?.long || 0
         },
-        geohash: refuge.geohash || null
+        geohash: refuge.geohash || null,
+        // El que cal per ensenyar la fitxa curta i filtrar sense connexió
+        type: refuge.type,
+        altitude: refuge.altitude,
+        places: refuge.places,
+        condition: refuge.condition,
+        region: refuge.region,
+        departement: refuge.departement
       }));
 
       // Guardar a AsyncStorage

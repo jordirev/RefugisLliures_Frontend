@@ -12,7 +12,7 @@
 
 ## Passos
 1. **Fitxer** `src/services/<Nom>Service.ts` amb `export class <Nom>Service { static async ... }` i JSDoc en català (convenció dels existents).
-2. **HTTP**: usa `apiClient`/`apiGet`/... (token + reintent 401). Per APIs externes sense auth, `apiClient(url, { skipAuth: true })` o `fetch` directe (com l'elevació a `src/components/RefugeForm.tsx:152`).
+2. **HTTP**: usa `apiClient`/`apiGet`/... (token + reintent 401). Per APIs externes sense auth, `apiClient(url, { skipAuth: true })` o `fetch` directe.
 3. **Configuració**: per a valors per entorn, afegeix el nom a `.env.example` i decideix el mecanisme:
    - en temps de build/config nativa → `app.config.js` `extra` + `Constants.expoConfig.extra` (com Firebase);
    - en temps de bundle → `@env` (react-native-dotenv), com `FIREBASE_WEB_CLIENT_ID`.

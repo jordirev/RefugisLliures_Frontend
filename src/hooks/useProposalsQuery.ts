@@ -3,34 +3,35 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefugeProposalsService } from '../services/RefugeProposalsService';
+import { proposalRepository, sessionRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { RefugeProposalStatus, Location, RefugeProposal } from '../models';
-import { auth } from '../services/firebase';
 
 /**
  * Hook to fetch all proposals (admin only)
  */
-export function useProposals(status?: RefugeProposalStatus, refugeId?: string) {
+export function useProposals(status?: RefugeProposalStatus, refugeId?: string, enabled = true) {
   const filters = { status, refugeId };
   
   return useQuery({
     queryKey: queryKeys.proposalsList(filters),
     queryFn: async () => {
-      return await RefugeProposalsService.listProposals(status, refugeId);
+      return await proposalRepository.listAll(status, refugeId);
     },
+    enabled,
   });
 }
 
 /**
  * Hook to fetch user's own proposals
  */
-export function useMyProposals(status?: RefugeProposalStatus) {
+export function useMyProposals(status?: RefugeProposalStatus, enabled = true) {
   return useQuery({
     queryKey: queryKeys.myProposals(status),
     queryFn: async () => {
-      return await RefugeProposalsService.listMyProposals(status);
+      return await proposalRepository.listMine(status);
     },
+    enabled,
   });
 }
 
@@ -43,8 +44,8 @@ export function useRefreshProposals() {
   return async (isAdminMode: boolean, status?: RefugeProposalStatus, refugeId?: string) => {
     // Llegir directament de l'API sense cache
     const freshData = isAdminMode
-      ? await RefugeProposalsService.listProposals(status, refugeId)
-      : await RefugeProposalsService.listMyProposals(status);
+      ? await proposalRepository.listAll(status, refugeId)
+      : await proposalRepository.listMine(status);
 
     // Actualitzar la cache amb les dades fresques de la query actual
     // Netegem les propietats undefined per evitar problemes amb la comparació de query keys
@@ -86,14 +87,14 @@ export function useApproveProposal() {
       proposalType?: 'create' | 'update' | 'delete';
       refugeId?: string;
     }) => {
-      await RefugeProposalsService.approveProposal(proposalId);
+      await proposalRepository.approve(proposalId);
       return { proposalId, proposalType, refugeId };
     },
     onMutate: async ({ proposalId, refugeId }) => {
       // Cancel·lar qualsevol refetch per evitar sobreescriptures
       await queryClient.cancelQueries({ queryKey: ['proposals'] });
 
-      const reviewerUid = auth.currentUser?.uid || null;
+      const reviewerUid = sessionRepository.currentUser()?.uid || null;
       const reviewedAt = new Date().toISOString();
       const previousData: Record<string, any> = {};
 
@@ -170,51 +171,51 @@ export function useApproveProposal() {
       });
 
       // SEGON: Invalidar les queries relacionades amb refugis
-      const currentUserId = auth.currentUser?.uid;
+      const currentUserId = sessionRepository.currentUser()?.uid;
 
       // Si és una proposta de crear refugi
       if (proposalType === 'create') {
         // Invalidar llista de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
       }
 
       // Si és una proposta d'actualitzar refugi
       if (proposalType === 'update') {
         if (refugeId) {
           // Invalidar el refugi específic
-          queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
         }
         // Invalidar llista de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
         
         // SEMPRE invalidar favourites i visited per actualitzar ProfileScreen i FavouritesScreen
         if (currentUserId) {
-          queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
         }
       }
 
       // Si és una proposta d'eliminar refugi
       if (proposalType === 'delete' && refugeId) {
         // Invalidar el refugi eliminat
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
         
         // Invalidar refugis favorits i visitats (per si estava a la llista)
         if (currentUserId) {
-          queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.user(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.user(currentUserId) });
         }
         
         // Invalidar totes les llistes de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
         
         // Invalidar renovacions del refugi eliminat
-        queryClient.invalidateQueries({ queryKey: queryKeys.refugeRenovations(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refugeRenovations(refugeId) });
       }
 
       // Sempre invalidar totes les queries de users (per si el refugi estava a visited/favourites)
-      queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users });
     },
   });
 }
@@ -227,14 +228,14 @@ export function useRejectProposal() {
 
   return useMutation({
     mutationFn: async ({ proposalId, reason }: { proposalId: string; reason?: string }) => {
-      await RefugeProposalsService.rejectProposal(proposalId, reason);
+      await proposalRepository.reject(proposalId, reason);
       return { proposalId, reason };
     },
     onMutate: async ({ proposalId, reason }) => {
       // Cancel·lar qualsevol refetch per evitar sobreescriptures
       await queryClient.cancelQueries({ queryKey: ['proposals'] });
 
-      const reviewerUid = auth.currentUser?.uid || null;
+      const reviewerUid = sessionRepository.currentUser()?.uid || null;
       const reviewedAt = new Date().toISOString();
       const previousData: Record<string, any> = {};
 
@@ -321,7 +322,7 @@ export function useCreateRefugeProposal() {
 
   return useMutation({
     mutationFn: async ({ payload, comment }: { payload: Location; comment?: string }) => {
-      return await RefugeProposalsService.proposalCreateRefuge(payload, comment);
+      return await proposalRepository.proposeCreate(payload, comment);
     },
     onSuccess: async (newProposal) => {
       // Actualització optimista: afegir la nova proposta a totes les llistes rellevants
@@ -378,7 +379,7 @@ export function useUpdateRefugeProposal() {
       payload: Partial<Location>; 
       comment?: string;
     }) => {
-      return await RefugeProposalsService.proposalEditRefuge(refugeId, payload, comment);
+      return await proposalRepository.proposeUpdate(refugeId, payload, comment);
     },
     onSuccess: async (newProposal) => {
       // Actualització optimista: afegir la nova proposta a totes les llistes rellevants
@@ -427,7 +428,7 @@ export function useDeleteRefugeProposal() {
 
   return useMutation({
     mutationFn: async ({ refugeId, comment }: { refugeId: string; comment?: string }) => {
-      return await RefugeProposalsService.proposalDeleteRefuge(refugeId, comment);
+      return await proposalRepository.proposeDelete(refugeId, comment);
     },
     onSuccess: async (newProposal) => {
       // Actualització optimista: afegir la nova proposta a totes les llistes rellevants

@@ -3,10 +3,9 @@
  */
 
 import { useQuery, useMutation, useQueryClient, QueryClient } from '@tanstack/react-query';
-import { DoubtsService, CreateDoubtRequest, CreateAnswerRequest } from '../services/DoubtsService';
-import { mapDoubtFromDTO, mapAnswerFromDTO } from '../services/mappers/DoubtMapper';
+import type { CreateDoubtRequest, CreateAnswerRequest } from '../services/DoubtsService';
+import { doubtRepository } from '../repositories';
 import { Doubt, Answer } from '../models';
-import { DoubtDTO } from '../services/dto/DoubtDTO';
 
 /**
  * Hook to fetch all doubts for a refuge with their answers
@@ -16,8 +15,7 @@ export function useDoubts(refugeId: string | undefined) {
     queryKey: refugeId ? ['doubts', 'refuge', refugeId] : ['doubts', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
-      const doubtsDTO = await DoubtsService.getDoubtsByRefuge(refugeId);
-      return doubtsDTO.map(mapDoubtFromDTO);
+      return await doubtRepository.listByRefuge(refugeId);
     },
     enabled: !!refugeId,
   });
@@ -32,8 +30,7 @@ export function useCreateDoubt() {
 
   return useMutation({
     mutationFn: async (request: CreateDoubtRequest) => {
-      const doubtDTO = await DoubtsService.createDoubt(request);
-      return mapDoubtFromDTO(doubtDTO);
+      return await doubtRepository.create(request);
     },
     onSuccess: (newDoubt, variables) => {
       // Add the new doubt to the existing list instead of invalidating
@@ -58,7 +55,7 @@ export function useDeleteDoubt() {
 
   return useMutation({
     mutationFn: async ({ doubtId, refugeId }: { doubtId: string; refugeId: string }) => {
-      await DoubtsService.deleteDoubt(doubtId);
+      await doubtRepository.remove(doubtId);
       return { doubtId, refugeId };
     },
     onSuccess: ({ doubtId, refugeId }) => {
@@ -86,8 +83,8 @@ export function useCreateAnswer() {
       refugeId: string; 
       request: CreateAnswerRequest 
     }) => {
-      const answerDTO = await DoubtsService.createAnswer(doubtId, request);
-      return { answer: mapAnswerFromDTO(answerDTO), doubtId, refugeId };
+      const answer = await doubtRepository.answer(doubtId, request.message);
+      return { answer, doubtId, refugeId };
     },
     onSuccess: ({ answer, doubtId, refugeId }) => {
       // Add the answer to the doubt's answers list and increment counter
@@ -130,8 +127,8 @@ export function useCreateAnswerReply() {
       refugeId: string; 
       request: CreateAnswerRequest 
     }) => {
-      const answerDTO = await DoubtsService.createAnswerReply(doubtId, parentAnswerId, request);
-      return { answer: mapAnswerFromDTO(answerDTO), doubtId, refugeId };
+      const answer = await doubtRepository.reply(doubtId, parentAnswerId, request.message);
+      return { answer, doubtId, refugeId };
     },
     onSuccess: ({ answer, doubtId, refugeId }) => {
       // Add the reply to the doubt's answers list and increment counter
@@ -156,8 +153,28 @@ export function useCreateAnswerReply() {
 }
 
 /**
+ * Retorna els ids d'una resposta i de tots els seus descendents (el backend
+ * esborra tot el subarbre en esborrar una resposta).
+ */
+export function collectAnswerSubtreeIds(answers: Answer[], rootId: string): Set<string> {
+  const ids = new Set<string>([rootId]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const answer of answers) {
+      if (!ids.has(answer.id) && answer.parent_answer_id && ids.has(answer.parent_answer_id)) {
+        ids.add(answer.id);
+        grew = true;
+      }
+    }
+  }
+  return ids;
+}
+
+/**
  * Hook to delete an answer
- * Optimistically removes the answer from the doubt and updates the counter
+ * Esborra la resposta i TOT el seu subarbre: treu la resposta i els descendents de la
+ * cache i després invalida la consulta del dubte perquè es refaci des del backend.
  */
 export function useDeleteAnswer() {
   const queryClient = useQueryClient();
@@ -172,28 +189,31 @@ export function useDeleteAnswer() {
       answerId: string; 
       refugeId: string 
     }) => {
-      await DoubtsService.deleteAnswer(doubtId, answerId);
+      await doubtRepository.removeAnswer(doubtId, answerId);
       return { doubtId, answerId, refugeId };
     },
     onSuccess: ({ doubtId, answerId, refugeId }) => {
-      // Remove the answer from the doubt's answers list and decrement counter
       const queryKey = ['doubts', 'refuge', refugeId];
       
       queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
-        if (!oldData) return [];
+        if (!oldData) return oldData;
         
         return oldData.map(doubt => {
           if (doubt.id === doubtId) {
-            const filteredAnswers = (doubt.answers || []).filter(answer => answer.id !== answerId);
+            const removed = collectAnswerSubtreeIds(doubt.answers || [], answerId);
+            const filteredAnswers = (doubt.answers || []).filter(answer => !removed.has(answer.id));
             return {
               ...doubt,
-              answers_count: doubt.answers_count - 1,
+              answers_count: filteredAnswers.length,
               answers: filteredAnswers,
             };
           }
           return doubt;
         });
       });
+
+      // Refer la consulta: el backend és la font de veritat del subarbre esborrat
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }

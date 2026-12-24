@@ -1,0 +1,67 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+export type RefugeSection = 'info' | 'experiences' | 'doubts' | 'photos';
+export type ReportTarget = 'media' | 'experience' | 'doubt' | 'answer';
+
+export type TabParamList = {
+  Map: { mode?: 'map' | 'list' } | undefined;
+  Saved: { list?: 'favourites' | 'visited' } | undefined;
+  Renovations: { list?: 'all' | 'mine' } | undefined;
+  Profile: undefined;
+};
+
+/** Totes les pantalles de l'app i què necessita cadascuna. */
+export type RootStackParamList = {
+  // Entrada
+  Login: undefined;
+  SignUp: { step?: string } | undefined;
+  VerifyEmail: { email: string };
+  ResetPassword: { email?: string } | undefined;
+  AgeGate: undefined;
+  Terms: undefined;
+  // Mapa
+  Tabs: NavigatorScreenParams<TabParamList> | undefined;
+  Search: undefined;
+  Filters: undefined;
+  MapLayers: undefined;
+  // Refugi
+  Refuge: { id: string; section?: RefugeSection };
+  RefugeVisits: { id: string; date?: string };
+  ExperienceForm: { refugeId: string; experienceId?: string };
+  UploadPhotos: { refugeId: string };
+  PhotoViewer: { refugeId: string; photoKey: string };
+  Report: { target: ReportTarget; id: string; refugeId: string };
+  Emergency: { refugeId: string };
+  // Reformes
+  Renovation: { id: string };
+  RenovationForm: { id?: string; refugeId?: string } | undefined;
+  // Perfil
+  Notices: undefined;
+  Settings: undefined;
+  EditProfile: undefined;
+  Language: undefined;
+  ChangeEmail: undefined;
+  ChangePassword: undefined;
+  DeleteAccount: { confirm?: boolean } | undefined;
+  Help: undefined;
+  About: undefined;
+  // Propostes i moderació
+  MyProposals: undefined;
+  ManageProposals: undefined;
+  /** `review` obre la vista de qui administra. */
+  Proposal: { id: string; review?: boolean };
+  RejectProposal: { id: string };
+  RefugeForm: { step?: string } | undefined;
+  EditRefuge: { id: string };
+  DeleteRefuge: { id: string };
+  Reports: undefined;
+  ReviewReport: { id: string };
+  ReviewText: { id: string };
+};
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}

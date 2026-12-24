@@ -1,10 +1,9 @@
-import { User, Location, AvatarMetadata } from '../models';
+import { User, Location, AvatarMetadata, VisitedLocation } from '../models';
 import { UserRefugiInfoResponseDTO, UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from './apiClient';
 import { ApiError, readJsonSafe } from './apiErrors';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per a les dades de creació d'un usuari
@@ -160,35 +159,41 @@ export class UsersService {
   }
 
   /**
+   * Elimina un usuari i retorna l'status HTTP (necessari per decidir si es reintenta).
+   * DELETE /users/{uid}/  ->  204 | 401 | 403 | 500 {error, error_id}
+   * El backend és idempotent: repetir el DELETE amb el mateix token després d'un 500 de Firebase retorna 204.
+   *
+   * @returns `{ ok, status }`; `status` és null si no hi ha resposta (error de xarxa)
+   */
+  static async deleteUserWithStatus(uid: string): Promise<{ ok: boolean; status: number | null }> {
+    try {
+      const url = `${API_BASE_URL}/users/${uid}/`;
+      const response = await apiDelete(url);
+      if (!response.ok) {
+        try {
+          console.error(`Error deleting user ${uid}:`, await response.json());
+        } catch {
+          console.error(`Error deleting user ${uid}: HTTP ${response.status}`);
+        }
+        return { ok: false, status: response.status };
+      }
+      return { ok: true, status: response.status };
+    } catch (err) {
+      console.error(`Error deleting user ${uid}:`, err);
+      return { ok: false, status: null };
+    }
+  }
+
+  /**
    * Elimina un usuari
    * DELETE /users/{uid}/
    * 
    * @param uid - UID de l'usuari
-   * @param authToken - Token d'autenticació de Firebase (opcional)
+   * @param authToken - Token d'autenticació de Firebase (opcional, no usat: apiDelete l'afegeix)
    * @returns true si s'ha eliminat correctament, false altrament
    */
   static async deleteUser(uid: string, authToken?: string): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/users/${uid}/`;
-      
-      // Utilitzar apiDelete que gestiona automàticament el refresc de tokens
-      const response = await apiDelete(url);
-      
-      if (!response.ok) {
-        if (response.status === 404) {
-          console.error(`User with uid ${uid} not found`);
-        } else {
-          const errorData = await response.json();
-          console.error(`Error deleting user ${uid}:`, errorData);
-        }
-        return false;
-      }
-      
-      return true;
-    } catch (err) {
-      console.error(`Error deleting user ${uid}:`, err);
-      return false;
-    }
+    return (await UsersService.deleteUserWithStatus(uid)).ok;
   }
 
   /**
@@ -299,7 +304,7 @@ export class UsersService {
    * @param authToken - Token d'autenticació de Firebase (opcional)
    * @returns Un llistat amb els refugis visitats o null si hi ha error
    */
-  static async getVisitedRefuges(uid: string, authToken?: string): Promise<Location[] | null> {
+  static async getVisitedRefuges(uid: string, authToken?: string): Promise<VisitedLocation[] | null> {
     try {
       const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
       
@@ -333,14 +338,14 @@ export class UsersService {
    * 
    * @param uid - UID de l'usuari
    * @param refuge_id - ID del refugi a afegir als visitats
-   * @param authToken - Token d'autenticació de Firebase (opcional)
+   * @param visitedOn - Dia de la visita (AAAA-MM-DD). Si ja era visitat, el servidor es queda la data més recent
    * @returns El refugi afegit o null si hi ha error
    */
-  static async addVisitedRefuge(uid: string, refuge_id: string, authToken?: string): Promise<Location | null> {
+  static async addVisitedRefuge(uid: string, refuge_id: string, visitedOn?: string): Promise<Location | null> {
     try {
       const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
       
-      const response = await apiPost(url, { refuge_id });
+      const response = await apiPost(url, visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
       
       if (!response.ok) {
         const errorData = await response.json();

@@ -10,7 +10,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UsersService } from '../services/UsersService';
+import { userRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { User, Location } from '../models';
 
@@ -23,7 +23,7 @@ export function useUser(uid: string | undefined) {
     queryKey: uid ? queryKeys.user(uid) : ['users', 'detail', 'undefined'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
-      return await UsersService.getUserByUid(uid);
+      return await userRepository.getById(uid);
     },
     enabled: !!uid,
     // Uses default staleTime from queryClient (10 minutes)
@@ -40,7 +40,7 @@ export function useFavouriteRefuges(uid: string | undefined) {
     queryKey: uid ? queryKeys.favouriteRefuges(uid) : ['users', 'undefined', 'favouriteRefuges'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
-      return await UsersService.getFavouriteRefuges(uid);
+      return await userRepository.listFavourites(uid);
     },
     enabled: !!uid,
     staleTime: 9 * 60 * 1000, // 9 minutes - invalidate before URLs expire (10 min)
@@ -58,7 +58,7 @@ export function useAddFavouriteRefuge() {
 
   return useMutation({
     mutationFn: async ({ uid, refugeId }: { uid: string; refugeId: string }) => {
-      return await UsersService.addFavouriteRefuge(uid, refugeId);
+      return await userRepository.addFavourite(uid, refugeId);
     },
     onMutate: async ({ uid, refugeId }) => {
       // Cancel outgoing refetches
@@ -73,7 +73,7 @@ export function useAddFavouriteRefuge() {
       if (userData) {
         const updatedUser = {
           ...userData,
-          favourite_refuges: [...(userData.favourite_refuges || []), refugeId]
+          favourite_refuges: [refugeId, ...(userData.favourite_refuges || [])]
         };
         queryClient.setQueryData(queryKeys.user(uid), updatedUser);
       }
@@ -97,7 +97,7 @@ export function useAddFavouriteRefuge() {
         // Check if refuge already exists to avoid duplicates
         const refugeExists = currentRefuges.some(r => String(r.id) === String(addedRefuge.id));
         if (!refugeExists) {
-          const updatedRefuges = [...currentRefuges, addedRefuge];
+          const updatedRefuges = [addedRefuge, ...currentRefuges];
           queryClient.setQueryData(queryKeys.favouriteRefuges(uid), updatedRefuges);
         }
       }
@@ -111,7 +111,7 @@ export function useAddFavouriteRefuge() {
         if (!favourites.includes(refugeIdStr)) {
           const updatedUser = {
             ...userData,
-            favourite_refuges: [...favourites, refugeIdStr]
+            favourite_refuges: [refugeIdStr, ...favourites]
           };
           queryClient.setQueryData(queryKeys.user(uid), updatedUser);
         }
@@ -130,7 +130,7 @@ export function useRemoveFavouriteRefuge() {
 
   return useMutation({
     mutationFn: async ({ uid, refugeId }: { uid: string; refugeId: string }) => {
-      return await UsersService.removeFavouriteRefuge(uid, refugeId);
+      return await userRepository.removeFavourite(uid, refugeId);
     },
     onMutate: async ({ uid, refugeId }) => {
       // Cancel outgoing refetches
@@ -201,11 +201,22 @@ export function useVisitedRefuges(uid: string | undefined) {
     queryKey: uid ? queryKeys.visitedRefuges(uid) : ['users', 'undefined', 'visitedRefuges'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
-      return await UsersService.getVisitedRefuges(uid);
+      return await userRepository.listVisited(uid);
     },
     enabled: !!uid,
     staleTime: 9 * 60 * 1000, // 9 minutes - invalidate before URLs expire (10 min)
     refetchOnMount: 'always', // Always refetch to get fresh presigned URLs
+  });
+}
+
+/** Refugis visitats amb el dia de la visita, si el servidor el té. S'invalida amb la llista de visitats. */
+export function useVisitedRefugesWithDates(uid: string | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.visitedRefuges(uid ?? 'undefined'), 'dates'],
+    queryFn: () => userRepository.listVisitedWithDates(uid!),
+    enabled: !!uid,
+    staleTime: 9 * 60 * 1000,
+    refetchOnMount: 'always',
   });
 }
 
@@ -218,8 +229,8 @@ export function useAddVisitedRefuge() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ uid, refugeId }: { uid: string; refugeId: string }) => {
-      return await UsersService.addVisitedRefuge(uid, refugeId);
+    mutationFn: async ({ uid, refugeId, visitedOn }: { uid: string; refugeId: string; visitedOn?: string }) => {
+      return await (visitedOn ? userRepository.addVisited(uid, refugeId, visitedOn) : userRepository.addVisited(uid, refugeId));
     },
     onMutate: async ({ uid, refugeId }) => {
       // Cancel outgoing refetches
@@ -234,7 +245,7 @@ export function useAddVisitedRefuge() {
       if (userData) {
         const updatedUser = {
           ...userData,
-          visited_refuges: [...(userData.visited_refuges || []), refugeId]
+          visited_refuges: [refugeId, ...(userData.visited_refuges || []).filter((id) => id !== refugeId)]
         };
         queryClient.setQueryData(queryKeys.user(uid), updatedUser);
       }
@@ -258,7 +269,7 @@ export function useAddVisitedRefuge() {
         // Check if refuge already exists to avoid duplicates
         const refugeExists = currentRefuges.some(r => String(r.id) === String(addedRefuge.id));
         if (!refugeExists) {
-          const updatedRefuges = [...currentRefuges, addedRefuge];
+          const updatedRefuges = [addedRefuge, ...currentRefuges];
           queryClient.setQueryData(queryKeys.visitedRefuges(uid), updatedRefuges);
         }
       }
@@ -272,7 +283,7 @@ export function useAddVisitedRefuge() {
         if (!visited.includes(refugeIdStr)) {
           const updatedUser = {
             ...userData,
-            visited_refuges: [...visited, refugeIdStr]
+            visited_refuges: [refugeIdStr, ...visited]
           };
           queryClient.setQueryData(queryKeys.user(uid), updatedUser);
         }
@@ -291,7 +302,7 @@ export function useRemoveVisitedRefuge() {
 
   return useMutation({
     mutationFn: async ({ uid, refugeId }: { uid: string; refugeId: string }) => {
-      return await UsersService.removeVisitedRefuge(uid, refugeId);
+      return await userRepository.removeVisited(uid, refugeId);
     },
     onMutate: async ({ uid, refugeId }) => {
       // Cancel outgoing refetches
@@ -371,12 +382,12 @@ export function useUpdateUserProfile() {
         renovations?: string[];
       }
     }) => {
-      return await UsersService.updateUser(uid, data);
+      return await userRepository.update(uid, data);
     },
     onSuccess: (data) => {
-      // Invalidate the specific user query
+      // Invalidate every cached user (detail, batches of participants...) so the new data shows everywhere
       if (data?.uid) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.user(data.uid) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.users });
       }
     },
   });
@@ -388,14 +399,14 @@ export function useUpdateUserProfile() {
  */
 export function useUsers(uids: string[] | undefined) {
   return useQuery({
-    queryKey: uids ? ['users', 'batch', ...uids.sort()] : ['users', 'batch', 'undefined'],
+    queryKey: uids ? ['users', 'batch', ...[...uids].sort((a, b) => a.localeCompare(b))] : ['users', 'batch', 'undefined'],
     queryFn: async () => {
       if (!uids || uids.length === 0) return [];
       // Carregar tots els usuaris en paral·lel
       const results = await Promise.all(
         uids.map(async (uid) => {
           try {
-            return await UsersService.getUserByUid(uid);
+            return await userRepository.getById(uid);
           } catch (error) {
             console.error(`Error loading user ${uid}:`, error);
             return null;
@@ -419,7 +430,7 @@ export function useUserExists(uid: string | undefined) {
     queryFn: async () => {
       if (!uid) return false;
       try {
-        await UsersService.getUserByUid(uid);
+        await userRepository.getById(uid);
         return true;
       } catch (error) {
         return false;
@@ -427,5 +438,14 @@ export function useUserExists(uid: string | undefined) {
     },
     enabled: !!uid,
     staleTime: 10 * 60 * 1000,
+  });
+}
+
+/** Treu la foto de perfil. */
+export function useDeleteAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (uid: string) => userRepository.deleteAvatar(uid),
+    onSuccess: (_result, uid) => queryClient.invalidateQueries({ queryKey: queryKeys.user(uid) }),
   });
 }

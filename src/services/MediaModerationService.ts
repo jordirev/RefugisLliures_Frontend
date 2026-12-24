@@ -11,8 +11,7 @@ import {
   MediaReportResolveDTO,
   ModerationNoticeDTO,
 } from './dto/MediaModerationDTO';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /** Extreu una llista d'una resposta que pot ser un array o un objecte paginat */
 function extractList<T>(data: any, keys: string[]): T[] {
@@ -96,7 +95,7 @@ export class MediaModerationService {
       throw new ApiError(
         (data && (data.error || data.detail)) || 'No s\'ha pogut resoldre la denúncia',
         extractApiErrorCode(data, ['already_resolved']) ||
-          (response.status === 403 ? 'forbidden' : response.status === 400 ? 'validation' : 'unknown'),
+          (response.status === 404 ? 'not_found' : response.status === 403 ? 'forbidden' : response.status === 400 ? 'validation' : 'unknown'),
         response.status,
         data
       );

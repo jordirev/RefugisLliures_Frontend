@@ -6,10 +6,13 @@
  * implementen el contracte d'API compartit amb el backend.
  */
 
-// El PUT natiu (FileSystem.createUploadTask) es redirigeix a fetch perquè MSW l'intercepti
+// El fitxer local (File) fa 2048 bytes i el PUT natiu (createUploadTask legacy) es redirigeix a fetch perquè MSW l'intercepti
+jest.mock('expo-file-system', () => ({
+  File: jest.fn().mockImplementation((uri: string) => ({ uri, exists: true, size: 2048 })),
+  Paths: { document: { uri: 'file://documents/' }, cache: { uri: 'file://cache/' } },
+}));
 jest.mock('expo-file-system/legacy', () => ({
   FileSystemUploadType: { BINARY_CONTENT: 0, MULTIPART: 1 },
-  getInfoAsync: jest.fn(() => Promise.resolve({ exists: true, size: 2048 })),
   createUploadTask: jest.fn((url: string, fileUri: string, options: any, callback?: any) => ({
     uploadAsync: async () => {
       const response = await fetch(url, {
@@ -30,6 +33,7 @@ jest.mock('../../../services/AuthService', () => ({
   },
 }));
 
+import { API_BASE_URL } from '../../../config/api';
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -42,7 +46,7 @@ import { useMediaUpload } from '../../../hooks/useMediaUpload';
 
 setupMSW();
 
-const API = 'https://refugislliures-backend.onrender.com/api';
+const API = API_BASE_URL;
 
 const files = [
   { uri: 'file:///cache/a.webp', contentType: 'image/webp', size: 2048, mediaType: 'image' as const },
@@ -200,22 +204,22 @@ describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
-    const showAlert = jest.fn();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
-    const { result } = renderHook(() => useMediaUpload({ showAlert }), { wrapper });
+    const { result } = await renderHook(() => useMediaUpload(), { wrapper });
 
-    MediaUploadService.confirmRightsForSession();
+    let picked: any;
     let uploadResult: any;
     await act(async () => {
-      uploadResult = await result.current.pickAndUpload({ target: 'refuge', refugeId: '1', uid: 'test-uid-123' });
+      picked = await result.current.pick();
+      uploadResult = await result.current.upload({ target: 'refuge', refugeId: '1', uid: 'test-uid-123', files: picked.files });
     });
 
     // Només s'envia la foto (HEIC → WebP); l'executable es descarta abans de l'intent
     expect(intentBody.files).toEqual([{ content_type: 'image/webp', size: 2048 }]);
     expect(uploadResult.uploaded).toHaveLength(1);
-    expect(showAlert).toHaveBeenCalledWith('media.errors.rejectedTitle', expect.any(String));
+    expect(picked.rejected).toEqual([expect.objectContaining({ code: 'invalid_type' })]);
     const keys = invalidateSpy.mock.calls.map((c: any) => c[0].queryKey);
     expect(keys).toEqual(
       expect.arrayContaining([

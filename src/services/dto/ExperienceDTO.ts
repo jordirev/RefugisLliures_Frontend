@@ -12,7 +12,10 @@ export interface ExperienceDTO {
   refuge_id: string;
   creator_uid: string;
   modified_at: string; // Format: DD/MM/YYYY
+  /** Dia de la visita (AAAA-MM-DD); null a les antigues */
+  visited_on?: string | null;
   comment: string;
+  condition?: number; // Estat del refugi segons l'usuari (0-3)
   images_metadata?: ImageMetadataDTO[];
 }
 
