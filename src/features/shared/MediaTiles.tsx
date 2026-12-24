@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
-import { BusyIcon, Column, EASE_OUT_POINTS, Icon, Note, Press, Text, colors, duration, layout, radius, shadows, spacing, useScreenBlocked } from '../../design-system';
+import { BusyIcon, Column, EASE_OUT_POINTS, Icon, Note, Press, Text, duration, layout, radius, shadows, spacing, useScreenBlocked, themed, useColors, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { PreparedMediaFile } from '../../repositories';
 import type { MediaPicker } from './useMediaPicker';
@@ -20,6 +20,8 @@ interface TileProps { file: PreparedMediaFile; index: number; count: number; col
 
 /** Una foto triada. Mantenint-la premuda s'arrossega, i les altres li fan lloc. */
 function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const blocked = useScreenBlocked();
@@ -91,6 +93,8 @@ function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
 
 /** Fotos i vídeos triats, en l'ordre en què es publicaran, amb la casella per afegir-ne més. */
 export function MediaTiles({ picker }: { picker: MediaPicker }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { files, warnings, add, remove, move, isPreparing, isFull } = picker;
   const [columns, setColumns] = useState(3);
@@ -103,7 +107,7 @@ export function MediaTiles({ picker }: { picker: MediaPicker }) {
         {stable.map(({ file, index }) => <Tile key={file.uri} file={file} index={index} count={files.length} columns={columns} onMove={move} onRemove={remove} />)}
         {!isFull ? (
           <Press testID="add-media" accessibilityLabel={t('photo.add')} onPress={add} disabled={isPreparing} style={[styles.tile, styles.placed, styles.add, { left: (files.length % columns) * STEP, top: Math.floor(files.length / columns) * STEP }]}>
-            <BusyIcon busy={isPreparing} name="camera" size={26} color={colors.brandDark} spinnerColor={colors.accentText} />
+            <BusyIcon busy={isPreparing} name="camera" size={26} color={colors.brandText} spinnerColor={colors.accentText} />
             <Text variant="small" weight="semibold" tone="brand">{t('photo.addShort')}</Text>
           </Press>
         ) : null}
@@ -114,7 +118,7 @@ export function MediaTiles({ picker }: { picker: MediaPicker }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   tile: { width: SIZE, height: SIZE },
   placed: { position: 'absolute', left: 0, top: 0 },
   held: { borderRadius: radius.note, boxShadow: shadows.high },
@@ -123,4 +127,4 @@ const styles = StyleSheet.create({
   remove: { position: 'absolute', right: 0, top: 0, width: layout.touch, height: layout.touch, alignItems: 'center', justifyContent: 'center' },
   removeMark: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },
   add: { alignItems: 'center', justifyContent: 'center', gap: spacing.s6, borderRadius: radius.note, backgroundColor: colors.surfaceAccent },
-});
+}));

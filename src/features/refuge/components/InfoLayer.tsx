@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { colors, duration, easeOut, layout, spacing, usePullToReload, useScreenInsets, type Reload } from '../../../design-system';
+import { duration, easeOut, layout, spacing, usePullToReload, useScreenInsets, themed, useThemed, type Reload } from '../../../design-system';
 
 interface InfoLayerProps {
   /** Hi ha una altra secció a sobre. */
@@ -20,6 +20,7 @@ interface InfoLayerProps {
  * i així en canviar només canvia el contingut.
  */
 export function InfoLayer({ covered, hero, header, tabs, children, footer, reload }: InfoLayerProps) {
+  const styles = useThemed(sheet);
   const { top } = useScreenInsets();
   const reduced = useReducedMotion();
   const refreshControl = usePullToReload(reload, top);
@@ -60,8 +61,8 @@ export function InfoLayer({ covered, hero, header, tabs, children, footer, reloa
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   solid: { backgroundColor: colors.background },
   header: { transitionProperty: 'opacity', transitionDuration: duration.press, transitionTimingFunction: easeOut } as any,
-});
+}));

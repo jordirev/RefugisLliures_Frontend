@@ -15,4 +15,6 @@ export * from './TabBar';
 export * from './KindMarker';
 export * from './PackedRow';
 export * from './Photo';
+export * from './SlidingPiece';
+export * from './SwipePages';
 export * from './PullToReload';

@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { breakpoints, Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, colors, layout, radius, shadows, spacing, typography, usePullToReload, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner } from '../../../design-system';
+import { Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, breakpoints, layout, radius, shadows, spacing, typography, usePullToReload, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner, themed, useColors, useThemed } from '../../../design-system';
 import { useCreateAnswer, useCreateDoubt, useDeleteAnswer, useDeleteDoubt, useDoubts } from '../../../hooks/useDoubtsQuery';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -17,6 +17,8 @@ import { AuthorLine, MenuFold, useContentMenu } from './ContentCard';
 const MESSAGE_MAX = 1000;
 
 function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: string; refugeId: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { isMe, name, avatar } = useAuthor(answer.creator_uid);
   const isAdmin = useIsAdmin();
@@ -35,6 +37,8 @@ function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: str
 }
 
 function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: string; onReply: (doubt: Doubt) => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,7 +58,7 @@ function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: strin
         {answers.length ? (
           <Press testID={`answers-${doubt.id}`} accessibilityState={{ expanded: open }} accessibilityLabel={t('doubt.answers', { count: answers.length })} onPress={() => setOpen(!open)} style={styles.toggle}>
             <Text variant="small" weight="semibold" tone="brand">{t('doubt.answers', { count: answers.length })}</Text>
-            <Caret open={open} size={16} color={colors.brandDark} />
+            <Caret open={open} size={16} color={colors.brandText} />
           </Press>
         ) : null}
         <View style={styles.reply}><TextAction testID={`reply-${doubt.id}`} label={t('doubt.reply')} onPress={() => onReply(doubt)} /></View>
@@ -69,9 +73,14 @@ function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: strin
   );
 }
 
-const Gap = () => <View style={styles.gap} />;
+const Gap = () => {
+  const styles = useThemed(sheet);
+  return <View style={styles.gap} />;
+};
 
 export function DoubtsSection({ refugeId }: { refugeId: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { bottom } = useScreenInsets();
   const { show } = useSnackbar();
@@ -135,7 +144,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
 // Al web, un quadre de diverses línies en fa dues d'entrada
 const ONE_ROW = Platform.OS === 'web' ? { rows: 1 } : null;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s16, paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   gap: { height: spacing.s10 },
@@ -153,4 +162,4 @@ const styles = StyleSheet.create({
   cancel: { marginLeft: -15 },
   inputCompact: { fontSize: typography.small.fontSize },
   input: { ...typography.body, lineHeight: 20, flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, paddingTop: 12, paddingBottom: 12, color: colors.text, outlineStyle: 'none' } as any,
-});
+}));

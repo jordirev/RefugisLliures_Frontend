@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Column, EmptyState, Icon, Press, Row, Skeleton, Text, colors, radius, spacing, Photo } from '../../../design-system';
+import { Body, Column, EmptyState, Icon, Press, Row, Skeleton, Text, Photo, radius, spacing, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata } from '../../../models';
 import { formatMonthOf } from '../../../utils/dates';
@@ -14,6 +14,8 @@ import { groupPhotos, photoRows, type PhotoGroup } from '../photoGroups';
 import { useRefugePhotos } from '../useRefugeSheet';
 
 function PhotoTile({ photo, height, refugeId }: { photo: ImageMetadata; height: number; refugeId: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { name } = useAuthor(photo.creator_uid);
@@ -28,6 +30,7 @@ function PhotoTile({ photo, height, refugeId }: { photo: ImageMetadata; height: 
 }
 
 export function PhotosSection({ refugeId }: { refugeId: string }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { photos: all, isLoading, isError, data, refetch } = useRefugePhotos(refugeId);
   const { hidden } = useUndoableRemoval();
@@ -59,10 +62,10 @@ export function PhotosSection({ refugeId }: { refugeId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   body: { paddingTop: spacing.s16, paddingBottom: spacing.s8 },
   photo: { flex: 1, minWidth: 0 },
   image: { width: '100%', borderRadius: radius.note, backgroundColor: colors.surfaceAccent },
   play: { position: 'absolute', left: spacing.s8, bottom: spacing.s8, width: 34, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.scrim },
-});
+}));

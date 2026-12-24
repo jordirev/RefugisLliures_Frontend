@@ -3,7 +3,8 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, duration, easeOut, layout, radius, shadows } from '../tokens';
+import { duration, easeOut, layout, radius, shadows } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Icon, Press, useDelayed, type IconName } from '../primitives';
 import { Spinner } from './Button';
 
@@ -23,16 +24,19 @@ interface IconButtonProps {
   testID?: string;
 }
 
-const LOOKS = {
+const looksOf = themed((colors) => ({
   plain: { style: null, icon: colors.text },
   raised: { style: { backgroundColor: colors.surface, boxShadow: shadows.low }, icon: colors.text },
   soft: { style: { backgroundColor: colors.surfaceAccent }, icon: colors.accentText },
   solid: { style: { backgroundColor: colors.accent, boxShadow: shadows.low }, icon: colors.textOnBrand },
   onDark: { style: { backgroundColor: colors.onDarkControl }, icon: colors.textOnBrand },
-} as const;
+} as const));
 
 export function IconButton({ icon, label, onPress, look = 'plain', color, size = layout.touch, iconSize = 22, strokeWidth, busy, disabled, style, testID }: IconButtonProps) {
-  const skin = LOOKS[look];
+  const colors = useColors();
+  const looks = useThemed(looksOf);
+  const styles = useThemed(sheet);
+  const skin = looks[look];
   const waiting = useDelayed(!!busy);
   return (
     <Press
@@ -70,6 +74,8 @@ interface HeartButtonProps {
 
 /** Desar un refugi: en marcar-lo el cor fa un batec; en treure'l només es buida. */
 export function HeartButton({ saved, onToggle, style, size = layout.touch, testID }: HeartButtonProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   // El batec només surt quan l'usuari toca el cor, mai en pintar la pantalla.
@@ -116,7 +122,7 @@ const motion = {
   },
 } as any;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   button: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   disabled: { opacity: 0.4 },
   ring: {
@@ -128,4 +134,4 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     opacity: 0,
   },
-});
+}));

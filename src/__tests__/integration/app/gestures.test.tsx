@@ -1,5 +1,6 @@
 /** Gestos: ampliar una foto i arrossegar els límits d'un filtre. Es criden com ho fa la llibreria. */
 import React from 'react';
+import { Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 type Handlers = Record<string, (...args: any[]) => void>;
@@ -26,6 +27,7 @@ jest.mock('react-native-reanimated', () => {
     useReducedMotion: () => false,
     useAnimatedStyle: (style: () => object) => style(),
     withTiming: (value: number) => value,
+    withSpring: (value: number) => value,
     useSharedValue: (initial: unknown) => useState(() => { const box = { value: initial, get: () => box.value, set: (next: unknown) => { box.value = next; } }; mockValues.push(box); return box; })[0],
   };
 });
@@ -33,9 +35,37 @@ jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown
 
 import { ZoomablePhoto } from '../../../features/refuge/components/ZoomablePhoto';
 import { RangeSlider } from '../../../design-system/components/RangeSlider';
+import { SwipePages } from '../../../design-system/components/SwipePages';
 
 beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; });
 const last = (kind: string, back = 1) => mockGestures[kind].at(-back)!;
+
+describe('Passar de llista lliscant', () => {
+  const pages = (index: number, onChange: jest.Mock) => <SwipePages index={index} onChange={onChange} testID="pages"><Text>Preferits</Text><Text>Visitats</Text></SwipePages>;
+  const swipe = async (index: number, translationX: number, velocityX = 0) => {
+    const onChange = jest.fn();
+    await render(pages(index, onChange));
+    await fireEvent(screen.getByTestId('pages'), 'layout', { nativeEvent: { layout: { width: 400 } } });
+    last('pan').onStart();
+    last('pan').onUpdate({ translationX });
+    last('pan').onEnd({ translationX, velocityX });
+    return onChange.mock.calls;
+  };
+
+  it.each([
+    ['a l\'esquerra porta a la segona', 0, -220, 0, [[1]]],
+    ['a la dreta torna a la primera', 1, 220, 0, [[0]]],
+    ['curt però ràpid també val', 0, -50, -900, [[1]]],
+    ['curt i lent es queda on era', 0, -60, 0, []],
+    ['més enllà de la primera no hi ha res', 0, 300, 500, []],
+    ['més enllà de l\'última tampoc', 1, -300, -500, []],
+  ])('%s', async (_title, index, distance, speed, expected) => expect(await swipe(index, distance, speed)).toEqual(expected));
+
+  it('la llista que no es veu no la llegeix el lector de pantalla', async () => {
+    await render(pages(0, jest.fn()));
+    expect([!!screen.queryByText('Preferits'), !!screen.queryByText('Visitats')]).toEqual([true, false]);
+  });
+});
 
 describe('Ampliar una foto', () => {
   const photo = (active: boolean, onZoom: jest.Mock) => <ZoomablePhoto source={{ uri: 'x' }} width={300} height={600} label="Foto" active={active} onZoom={onZoom} />;

@@ -13,6 +13,9 @@ export const duration = {
   color: 180,
   menu: 180,
   pill: 240,
+  /** La peça que marca l'opció triada: la vora de davant i la que la segueix. */
+  stretchLead: 200,
+  stretchTail: 380,
   fold: 260,
   snack: 360,
   snackOut: 260,

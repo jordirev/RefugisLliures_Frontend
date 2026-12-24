@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Body, Card, Column, Grid, Header, Icon, KindMarker, Note, Press, Row, Screen, SegmentedControl, Text, TextAction, breakpoints, colors, radius, spacing, type RefugeKind } from '../../../design-system';
+import { Body, Card, Column, Grid, Header, Icon, KindMarker, Note, Press, Row, Screen, SegmentedControl, Text, TextAction, breakpoints, radius, spacing, themed, useColors, useThemed, type RefugeKind } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatDay } from '../../../utils/dates';
 import { useExplorer, type MapLayer } from '../ExplorerContext';
@@ -14,6 +14,7 @@ const LAYERS: readonly { id: MapLayer; name: string; image: number }[] = [
 const LEGEND: readonly RefugeKind[] = ['open', 'orri', 'shepherd', 'emergency', 'closed'];
 
 function LayerOption({ name, text, image, selected, onPress, testID }: { name: string; text: string; image: number; selected: boolean; onPress: () => void; testID: string }) {
+  const styles = useThemed(sheet);
   const { width } = useWindowDimensions();
   return (
     <Press testID={testID} accessibilityRole="radio" accessibilityLabel={`${name}, ${text}`} accessibilityState={{ checked: selected }} onPress={onPress} style={[styles.layer, selected ? styles.layerOn : null]}>
@@ -27,6 +28,8 @@ function LayerOption({ name, text, image, selected, onPress, testID }: { name: s
 }
 
 function OfflineCard() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { status, downloading, failed, minutesLeft, download, stop, remove } = useOfflineMap();
   const percent = Math.floor((status?.progress ?? 0) * 100);
@@ -67,6 +70,7 @@ function OfflineCard() {
 }
 
 export function MapLayersScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { layer, setLayer, representation, setRepresentation } = useExplorer();
   const { isAvailable } = useOfflineMap();
@@ -102,7 +106,7 @@ export function MapLayersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   body: { paddingHorizontal: spacing.s20, paddingTop: spacing.s14 },
   layer: { flex: 1, minWidth: 0, padding: 5, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, margin: 1 },
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
   layerImage: { width: '100%', height: 112, borderRadius: radius.field },
   layerText: { paddingTop: spacing.s10, paddingHorizontal: spacing.s8, paddingBottom: spacing.s8 },
   legend: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
-  group: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.brandDark, alignItems: 'center', justifyContent: 'center' },
+  group: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cluster, alignItems: 'center', justifyContent: 'center' },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
   progress: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
-});
+}));

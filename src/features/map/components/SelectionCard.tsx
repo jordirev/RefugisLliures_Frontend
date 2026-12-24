@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Button, Column, ConditionLabel, HeartButton, KindTag, Places, Press, Row, Text, colors, duration, easeOut, radius, shadows, spacing, Photo } from '../../../design-system';
+import { Altitude, Button, Column, ConditionLabel, HeartButton, KindTag, Places, Press, Row, Text, Photo, duration, easeOut, radius, shadows, spacing, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatAltitude } from '../../../utils/numbers';
@@ -12,6 +12,7 @@ import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
 /** Fitxa curta del refugi triat al mapa. */
 export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout: (height: number) => void }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const reduced = useReducedMotion();
@@ -45,7 +46,7 @@ export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout
 
 const enterMotion = { animationName: { from: { transform: [{ translateY: 24 }], opacity: 0 } }, animationDuration: duration.card, animationTimingFunction: easeOut } as any;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   open: { minHeight: 48 },
   flex: { flex: 1 },
   card: { width: '100%', maxWidth: 480, gap: spacing.s12, padding: spacing.s12, borderRadius: radius.sheet, backgroundColor: colors.surface, boxShadow: shadows.high },
@@ -54,4 +55,4 @@ const styles = StyleSheet.create({
   facts: { paddingTop: 2 },
   tags: { paddingTop: spacing.s4 },
   heart: { backgroundColor: colors.surfaceAccent },
-});
+}));

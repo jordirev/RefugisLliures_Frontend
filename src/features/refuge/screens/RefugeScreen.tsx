@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanim
 import { usePreventRemove, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RefugeSection, RootStackParamList } from '../../../shell/navigation/types';
-import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, colors, duration, layout, spacing } from '../../../design-system';
+import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, duration, layout, spacing, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { placeOf } from '../../shared/refugeView';
@@ -21,6 +21,7 @@ const SECTIONS: readonly RefugeSection[] = ['info', 'experiences', 'doubts', 'ph
 
 /** Fitxa d'un refugi. Les seccions són la mateixa pantalla: canviar-ne no omple l'historial. */
 export function RefugeScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Refuge'>>();
@@ -82,9 +83,9 @@ export function RefugeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   narrow: { paddingHorizontal: spacing.s8 },
   over: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
   loading: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
-});
+}));

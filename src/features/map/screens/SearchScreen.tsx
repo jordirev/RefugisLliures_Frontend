@@ -1,7 +1,7 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Body, Column, IconButton, ListGroup, ListRow, Press, Row, Screen, Text, colors, layout, radius, spacing, typography, useGoBack, useScreenInsets, Photo } from '../../../design-system';
+import { Altitude, Body, Column, IconButton, ListGroup, ListRow, Press, Row, Screen, Text, Photo, layout, radius, spacing, typography, useGoBack, useScreenInsets, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatAltitude } from '../../../utils/numbers';
@@ -12,6 +12,7 @@ import { NO_FILTERS } from '../filters';
 import { searchRefuges } from '../search';
 
 function RefugeRow({ refuge, onPress }: { refuge: Location; onPress: () => void }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const cover = useCover(refuge);
   return (
@@ -27,6 +28,8 @@ function RefugeRow({ refuge, onPress }: { refuge: Location; onPress: () => void 
 }
 
 export function SearchScreen() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const goBack = useGoBack();
@@ -87,11 +90,11 @@ export function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   header: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   box: { flex: 1, minWidth: 0, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingLeft: 16, paddingRight: 2, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.surface },
   input: { ...typography.body, lineHeight: undefined, flex: 1, minWidth: 0, height: 48, padding: 0, color: colors.text, outlineStyle: 'none' } as any,
   body: { paddingTop: spacing.s10, paddingBottom: spacing.s24 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingVertical: spacing.s8, paddingLeft: spacing.s10, paddingRight: spacing.s16 },
   image: { width: 48, height: 48, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
-});
+}));

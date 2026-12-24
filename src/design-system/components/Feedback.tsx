@@ -2,20 +2,23 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AccessibilityInfo, StyleSheet, View, type DimensionValue } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, duration, EASE_OUT_POINTS, easeOut, radius, shadows, spacing } from '../tokens';
+import { duration, EASE_OUT_POINTS, easeOut, radius, shadows, spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Row, Text, type IconName } from '../primitives';
 import { TextAction } from './Card';
 
-const NOTES = {
+const notesOf = themed((colors) => ({
   info: { background: colors.surfaceAccent, color: colors.accentText, icon: 'info' },
   warning: { background: colors.warningSoft, color: colors.warning, icon: 'warning' },
   error: { background: colors.dangerSoft, color: colors.danger, icon: 'warning' },
   success: { background: colors.surfaceAccent, color: colors.accentText, icon: 'check' },
-} as const satisfies Record<string, { background: string; color: string; icon: IconName }>;
+}) as const satisfies Record<string, { background: string; color: string; icon: IconName }>);
 
 /** Avís dins de la pantalla. Substitueix les finestres emergents. */
-export function Note({ title, text, kind = 'info', icon }: { title?: string; text: string; kind?: keyof typeof NOTES; icon?: IconName }) {
-  const skin = NOTES[kind];
+export function Note({ title, text, kind = 'info', icon }: { title?: string; text: string; kind?: keyof ReturnType<typeof notesOf>; icon?: IconName }) {
+  const notes = useThemed(notesOf);
+  const styles = useThemed(sheet);
+  const skin = notes[kind];
   return (
     <View style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
       <Icon name={icon ?? skin.icon} size={20} color={skin.color} />
@@ -30,6 +33,8 @@ const glide = Easing.bezier(...EASE_OUT_POINTS);
 
 /** Puja mentre apareix i baixa mentre s'esvaeix. Amb el moviment reduït, només s'esvaeix. */
 export function Snackbar({ text, kind = 'done', action, onAction }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return (
     <Animated.View
@@ -72,6 +77,7 @@ export const useSnackbar = () => useContext(SnackbarContext);
 
 /** Lloc on surt el missatge actiu. El posa el navegador, a sobre de la barra o del peu. */
 export function SnackbarHost({ bottom }: { bottom: number }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { message, hide } = useSnackbar();
   // El marc hi és sempre: si marxés amb el missatge, no el deixaria sortir a poc a poc
@@ -94,11 +100,13 @@ export function SnackbarHost({ bottom }: { bottom: number }) {
 }
 
 export function Skeleton({ width, height, rounded = 8 }: { width: DimensionValue; height: number; rounded?: number }) {
+  const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return <Animated.View style={[styles.skeleton, reduced ? null : motion.pulse, { width, height, borderRadius: rounded }]} />;
 }
 
 export function SkeletonCards({ count = 6 }: { count?: number }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   return (
     <Column gap={spacing.s8} accessible accessibilityLabel={t('ds.loading')}>
@@ -118,6 +126,8 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
 
 /** Marca verda de «fet». En sortir, el traç es dibuixa. */
 export function CheckBadge({ size = 36, animated = true }: { size?: number; animated?: boolean }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return (
     <Animated.View style={[styles.check, { width: size, height: size, borderRadius: size / 2 }, animated && !reduced ? motion.popIn : null]}>
@@ -132,7 +142,7 @@ const motion = {
   popIn: { animationName: { from: { transform: [{ scale: 0.6 }], opacity: 0 } }, animationDuration: duration.check, animationTimingFunction: easeOut },
 } as any;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   note: { flexDirection: 'row', gap: spacing.s10, paddingVertical: spacing.s14, paddingHorizontal: spacing.s16, borderRadius: radius.note },
   snack: {
@@ -144,4 +154,4 @@ const styles = StyleSheet.create({
   skeleton: { backgroundColor: colors.skeleton },
   skeletonCard: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.s10 },
   check: { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-});
+}));

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Column, Text, colors, radius, spacing, Photo } from '../../../design-system';
+import { Column, Text, Photo, radius, spacing, themed, useThemed } from '../../../design-system';
 import { useMediaReports, useResolveMediaReport } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { mediaSource } from '../../shared/refugeView';
@@ -12,6 +12,7 @@ import { DecisionForm, MissingReport, useLastSeen } from '../components/Decision
 
 /** Revisar una foto denunciada. */
 export function ReviewReportScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ReviewReport'>>();
   const { data: reports, isLoading } = useMediaReports('pending');
@@ -32,4 +33,4 @@ export function ReviewReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({ photo: { width: '100%', height: 230, borderRadius: radius.card, backgroundColor: colors.track } });
+const sheet = themed((colors) => StyleSheet.create({ photo: { width: '100%', height: 230, borderRadius: radius.card, backgroundColor: colors.track } }));

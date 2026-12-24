@@ -4,7 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Avatar, Column, IconButton, LightStatusBar, Menu, Row, Screen, Text, colors, spacing, useGoBack, useScreenInsets, type MenuItem } from '../../../design-system';
+import { Avatar, Column, IconButton, LightStatusBar, Menu, Row, Screen, Text, spacing, useGoBack, useScreenInsets, themed, useThemed, type MenuItem } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useMediaReports } from '../../../hooks/useMediaModerationQuery';
@@ -27,6 +27,7 @@ function Video({ uri, width, height, active }: { uri: string; width: number; hei
 }
 
 function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; width: number; height: number; active: boolean; onZoom: (zoomed: boolean) => void }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { name } = useAuthor(photo.creator_uid);
   return (
@@ -52,6 +53,7 @@ function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }
 }
 
 export function PhotoViewerScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const goBack = useGoBack();
@@ -134,7 +136,7 @@ export function PhotoViewerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   screen: { backgroundColor: colors.photoBackground },
   header: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s8 },
@@ -143,4 +145,4 @@ const styles = StyleSheet.create({
   gone: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingTop: spacing.s16, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   menu: { position: 'absolute', right: spacing.s16 },
-});
+}));

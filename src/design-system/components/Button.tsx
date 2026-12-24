@@ -3,7 +3,8 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, duration, layout, radius, shadows, spacing } from '../tokens';
+import { duration, layout, radius, shadows, spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Icon, Press, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
 
 export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'plain' | 'plainDanger';
@@ -16,21 +17,20 @@ interface Skin {
   pending: { background: string; text: string; border?: string };
 }
 
-const { pending } = colors;
-const SKINS: Record<ButtonKind, Skin> = {
-  primary: { background: colors.accent, text: colors.textOnBrand, pending: { background: pending.primary, text: colors.accentText } },
-  secondary: { background: colors.surfaceAccent, text: colors.brandDark, pending: { background: pending.secondary, text: colors.accentText } },
-  danger: { background: colors.danger, text: colors.textOnBrand, pending: { background: pending.danger, text: colors.danger } },
+const skinsOf = themed((colors): Record<ButtonKind, Skin> => ({
+  primary: { background: colors.accent, text: colors.textOnBrand, pending: { background: colors.pending.primary, text: colors.accentText } },
+  secondary: { background: colors.surfaceAccent, text: colors.brandText, pending: { background: colors.pending.secondary, text: colors.accentText } },
+  danger: { background: colors.dangerFill, text: colors.textOnBrand, pending: { background: colors.pending.danger, text: colors.danger } },
   dangerSoft: {
     background: colors.dangerSoft,
     text: colors.danger,
     border: colors.danger,
-    pending: { background: pending.dangerSoft, text: colors.danger, border: pending.dangerBorder },
+    pending: { background: colors.pending.dangerSoft, text: colors.danger, border: colors.pending.dangerBorder },
   },
-  surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: pending.plain, text: colors.accentText } },
-  plain: { background: colors.transparent, text: colors.accentText, pending: { background: pending.plain, text: colors.accentText } },
-  plainDanger: { background: colors.transparent, text: colors.danger, pending: { background: pending.danger, text: colors.danger } },
-};
+  surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: colors.pending.plain, text: colors.accentText } },
+  plain: { background: colors.transparent, text: colors.accentText, pending: { background: colors.pending.plain, text: colors.accentText } },
+  plainDanger: { background: colors.transparent, text: colors.danger, pending: { background: colors.pending.danger, text: colors.danger } },
+}));
 
 /** Loader dels botons. Amb el moviment reduït fa un pols en lloc de girar. */
 export function Spinner({ color, size = 24 }: { color: string; size?: number }) {
@@ -47,6 +47,7 @@ export function Spinner({ color, size = 24 }: { color: string; size?: number }) 
 
 /** Icona que deixa lloc al loader si l'espera s'allarga. */
 export function BusyIcon({ busy, name, size, color, spinnerColor = color, strokeWidth }: { busy?: boolean; name: IconName; size: number; color?: string; spinnerColor?: string; strokeWidth?: number }) {
+  const colors = useColors();
   const waiting = useDelayed(!!busy);
   return waiting ? <Spinner color={spinnerColor ?? colors.accentText} size={size} /> : <Icon name={name} size={size} color={color} strokeWidth={strokeWidth} />;
 }
@@ -69,7 +70,8 @@ export interface ButtonProps {
 }
 
 export function Button({ label, onPress, kind = 'primary', icon, leading, small, large, disabled, busy, style, testID, accessibilityHint }: ButtonProps) {
-  const skin = SKINS[kind];
+  const skins = useThemed(skinsOf);
+  const skin = skins[kind];
   // El bloqueig és immediat; l'aspecte d'espera, només si dura
   const waiting = useDelayed(!!busy);
   const look = waiting ? skin.pending : skin;

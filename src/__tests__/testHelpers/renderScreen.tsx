@@ -30,6 +30,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+import { AppearanceProvider } from '../../contexts/AppearanceContext';
 import { AuthProvider, useAuth } from '../../contexts/AuthContext';
 import { SnackbarHost, SnackbarProvider } from '../../design-system';
 import { ExplorerProvider } from '../../features/map';
@@ -47,7 +48,7 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
   mockParams = params;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
+    <AppearanceProvider><QueryClientProvider client={client}>
       <AuthProvider>
         <SnackbarProvider>
           <ExplorerProvider>
@@ -56,6 +57,6 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
           </ExplorerProvider>
         </SnackbarProvider>
       </AuthProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider></AppearanceProvider>,
   );
 }

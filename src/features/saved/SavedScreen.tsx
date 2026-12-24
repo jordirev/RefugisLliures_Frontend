@@ -4,7 +4,7 @@ import Animated, { FadeOut, LinearTransition, ReduceMotion } from 'react-native-
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList } from '../../shell/navigation/types';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, EmptyState, LargeHeader, Row, Screen, SegmentedControl, SkeletonCards, Text, colors, duration, layout, spacing, useSnackbar } from '../../design-system';
+import { Body, Button, Card, Column, EmptyState, LargeHeader, Row, Screen, SegmentedControl, SkeletonCards, SwipePages, Text, duration, layout, spacing, useSnackbar, themed, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
 import { formatDay } from '../../utils/dates';
@@ -17,6 +17,7 @@ import { useRestoreSaved } from '../shared/useSavedRefuge';
 import { useSavedLists } from './useSavedLists';
 
 type SavedList = 'favourites' | 'visited';
+const LISTS: readonly SavedList[] = ['favourites', 'visited'];
 const leave = FadeOut.duration(duration.fold).reduceMotion(ReduceMotion.System);
 const settle = LinearTransition.duration(duration.fold).reduceMotion(ReduceMotion.System);
 
@@ -37,6 +38,7 @@ function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; vis
 }
 
 function VisitedSummary({ count, highest }: { count: number; highest: number | null }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   return (
     <Card>
@@ -49,6 +51,7 @@ function VisitedSummary({ count, highest }: { count: number; highest: number | n
 }
 
 export function SavedScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
@@ -58,20 +61,21 @@ export function SavedScreen() {
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
   const restore = useRestoreSaved();
-  const query = list === 'favourites' ? favourites : visited;
-  const isEmpty = list === 'favourites' ? !favourites.items.length : !visited.count;
+  const choose = (next: SavedList) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } });
 
-  const content = () => {
+  const content = (kind: SavedList) => {
+    const isFavourites = kind === 'favourites';
+    const query = isFavourites ? favourites : visited;
     if (query.isError && !query.data) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
     if (query.isLoading) return <SkeletonCards count={4} />;
-    if (isEmpty) {
+    if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
-        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(list === 'favourites' ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(list === 'favourites' ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
+        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
           <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
         </EmptyState>
       );
     }
-    if (list === 'favourites') {
+    if (isFavourites) {
       return favourites.items.map((refuge) => (
         <Animated.View key={refuge.id} exiting={leave} layout={settle}><Favourite refuge={refuge} visit={nextVisit.get(refuge.id)} onOpen={open} onRestore={restore} /></Animated.View>
       ));
@@ -94,17 +98,19 @@ export function SavedScreen() {
     <Screen testID="saved-screen">
       <LargeHeader title={t('saved.title')} />
       <View style={styles.segments}>
-        <SegmentedControl testID="saved-list" value={list} onChange={(next) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } })} options={[{ value: 'favourites', label: t('saved.favourites') }, { value: 'visited', label: t('saved.visited') }]} />
+        <SegmentedControl testID="saved-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(`saved.${value}`) }))} />
       </View>
-      <Body testID="saved-scroll" reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content()}</Body>
+      <SwipePages index={LISTS.indexOf(list)} onChange={(index) => choose(LISTS[index])}>
+        {LISTS.map((kind) => <Body key={kind} testID="saved-scroll" reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
+      </SwipePages>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   segments: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   body: { paddingTop: spacing.s4 },
   stat: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
   divided: { borderLeftWidth: 1, borderLeftColor: colors.line },
   year: { marginTop: spacing.s14, marginBottom: spacing.s2 },
-});
+}));

@@ -1783,6 +1783,7 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "language": "Idioma",
+    "appearance": "Apariencia",
     "admin": "Administración",
     "adminProposals": "Propuestas por revisar",
     "adminReports": "Denuncias",
@@ -2110,5 +2111,11 @@
       "kept": "Foto mantenida",
       "removed": "Foto retirada"
     }
+  },
+  "appearance": {
+    "auto": "Como el móvil",
+    "light": "Clara",
+    "dark": "Oscura",
+    "note": "«Como el móvil» cambia sola cuando el teléfono pasa de claro a oscuro."
   }
 }

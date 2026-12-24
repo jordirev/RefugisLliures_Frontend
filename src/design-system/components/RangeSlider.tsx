@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
-import { colors, layout, shadows, spacing } from '../tokens';
+import { layout, shadows, spacing } from '../tokens';
+import { themed, useThemed } from '../theme';
 import { Column, Row, Text } from '../primitives';
 
 const THUMB = 28;
@@ -17,6 +18,7 @@ interface ThumbProps {
 
 /** El polze segueix el dit al fil d'interfície; React només rep els canvis de pas. */
 function Thumb({ value, min, max, step, lower, upper, width, label, valueText, position, onChange }: ThumbProps) {
+  const styles = useThemed(sheet);
   const ratio = (value - min) / (max - min);
   const start = useSharedValue(0);
   const last = useSharedValue(value);
@@ -76,6 +78,7 @@ export interface RangeSliderProps {
 }
 
 export function RangeSlider({ label, summary, min, max, step, value, minLabel, maxLabel, fromLabel, toLabel, onChange }: RangeSliderProps) {
+  const styles = useThemed(sheet);
   const [width, setWidth] = useState(0);
   const [from, to] = value;
   const setFrom = useCallback((next: number) => onChange([next, to]), [onChange, to]);
@@ -105,12 +108,12 @@ export function RangeSlider({ label, summary, min, max, step, value, minLabel, m
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   area: { height: layout.touch, justifyContent: 'center' },
   rail: { position: 'absolute', left: 0, right: 0, height: 4, borderRadius: 2, backgroundColor: colors.track },
   inner: { height: layout.touch, marginHorizontal: THUMB / 2 },
   range: { position: 'absolute', top: 20, height: 4, backgroundColor: colors.accent },
-  thumb: { position: 'absolute', top: 8, left: 0, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: colors.surface, boxShadow: shadows.marker },
+  thumb: { position: 'absolute', top: 8, left: 0, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: colors.thumb, boxShadow: shadows.marker },
   ends: { marginTop: -4 },
-});
+}));

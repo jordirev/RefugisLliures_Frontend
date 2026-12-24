@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { Body, Card, Chip, Column, EmptyState, Icon, Press, Row, Skeleton, StatusTag, Text, colors, layout, radius, spacing } from '../../../design-system';
+import { Body, Card, Chip, Column, EmptyState, Icon, Press, Row, Skeleton, StatusTag, Text, layout, radius, spacing, useColors } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal, RefugeProposalStatus } from '../../../models';
 import { formatDay } from '../../../utils/dates';
@@ -13,6 +13,7 @@ export type ProposalFilter = 'all' | RefugeProposalStatus;
 const FILTERS: readonly ProposalFilter[] = ['all', 'pending', 'approved', 'rejected'];
 
 function ProposalCard({ proposal, withAuthor, onPress }: { proposal: RefugeProposal; withAuthor: boolean; onPress: (id: string) => void }) {
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const { name, isKnown } = useAuthor(withAuthor ? proposal.creator_uid : undefined);
   const action = withAuthor && isKnown ? t(`propose.by.${proposal.action}`, { name }) : t(`propose.action.${proposal.action}`);

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
+import React, { useCallback, useState } from 'react';
+import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { TabParamList } from '../../../shell/navigation/types';
-import { Screen, colors, layout, spacing, useScreenInsets, useSnackbar } from '../../../design-system';
+import { Screen, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
@@ -17,6 +17,7 @@ import { useOfflineMap } from '../offlineMap';
 
 /** Mapa i llista: dues vistes dels mateixos refugis, amb la mateixa cerca i els mateixos filtres. */
 export function ExplorerScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
@@ -35,6 +36,16 @@ export function ExplorerScreen() {
   const nothingFound = !isLoading && results.length === 0 && activeFilters(filters).length > 0;
   const isList = params?.mode === 'list' || nothingFound;
   const setMode = (mode: 'map' | 'list') => navigation.navigate('Tabs', { screen: 'Map', params: { mode } });
+  const choosing = !!selected && !isList;
+  // «Enrere» d'Android treu el refugi triat abans de sortir de l'app
+  useFocusEffect(useCallback(() => {
+    if (!choosing) return undefined;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      select(null);
+      return true;
+    });
+    return () => back.remove();
+  }, [choosing, select]));
   const aboveTabs = tabBarBottom + layout.tabBarHeight + spacing.s20 + 2;
   const cardBottom = tabBarBottom + layout.tabBarHeight + 18;
   const wide = width >= 900;
@@ -79,7 +90,7 @@ export function ExplorerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   fill: { ...StyleSheet.absoluteFill },
   list: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
@@ -88,4 +99,4 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
   bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },
   toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-});
+}));

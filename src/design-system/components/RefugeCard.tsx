@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radius, spacing, type ConditionLevel } from '../tokens';
+import { radius, spacing, type ConditionLevel } from '../tokens';
+import { themed, useThemed } from '../theme';
 import { Column, Press, Row, Text } from '../primitives';
 import { Photo, type PhotoSource } from './Photo';
 import { Altitude, ConditionLabel, Places } from './Labels';
@@ -23,6 +24,7 @@ export interface RefugeCardProps {
 
 /** Targeta de refugi, igual a la llista, als desats, a les reformes i al perfil. */
 export const RefugeCard = memo(function RefugeCard({ id, name, place, altitude, places, condition, image, extra, extraTone = 'accent', onPress, right, testID }: RefugeCardProps) {
+  const styles = useThemed(sheet);
   const content = (
     <>
       <Photo source={image} style={styles.image} transition={120} recyclingKey={id} />
@@ -51,10 +53,10 @@ export const RefugeCard = memo(function RefugeCard({ id, name, place, altitude, 
   );
 });
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.card },
   main: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingVertical: spacing.s10, paddingLeft: spacing.s10 },
   image: { width: 88, height: 88, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
   facts: { paddingTop: 3, rowGap: 2 },
   edge: { width: spacing.s12 },
-});
+}));

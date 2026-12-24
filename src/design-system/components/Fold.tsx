@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { colors, duration, easeOut, spacing } from '../tokens';
+import { duration, easeOut, spacing } from '../tokens';
+import { useColors } from '../theme';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
 
 /**
@@ -27,11 +28,12 @@ export function Fold({ open, gap = 0, children }: { open: boolean; gap?: number;
 }
 
 /** Fletxa que gira quan s'obre el que té a sota. */
-export function Caret({ open, size = 18, color = colors.textSoft }: { open: boolean; size?: number; color?: string }) {
+export function Caret({ open, size = 18, color }: { open: boolean; size?: number; color?: string }) {
+  const colors = useColors();
   const reduced = useReducedMotion();
   return (
     <Animated.View style={[reduced ? null : styles.turn, { transform: [{ rotate: open ? '180deg' : '0deg' }] }]}>
-      <Icon name="chevronDown" size={size} color={color} strokeWidth={2} />
+      <Icon name="chevronDown" size={size} color={color ?? colors.textSoft} strokeWidth={2} />
     </Animated.View>
   );
 }
@@ -39,6 +41,7 @@ export function Caret({ open, size = 18, color = colors.textSoft }: { open: bool
 interface DisclosureRowProps { title: string; subtitle?: string; /** «Més opcions»: en verd i amb la fletxa davant. */ more?: boolean; icon?: IconName; initiallyOpen?: boolean; children: React.ReactNode; testID?: string }
 
 export function DisclosureRow({ title, subtitle, icon, more, initiallyOpen = false, children, testID }: DisclosureRowProps) {
+  const colors = useColors();
   const [open, setOpen] = useState(initiallyOpen);
   return (
     <View>

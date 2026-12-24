@@ -1787,6 +1787,7 @@
     "email": "Correu electrònic",
     "password": "Contrasenya",
     "language": "Idioma",
+    "appearance": "Aparença",
     "admin": "Administració",
     "adminProposals": "Propostes per revisar",
     "adminReports": "Denúncies",
@@ -2114,5 +2115,11 @@
       "kept": "Foto mantinguda",
       "removed": "Foto retirada"
     }
+  },
+  "appearance": {
+    "auto": "Com el mòbil",
+    "light": "Clara",
+    "dark": "Fosca",
+    "note": "«Com el mòbil» canvia sola quan el telèfon passa de clar a fosc."
   }
 }

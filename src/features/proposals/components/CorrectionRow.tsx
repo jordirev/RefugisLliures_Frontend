@@ -1,6 +1,6 @@
 import React from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import { Column, Fold, Icon, Press, Text, colors, spacing } from '../../../design-system';
+import { Column, Fold, Icon, Press, Text, spacing, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
 interface CorrectionRowProps {
@@ -17,6 +17,8 @@ interface CorrectionRowProps {
 
 /** Una dada del refugi. En tocar-la s'obre l'editor a sota; si s'ha canviat, es pot recuperar. */
 export function CorrectionRow({ testID, label, value, before, open, onToggle, onRestore, children }: CorrectionRowProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const changed = before !== null;
   return (
@@ -41,10 +43,10 @@ export function CorrectionRow({ testID, label, value, before, open, onToggle, on
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   changed: { backgroundColor: colors.surfaceAccent },
   row: { flexDirection: 'row', alignItems: 'center' },
   main: { flex: 1, minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: spacing.s10, paddingLeft: spacing.s16, paddingRight: spacing.s14 },
   restore: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   editor: { gap: spacing.s12, paddingTop: spacing.s4, paddingHorizontal: spacing.s16, paddingBottom: spacing.s16 },
-});
+}));

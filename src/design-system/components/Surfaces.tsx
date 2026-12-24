@@ -3,7 +3,8 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
-import { alpha, breakpoints, colors, duration, easeOut, kindColors, palette, radius, shadows, spacing } from '../tokens';
+import { alpha, breakpoints, duration, easeOut, radius, shadows, spacing, themes } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
 import Contours from '../../assets/images/contours.svg';
 import { Card } from './Card';
@@ -13,20 +14,24 @@ const logo = require('../../assets/images/logo-white.png');
 
 /** Fons verd fosc amb corbes de nivell: entrada, perfil i «Sobre l'app». */
 export function ContourBackground({ strength = 0.32, fade = true }: { strength?: number; fade?: boolean }) {
+  const colors = useColors();
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Contours width="100%" height="100%" preserveAspectRatio="xMidYMin slice" opacity={strength} />
-      {fade ? <LinearGradient colors={[alpha(palette.pine, 0), alpha(palette.pine, 0.55), palette.pine]} locations={[0, 0.4, 0.82]} style={StyleSheet.absoluteFill} /> : null}
+      {fade ? <LinearGradient colors={[alpha(colors.brandDark, 0), alpha(colors.brandDark, 0.55), colors.brandDark]} locations={[0, 0.4, 0.82]} style={StyleSheet.absoluteFill} /> : null}
     </View>
   );
 }
 
 /** El contingut es perd a poc a poc sota la barra flotant. */
 export function BottomFade({ height = 210 }: { height?: number }) {
-  return <LinearGradient pointerEvents="none" colors={[alpha(palette.background, 0), palette.background]} locations={[0, 0.58]} style={[styles.fade, { height }]} />;
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  return <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), colors.background]} locations={[0, 0.58]} style={[styles.fade, { height }]} />;
 }
 
 export function Hero({ height, children, top }: { height: number; children: React.ReactNode; top?: React.ReactNode }) {
+  const styles = useThemed(sheet);
   return (
     <View style={[styles.hero, { minHeight: height }]}>
       <LightStatusBar />
@@ -42,6 +47,8 @@ export function Logo({ width }: { width: number }) {
 }
 
 export function IconBadge({ icon, tone = 'onBrand' }: { icon: IconName; tone?: 'onBrand' | 'danger' | 'accent' }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const background = tone === 'onBrand' ? colors.onDarkControl : tone === 'danger' ? colors.dangerSoft : colors.surfaceAccent;
   const color = tone === 'onBrand' ? colors.textOnBrand : tone === 'danger' ? colors.danger : colors.accentText;
   return <View style={[styles.badge, { backgroundColor: background }]}><Icon name={icon} size={32} color={color} strokeWidth={1.6} /></View>;
@@ -49,6 +56,8 @@ export function IconBadge({ icon, tone = 'onBrand' }: { icon: IconName; tone?: '
 
 /** Què hi ha en un refugi, en una quadrícula separada per línies fines. */
 export function FeatureGrid({ items }: { items: readonly { icon: IconName; label: string }[] }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { width } = useWindowDimensions();
   const columns = width >= breakpoints.tablet ? 4 : 3;
   const rows = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) => items.slice(row * columns, row * columns + columns));
@@ -79,6 +88,8 @@ export interface MenuItem { icon: IconName; label: string; onPress: () => void; 
 
 /** Menú de tres punts. Creix des del botó que l'obre. */
 export function Menu({ items }: { items: readonly MenuItem[] }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return (
     <Animated.View style={[styles.menu, reduced ? null : motion.menuIn]} accessibilityRole="menu">
@@ -94,6 +105,7 @@ export function Menu({ items }: { items: readonly MenuItem[] }) {
 
 /** Pantalla que encara no té res: imatge, què hi haurà i què fer. */
 export function EmptyState({ image, imageHeight = 260, icon, title, text, children }: { image?: number; imageHeight?: number; icon?: { name: IconName; tone: 'danger' | 'accent' }; title: string; text: string; children?: React.ReactNode }) {
+  const styles = useThemed(sheet);
   return (
     <Column gap={spacing.s20}>
       {image ? <View style={[styles.emptyImage, { height: imageHeight }]}><Image source={image} style={[styles.emptyPicture, { height: imageHeight }]} contentFit="cover" /></View> : null}
@@ -112,7 +124,7 @@ const motion = {
   menuIn: { animationName: { from: { transform: [{ scale: 0.94 }], opacity: 0 } }, animationDuration: duration.menu, animationTimingFunction: easeOut },
 } as any;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   hero: { backgroundColor: colors.brandDark, borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, overflow: 'hidden', justifyContent: 'flex-end' },
@@ -125,6 +137,7 @@ const styles = StyleSheet.create({
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
   menu: { width: 232, borderRadius: radius.card, backgroundColor: colors.surface, boxShadow: shadows.high, overflow: 'hidden', transformOrigin: 'bottom right' },
   menuItem: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingHorizontal: 18 },
-  emptyImage: { borderRadius: radius.sheet, overflow: 'hidden', alignItems: 'center', backgroundColor: kindColors.orri.ground },
+  // La il·lustració ja porta pintat el fons lila de dia
+  emptyImage: { borderRadius: radius.sheet, overflow: 'hidden', alignItems: 'center', backgroundColor: themes.light.kind.orri.ground },
   emptyPicture: { width: 300 },
-});
+}));

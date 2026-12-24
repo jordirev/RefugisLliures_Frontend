@@ -1787,6 +1787,7 @@
     "email": "Helbide elektronikoa",
     "password": "Pasahitza",
     "language": "Hizkuntza",
+    "appearance": "Itxura",
     "admin": "Administrazioa",
     "adminProposals": "Berrikusteko proposamenak",
     "adminReports": "Salaketak",
@@ -2114,5 +2115,11 @@
       "kept": "Argazkia mantendu da",
       "removed": "Argazkia kendu da"
     }
+  },
+  "appearance": {
+    "auto": "Mugikorraren arabera",
+    "light": "Argia",
+    "dark": "Iluna",
+    "note": "«Mugikorraren arabera» aukerak berez aldatzen du itxura, telefonoa argitik ilunera pasatzean."
   }
 }

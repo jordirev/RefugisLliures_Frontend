@@ -1773,6 +1773,7 @@
     "email": "Email",
     "password": "Password",
     "language": "Language",
+    "appearance": "Appearance",
     "admin": "Administration",
     "adminProposals": "Suggestions to review",
     "adminReports": "Reports",
@@ -2100,5 +2101,11 @@
       "kept": "Photo kept",
       "removed": "Photo removed"
     }
+  },
+  "appearance": {
+    "auto": "Same as phone",
+    "light": "Light",
+    "dark": "Dark",
+    "note": "“Same as phone” changes on its own when your phone switches between light and dark."
   }
 }

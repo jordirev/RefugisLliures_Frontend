@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Button, Column, Field, Icon, IconButton, KindMarker, Row, Steps, Text, colors, duration, easeOut, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, type StepItem } from '../../../design-system';
+import { Button, Column, Field, Icon, IconButton, KindMarker, Row, Steps, Text, duration, easeOut, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, themed, useColors, useThemed, type StepItem } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { useExplorer } from '../../map';
@@ -33,6 +33,8 @@ interface PlaceStepProps {
 
 /** Pas 1: es mou el mapa i la marca queda quieta. Si ja hi ha un refugi a prop, es pregunta si és el mateix. */
 export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame }: PlaceStepProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const goBack = useGoBack();
   const { height } = useWindowDimensions();
@@ -141,7 +143,7 @@ export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame 
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   motion: { transitionProperty: 'transform', transitionDuration: duration.fold, transitionTimingFunction: easeOut } as any,
   // La punta de la marca cau just al centre del mapa
@@ -159,4 +161,4 @@ const styles = StyleSheet.create({
   locateButton: { borderRadius: radius.pill, backgroundColor: colors.material, boxShadow: shadows.high },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: spacing.s20, paddingHorizontal: spacing.s20, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: colors.background, boxShadow: shadows.sheet },
   panelContent: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
-});
+}));

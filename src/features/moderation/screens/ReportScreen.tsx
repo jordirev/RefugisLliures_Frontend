@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, colors, radius, spacing, useSnackbar, Photo } from '../../../design-system';
+import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, Photo, radius, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
@@ -18,6 +18,7 @@ const ERROR_KEYS: Record<string, string> = { own_media: 'own', own_content: 'own
 
 /** Denunciar una foto, una experiència, un dubte o una resposta. */
 export function ReportScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Report'>>();
@@ -75,7 +76,7 @@ export function ReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s10, paddingBottom: spacing.s8 },
   photo: { width: 72, height: 72, borderRadius: radius.thumb, backgroundColor: colors.track },
-});
+}));

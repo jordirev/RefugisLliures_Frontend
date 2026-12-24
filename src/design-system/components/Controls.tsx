@@ -3,18 +3,23 @@ import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle }
 import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { Image, type ImageSource } from 'expo-image';
 import { useTranslation } from '../../hooks/useTranslation';
-import { breakpoints, colors, duration, easeInOut, layout, radius, shadows, spacing, type ConditionLevel } from '../tokens';
+import { breakpoints, duration, easeInOut, layout, radius, shadows, spacing, type ConditionLevel } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Press, Row, Text, type IconName } from '../primitives';
+import { SlidingPiece } from './SlidingPiece';
 import { ConditionMark } from './Labels';
 import { CheckBadge } from './Feedback';
 
+const SEGMENT_INSET = 3;
 export function SegmentedControl<T extends string>({ options, value, onChange, testID }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; testID?: string }) {
+  const styles = useThemed(sheet);
   return (
     <View style={styles.segment} accessibilityRole="tablist" testID={testID}>
+      <SlidingPiece index={options.findIndex((option) => option.value === value)} count={options.length} gap={spacing.s2} inset={SEGMENT_INSET} style={styles.segmentActive} />
       {options.map((option) => {
         const active = option.value === value;
         return (
-          <Press key={option.value} testID={testID ? `${testID}-${option.value}` : undefined} feedback="none" accessibilityRole="tab" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => onChange(option.value)} style={[styles.segmentItem, active ? styles.segmentActive : null]}>
+          <Press key={option.value} testID={testID ? `${testID}-${option.value}` : undefined} feedback="none" accessibilityRole="tab" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => onChange(option.value)} style={styles.segmentItem}>
             <Text variant="small" weight="semibold" tone={active ? 'default' : 'soft'} align="center" numberOfLines={1}>{option.label}</Text>
           </Press>
         );
@@ -25,6 +30,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, t
 
 /** Seccions d'una fitxa, amb la línia a sota de l'activa. Canvien a l'instant. */
 export function SectionTabs<T extends string>({ tabs, value, onChange }: { tabs: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+  const styles = useThemed(sheet);
   return (
     <View style={styles.tabs} accessibilityRole="tablist">
       <View style={styles.tabsRow}>
@@ -43,6 +49,8 @@ export function SectionTabs<T extends string>({ tabs, value, onChange }: { tabs:
 }
 
 export function Chip({ label, selected = false, icon, onPress, testID }: { label: string; selected?: boolean; icon?: IconName; onPress?: () => void; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const color = selected ? colors.textOnBrand : colors.text;
   return (
     <Press testID={testID} onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected }} style={[styles.chip, selected ? styles.chipOn : null]}>
@@ -54,6 +62,7 @@ export function Chip({ label, selected = false, icon, onPress, testID }: { label
 
 /** Tria amb la imatge del tipus de refugi. */
 export function ImageChip({ label, image, selected, onPress, testID }: { label: string; image: ImageSource | number; selected: boolean; onPress: () => void; testID?: string }) {
+  const styles = useThemed(sheet);
   return (
     <Press testID={testID} onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected }} style={[styles.imageChip, selected ? styles.chipOn : null]}>
       <Image source={image} style={styles.imageChipImage} contentFit="cover" />
@@ -64,6 +73,8 @@ export function ImageChip({ label, image, selected, onPress, testID }: { label: 
 
 /** Filtre actiu. Tocar-lo el treu, i els altres ocupen el lloc. */
 export function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   return (
@@ -77,10 +88,12 @@ export function FilterPill({ label, onRemove }: { label: string; onRemove: () =>
 }
 
 export function RadioMark({ selected }: { selected: boolean }) {
+  const styles = useThemed(sheet);
   return <View style={[styles.radio, selected ? styles.radioOn : null]} />;
 }
 
 export function RadioRow({ title, subtitle, selected, onPress, testID }: { title: string; subtitle?: string; selected: boolean; onPress: () => void; testID?: string }) {
+  const styles = useThemed(sheet);
   return (
     <Press testID={testID} feedback="fade" accessibilityRole="radio" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ checked: selected }} onPress={onPress} style={[styles.radioRow, subtitle ? styles.radioRowTall : null]}>
       <RadioMark selected={selected} />
@@ -94,6 +107,8 @@ export function RadioRow({ title, subtitle, selected, onPress, testID }: { title
 
 /** Fila que es marca, com «Visitat». En marcar-la, la rodona s'omple. */
 export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: { title: string; subtitle?: string; checked: boolean; onToggle: () => void; icon?: { name: IconName; color: string }; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   return (
     <Press testID={testID} accessibilityRole="checkbox" accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ checked }} onPress={onToggle} style={[styles.checkRow, checked ? styles.selected : styles.unselected]}>
       {icon ? <Icon name={icon.name} size={26} color={icon.color} /> : checked ? <CheckBadge size={30} /> : <View style={styles.checkEmpty} />}
@@ -108,6 +123,7 @@ export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: {
 
 /** Els quatre estats d'un refugi, amb dibuix, color i nom. Amb una llista se'n poden marcar uns quants. */
 export function ConditionPicker({ value, onChange }: { value: ConditionLevel | null | readonly ConditionLevel[]; onChange: (value: ConditionLevel) => void }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   return (
@@ -127,6 +143,7 @@ export function ConditionPicker({ value, onChange }: { value: ConditionLevel | n
 
 /** Quadrícula que perd una columna a les pantalles estretes i en guanya a les tauletes. */
 export function Grid({ columns, gap = spacing.s8, children, style }: { columns: number; gap?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemed(sheet);
   const { width } = useWindowDimensions();
   const count = width < breakpoints.compact && columns > 2 ? columns - 1 : columns;
   const items = React.Children.toArray(children);
@@ -144,6 +161,8 @@ export function Grid({ columns, gap = spacing.s8, children, style }: { columns: 
 }
 
 export function ToggleTile({ label, icon, selected, onPress, testID }: { label: string; icon: IconName; selected: boolean; onPress: () => void; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   return (
     <Press testID={testID} accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: selected }} onPress={onPress} style={[styles.tile, selected ? styles.tileOn : styles.unselected]}>
       <Icon name={icon} size={28} strokeWidth={1.6} color={selected ? colors.textOnBrand : colors.accentText} />
@@ -153,9 +172,11 @@ export function ToggleTile({ label, icon, selected, onPress, testID }: { label: 
 }
 
 export function Stepper({ value, min = 1, max, onChange, decreaseLabel, increaseLabel }: { value: number; min?: number; max: number; onChange: (value: number) => void; decreaseLabel: string; increaseLabel: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const side = (icon: IconName, label: string, next: number, disabled: boolean, testID: string) => (
     <Press testID={testID} accessibilityLabel={label} disabled={disabled} onPress={() => onChange(next)} style={[styles.stepper, disabled ? styles.dim : null]}>
-      <Icon name={icon} size={20} color={colors.brandDark} strokeWidth={2.2} />
+      <Icon name={icon} size={20} color={colors.brandText} strokeWidth={2.2} />
     </Press>
   );
   return (
@@ -171,6 +192,7 @@ export interface StepItem { label: string; onPress?: () => void }
 
 /** Passos d'un procés: un tram per pas. L'actual s'omple d'esquerra a dreta i els fets es tornen a obrir. */
 export function Steps({ steps, current, style }: { steps: readonly StepItem[]; current: number; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -202,11 +224,11 @@ const motion = {
   stepMotion: { animationName: { from: { transform: [{ translateX: '-101%' }] } }, animationDuration: duration.step, animationDelay: duration.stepDelay, animationTimingFunction: easeInOut, animationFillMode: 'backwards' },
 } as any;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   stepCompact: { fontSize: 11 },
-  segment: { flexDirection: 'row', gap: spacing.s2, padding: 3, borderRadius: radius.pill, backgroundColor: colors.segment },
+  segment: { flexDirection: 'row', gap: spacing.s2, padding: SEGMENT_INSET, borderRadius: radius.pill, backgroundColor: colors.segment },
   segmentItem: { flex: 1, minHeight: layout.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, paddingHorizontal: spacing.s8 },
-  segmentActive: { backgroundColor: colors.surface, boxShadow: shadows.low },
+  segmentActive: { borderRadius: radius.pill, backgroundColor: colors.segmentActive, boxShadow: shadows.low },
   tabs: { borderBottomWidth: 1, borderBottomColor: colors.line },
   tabsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: layout.gutter, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', gap: spacing.s4 },
   tab: { minHeight: 48, justifyContent: 'center', flexShrink: 1 },
@@ -237,4 +259,4 @@ const styles = StyleSheet.create({
   step: { flex: 1, minWidth: 0, minHeight: layout.touch, justifyContent: 'center', gap: spacing.s6 },
   stepTrack: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
   stepFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
-});
+}));

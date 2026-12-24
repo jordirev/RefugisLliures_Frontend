@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { KindMarker, Press, Text, colors, radius, spacing, type RefugeKind } from '../../../design-system';
+import { KindMarker, Press, Text, radius, spacing, themed, useThemed, type RefugeKind } from '../../../design-system';
 
 const TILE = 256;
 const ZOOM = 14;
@@ -14,6 +14,7 @@ const project = (lat: number, lng: number) => {
 
 /** Mapa quiet amb el refugi al mig: quatre imatges i una marca, sense cap WebView. */
 export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng: number; kind: RefugeKind; label: string; onPress: () => void }) {
+  const styles = useThemed(sheet);
   const [width, setWidth] = useState(0);
   const centre = project(lat, lng);
   const left = centre.x - width / 2;
@@ -33,8 +34,8 @@ export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   map: { height: HEIGHT, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAccent },
   tile: { position: 'absolute', width: TILE, height: TILE },
   credit: { position: 'absolute', left: spacing.s8, bottom: spacing.s8, paddingHorizontal: 7, paddingVertical: 1, borderRadius: radius.thumb / 2, overflow: 'hidden', backgroundColor: colors.attribution },
-});
+}));

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, Field, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, colors, spacing, type IconName } from '../../../design-system';
+import { Body, Button, Card, Column, Field, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, spacing, useColors, type IconName } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { sessionRepository } from '../../../repositories';
@@ -13,6 +13,7 @@ import { isWrongPassword } from '../wrongPassword';
 
 /** Abans d'esborrar res: què s'hi perd, i que tancar la sessió ja serveix per marxar una temporada. */
 function Before() {
+  const colors = useColors();
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { logout } = useAuth();
@@ -44,6 +45,7 @@ function Before() {
 }
 
 function Confirm() {
+  const colors = useColors();
   const { t } = useTranslation();
   const { deleteAccount } = useAuth();
   const hasPassword = sessionRepository.usesPassword();

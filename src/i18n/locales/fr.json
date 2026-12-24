@@ -1786,6 +1786,7 @@
     "email": "E-mail",
     "password": "Mot de passe",
     "language": "Langue",
+    "appearance": "Apparence",
     "admin": "Administration",
     "adminProposals": "Propositions à examiner",
     "adminReports": "Signalements",
@@ -2113,5 +2114,11 @@
       "kept": "Photo gardée",
       "removed": "Photo retirée"
     }
+  },
+  "appearance": {
+    "auto": "Comme le téléphone",
+    "light": "Claire",
+    "dark": "Sombre",
+    "note": "« Comme le téléphone » change toute seule quand le téléphone passe du clair au sombre."
   }
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, colors, layout, radius, spacing, usePullToReload, type ConditionLevel, Photo } from '../../../design-system';
+import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, Photo, layout, radius, spacing, usePullToReload, themed, useThemed, type ConditionLevel } from '../../../design-system';
 import { useDeleteExperience, useExperiences } from '../../../hooks/useExperiencesQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Experience, Location } from '../../../models';
@@ -22,6 +22,7 @@ const visitDate = (item: Experience, locale: string) => {
 };
 
 function Summary({ refuge, experiences }: { refuge: Location; experiences: readonly Experience[] }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const level = conditionOf(refuge);
   return (
@@ -52,6 +53,7 @@ function Summary({ refuge, experiences }: { refuge: Location; experiences: reado
 }
 
 function ExperienceCard({ experience, refugeId }: { experience: Experience; refugeId: string }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const [open, setOpen] = useState(false);
@@ -83,9 +85,13 @@ function ExperienceCard({ experience, refugeId }: { experience: Experience; refu
   );
 }
 
-const Gap = () => <View style={styles.gap} />;
+const Gap = () => {
+  const styles = useThemed(sheet);
+  return <View style={styles.gap} />;
+};
 
 export function ExperiencesSection({ refuge }: { refuge: Location }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useExperiences(refuge.id);
   const reload = useReload(['experiences', 'refuge', refuge.id]);
@@ -111,7 +117,7 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s16, paddingHorizontal: layout.gutter, paddingBottom: spacing.s8 },
   header: { marginBottom: spacing.s10 },
@@ -124,4 +130,4 @@ const styles = StyleSheet.create({
   photo: { flex: 1, minWidth: 0 },
   photoImage: { width: '100%', height: 132, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
   morePhotos: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', borderRadius: radius.thumb, backgroundColor: colors.scrim },
-});
+}));

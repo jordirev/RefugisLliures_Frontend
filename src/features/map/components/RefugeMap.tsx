@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useScheme } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { offlineMapRepository, type UserCoordinates } from '../../../repositories';
 import { kindOf } from '../../shared/refugeView';
 import type { MapFocus, MapLayer, Representation } from '../ExplorerContext';
-import { DEFAULT_VIEW, type MapEvent } from '../mapDocument';
+import { DEFAULT_VIEW, mapTheme, type MapEvent } from '../mapDocument';
 import { MapFrame } from './MapFrame';
 import type { MapFrameHandle } from './MapFrame.types';
 
@@ -27,9 +28,11 @@ const NONE: readonly Location[] = [];
 /** Mapa de refugis. Tradueix els canvis de les propietats en missatges per a la pàgina de Leaflet. */
 export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, layer, representation = 'cluster', userLocation, onMove, onUserSeen }: RefugeMapProps) {
   const { t } = useTranslation();
+  const scheme = useScheme();
   const frame = useRef<MapFrameHandle>(null);
   const [ready, setReady] = useState(false);
-  const [options] = useState(() => ({ view: focus ?? DEFAULT_VIEW, layer, picker: !!onMove }));
+  const [options] = useState(() => ({ view: focus ?? DEFAULT_VIEW, layer, picker: !!onMove, scheme }));
+  const lastScheme = useRef(scheme);
   const lastFocus = useRef(focus?.id);
   const lastLayer = useRef(layer);
   const points = useMemo(
@@ -53,6 +56,11 @@ export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, 
     lastLayer.current = layer;
     send({ type: 'layer', layer });
   }, [layer, ready, send]);
+  useEffect(() => {
+    if (!ready || scheme === lastScheme.current) return;
+    lastScheme.current = scheme;
+    send({ type: 'theme', theme: mapTheme(scheme) });
+  }, [ready, scheme, send]);
   useEffect(() => {
     if (ready) send({ type: 'user', at: userLocation ? { lat: userLocation.latitude, lng: userLocation.longitude } : null });
   }, [ready, send, userLocation]);

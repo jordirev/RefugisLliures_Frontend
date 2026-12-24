@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Card, Header, ListGroup, ListRow, Rows, Screen, spacing, useSnackbar } from '../../../design-system';
+import { useAppearance } from '../../../contexts/AppearanceContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useProposals } from '../../../hooks/useProposalsQuery';
@@ -15,6 +16,7 @@ export function SettingsScreen() {
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
   const { firebaseUser, logout } = useAuth();
+  const { choice } = useAppearance();
   const isAdmin = useIsAdmin();
   const { data: proposals } = useProposals('pending', undefined, isAdmin);
   const { items: reports } = useReportQueue(isAdmin);
@@ -30,6 +32,7 @@ export function SettingsScreen() {
           {hasPassword ? <ListRow testID="open-email" icon="mail" title={t('prefs.email')} subtitle={firebaseUser?.email ?? undefined} onPress={() => navigation.navigate('ChangeEmail')} /> : <ListRow icon="mail" title={t('prefs.email')} subtitle={firebaseUser?.email ?? undefined} right={null} />}
           {hasPassword ? <ListRow testID="open-password" icon="lock" title={t('prefs.password')} onPress={() => navigation.navigate('ChangePassword')} /> : null}
           <ListRow testID="open-language" icon="globe" title={t('prefs.language')} value={LANGUAGES[i18n.language as LanguageCode]?.nativeName} onPress={() => navigation.navigate('Language')} />
+          <ListRow testID="open-appearance" icon="moon" title={t('prefs.appearance')} value={t(`appearance.${choice}`)} onPress={() => navigation.navigate('Appearance')} />
         </ListGroup>
         {isAdmin ? (
           <ListGroup title={t('prefs.admin')}>

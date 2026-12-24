@@ -31,6 +31,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Settings: 'configuracio',
       EditProfile: 'editar-perfil',
       Language: 'idioma',
+      Appearance: 'aparenca',
       ChangeEmail: 'canviar-correu',
       ChangePassword: { path: 'canviar-contrasenya' },
       DeleteAccount: 'eliminar-compte',

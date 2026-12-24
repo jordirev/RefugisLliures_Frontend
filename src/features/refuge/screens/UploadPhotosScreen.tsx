@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Body, Card, Column, DisclosureRow, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Body, Card, Column, DisclosureRow, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, useColors } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getFailureReasonKey, getUploadErrorKey, MAX_FILES, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -15,6 +15,7 @@ const RULES = ['rule1', 'rule2', 'rule3', 'rule4'] as const;
 
 /** Afegir fotos al refugi. Publicar és la declaració de drets: el que es confirma es desplega aquí mateix. */
 export function UploadPhotosScreen() {
+  const colors = useColors();
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'UploadPhotos'>>();

@@ -3,12 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
-import { Logo, SnackbarHost, colors, layout, useScreenInsets } from '../../design-system';
+import { Logo, SnackbarHost, layout, useScreenInsets, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
-import { AboutScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
+import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
 import { useReconnect } from '../../features/shared/useConnectivity';
@@ -17,10 +17,11 @@ import { TabsNavigator } from './TabsNavigator';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } };
+const themeOf = themed((colors) => ({ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } }));
 
 /** Mentre no se sap si hi ha sessió: el mateix verd de l'entrada, sense salts de color. */
 function Splash() {
+  const styles = useThemed(sheet);
   return <View style={styles.splash}><Logo width={150} /></View>;
 }
 
@@ -34,6 +35,8 @@ function useSessionStage() {
 }
 
 export function RootNavigator() {
+  const theme = useThemed(themeOf);
+  const styles = useThemed(sheet);
   const stage = useSessionStage();
   const navigation = useNavigationContainerRef<RootStackParamList>();
   const [onTabs, setOnTabs] = useState(true);
@@ -73,6 +76,7 @@ export function RootNavigator() {
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
             <Stack.Screen name="Language" component={LanguageScreen} />
+            <Stack.Screen name="Appearance" component={AppearanceScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
@@ -97,8 +101,8 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandDark },
   content: { backgroundColor: colors.background },
   dark: { backgroundColor: colors.photoBackground },
-});
+}));

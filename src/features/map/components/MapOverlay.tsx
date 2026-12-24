@@ -1,12 +1,14 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BusyIcon, Press, Text, colors, radius, shadows, spacing, type IconName } from '../../../design-system';
+import { BusyIcon, Press, Text, radius, shadows, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MapLayer } from '../ExplorerContext';
 
 /** Botó fosc que passa del mapa a la llista i al revés. */
 export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconName; label: string; onPress: () => void; busy?: boolean; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   return (
     <Press testID={testID} accessibilityLabel={label} onPress={onPress} style={styles.mode}>
       <BusyIcon busy={busy} name={icon} size={20} color={colors.textOnBrand} />
@@ -16,6 +18,8 @@ export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconN
 }
 
 export function MapControls({ onLocate, locating, located, canHide }: { onLocate: () => void; locating: boolean; located: boolean; canHide: boolean }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const buttons: { icon: IconName; label: string; onPress: () => void; busy?: boolean; on?: boolean; testID: string }[] = [
@@ -43,17 +47,18 @@ const CREDITS: Record<MapLayer, { text: string; url: string }> = {
 };
 /** Crèdit obligatori de les dades del mapa, sempre en una línia. */
 export function Attribution({ layer }: { layer: MapLayer }) {
+  const styles = useThemed(sheet);
   const { text, url } = CREDITS[layer];
   return (
     <Text variant="credit" weight="medium" accessibilityRole="link" numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.credit} onPress={() => Linking.openURL(url).catch(() => undefined)}>{text}</Text>
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   mode: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.s8, paddingHorizontal: spacing.s20, borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high },
   controls: { borderRadius: 26, backgroundColor: colors.material, boxShadow: shadows.high },
   control: { width: 52, height: 50, alignItems: 'center', justifyContent: 'center' },
   controlOn: { backgroundColor: colors.surfaceAccent },
   separator: { height: 1, marginHorizontal: spacing.s10, backgroundColor: colors.line },
   credit: { flexShrink: 1, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.attribution },
-});
+}));

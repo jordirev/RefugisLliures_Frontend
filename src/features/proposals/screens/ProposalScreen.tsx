@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Body, Button, Card, Column, EmptyState, Footer, Header, ListRow, Note, Row, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Avatar, Body, Button, Card, Column, EmptyState, Footer, Header, ListRow, Note, Row, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal } from '../../../models';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
@@ -15,6 +15,7 @@ import { changesOf, nameOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
+  const styles = useThemed(sheet);
   const { name, avatar } = useAuthor(proposal.creator_uid);
   return (
     <Card padded>
@@ -27,6 +28,7 @@ function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitl
 }
 
 function StatusCard({ proposal }: { proposal: RefugeProposal }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const isDone = proposal.status !== 'pending';
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
@@ -41,6 +43,7 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
 
 /** Una proposta: qui l'ha enviada en segueix l'estat; qui administra la decideix. */
 export function ProposalScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
@@ -101,11 +104,11 @@ export function ProposalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   body: { paddingTop: spacing.s14, paddingBottom: 28 },
   steps: { paddingTop: spacing.s10, paddingHorizontal: spacing.s14, paddingBottom: spacing.s8 },
   comment: { lineHeight: 24 },
   datum: { paddingVertical: spacing.s10, paddingHorizontal: spacing.s16 },
   line: { borderTopWidth: 1, borderTopColor: colors.line },
-});
+}));

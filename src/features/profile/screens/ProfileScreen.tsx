@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Row, Rows, Screen, SectionHeader, Text, colors, layout, spacing, useScreenInsets } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
@@ -12,6 +12,7 @@ import { useProfileSummary } from '../useProfileSummary';
 const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
 
 export function ProfileScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, tabScrollEnd } = useScreenInsets();
@@ -67,7 +68,7 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: layout.tabBarSpace + spacing.s12 },
   hero: { paddingHorizontal: spacing.s20, paddingBottom: 78, backgroundColor: colors.brandDark, overflow: 'hidden' },
   identity: { width: '100%', maxWidth: layout.maxContentWidth - 8, alignSelf: 'center' },
@@ -77,4 +78,4 @@ const styles = StyleSheet.create({
   last: { paddingTop: spacing.s8 },
   lineTop: { borderTopWidth: 1, borderTopColor: colors.line },
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
-});
+}));

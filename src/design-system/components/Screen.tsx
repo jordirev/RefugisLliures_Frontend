@@ -4,7 +4,8 @@ import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, layout, spacing } from '../tokens';
+import { layout, spacing } from '../tokens';
+import { themed, useThemed } from '../theme';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
@@ -58,6 +59,7 @@ export function LightStatusBar() {
  * Amb el teclat obert, el contingut s'encongeix perquè no tapi el que s'escriu.
  */
 export function Screen({ children, style, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const styles = useThemed(sheet);
   const submit = useSubmitController();
   const keyboardOpen = useKeyboardOpen();
   usePreventRemove(submit.busyId !== null, () => undefined);
@@ -90,6 +92,7 @@ interface HeaderProps {
 }
 
 export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft', backLabel }: HeaderProps) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { top } = useScreenInsets();
   const goBack = useGoBack();
@@ -107,6 +110,7 @@ export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft',
 
 /** Capçalera gran de les pestanyes. */
 export function LargeHeader({ title, right }: { title: string; right?: React.ReactNode }) {
+  const styles = useThemed(sheet);
   const { top } = useScreenInsets();
   return (
     <View style={[styles.largeHeader, { paddingTop: top }]}>
@@ -128,6 +132,7 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
 }
 
 export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
+  const styles = useThemed(sheet);
   const { scrollEnd, tabScrollEnd } = useScreenInsets();
   const end = tabBar ? tabScrollEnd : scrollEnd;
   const refreshControl = usePullToReload(reload);
@@ -154,6 +159,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
 
 /** Accions fixes a baix, a prop del polze. */
 export function Footer({ children, note, vertical }: { children: React.ReactNode; note?: string; vertical?: boolean }) {
+  const styles = useThemed(sheet);
   const { bottom } = useScreenInsets();
   return (
     <View style={[styles.footer, styles.column, { paddingBottom: bottom }]}>
@@ -171,7 +177,7 @@ export function SubmitError() {
   return <Note kind="error" text={error.text ?? t(error.timeout ? 'ds.submitTimeout' : 'ds.submitFailed')} />;
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
   column: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
@@ -185,4 +191,4 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },
   footerColumn: { gap: spacing.s8 },
-});
+}));

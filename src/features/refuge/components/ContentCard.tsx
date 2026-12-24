@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Column, Fold, IconButton, ListRow, Row, Rows, Text, colors, spacing, type IconName } from '../../../design-system';
+import { Avatar, Column, Fold, IconButton, ListRow, Row, Rows, Text, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import type { ReportTarget } from '../../../shell/navigation/types';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -30,6 +30,8 @@ export function useContentMenu(target: ReportTarget, id: string, refugeId: strin
 export function AuthorLine({ uid, when, markMe, size = 42, tag, menu, open, onToggle, menuLabel }: {
   uid: string; when: string; markMe?: boolean; size?: number; tag?: React.ReactNode; menu: ReturnType<typeof useContentMenu>; open: boolean; onToggle: () => void; menuLabel: string;
 }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { isMe, name, avatar } = useAuthor(uid);
   return (
@@ -46,6 +48,7 @@ export function AuthorLine({ uid, when, markMe, size = 42, tag, menu, open, onTo
 }
 
 export function MenuFold({ menu, open }: { menu: ReturnType<typeof useContentMenu>; open: boolean }) {
+  const styles = useThemed(sheet);
   if (!menu.rows.length) return null;
   return (
     <Fold open={open}>
@@ -57,7 +60,7 @@ export function MenuFold({ menu, open }: { menu: ReturnType<typeof useContentMen
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   more: { marginRight: -12, marginLeft: -6 },
   line: { height: 1, backgroundColor: colors.line },
-});
+}));

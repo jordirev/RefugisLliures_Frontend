@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Card, Column, EmptyState, Header, Icon, Note, Press, Screen, Skeleton, Text, TextAction, colors, radius, spacing, Photo } from '../../../design-system';
+import { Body, Card, Column, EmptyState, Header, Icon, Note, Press, Screen, Skeleton, Text, TextAction, Photo, radius, spacing, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatRelative } from '../../../utils/dates';
 import { useReload } from '../../shared/useReload';
@@ -13,6 +13,8 @@ import type { ReportQueueItem } from '../reportQueue';
 import { useReportQueue } from '../useReportQueue';
 
 function ReportCard({ item, onPress }: { item: ReportQueueItem; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { report } = item;
   const { refuge } = useKnownRefuge(report.refuge_id ?? undefined, { summary: true });
@@ -34,6 +36,7 @@ function ReportCard({ item, onPress }: { item: ReportQueueItem; onPress: () => v
 }
 
 export function ReportsScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { items, isLoading, failed, refetch } = useReportQueue();
@@ -54,9 +57,9 @@ export function ReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s14, paddingBottom: 28 },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.s14, paddingVertical: spacing.s10, paddingLeft: spacing.s10, paddingRight: spacing.s14 },
   text: { paddingLeft: spacing.s6, paddingVertical: spacing.s4 },
   photo: { width: 88, height: 88, borderRadius: radius.thumb, backgroundColor: colors.track },
-});
+}));

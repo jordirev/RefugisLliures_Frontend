@@ -64,3 +64,40 @@ export const palette = {
     dangerBorder: hsv([4, 24, 92]),
   },
 } as const;
+
+/** La mateixa paleta de nit: els tons es mantenen i la brillantor es gira. Els grisos també porten una mica de verd. */
+export const night = {
+  ink: green(3, 94),
+  inkSoft: green(9, 70),
+  pine: green(50, 28),
+  /** Prou fosc perquè el text blanc s'hi llegeixi i prou clar per destacar del fons. */
+  refuge: green(74, 50),
+  refugeText: green(48, 80),
+  brandText: green(26, 88),
+  mist: green(42, 22),
+  surface: green(16, 13),
+  raised: green(14, 28),
+  line: green(16, 21),
+  border: green(12, 52),
+  background: green(22, 8),
+  track: green(16, 27),
+  segment: green(18, 16),
+  skeleton: green(14, 18),
+  iconFill: green(40, 20),
+  cluster: green(68, 38),
+  red: hsv([5, 48, 95]),
+  redFill: hsv([4, 72, 70]),
+  redSoft: hsv([4, 48, 21]),
+  amber: hsv([42, 58, 92]),
+  amberSoft: hsv([42, 55, 20]),
+  heatLow: green(48, 26),
+  heatHigh: green(62, 40),
+  pending: {
+    primary: green(40, 26),
+    secondary: green(30, 17),
+    plain: green(18, 14),
+    danger: hsv([4, 40, 26]),
+    dangerSoft: hsv([4, 40, 17]),
+    dangerBorder: hsv([4, 45, 40]),
+  },
+} as const;

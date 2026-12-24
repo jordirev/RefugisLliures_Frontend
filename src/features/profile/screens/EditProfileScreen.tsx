@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Body, BusyIcon, Card, Column, Field, Fold, Footer, Header, ListRow, Note, Press, Rows, Screen, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Avatar, Body, BusyIcon, Card, Column, Field, Fold, Footer, Header, ListRow, Note, Press, Rows, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getFailureReasonKey, getUploadErrorKey, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -12,6 +12,8 @@ import { usernameError } from '../../shared/validation';
 
 /** Nom i foto. Res no s'envia fins que es desa, també la foto. */
 export function EditProfileScreen() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
@@ -80,8 +82,8 @@ export function EditProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s12 },
   photo: { paddingTop: spacing.s14, paddingBottom: spacing.s10 },
   camera: { position: 'absolute', right: 2, bottom: 2, width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: colors.background, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-});
+}));

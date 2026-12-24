@@ -41,6 +41,7 @@ export type RootStackParamList = {
   Settings: undefined;
   EditProfile: undefined;
   Language: undefined;
+  Appearance: undefined;
   ChangeEmail: undefined;
   ChangePassword: undefined;
   DeleteAccount: { confirm?: boolean } | undefined;

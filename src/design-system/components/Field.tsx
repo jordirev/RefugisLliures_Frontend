@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Keyboard, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, layout, radius, spacing, typography } from '../tokens';
+import { layout, radius, spacing, typography } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Press, Row, Text, useScreenBlocked } from '../primitives';
 import { IconButton } from './IconButton';
 import { Fold } from './Fold';
@@ -18,6 +19,8 @@ interface FieldFrameProps {
 }
 
 function FieldFrame({ label, optional, approximate, error, hint, ok, children }: FieldFrameProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   return (
     <Column gap={spacing.s6}>
@@ -59,6 +62,8 @@ export interface FieldProps extends Omit<TextInputProps, 'style' | 'editable'> {
 }
 
 export function Field({ label, optional, approximate, error, hint, ok, area, password, ...input }: FieldProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -109,6 +114,8 @@ interface DisclosureFieldProps {
 
 /** Camp que obre les seves opcions a sota, sense tapar la pantalla amb cap finestra. */
 export function DisclosureField({ label, value, placeholder, icon = 'chevronDown', error, hint, ok, open, onToggle, children, testID }: DisclosureFieldProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   return (
     <FieldFrame label={label} error={error} hint={hint} ok={ok}>
       <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); onToggle(); }} accessibilityLabel={`${label}, ${value || placeholder || ''}`} accessibilityState={{ expanded: open }} style={[styles.box, error ? styles.boxError : open ? styles.boxFocused : null]}>
@@ -137,7 +144,7 @@ export function SelectField<T extends string>({ label, value, options, onChange,
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   // La línia de text és més alta que la lletra: sense això el nom queda lluny del camp
   label: { marginBottom: -2 },
@@ -148,4 +155,4 @@ const styles = StyleSheet.create({
   blocked: { opacity: 0.42 },
   input: { ...typography.body, flex: 1, minWidth: 0, minHeight: 24, padding: 0, color: colors.text, outlineStyle: 'none' } as any,
   inputAction: { marginVertical: -10, marginRight: -12, width: layout.touch },
-});
+}));

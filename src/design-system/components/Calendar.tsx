@@ -2,7 +2,8 @@ import React, { memo, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from '../../hooks/useTranslation';
 import { addMonths, daysInMonth, formatMonth, mondayIndex, toISODate, weekdayNames } from '../../utils/dates';
-import { colors, spacing } from '../tokens';
+import { spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Press, Row, Text } from '../primitives';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
@@ -18,19 +19,22 @@ export function heatOf(people: number, places: number | null | undefined): Heat 
   return people <= places * 0.4 ? 'low' : 'high';
 }
 
-const HEAT = {
+const heatSkinsOf = themed((colors) => ({
   none: { background: colors.transparent, text: colors.text },
-  low: { background: colors.heatLow, text: colors.brandDark },
-  high: { background: colors.heatHigh, text: colors.brandDark },
+  low: { background: colors.heatLow, text: colors.brandText },
+  high: { background: colors.heatHigh, text: colors.brandText },
   full: { background: colors.warningSoft, text: colors.warning },
-} as const;
+} as const));
 
 interface DayMarkProps { day: number; people?: number; places?: number | null; selected?: boolean; today?: boolean; band?: Band; caption?: string | null; disabled?: boolean }
 
 /** El mateix dia a tot arreu: a la setmana de la fitxa, al mes i a les reformes. */
 export const DayMark = memo(function DayMark({ day, people = 0, places, selected, today, band, caption, disabled }: DayMarkProps) {
+  const colors = useColors();
+  const skins = useThemed(heatSkinsOf);
+  const styles = useThemed(sheet);
   const heat = heatOf(people, places);
-  const skin = selected ? { background: colors.accent, text: colors.textOnBrand } : HEAT[heat];
+  const skin = selected ? { background: colors.accent, text: colors.textOnBrand } : skins[heat];
   const ring = today && !selected ? { borderWidth: 2, borderColor: colors.accent } : heat === 'full' && !selected ? { borderWidth: 1.5, borderColor: colors.warning } : null;
   return (
     <>
@@ -41,13 +45,15 @@ export const DayMark = memo(function DayMark({ day, people = 0, places, selected
         </View>
       </View>
       {caption !== undefined && caption !== null ? (
-        <Text variant="caption" weight={people ? 'semibold' : 'regular'} color={heat === 'full' ? colors.warning : people ? colors.brandDark : colors.textSoft} numeric numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.caption}>{caption}</Text>
+        <Text variant="caption" weight={people ? 'semibold' : 'regular'} color={heat === 'full' ? colors.warning : people ? colors.brandText : colors.textSoft} numeric numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.caption}>{caption}</Text>
       ) : null}
     </>
   );
 });
 
 function Legend() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const items = [[colors.heatLow, colors.heatLow, 'low'], [colors.heatHigh, colors.heatHigh, 'high'], [colors.warningSoft, colors.warning, 'full']] as const;
   return (
@@ -75,6 +81,8 @@ export interface CalendarProps {
 }
 
 export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDate, initialMonth }: CalendarProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const today = toISODate(new Date());
   const [month, setMonth] = useState(() => (initialMonth ?? selected[0] ?? minDate ?? today).slice(0, 7));
@@ -127,6 +135,7 @@ export interface WeekDay { date: string; people: number }
 
 /** La setmana és un sol botó: es toqui on es toqui, obre el calendari. */
 export function WeekStrip({ days, places, onPress, accessibilityLabel }: { days: readonly WeekDay[]; places?: number | null; onPress: () => void; accessibilityLabel: string }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const today = toISODate(new Date());
   const weekdays = weekdayNames(i18n.language);
@@ -142,7 +151,7 @@ export function WeekStrip({ days, places, onPress, accessibilityLabel }: { days:
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   calendar: { paddingTop: spacing.s8, paddingHorizontal: spacing.s8 },
   calendarPlain: { paddingBottom: spacing.s12 },
   month: { flex: 1, paddingLeft: spacing.s8 },
@@ -158,4 +167,4 @@ const styles = StyleSheet.create({
   legendDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1 },
   week: { flexDirection: 'row', gap: spacing.s2, paddingTop: spacing.s14, paddingHorizontal: spacing.s8, paddingBottom: spacing.s12, borderRadius: 20, backgroundColor: colors.surface },
   weekDay: { flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.s6 },
-});
+}));

@@ -3,7 +3,7 @@ import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import React from 'react';
-import { AppState } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { MapDocumentOptions, MapEvent } from '../../../features/map/mapDocument';
@@ -53,6 +53,22 @@ describe('Mapa', () => {
     await press('selection-save');
     await emit({ type: 'background' } as MapEvent);
     await gone('selection-card');
+  });
+
+  it('«enrere» treu el refugi triat, i sense cap triat surt de l\'app com sempre', async () => {
+    const pressed: (() => boolean | null | undefined)[] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_name, handler) => { pressed.push(handler); return { remove: () => { pressed.splice(pressed.indexOf(handler), 1); } }; });
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await waitFor(() => expect(sent('points').at(-1)?.points.length).toBeGreaterThan(5), WAIT);
+    expect(pressed).toHaveLength(0);
+    await emit({ type: 'select', id: 'armena' } as MapEvent);
+    await screen.findByTestId('selection-card', {}, WAIT);
+    let handled: unknown;
+    await act(async () => { handled = pressed.at(-1)!(); });
+    expect(handled).toBe(true);
+    await gone('selection-card');
+    expect(pressed).toHaveLength(0);
   });
 
   it('la meva ubicació centra el mapa', async () => {

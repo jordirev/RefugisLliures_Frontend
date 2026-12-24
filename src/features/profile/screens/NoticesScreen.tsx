@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Body, Button, Card, Column, EmptyState, Header, Icon, Row, Screen, Skeleton, Text, colors, radius, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Card, Column, EmptyState, Header, Icon, Row, Screen, Skeleton, Text, radius, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
 import { APPEALS_EMAIL } from '../../../config/legal';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ModerationNotice } from '../../../models';
@@ -12,6 +12,8 @@ import { useNotices } from '../useNotices';
 const MAX_STRIKES = 3;
 
 function NoticeCard({ notice }: { notice: ModerationNotice }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { show } = useSnackbar();
   const { refuge } = useKnownRefuge(notice.refuge_id ?? undefined, { summary: true });
@@ -46,6 +48,7 @@ function NoticeCard({ notice }: { notice: ModerationNotice }) {
 }
 
 export function NoticesScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { notices, isLoading, markSeen } = useNotices();
   const reload = useReload(['users']);
@@ -63,9 +66,9 @@ export function NoticesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s14 },
   mark: { width: 64, height: 64, borderRadius: radius.thumb, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.warningSoft },
   strike: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.track },
   strikeOn: { backgroundColor: colors.strike },
-});
+}));

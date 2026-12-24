@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, DisclosureRow, FeatureGrid, IconButton, ListRow, Note, Row, Rows, Text, TextAction, WeekStrip, colors, spacing, useSnackbar, type WeekDay } from '../../../design-system';
+import { Card, Column, DisclosureRow, FeatureGrid, IconButton, ListRow, Note, Row, Rows, Text, TextAction, WeekStrip, spacing, useSnackbar, themed, useThemed, type WeekDay } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { capitalize, formatWeekday } from '../../../utils/dates';
@@ -15,6 +15,7 @@ import { StaticMap } from './StaticMap';
 const siteOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 
 function WeekSection({ refuge, week, today }: { refuge: Location; week: readonly WeekDay[]; today: string }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const open = () => navigation.navigate('RefugeVisits', { id: refuge.id });
@@ -47,6 +48,7 @@ function InsideSection({ refuge }: { refuge: Location }) {
 }
 
 function ArriveSection({ refuge }: { refuge: Location }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
@@ -92,6 +94,7 @@ function ArriveSection({ refuge }: { refuge: Location }) {
 }
 
 export function InfoSection({ refuge, week, today }: { refuge: Location; week: readonly WeekDay[]; today: string }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
@@ -132,7 +135,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   section: { paddingTop: 26, paddingHorizontal: spacing.s16, paddingBottom: spacing.s12, width: '100%', maxWidth: 600, alignSelf: 'center' },
   tight: { marginVertical: -6 },
@@ -140,4 +143,4 @@ const styles = StyleSheet.create({
   paragraph: { lineHeight: 24 },
   foldLine: { height: 1, backgroundColor: colors.line },
   disclaimer: { marginTop: -14 },
-});
+}));
