@@ -91,7 +91,7 @@ describe('MapCacheService', () => {
   });
 
   describe('initializeCache', () => {
-    it('ha de crear el directori de cache si no existeix', async () => {
+    it('ha de crear el directori de cache si no existeix', () => {
       // Arrange
       mockFs.getInfo.mockReturnValue({
         exists: false,
@@ -100,17 +100,16 @@ describe('MapCacheService', () => {
         size: 0,
         modificationTime: 0
       });
-      mockFs.createDir.mockResolvedValue(undefined);
 
       // Act
-      await MapCacheService.initializeCache();
+      MapCacheService.initializeCache();
 
       // Assert
       expect(mockFs.getInfo).toHaveBeenCalledWith(mockCacheDir);
       expect(mockFs.createDir).toHaveBeenCalledWith(mockCacheDir, { intermediates: true });
     });
 
-    it('no ha de crear el directori si ja existeix', async () => {
+    it('no ha de crear el directori si ja existeix', () => {
       // Arrange
       mockFs.getInfo.mockReturnValue({
         exists: true,
@@ -121,20 +120,20 @@ describe('MapCacheService', () => {
       });
 
       // Act
-      await MapCacheService.initializeCache();
+      MapCacheService.initializeCache();
 
       // Assert
       expect(mockFs.getInfo).toHaveBeenCalledWith(mockCacheDir);
       expect(mockFs.createDir).not.toHaveBeenCalled();
     });
 
-    it('ha de llançar error si la inicialització falla', async () => {
+    it('ha de llançar error si la inicialització falla', () => {
       // Arrange
       const error = new Error('Permission denied');
       mockFs.getInfo.mockImplementation(() => { throw error; });
 
       // Act & Assert
-      await expect(MapCacheService.initializeCache()).rejects.toThrow('Permission denied');
+      expect(() => MapCacheService.initializeCache()).toThrow('Permission denied');
       expect(logApi).toHaveBeenCalledWith('ERROR', expect.stringContaining('Error initializing cache directory'));
     });
   });

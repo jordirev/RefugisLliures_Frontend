@@ -59,7 +59,7 @@ export class MapCacheService {
   /**
    * Inicialitza el directori de cache
    */
-  static async initializeCache(): Promise<void> {
+  static initializeCache(): void {
     try {
       const dir = new Directory(this.CACHE_DIR);
       if (!dir.exists) {
@@ -140,7 +140,7 @@ export class MapCacheService {
     signal?: AbortSignal
   ): Promise<boolean> {
     try {
-      await this.initializeCache();
+      this.initializeCache();
       
       const tiles = this.getTilesForBounds(bounds, minZoom, maxZoom);
       const totalTiles = tiles.length;
