@@ -8,6 +8,9 @@
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Enrere** des d'Experiències, Dubtes o Fotos torna a Informació; des d'Informació, al mapa.
+- **Ja hi he estat** obre `VisitReportScreen`: quan, com l'has trobat i l'experiència, en un sol formulari. En desar, van per separat: la ressenya i, si s'ha canviat res, una proposta d'edició.
+- Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» només té GPX i KML.
 
 ## Entrades
 - Overlay des del bottom sheet: `src/components/AppNavigator.tsx:275-300`.

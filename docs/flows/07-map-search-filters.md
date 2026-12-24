@@ -10,6 +10,8 @@
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Enrere** d'Android treu primer el refugi triat; sense cap triat, surt de l'app.
+- Si s'apaga la ubicació del telèfon, el punt desapareix; torna en encendre-la.
 
 ## Peces
 | Capa | Fitxer |

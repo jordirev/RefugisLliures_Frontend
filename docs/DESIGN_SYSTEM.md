@@ -4,6 +4,7 @@
 
 ## Capes
 ```
+theme/       clar o fosc: ThemeProvider, useColors, themed + useThemed
 tokens/      valors: palette → colors, typography, layout (spacing, radius, breakpoints), shadows, motion
 icons/       traços de les icones i dels marcadors
 primitives/  Text, Icon, Row/Column, Press i el bloqueig en confirmar (submit)
@@ -15,14 +16,28 @@ Cada capa només coneix les de sobre. El sistema de disseny no importa mai `feat
 | Vull canviar | On |
 |---|---|
 | El verd de l'app | `BRAND_HUE` a `tokens/palette.ts`: tots els verds i neutres en surten (HSV) |
-| Un color pel seu paper (error, avís, text suau...) | `tokens/colors.ts` |
-| El color d'un tipus o d'un estat de refugi | `kindColors` / `conditionColors` a `tokens/colors.ts` |
+| Un color pel seu paper (error, avís, text suau...) | `tokens/colors.ts`: un valor a `light` i un a `dark` |
+| El color d'un tipus o d'un estat de refugi | `kind` / `condition` a `tokens/colors.ts` |
 | Una mida de lletra o la família | `tokens/typography.ts` |
 | Espais, cantonades, amplada màxima, mida tàctil | `tokens/layout.ts` |
 | La durada o la corba d'un moviment | `tokens/motion.ts` |
 | Quant s'espera el servidor abans de desbloquejar | `SUBMIT_TIMEOUT_MS` a `tokens/motion.ts` |
 
 `src/__tests__/unit_tests/design-system/architecture.test.ts` falla si una pantalla escriu un color a mà, se salta la porta d'entrada o crida un servei del backend.
+
+## Clar i fosc
+Cada color té dos valors amb el mateix nom i cap component no pregunta en quin mode és:
+```tsx
+const sheet = themed((colors) => StyleSheet.create({ card: { backgroundColor: colors.surface } }));
+function Card() {
+  const styles = useThemed(sheet);   // estils
+  const colors = useColors();        // un color solt
+}
+```
+- Segueix el mòbil, o el mode triat a Configuració › Aparença (`src/contexts/AppearanceContext.tsx`, desat al telèfon). Canvia amb l'app oberta sense perdre el que s'escriu.
+- `brandDark` és un **fons** fosc amb text blanc; si el verd de marca és el text, `brandText`. Igual amb `dangerFill` (fons) i `danger` (text).
+- `src/__tests__/unit_tests/design-system/colors.test.ts` falla si un text queda per sota de 4,5:1 en qualsevol dels dos modes.
+- El mapa rep els colors amb `mapTheme`; vegeu [mapa](integrations/maps-leaflet-tiles.md).
 
 ## Confirmar contra el servidor
 Tot el que espera el servidor fa servir `SubmitButton`:
@@ -41,7 +56,8 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`.
 - Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
-- Pestanyes i cerca canvien a l'instant: es toquen contínuament.
+- Pestanyes i cerca canvien a l'instant: es toquen contínuament. El que es mou és la peça que marca l'opció (`SlidingPiece`): la vora de davant surt primer i la del darrere l'atrapa.
+- `SwipePages` passa pàgines de costat: segueix el dit i compta l'embranzida.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
 
 ## Files que s'ordenen soles

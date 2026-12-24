@@ -7,6 +7,8 @@
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- Preferits i Visitats es canvien amb els botons de dalt o lliscant (`SwipePages`). Estirar avall recarrega.
+- La foto de la targeta surt de la memòria del refugi si hi és (`useCover`): en esborrar-ne una, també canvia aquí.
 
 ## Peces
 | Capa | Fitxer |

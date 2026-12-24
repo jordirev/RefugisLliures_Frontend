@@ -7,6 +7,8 @@
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Aparença** (Configuració): com el mòbil, clara o fosca. És del telèfon, no del compte.
+- **Idioma**: català, basc, castellà, francès i anglès ([i18n](../architecture/i18n.md)).
 
 ## Pantalles i peces
 | Funcionalitat | Entrada | Servei / Firebase |

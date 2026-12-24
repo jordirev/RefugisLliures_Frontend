@@ -8,7 +8,12 @@
 - Tiles: OpenStreetMap (per defecte) o OpenTopoMap (capa de relleu i pas «On és» de «Refugi nou»). L'atribució es veu sempre sobre el mapa, en una sola línia **[FET]**.
 
 ## Comunicació app ↔ mapa
-Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `tile`) i `MapEvent` (`ready`, `select`, `move`, `user-seen`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
+Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `theme`, `tile`) i `MapEvent` (`ready`, `select`, `move`, `user-seen`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
+
+## Una sola càrrega i mode fosc
+- La pestanya del mapa no se separa mai de la finestra (`src/shell/navigation/createKeptTabs.tsx`, opció `stays`): les altres s'hi posen al damunt. Amb el navegador de pestanyes de React Navigation, Android desenganxava el WebView i en tornar es repintava **[FET]**.
+- La pàgina ignora una mida de zero: si no, Leaflet llençaria les imatges i les tornaria a demanar.
+- De nit, les imatges d'OSM es giren de color amb un filtre CSS i les d'OpenTopoMap només s'enfosqueixen. No es demana cap imatge diferent.
 
 ## Cache offline (`src/services/MapCacheService.ts`)
 - Tiles a `documentDirectory/map_cache/{z}_{x}_{y}.png` (`expo-file-system`, API `File`/`Directory`/`Paths`); metadades a AsyncStorage `map_cache_metadata`; llista de refugis a `map_cache_refuges` (L39-41).
