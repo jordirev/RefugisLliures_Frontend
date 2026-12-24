@@ -1,9 +1,8 @@
 /**
  * MSW Handlers per a mockejar les crides HTTP als serveis
  */
+import { API_BASE_URL } from '../../../config/api';
 import { http, HttpResponse } from 'msw';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
 
 /** Host fictici per a les URL PUT prefirmades de R2 als tests */
 export const MOCK_R2_PUT_BASE = 'https://mock-r2.example.com';

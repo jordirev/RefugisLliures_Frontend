@@ -23,8 +23,7 @@ import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
 import * as mediaSession from './mediaSession';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /* ------------------------------------------------------------------ */
 /* Constants del contracte                                             */

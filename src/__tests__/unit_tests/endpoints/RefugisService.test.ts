@@ -10,6 +10,7 @@
  * - Transformació de DTOs a models
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { RefugisService } from '../../../services/RefugisService';
 import * as apiClient from '../../../services/apiClient';
 import { RefugiDTO, RefugisResponseDTO } from '../../../services/dto/RefugiDTO';
@@ -62,7 +63,7 @@ describe('RefugisService', () => {
       const result = await RefugisService.getRefugiById("1");
 
       expect(mockApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/refuges/1/'
+        `${API_BASE_URL}/refuges/1/`
       );
       expect(result).not.toBeNull();
       expect(result?.id).toBe("1");

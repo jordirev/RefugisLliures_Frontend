@@ -12,7 +12,7 @@
 | Estat del servidor | TanStack React Query 5 | `src/config/queryClient.ts` |
 | Estat de sessió | React Context (`AuthContext`) | `src/contexts/AuthContext.tsx` |
 | Auth | Firebase JS SDK 12 + Google Sign-In natiu | `src/services/firebase.ts`, `src/services/AuthService.ts` |
-| Backend | REST a Render (URL fixa) | [integrations/backend-api.md](integrations/backend-api.md) |
+| Backend | REST a Render (URL a `src/config/api.ts`) | [integrations/backend-api.md](integrations/backend-api.md) |
 | Mitjans | `expo-image` (cache per clau + blurhash), `expo-image-manipulator` (WebP 2048 px), `react-native-compressor` (vídeo, natiu), pujada amb URL PUT prefirmada | `src/services/MediaUploadService.ts`, `src/hooks/useMediaUpload.ts`, [flows/09](flows/09-refuge-photos-gallery.md) |
 | Mapa | Leaflet dins `react-native-webview` | [integrations/maps-leaflet-tiles.md](integrations/maps-leaflet-tiles.md) |
 | i18n | i18next + react-i18next, ca/es/en/fr, fallback `ca` | `src/i18n/index.ts`, [architecture/i18n.md](architecture/i18n.md) |

@@ -8,8 +8,7 @@ import {
   ExperienceUpdateResponseDTO,
   ExperienceDeleteResponseDTO
 } from './dto/ExperienceDTO';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per crear una nova experiència

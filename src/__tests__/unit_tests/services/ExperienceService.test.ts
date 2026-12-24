@@ -8,6 +8,7 @@
  * - deleteExperience
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { ExperienceService } from '../../../services/ExperienceService';
 import { apiGet, apiClient, apiPost, apiPatch } from '../../../services/apiClient';
 
@@ -53,7 +54,7 @@ describe('ExperienceService', () => {
       const result = await ExperienceService.getExperiencesByRefuge('refuge-123');
 
       expect(apiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/?refuge_id=refuge-123'
+        `${API_BASE_URL}/experiences/?refuge_id=refuge-123`
       );
       expect(result).toEqual(mockExperiences);
     });
@@ -131,7 +132,7 @@ describe('ExperienceService', () => {
 
       // Flux nou: JSON sense fitxers (els fitxers van per upload-intents)
       expect(apiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/',
+        `${API_BASE_URL}/experiences/`,
         { refuge_id: 'refuge-123', comment: 'Nova experiència', condition: 2 }
       );
       expect(result).toEqual(mockResponse);
@@ -177,7 +178,7 @@ describe('ExperienceService', () => {
       await ExperienceService.updateExperience('exp-1', { comment: 'Nou', condition: 1 });
 
       expect(apiPatch).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/exp-1/',
+        `${API_BASE_URL}/experiences/exp-1/`,
         { comment: 'Nou', condition: 1 }
       );
     });

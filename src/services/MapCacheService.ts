@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logApi } from './fetchWithLog';
+import { API_BASE_URL } from '../config/api';
 
 interface TileBounds {
   north: number;
@@ -46,7 +47,6 @@ export class MapCacheService {
   private static readonly METADATA_KEY = 'map_cache_metadata';
   private static readonly REFUGES_KEY = 'map_cache_refuges';
   private static readonly TILE_SERVER = 'https://a.tile.opentopomap.org';
-  private static readonly API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
   
   // Bounds dels Pirineus (Espanya i França)
   public static readonly PYRENEES_BOUNDS: TileBounds = {
@@ -327,7 +327,7 @@ export class MapCacheService {
    */
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const url = `${this.API_BASE_URL}/refuges/`;
+      const url = `${API_BASE_URL}/refuges/`;
       const response = await fetch(url);
       
       if (!response.ok) {

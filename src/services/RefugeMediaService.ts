@@ -9,8 +9,7 @@ import { ImageMetadata } from '../models';
 import { apiGet, apiDelete } from './apiClient';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per la resposta de la llista de mitjans

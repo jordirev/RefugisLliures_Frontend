@@ -2,6 +2,7 @@
  * Tests unitaris de MediaModerationService i UsersService.confirmAge
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { MediaModerationService } from '../../../services/MediaModerationService';
 import { UsersService } from '../../../services/UsersService';
 import { apiGet, apiPatch, apiPost } from '../../../services/apiClient';
@@ -15,7 +16,7 @@ jest.mock('../../../services/apiClient', () => ({
   apiClient: jest.fn(),
 }));
 
-const BASE = 'https://refugislliures-backend.onrender.com/api';
+const BASE = API_BASE_URL;
 const res = (status: number, body: any = {}) => ({
   ok: status >= 200 && status < 300,
   status,

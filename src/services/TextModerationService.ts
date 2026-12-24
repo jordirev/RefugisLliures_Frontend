@@ -4,8 +4,7 @@
 import { apiGet, apiPatch, apiPost } from './apiClient';
 import { buildApiError, readJsonSafe } from './apiErrors';
 import type { TextReportCreateDTO, TextReportDTO, TextReportResolveDTO } from './dto/TextModerationDTO';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 const DEFAULT_CODES: Record<number, string> = { 400: 'validation', 403: 'forbidden', 404: 'not_found' };
 const fail = async (response: Response, message: string, knownCodes: readonly string[]) =>

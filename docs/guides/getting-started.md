@@ -26,7 +26,7 @@ cp .env.example .env      # i omple'l: vegeu firebase-setup.md
 
 Perfils d'EAS (`eas.json`): `development` (dev client, APK intern), `preview` (APK intern), `production` (app-bundle). Vegeu [integrations/eas-ci-tooling.md](../integrations/eas-ci-tooling.md).
 
-> L'app sempre parla amb el backend de producció a Render (URL fixa a cada servei, vegeu [integrations/backend-api.md](../integrations/backend-api.md)). La primera petició pot trigar uns segons si el servidor estava aturat.
+> L'app sempre parla amb el backend de Render que diu `src/config/api.ts` (ara el provisional, amb la base de dades `dev`; vegeu [integrations/backend-api.md](../integrations/backend-api.md)). La primera petició pot trigar uns segons si el servidor estava aturat.
 
 ### Provar-la sense backend ni Firebase
 ```bash
