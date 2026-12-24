@@ -1,0 +1,269 @@
+/** Entrar, registrar-se i el compte. */
+import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { t } from '../../testHelpers/realCatalan';
+import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
+import { screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, VerifyEmailScreen } from '../../../features/entry';
+import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { MIN_AGE } from '../../../utils/ageUtils';
+import { mediaRepository, sessionRepository, userRepository } from '../../../repositories';
+
+isolateTests();
+const PASSWORD = 'Refugi24!';
+const failure = (code: string) => Object.assign(new Error(code), { code });
+
+describe('Canviar el correu', () => {
+  it('demana un correu nou i la contrasenya, i avisa si no és bona', async () => {
+    const change = jest.spyOn(sessionRepository, 'changeEmail');
+    await renderScreen(ChangeEmailScreen);
+    await type('new-email', 'MARTA@exemple.com');
+    await press('change-email-submit');
+    expect(await seeText(t('changeMail.same'))).toBeTruthy();
+    expect(screen.getByText(t('changeMail.passwordRequired'))).toBeTruthy();
+    expect(change).not.toHaveBeenCalled();
+    await type('new-email', 'marta.nova@exemple.com');
+    await type('email-password', 'dolenta');
+    await press('change-email-submit');
+    expect(await seeText(t('changeMail.wrongPassword'))).toBeTruthy();
+    await type('email-password', PASSWORD);
+    await press('change-email-submit');
+    await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled(), WAIT);
+    expect(change).toHaveBeenLastCalledWith(PASSWORD, 'marta.nova@exemple.com');
+  });
+});
+
+describe('Canviar la contrasenya', () => {
+  it('no accepta la mateixa, avisa si l\'actual no és bona i la desa', async () => {
+    const change = jest.spyOn(sessionRepository, 'changePassword');
+    await renderScreen(ChangePasswordScreen);
+    await press('change-password-submit');
+    expect(await seeText(t('changeMail.passwordRequired'))).toBeTruthy();
+    await type('current-password', PASSWORD);
+    await type('new-password', PASSWORD);
+    await press('change-password-submit');
+    expect(await seeText(t('changePass.same'))).toBeTruthy();
+    expect(change).not.toHaveBeenCalled();
+    await type('current-password', 'dolenta');
+    await type('new-password', 'NovaClau25!');
+    await press('change-password-submit');
+    expect(await seeText(t('changeMail.wrongPassword'))).toBeTruthy();
+    await type('current-password', PASSWORD);
+    await press('change-password-submit');
+    expect(await seeText(t('changePass.saved'))).toBeTruthy();
+    expect(change).toHaveBeenLastCalledWith(PASSWORD, 'NovaClau25!');
+  });
+});
+
+describe('Editar el perfil', () => {
+  it('canvia el nom i la foto alhora, només en desar', async () => {
+    const upload = jest.spyOn(mediaRepository, 'upload');
+    const update = jest.spyOn(userRepository, 'update');
+    await renderScreen(EditProfileScreen);
+    await type('edit-username', '');
+    await press('save-profile');
+    expect(update).not.toHaveBeenCalled();
+    await type('edit-username', 'Marta S.');
+    await press('avatar-button');
+    if (screen.queryByTestId('avatar-choose')) await press('avatar-choose');
+    expect(await seeText(t('experience.form.rights'))).toBeTruthy();
+    expect(upload).not.toHaveBeenCalled();
+    await press('save-profile');
+    await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled(), WAIT);
+    expect(upload.mock.calls[0][0]).toMatchObject({ target: 'avatar', files: [expect.any(Object)] });
+    expect(update).toHaveBeenCalledWith('marta', expect.objectContaining({ username: 'Marta S.' }), expect.anything());
+  });
+
+  it('treu la foto que hi ha', async () => {
+    const remove = jest.spyOn(userRepository, 'deleteAvatar');
+    await renderScreen(EditProfileScreen);
+    await press('avatar-button');
+    await press('avatar-remove');
+    await press('save-profile');
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('marta'), WAIT);
+  });
+
+  it('explica per què no es pot fer servir una foto', async () => {
+    const pick = jest.spyOn(mediaRepository, 'pick').mockResolvedValue('denied');
+    await renderScreen(EditProfileScreen);
+    await press('avatar-button');
+    expect(await seeText(t('photo.upload.denied'))).toBeTruthy();
+    pick.mockRestore();
+    jest.spyOn(mediaRepository, 'prepare').mockRejectedValue(failure('invalid_type'));
+    await press('avatar-button');
+    expect(await seeText(t('media.errors.invalidType'))).toBeTruthy();
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue(null);
+    await press('avatar-button');
+    expect(screen.queryByText(t('media.errors.invalidType'))).toBeNull();
+  });
+});
+
+describe('Configuració, idioma i ajuda', () => {
+  it('cada fila porta a la seva pantalla', async () => {
+    await renderScreen(SettingsScreen);
+    for (const [row, target] of [['open-edit-profile', 'EditProfile'], ['open-email', 'ChangeEmail'], ['open-password', 'ChangePassword'], ['open-language', 'Language'], ['open-manage-proposals', 'ManageProposals'], ['open-reports', 'Reports'], ['open-help', 'Help'], ['open-about', 'About'], ['open-terms', 'Terms'], ['open-delete-account', 'DeleteAccount']]) {
+      await press(row);
+      expect(mockNavigation.navigate).toHaveBeenLastCalledWith(target);
+    }
+  });
+
+  it('si no es pot tancar la sessió, ho diu', async () => {
+    jest.spyOn(sessionRepository, 'signOut').mockRejectedValue(new Error('x'));
+    await renderScreen(SettingsScreen);
+    await press('sign-out');
+    expect(await seeText(t('ds.submitFailed'))).toBeTruthy();
+  });
+
+  it('l\'idioma també es desa al compte', async () => {
+    const update = jest.spyOn(userRepository, 'update');
+    await renderScreen(LanguageScreen);
+    await press('language-fr');
+    await waitFor(() => expect(update).toHaveBeenCalledWith('marta', { language: 'fr' }), WAIT);
+  });
+
+  it('l\'ajuda desplega respostes, truca i escriu; si no hi ha correu, diu l\'adreça', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await renderScreen(HelpScreen);
+    await press('question-1');
+    expect(await seeText(t('helpPage.a1'))).toBeTruthy();
+    await press('help-112');
+    expect(openURL).toHaveBeenCalledWith('tel:112');
+    openURL.mockRejectedValue(new Error('x'));
+    await press('help-mail');
+    expect(openURL).toHaveBeenLastCalledWith(expect.stringMatching(/^mailto:/));
+    expect(await seeText(/@/)).toBeTruthy();
+  });
+
+  it('el perfil i els avisos es pinten amb les dades del compte', async () => {
+    await renderScreen(ProfileScreen);
+    expect(await screen.findByTestId('profile-screen', {}, WAIT)).toBeTruthy();
+    await screen.unmount();
+    await renderScreen(NoticesScreen);
+    expect(await screen.findByTestId('notices-screen', {}, WAIT)).toBeTruthy();
+  });
+});
+
+describe('Verificar el correu en un altre telèfon', () => {
+  it('sense registre pendent només ofereix entrar o canviar el correu', async () => {
+    await renderScreen(VerifyEmailScreen, { email: 'nova@exemple.com' });
+    await press('verify-login');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Login');
+    expect(screen.queryByTestId('verify-confirm')).toBeNull();
+    await press('verify-change');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('SignUp', { step: '2' });
+  });
+});
+
+describe('Registrar-se', () => {
+  const fillFirst = async (birth = '01/02/1990') => {
+    await type('signup-username', 'Marta Soler');
+    await type('signup-birthdate', birth);
+    await press('signup-next');
+  };
+
+  it('comprova cada pas abans de continuar i porta a verificar el correu', async () => {
+    const signUp = jest.spyOn(sessionRepository, 'signUp');
+    await renderScreen(SignUpScreen);
+    await press('signup-next');
+    expect(screen.queryByTestId('signup-email')).toBeNull();
+    await fillFirst();
+    await type('signup-email', 'dolent');
+    await type('signup-password', 'curta');
+    await press('signup-submit');
+    expect(signUp).not.toHaveBeenCalled();
+    await type('signup-email', ' nova@exemple.com ');
+    await type('signup-password', 'NovaClau25!');
+    await press('signup-submit');
+    await waitFor(() => expect(mockNavigation.navigate).toHaveBeenCalledWith('VerifyEmail', { email: 'nova@exemple.com' }), WAIT);
+    expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'nova@exemple.com', username: 'Marta Soler' }));
+  });
+
+  it('explica els errors del servidor sense perdre el formulari', async () => {
+    const signUp = jest.spyOn(sessionRepository, 'signUp').mockRejectedValue(failure('underage'));
+    await renderScreen(SignUpScreen);
+    await fillFirst();
+    await type('signup-email', 'nova@exemple.com');
+    await type('signup-password', 'NovaClau25!');
+    await press('signup-submit');
+    expect(await seeText(t('entry.errors.underage', { age: MIN_AGE }))).toBeTruthy();
+    signUp.mockRejectedValue(failure('auth/email-already-in-use'));
+    await press('signup-submit');
+    await waitFor(() => expect(signUp).toHaveBeenCalledTimes(2), WAIT);
+    expect(screen.getByTestId('signup-email').props.value).toBe('nova@exemple.com');
+  });
+});
+
+describe('Verificar el correu, recuperar la contrasenya i l\'edat', () => {
+  it('després de registrar-se reenvia el correu i entra quan està verificat', async () => {
+    const resend = jest.spyOn(sessionRepository, 'resendVerification');
+    const signIn = jest.spyOn(sessionRepository, 'signIn');
+    await renderScreen(SignUpScreen);
+    await type('signup-username', 'Marta Soler');
+    await type('signup-birthdate', '01/02/1990');
+    await press('signup-next');
+    await type('signup-email', 'nova@exemple.com');
+    await type('signup-password', 'NovaClau25!');
+    await press('signup-submit');
+    await waitFor(() => expect(mockNavigation.navigate).toHaveBeenCalled(), WAIT);
+    await screen.unmount();
+    await renderScreen(VerifyEmailScreen, { email: 'nova@exemple.com' });
+    await press('verify-resend');
+    expect(await seeText(t('entry.verify.resent', { email: 'nova@exemple.com' }))).toBeTruthy();
+    expect(resend).toHaveBeenCalled();
+    await press('verify-confirm');
+    await waitFor(() => expect(signIn).toHaveBeenCalledWith({ email: 'nova@exemple.com', password: 'NovaClau25!' }), WAIT);
+  });
+
+  it('envia l\'enllaç per canviar la contrasenya', async () => {
+    const send = jest.spyOn(sessionRepository, 'sendPasswordReset');
+    await renderScreen(ResetPasswordScreen, { email: 'dolent' });
+    await press('reset-submit');
+    expect(send).not.toHaveBeenCalled();
+    await type('reset-email', 'marta@exemple.com');
+    await press('reset-submit');
+    expect(await seeText(t('entry.reset.sent', { email: 'marta@exemple.com' }))).toBeTruthy();
+  });
+
+  it('l\'edat es confirma amb una data bona, i un menor no pot entrar', async () => {
+    const confirm = jest.spyOn(userRepository, 'confirmAge').mockRejectedValue(failure('underage'));
+    await renderScreen(AgeGateScreen);
+    await type('agegate-date', '99999999');
+    await press('agegate-submit');
+    expect(confirm).not.toHaveBeenCalled();
+    await type('agegate-date', '01021990');
+    expect(screen.getByTestId('agegate-date').props.value).toBe('01/02/1990');
+    await press('agegate-submit');
+    await waitFor(() => expect(confirm).toHaveBeenCalled(), WAIT);
+    expect(await seeText(t('entry.errors.underage', { age: MIN_AGE }))).toBeTruthy();
+  });
+});
+
+describe('Eliminar el compte', () => {
+  it('abans ensenya què s\'hi perd i ofereix només tancar la sessió', async () => {
+    await renderScreen(DeleteAccountScreen);
+    expect(await seeText(t('removeAccount.beforeTitle'))).toBeTruthy();
+    await press('delete-continue');
+    expect(mockNavigation.push).toHaveBeenCalledWith('DeleteAccount', { confirm: true });
+  });
+
+  it('demana la contrasenya bona', async () => {
+    const remove = jest.spyOn(sessionRepository, 'deleteAccount');
+    await renderScreen(DeleteAccountScreen, { confirm: true });
+    await press('delete-submit');
+    expect(remove).not.toHaveBeenCalled();
+    await type('delete-password', 'dolenta');
+    await press('delete-submit');
+    expect(await seeText(t('changeMail.wrongPassword'))).toBeTruthy();
+    remove.mockResolvedValue(undefined);
+    await type('delete-password', PASSWORD);
+    await press('delete-submit');
+    await waitFor(() => expect(remove).toHaveBeenLastCalledWith(PASSWORD), WAIT);
+  });
+
+  it('amb Google no demana cap contrasenya', async () => {
+    jest.spyOn(sessionRepository, 'usesPassword').mockReturnValue(false);
+    await renderScreen(DeleteAccountScreen, { confirm: true });
+    expect(await seeText(t('removeAccount.google'))).toBeTruthy();
+    expect(screen.queryByTestId('delete-password')).toBeNull();
+  });
+});

@@ -1,0 +1,235 @@
+/** Mapa, llista, filtres, cerca, capes i desats. */
+import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { t } from '../../testHelpers/realCatalan';
+import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
+import React from 'react';
+import NetInfo from '@react-native-community/netinfo';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import type { MapDocumentOptions, MapEvent } from '../../../features/map/mapDocument';
+
+const mockSent: any[] = [];
+let mockEmit: (event: MapEvent) => void = () => undefined;
+let mockOptions: MapDocumentOptions | undefined;
+jest.mock('../../../features/map/components/MapFrame', () => {
+  const ReactActual = jest.requireActual('react');
+  return {
+    MapFrame: ReactActual.forwardRef(function MapFrame({ onEvent, options }: any, ref: any) {
+      ReactActual.useImperativeHandle(ref, () => ({ send: (command: unknown) => mockSent.push(command) }), []);
+      mockEmit = onEvent;
+      mockOptions = options;
+      return null;
+    }),
+  };
+});
+
+import { ExplorerScreen, FiltersScreen, MapLayersScreen, SearchScreen } from '../../../features/map';
+import { RefugeFormScreen } from '../../../features/proposals';
+import { SavedScreen } from '../../../features/saved';
+import { locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
+
+isolateTests();
+beforeEach(() => { mockSent.length = 0; });
+const emit = (event: MapEvent) => act(async () => { mockEmit(event); });
+const sent = (type: string) => mockSent.filter((command) => command.type === type);
+/** Filtres i mapa alhora: comparteixen l'estat com a l'app. */
+const FiltersAndList = () => <><FiltersScreen /><ExplorerScreen /></>;
+const LayersAndMap = () => <><MapLayersScreen /><ExplorerScreen /></>;
+const SearchAndMap = () => <><SearchScreen /><ExplorerScreen /></>;
+
+describe('Mapa', () => {
+  it('hi envia els refugis quan és a punt, i triar-ne un obre la targeta', async () => {
+    await renderScreen(ExplorerScreen);
+    expect(mockOptions).toMatchObject({ picker: false });
+    expect(mockSent).toHaveLength(0);
+    await emit({ type: 'ready' } as MapEvent);
+    await waitFor(() => expect(sent('points').at(-1)?.points.length).toBeGreaterThan(5), WAIT);
+    await emit({ type: 'select', id: 'armena' } as MapEvent);
+    expect(sent('select').at(-1)).toEqual({ type: 'select', id: 'armena' });
+    await press('view-refuge');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'armena' });
+    await press('selection-save');
+    await emit({ type: 'background' } as MapEvent);
+    await gone('selection-card');
+  });
+
+  it('la meva ubicació centra el mapa, i sense permís ho diu', async () => {
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await press('locate');
+    await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255, lng: 0.3705 }), WAIT);
+    jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));
+    await press('locate');
+    expect(await seeText(t('explore.locateDenied'))).toBeTruthy();
+  });
+
+  it('respon les peces del mapa desat, també si no es poden llegir', async () => {
+    const read = jest.spyOn(offlineMapRepository, 'readTile').mockResolvedValue('data:image/png;base64,AA');
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'tile', key: 'k1', z: 8, x: 1, y: 2 } as MapEvent);
+    expect(sent('tile')).toEqual([{ type: 'tile', key: 'k1', uri: 'data:image/png;base64,AA' }]);
+    read.mockRejectedValue(new Error('disc'));
+    await emit({ type: 'tile', key: 'k2', z: 8, x: 1, y: 2 } as MapEvent);
+    await waitFor(() => expect(sent('tile').at(-1)).toEqual({ type: 'tile', key: 'k2', uri: null }), WAIT);
+  });
+
+  it('si no es poden carregar els refugis, es pot reintentar', async () => {
+    const list = jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
+    await renderScreen(ExplorerScreen);
+    expect(await seeText(t('state.errorRefuges'))).toBeTruthy();
+    list.mockRestore();
+    await press('error-retry');
+    expect(await screen.findByTestId('explorer-screen', {}, WAIT)).toBeTruthy();
+  });
+
+  it('sense connexió fa servir els refugis desats', async () => {
+    const saved = jest.spyOn(offlineMapRepository, 'listRefuges');
+    jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
+    jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('xarxa'));
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    expect(await seeText(t('state.offlineTitle'))).toBeTruthy();
+    expect(await screen.findByTestId('results-count', {}, WAIT)).toBeTruthy();
+    expect(saved).toHaveBeenCalled();
+  });
+});
+
+describe('Situar un refugi nou', () => {
+  it('el centre del mapa omple les coordenades, i les escrites mouen el mapa', async () => {
+    await renderScreen(RefugeFormScreen);
+    expect(mockOptions).toMatchObject({ picker: true });
+    await emit({ type: 'ready' } as MapEvent);
+    await emit({ type: 'move', lat: 42.7, lng: 0.6 } as MapEvent);
+    await emit({ type: 'move', lat: 42.5241, lng: 0.3471 } as MapEvent);
+    expect(screen.getByTestId('latitude').props.value).toBe('42.52410');
+    // Al costat de l'Armeña: demana si és el mateix
+    expect(await screen.findByTestId('near-same', {}, WAIT)).toBeTruthy();
+    await type('latitude', '42.90001');
+    await act(async () => { fireEvent(screen.getByTestId('latitude'), 'blur'); });
+    expect(sent('view').at(-1)).toMatchObject({ lat: 42.90001, lng: 0.3471 });
+    // El mapa hi arriba i arrodoneix: no canvia el que s'ha escrit
+    await emit({ type: 'move', lat: 42.900012, lng: 0.347101 } as MapEvent);
+    expect(screen.getByTestId('latitude').props.value).toBe('42.90001');
+    await press('pick-locate');
+    await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255 }), WAIT);
+  });
+});
+
+describe('Llista', () => {
+  it('s\'ordena per distància, nom o altitud', async () => {
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await screen.findByTestId('results-count', {}, WAIT);
+    const order = () => screen.getAllByTestId(/^refuge-(?!map|list)/).map((item) => item.props.testID);
+    await press('sort');
+    await press('sort-altitude');
+    const byAltitude = order();
+    await press('sort');
+    await press('sort-name');
+    expect(order()).not.toEqual(byAltitude);
+    await press('sort');
+    await press('sort-distance');
+    await press(order()[0]);
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: expect.any(String) });
+    await press('show-map');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Map', params: { mode: 'map' } });
+  });
+});
+
+describe('Filtres', () => {
+  it('no s\'apliquen fins a «Mostrar», i cada pastilla en treu un', async () => {
+    await renderScreen(FiltersAndList, { mode: 'list' });
+    await screen.findByTestId('results-count', {}, WAIT);
+    const count = () => screen.getByTestId('results-count').props.children;
+    const before = count();
+    await press('kind-closed');
+    await press('condition-2');
+    await press('amenity-cheminee');
+    const [lowest, highest] = [screen.getByLabelText(t('explore.filter.minAltitude')), screen.getByLabelText(t('explore.filter.maxAltitude'))];
+    await act(async () => { fireEvent(lowest, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } }); });
+    await act(async () => { fireEvent(screen.getByLabelText(t('explore.filter.maxPlaces')), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } }); });
+    expect(highest).toBeTruthy();
+    expect(count()).toBe(before);
+    await press('filters-apply');
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+    expect(count()).not.toBe(before);
+    expect(screen.getByLabelText(t('explore.filtersActive', { count: 5 }))).toBeTruthy();
+    await press('filters-clear');
+    await press('filters-apply');
+    expect(count()).toBe(before);
+  });
+});
+
+describe('Cerca', () => {
+  it('un poble filtra i centra el mapa, i es recorda', async () => {
+    await renderScreen(SearchAndMap);
+    await emit({ type: 'ready' } as MapEvent);
+    await waitFor(() => expect(sent('points').at(-1)?.points.length).toBeGreaterThan(5), WAIT);
+    await type('search-input', 'seira');
+    await press('place-Seira');
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Map', params: { mode: 'list' } });
+    await waitFor(() => expect(sent('view').length).toBeGreaterThan(0), WAIT);
+    await type('search-input', 'zzzzz');
+    expect(await seeText(t('explore.search.none', { query: 'zzzzz' }))).toBeTruthy();
+    await press('search-clear');
+    await act(async () => { fireEvent.press(screen.getAllByText('Seira')[0]); });
+    expect(screen.getByTestId('search-input').props.value).toBe('Seira');
+  });
+});
+
+describe('Capes i mapa sense connexió', () => {
+  it('canvia la capa i la representació', async () => {
+    await renderScreen(LayersAndMap);
+    await emit({ type: 'ready' } as MapEvent);
+    await press('layer-topo');
+    expect(sent('layer').at(-1)).toEqual({ type: 'layer', layer: 'topo' });
+    await press('representation-heatmap');
+    expect(sent('points').at(-1).representation).toBe('heatmap');
+  });
+
+  it('es baixa, es pot aturar, es reprèn i s\'elimina', async () => {
+    let finish: (done: boolean) => void = () => undefined;
+    const status = jest.spyOn(offlineMapRepository, 'status').mockResolvedValue({ progress: 0.4, isComplete: false, downloadedAt: null, sizeMb: 57 });
+    const download = jest.spyOn(offlineMapRepository, 'download').mockImplementation((onProgress, signal) => new Promise((resolve) => {
+      onProgress(0.2); onProgress(0.2); onProgress(0.4);
+      finish = resolve;
+      signal.addEventListener('abort', () => resolve(false));
+    }));
+    await renderScreen(MapLayersScreen);
+    await press('offline-download');
+    expect(screen.getByTestId('offline-summary')).toHaveTextContent(/40/);
+    await press('offline-stop');
+    await screen.findByTestId('offline-download', {}, WAIT);
+    expect(screen.queryByText(t('layers.failed'))).toBeNull();
+    // Si falla sense que ningú l'aturi, s'avisa
+    await press('offline-download');
+    await act(async () => { finish(false); });
+    expect(await seeText(t('layers.failed'))).toBeTruthy();
+    await press('offline-download');
+    status.mockResolvedValue({ progress: 1, isComplete: true, downloadedAt: '2026-12-01T10:00:00Z', sizeMb: 142 });
+    await act(async () => { finish(true); });
+    await screen.findByTestId('offline-delete', {}, WAIT);
+    expect(download).toHaveBeenCalledTimes(3);
+    const clear = jest.spyOn(offlineMapRepository, 'clear');
+    status.mockResolvedValue(null);
+    await press('offline-delete');
+    expect(clear).toHaveBeenCalled();
+    await gone('offline-summary');
+  });
+});
+
+describe('Desats', () => {
+  it('els visitats surten per anys', async () => {
+    await renderScreen(SavedScreen, { list: 'visited' });
+    expect(await seeText(t('saved.highest'))).toBeTruthy();
+    await press('saved-list-favourites');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Saved', params: { list: 'favourites' } });
+  });
+
+  it('buit porta al mapa, i un error es pot reintentar', async () => {
+    const list = jest.spyOn(userRepository, 'listFavourites').mockRejectedValue(new Error('500'));
+    await renderScreen(SavedScreen);
+    expect(await seeText(t('state.errorSaved'))).toBeTruthy();
+    list.mockResolvedValue([]);
+    await press('error-retry');
+    await press('saved-open-map');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Map' });
+  });
+});
