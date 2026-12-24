@@ -170,7 +170,7 @@ export function mapInfoCompToDTO(infoComp: any | undefined): any | undefined {
  * Converteix un Partial<Location> del frontend al format Partial<RefugiDTO> per al backend
  * Útil per a actualitzacions parcials (només els camps que es volen modificar)
  */
-export function mapPartialRefugiToDTO(location: Partial<Location>, action: String): Partial<RefugiBodyDTO> {
+export function mapPartialRefugiToDTO(location: Partial<Location>, action: string): Partial<RefugiBodyDTO> {
   const dto: Partial<RefugiBodyDTO> = {};
 
   if (action === 'create' && (!location.name || !location.coord)) {
