@@ -81,7 +81,7 @@ describe('Models de Refugis', () => {
         modified_at: '2023-01-01T00:00:00Z',
         region: 'Pirineus',
         departement: 'Lleida',
-        condition: 'bé',
+        condition: 2,
         imageUrl: 'https://example.com/image.jpg',
       };
 
@@ -90,7 +90,7 @@ describe('Models de Refugis', () => {
       expect(location.altitude).toBe(2000);
       expect(location.places).toBe(20);
       expect(location.type).toBe("0");
-      expect(location.condition).toBe('bé');
+      expect(location.condition).toBe(2);
     });
 
     it('hauria de permetre camps opcionals com a undefined', () => {

@@ -59,11 +59,11 @@ export class MapCacheService {
   /**
    * Inicialitza el directori de cache
    */
-  static async initializeCache(): Promise<void> {
+  static initializeCache(): void {
     try {
       const dir = new Directory(this.CACHE_DIR);
       if (!dir.exists) {
-        await dir.create({ intermediates: true });
+        dir.create({ intermediates: true });
       }
     } catch (error) {
       logApi('ERROR', `Error initializing cache directory: ${error}`);
@@ -140,7 +140,7 @@ export class MapCacheService {
     signal?: AbortSignal
   ): Promise<boolean> {
     try {
-      await this.initializeCache();
+      this.initializeCache();
       
       const tiles = this.getTilesForBounds(bounds, minZoom, maxZoom);
       const totalTiles = tiles.length;
@@ -269,7 +269,7 @@ export class MapCacheService {
     try {
       const dir = new Directory(this.CACHE_DIR);
       if (dir.exists) {
-        await dir.delete();
+        dir.delete();
       }
       await AsyncStorage.removeItem(this.METADATA_KEY);
       await AsyncStorage.removeItem(this.REFUGES_KEY);
