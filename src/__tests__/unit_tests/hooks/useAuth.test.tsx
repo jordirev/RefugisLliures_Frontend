@@ -15,19 +15,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth, AuthProvider } from '../../../contexts/AuthContext';
 import { AuthService } from '../../../services/AuthService';
 import { UsersService } from '../../../services/UsersService';
-import { changeLanguage } from '../../../i18n';
+import { applyAccountLanguage } from '../../../i18n';
 
 // Mocks
 jest.mock('../../../services/AuthService');
 jest.mock('../../../services/UsersService');
 jest.mock('../../../i18n', () => ({
-  changeLanguage: jest.fn(),
-  LANGUAGES: {
-    ca: { name: 'Català', nativeName: 'Català' },
-    es: { name: 'Español', nativeName: 'Español' },
-    en: { name: 'English', nativeName: 'English' },
-    fr: { name: 'Français', nativeName: 'Français' },
-  },
+  applyAccountLanguage: jest.fn(async () => null),
+  keepLanguageChoice: jest.fn(async () => undefined),
+  forgetLanguageChoice: jest.fn(async () => undefined),
 }));
 
 const mockFirebaseUser = {
@@ -153,7 +149,7 @@ describe('useAuth Hook', () => {
       await renderHook(() => useAuth(), { wrapper: createWrapper() });
 
       await waitFor(() => {
-        expect(changeLanguage).toHaveBeenCalledWith('ca');
+        expect(applyAccountLanguage).toHaveBeenCalledWith('ca');
       });
     });
 

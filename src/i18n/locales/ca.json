@@ -1341,6 +1341,7 @@
     "errorProposals": "No hem pogut carregar les propostes",
     "errorReports": "No hem pogut carregar les denúncies",
     "errorVisits": "No hem pogut carregar qui hi va",
+    "reloadFailed": "No s’ha pogut actualitzar. Et deixem el que ja teníem.",
     "errorGeneric": "No hem pogut carregar la pantalla",
     "errorText": "El servidor no respon. No és cosa teva. Espera un moment i prova-ho altra vegada.",
     "loadingRefuges": "Carregant els refugis",
@@ -1351,6 +1352,19 @@
     "noResultsNone": "Prova-ho amb menys filtres.",
     "removeOne": "Treure «{{name}}»",
     "clearAll": "Netejar tots els filtres"
+  },
+  "visitReport": {
+    "title": "Hi has estat",
+    "intro": "Només cal el dia. La resta és opcional, i ajuda qui hi vagi després.",
+    "asListed": "És com diu la fitxa?",
+    "check": "Obre-ho si ha canviat",
+    "changed": "Ho has canviat",
+    "reviewed": "Un administrador revisarà els canvis abans que surtin a la fitxa.",
+    "seenOn": "Vist a la visita del {{date}}.",
+    "save": "Desar la visita",
+    "done": "Visita desada",
+    "doneWithChanges": "Gràcies! Revisarem els canvis de la fitxa.",
+    "partly": "La ressenya ja s’ha publicat, però els canvis de la fitxa no s’han pogut enviar. Torna-ho a provar."
   },
   "refugePage": {
     "sections": {
@@ -1396,8 +1410,8 @@
     "openMap": "Veure el refugi al mapa",
     "coordinates": "Coordenades",
     "copied": "Coordenades copiades",
-    "more": "Rutes, temps i descàrregues",
-    "moreText": "Wikiloc, Windy, GPX i KML",
+    "more": "Baixar el refugi",
+    "moreText": "GPX i KML",
     "routes": "Rutes que hi passen a prop",
     "opensAt": "S’obre a {{site}}",
     "weather": "Previsió del temps",

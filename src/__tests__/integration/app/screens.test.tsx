@@ -26,6 +26,7 @@ const CASES: Case[] = [
   ['fitxa, dubtes', Refuge.RefugeScreen, { id: 'armena', section: 'doubts' }, 'doubt-list'],
   ['qui hi va', Refuge.RefugeVisitsScreen, { id: 'armena' }, 'visits-screen'],
   ['experiència', Refuge.ExperienceFormScreen, { refugeId: 'armena' }, 'experience-form'],
+  ['ja hi he estat', Refuge.VisitReportScreen, { refugeId: 'armena' }, 'visit-report'],
   ['pujar fotos', Refuge.UploadPhotosScreen, { refugeId: 'armena' }, 'upload-screen'],
   ['visor', Refuge.PhotoViewerScreen, { refugeId: 'armena', photoKey: 'mock/ext' }, 'photo-viewer'],
   ['emergència', Refuge.EmergencyScreen, { refugeId: 'armena' }, 'emergency-screen'],

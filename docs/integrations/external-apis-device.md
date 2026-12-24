@@ -14,10 +14,13 @@
 
 Cap d'aquests serveis requereix clau **[FET]**. Disponibilitat i límits d'Open-Elevation: **[NO VERIFICAT]**.
 
+## Permisos d'Android
+L'app només demana la **ubicació**, i només quan algú toca «La meva ubicació». `app.config.js` bloqueja els que afegirien les llibreries (càmera, micròfon, lectura de fotos i vídeos) amb `blockedPermissions` **[FET]**. El mode de desenvolupament en demana un de més, el de la xarxa local, que no va a la versió publicada.
+
 ## Capacitats natives
 | Capacitat | Llibreria | On |
 |---|---|---|
-| Ubicació | `expo-location` (permís foreground, només el diàleg natiu d'Android; sense popup propi) | `src/repositories/http/deviceLocation.ts`; plugin a `app.config.js:76-81` |
+| Ubicació | `expo-location` (última posició coneguda primer i GPS després; permís foreground, només el diàleg natiu d'Android; sense popup propi) | `src/repositories/http/deviceLocation.ts`; plugin a `app.config.js:76-81` |
 | Galeria (fotos/vídeos) | `expo-image-picker` | `src/features/shared/useMediaPicker.ts` |
 | Avatar | `expo-image-picker`, sense retall previ | `src/features/profile/screens/EditProfileScreen.tsx` |
 | Compressió de vídeo | `react-native-compressor` 2 (reescrit amb Nitro Modules: requereix `react-native-nitro-modules` i build nativa nova; el config plugin `"react-native-compressor"` d'`app.config.js` continua existint i és un no-op; l'API `Video.compress`/`getVideoMetaData` no ha canviat) **[FET]**; comportament natiu al dispositiu **[NO VERIFICAT]** | `src/services/MediaUploadService.ts` (`loadCompressor`) |

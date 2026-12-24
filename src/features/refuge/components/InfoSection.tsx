@@ -75,11 +75,11 @@ function ArriveSection({ refuge }: { refuge: Location }) {
             <StaticMap lat={lat} lng={long} kind={kindOf(refuge.type)} label={t('refugePage.openMap')} onPress={openMap} />
             <ListRow testID="copy-coordinates" icon="pin" title={coordinates} subtitle={t('refugePage.coordinates')} right="copy" onPress={copy} />
           </Column>
-          <DisclosureRow testID="refuge-more" icon="route" title={t('refugePage.more')} subtitle={t('refugePage.moreText')}>
+          <ListRow testID="open-wikiloc" icon="route" title={t('refugePage.routes')} subtitle={t('refugePage.opensAt', { site: 'wikiloc.com' })} right="external" onPress={() => openLink(`https://ca.wikiloc.com/wikiloc/map.do?q=${encodeURIComponent(refuge.name)}&fitMapToTrails=1&page=1`)} />
+          <ListRow testID="open-windy" icon="weather" title={t('refugePage.weather')} subtitle={t('refugePage.opensAt', { site: 'windy.com' })} right="external" onPress={() => openLink(`https://www.windy.com/${lat}/${long}/mblue?${lat},${long},13,p:cities`)} />
+          <DisclosureRow testID="refuge-more" icon="download" title={t('refugePage.more')} subtitle={t('refugePage.moreText')}>
             <View style={styles.foldLine} />
             <Rows>
-              <ListRow testID="open-wikiloc" icon="route" title={t('refugePage.routes')} subtitle={t('refugePage.opensAt', { site: 'wikiloc.com' })} right="external" onPress={() => openLink(`https://ca.wikiloc.com/wikiloc/map.do?q=${encodeURIComponent(refuge.name)}&fitMapToTrails=1&page=1`)} />
-              <ListRow testID="open-windy" icon="weather" title={t('refugePage.weather')} subtitle={t('refugePage.opensAt', { site: 'windy.com' })} right="external" onPress={() => openLink(`https://www.windy.com/${lat}/${long}/mblue?${lat},${long},13,p:cities`)} />
               <ListRow testID="save-gpx" icon="download" title={t('refugePage.gpx')} subtitle={t('refugePage.gpxText')} right={null} onPress={() => save('gpx')} />
               <ListRow testID="save-kml" icon="download" title={t('refugePage.kml')} subtitle={t('refugePage.kmlText')} right={null} onPress={() => save('kml')} />
             </Rows>

@@ -14,3 +14,5 @@ export * from './Surfaces';
 export * from './TabBar';
 export * from './KindMarker';
 export * from './PackedRow';
+export * from './Photo';
+export * from './PullToReload';

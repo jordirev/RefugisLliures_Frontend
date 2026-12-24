@@ -8,6 +8,7 @@ import ca from './locales/ca.json';
 import es from './locales/es.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
+import eu from './locales/eu.json';
 
 // Supported languages
 export const LANGUAGES = {
@@ -15,6 +16,7 @@ export const LANGUAGES = {
   es: { name: 'Español', nativeName: 'Español' },
   en: { name: 'English', nativeName: 'English' },
   fr: { name: 'Français', nativeName: 'Français' },
+  eu: { name: 'Euskara', nativeName: 'Euskara' },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;
@@ -69,6 +71,7 @@ const initI18n = async () => {
         es: { translation: es },
         en: { translation: en },
         fr: { translation: fr },
+        eu: { translation: eu },
       },
       lng: initialLanguage,
       fallbackLng: 'ca',
@@ -93,6 +96,25 @@ export const changeLanguage = async (language: LanguageCode) => {
     // Even if storage fails, change the language in memory
     await i18n.changeLanguage(language);
   }
+};
+
+/**
+ * Idioma triat en aquest telèfon que el compte encara no té: el servidor no ha respost, o encara no coneix l'idioma.
+ * Mentre hi és, mana per sobre del que digui el compte.
+ */
+const PENDING_LANGUAGE_KEY = '@refugis_app_language_pending';
+
+export const keepLanguageChoice = (language: LanguageCode) => AsyncStorage.setItem(PENDING_LANGUAGE_KEY, language).catch(() => undefined);
+export const forgetLanguageChoice = () => AsyncStorage.removeItem(PENDING_LANGUAGE_KEY).catch(() => undefined);
+
+/** Posa l'idioma del compte, tret que se n'hagi triat un altre aquí: llavors el torna, perquè es desi al compte. */
+export const applyAccountLanguage = async (accountLanguage?: string | null): Promise<LanguageCode | null> => {
+  const account = accountLanguage?.toLowerCase();
+  const pending = (await AsyncStorage.getItem(PENDING_LANGUAGE_KEY).catch(() => null)) as LanguageCode | null;
+  if (pending && pending !== account) return pending;
+  if (pending) await forgetLanguageChoice();
+  if (account && account in LANGUAGES) await changeLanguage(account as LanguageCode);
+  return null;
 };
 
 // Function to get current language

@@ -1,13 +1,14 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
-import { useRoute, type RouteProp } from '@react-navigation/native';
+import { usePreventRemove, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RefugeSection, RootStackParamList } from '../../../shell/navigation/types';
 import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, colors, duration, layout, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { placeOf } from '../../shared/refugeView';
+import { useReload } from '../../shared/useReload';
 import { DoubtsSection } from '../components/DoubtsSection';
 import { ExperiencesSection } from '../components/ExperiencesSection';
 import { InfoLayer } from '../components/InfoLayer';
@@ -25,8 +26,14 @@ export function RefugeScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Refuge'>>();
   const { id, section = 'info' } = params;
   const { refuge, isError, retry, photos, photosReady, week, today, experienceCount, lastExperience } = useRefugeSheet(id);
+  const reload = useReload(['refuges', 'detail', id], ['refugeMedia', id], ['experiences', 'refuge', id], ['refugeVisits', 'refuge', id], ['renovations', 'refuge', id]);
   const reduced = useReducedMotion();
   const setSection = (next: RefugeSection) => navigation.setParams({ section: next } as never);
+  // Enrere des d'una altra secció torna primer a Informació, i des d'allà d'on s'havia vingut
+  usePreventRemove(section !== 'info', ({ data: { action } }) => {
+    if (action.type === 'GO_BACK' || action.type === 'POP') setSection('info');
+    else navigation.dispatch(action);
+  });
   const tabs = <SectionTabs value={section} onChange={setSection} tabs={SECTIONS.map((value) => ({ value, label: t(`refugePage.sections.${value}`) }))} />;
 
   if (isError) return <Screen><Header title="" /><ErrorState title={t('state.errorRefuge')} onRetry={retry} /></Screen>;
@@ -45,13 +52,14 @@ export function RefugeScreen() {
     <Screen testID="refuge-screen">
       <InfoLayer
         covered={section !== 'info'}
+        reload={reload}
         header={header}
         tabs={tabs}
         hero={<RefugeHero refuge={refuge} photos={photos} photosReady={photosReady} experienceCount={experienceCount} lastExperience={lastExperience} onOpenPhotos={() => (photos.length ? setSection('photos') : navigation.navigate('UploadPhotos', { refugeId: id }))} />}
         footer={
           <Footer>
             <View style={styles.flex}><Button testID="refuge-going" icon="calendar" label={t('refugePage.going')} onPress={() => navigation.navigate('RefugeVisits', { id })} /></View>
-            <View style={styles.flex}><Button testID="refuge-been" kind="secondary" label={t('refugePage.been')} onPress={goToForm} style={styles.narrow} /></View>
+            <View style={styles.flex}><Button testID="refuge-been" kind="secondary" label={t('refugePage.been')} onPress={() => navigation.navigate('VisitReport', { refugeId: id })} style={styles.narrow} /></View>
           </Footer>
         }
       >

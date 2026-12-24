@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { colors, duration, easeOut, layout, spacing, useScreenInsets } from '../../../design-system';
+import { colors, duration, easeOut, layout, spacing, usePullToReload, useScreenInsets, type Reload } from '../../../design-system';
 
 interface InfoLayerProps {
   /** Hi ha una altra secció a sobre. */
@@ -11,6 +11,7 @@ interface InfoLayerProps {
   tabs: React.ReactNode;
   children: React.ReactNode;
   footer: React.ReactNode;
+  reload: Reload;
 }
 
 /**
@@ -18,9 +19,10 @@ interface InfoLayerProps {
  * Mentre és a sota es plega fins a deixar la capçalera i les pestanyes on les té la secció de sobre,
  * i així en canviar només canvia el contingut.
  */
-export function InfoLayer({ covered, hero, header, tabs, children, footer }: InfoLayerProps) {
+export function InfoLayer({ covered, hero, header, tabs, children, footer, reload }: InfoLayerProps) {
   const { top } = useScreenInsets();
   const reduced = useReducedMotion();
+  const refreshControl = usePullToReload(reload, top);
   const scroll = useRef<ScrollViewInstance>(null);
   const at = useRef(0);
   const [heroHeight, setHeroHeight] = useState(0);
@@ -38,6 +40,7 @@ export function InfoLayer({ covered, hero, header, tabs, children, footer }: Inf
       <ScrollView
         ref={scroll}
         testID="refuge-info"
+        refreshControl={refreshControl}
         stickyHeaderIndices={[1]}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}

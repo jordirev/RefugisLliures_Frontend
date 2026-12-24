@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { colors, duration, easeOut, spacing } from '../tokens';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
@@ -42,7 +42,7 @@ export function DisclosureRow({ title, subtitle, icon, more, initiallyOpen = fal
   const [open, setOpen] = useState(initiallyOpen);
   return (
     <View>
-      <Press testID={testID} feedback="fade" onPress={() => setOpen((v) => !v)} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} style={styles.row}>
+      <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); setOpen((v) => !v); }} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} style={styles.row}>
         {more ? <Caret open={open} color={colors.accentText} /> : icon ? <Icon name={icon} size={22} color={colors.accentText} /> : null}
         <Column flex={1} gap={1}>
           <Text weight={more ? 'semibold' : 'medium'} tone={more ? 'accent' : 'default'}>{title}</Text>

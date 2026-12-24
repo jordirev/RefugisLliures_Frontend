@@ -1,18 +1,20 @@
 /**
  * Bústia de sortida: el que s'escriu sense cobertura es desa al telèfon i s'envia en tornar-ne a tenir.
- * Només accepta escriptures de text que no depenen de res més: dubtes, respostes, experiències, visites i refugis visitats.
+ * Només accepta escriptures de text que no depenen de res més: dubtes, respostes, experiències, visites, refugis visitats i canvis d'una fitxa.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import type { QueryClient } from '@tanstack/react-query';
-import { doubtRepository, experienceRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput } from '../../repositories';
+import type { Location } from '../../models';
+import { doubtRepository, experienceRepository, proposalRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput } from '../../repositories';
 
 export type OutboxJob =
   | { kind: 'doubt'; refugeId: string; message: string }
   | { kind: 'answer'; refugeId: string; doubtId: string; message: string }
   | { kind: 'experience'; refugeId: string; input: CreateExperienceInput }
   | { kind: 'visit'; refugeId: string; date: string; people: number }
-  | { kind: 'visited'; refugeId: string; date: string };
+  | { kind: 'visited'; refugeId: string; date: string }
+  | { kind: 'correction'; refugeId: string; payload: Partial<Location>; comment: string };
 
 const KEY = '@refugis_outbox';
 const MAX_ATTEMPTS = 5;
@@ -25,6 +27,7 @@ const senders: { [K in OutboxJob['kind']]: (job: Extract<OutboxJob, { kind: K }>
   experience: (job) => experienceRepository.create(job.input),
   visit: (job) => visitRepository.create(job.refugeId, job.date, job.people),
   visited: (job, uid) => userRepository.addVisited(uid, job.refugeId, job.date),
+  correction: (job) => proposalRepository.proposeUpdate(job.refugeId, job.payload, job.comment),
 };
 const send = (job: OutboxJob, uid: string) => (senders[job.kind] as (job: OutboxJob, uid: string) => Promise<unknown>)(job, uid);
 
@@ -72,7 +75,7 @@ export const flush = (client: QueryClient) =>
       }
     }
     await write(remaining);
-    if (sent > 0) ['doubts', 'experiences', 'refugeVisits', 'users'].forEach((key) => client.invalidateQueries({ queryKey: [key] }));
+    if (sent > 0) ['doubts', 'experiences', 'refugeVisits', 'users', 'proposals'].forEach((key) => client.invalidateQueries({ queryKey: [key] }));
     return sent;
   });
 

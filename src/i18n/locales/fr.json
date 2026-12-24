@@ -1340,6 +1340,7 @@
     "errorProposals": "Impossible de charger les propositions",
     "errorReports": "Impossible de charger les signalements",
     "errorVisits": "Impossible de charger qui y va",
+    "reloadFailed": "Impossible d’actualiser. On garde ce qu’on avait déjà.",
     "errorGeneric": "Impossible de charger cet écran",
     "errorText": "Le serveur ne répond pas. Ce n’est pas de ta faute. Attends un instant et réessaie.",
     "loadingRefuges": "Chargement des refuges",
@@ -1350,6 +1351,19 @@
     "noResultsNone": "Essaie avec moins de filtres.",
     "removeOne": "Retirer « {{name}} »",
     "clearAll": "Effacer tous les filtres"
+  },
+  "visitReport": {
+    "title": "Tu y as été",
+    "intro": "Seul le jour est nécessaire. Le reste est facultatif et aide ceux qui iront après.",
+    "asListed": "Est-ce comme sur la fiche ?",
+    "check": "Ouvre si ça a changé",
+    "changed": "Tu l’as modifié",
+    "reviewed": "Un administrateur vérifiera les changements avant qu’ils n’apparaissent sur la fiche.",
+    "seenOn": "Vu lors de la visite du {{date}}.",
+    "save": "Enregistrer la visite",
+    "done": "Visite enregistrée",
+    "doneWithChanges": "Merci ! Nous vérifierons les changements de la fiche.",
+    "partly": "Ton avis est publié, mais les changements de la fiche n’ont pas pu être envoyés. Réessaie."
   },
   "refugePage": {
     "sections": {
@@ -1395,8 +1409,8 @@
     "openMap": "Voir le refuge sur la carte",
     "coordinates": "Coordonnées",
     "copied": "Coordonnées copiées",
-    "more": "Itinéraires, météo et téléchargements",
-    "moreText": "Wikiloc, Windy, GPX et KML",
+    "more": "Télécharger le refuge",
+    "moreText": "GPX et KML",
     "routes": "Itinéraires à proximité",
     "opensAt": "S’ouvre sur {{site}}",
     "weather": "Prévisions météo",

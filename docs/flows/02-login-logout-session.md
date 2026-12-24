@@ -4,6 +4,7 @@
 - **Pantalles** (`src/features/entry`): `LoginScreen`, `ResetPasswordScreen`, `VerifyEmailScreen`, `AgeGateScreen`.
 - **Hooks**: `useEmailVerification`.
 - `RootNavigator` tria l'etapa (entrada, edat o app) segons la sessió. Els textos d'error surten al camp o sota el botó.
+- Tancar el selector de comptes de Google no ensenya cap missatge: `LOGIN_CANCELLED` no és un error (`authErrorText` torna `null`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

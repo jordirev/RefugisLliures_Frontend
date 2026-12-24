@@ -20,10 +20,13 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+/** El que s'acaba d'eliminar i encara es pot desfer: no s'ha de veure enlloc. */
+export const useHiddenIds = () => useSyncExternalStore(subscribe, () => hidden, () => hidden);
+
 export function useUndoableRemoval() {
   const { t } = useTranslation();
   const { show } = useSnackbar();
-  const ids = useSyncExternalStore(subscribe, () => hidden, () => hidden);
+  const ids = useHiddenIds();
   const remove = useCallback((id: string, text: string, action: () => Promise<unknown>) => {
     change((next) => next.add(id));
     const timer = setTimeout(() => {

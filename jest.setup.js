@@ -529,6 +529,7 @@ jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
   getForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
+  hasServicesEnabledAsync: jest.fn(() => Promise.resolve(true)),
   getCurrentPositionAsync: jest.fn(() => Promise.resolve(null)),
   getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
 }));

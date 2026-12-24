@@ -12,7 +12,7 @@ import { useDeleteRefugeMedia } from '../../../hooks/useRefugeMediaQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata } from '../../../models';
 import { formatLongDate } from '../../../utils/dates';
-import { isVideo, mediaSource } from '../../shared/refugeView';
+import { fullSource, isVideo } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { ZoomablePhoto } from '../components/ZoomablePhoto';
@@ -31,7 +31,7 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
   const { name } = useAuthor(photo.creator_uid);
   return (
     <View style={[styles.page, { width, height }]}>
-      {isVideo(photo) ? (active ? <Video uri={photo.url} width={width} height={height} active={active} /> : null) : <ZoomablePhoto source={mediaSource(photo, 'full')} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
+      {isVideo(photo) ? (active ? <Video uri={photo.url} width={width} height={height} active={active} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
     </View>
   );
 }
@@ -98,7 +98,7 @@ export function PhotoViewerScreen() {
         <Text weight="semibold" tone="onBrand" align="center" numeric style={styles.flex} testID="photo-count">{photos.length ? t('photo.viewer.count', { index: index + 1, total: photos.length }) : ''}</Text>
         <View style={styles.side} />
       </Row>
-      <View style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
+      <View testID="photo-area" style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
         {photo && height ? (
           <FlatList
             ref={list}

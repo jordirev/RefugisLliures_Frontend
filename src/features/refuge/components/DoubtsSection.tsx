@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { breakpoints, Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, colors, layout, radius, shadows, spacing, typography, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner } from '../../../design-system';
+import { breakpoints, Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, colors, layout, radius, shadows, spacing, typography, usePullToReload, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner } from '../../../design-system';
 import { useCreateAnswer, useCreateDoubt, useDeleteAnswer, useDeleteDoubt, useDoubts } from '../../../hooks/useDoubtsQuery';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -8,6 +8,7 @@ import type { Answer, Doubt } from '../../../models';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatRelative } from '../../../utils/dates';
 import { ErrorState } from '../../shared/ErrorState';
+import { useReload } from '../../shared/useReload';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useAuthor } from '../../shared/useAuthor';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
@@ -75,6 +76,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const { bottom } = useScreenInsets();
   const { show } = useSnackbar();
   const { data, isLoading, isError, refetch } = useDoubts(refugeId);
+  const refreshControl = usePullToReload(useReload(['doubts', 'refuge', refugeId]));
   const { hidden } = useUndoableRemoval();
   const { mutateAsync: createDoubt } = useCreateDoubt();
   const { mutateAsync: createAnswer } = useCreateAnswer();
@@ -116,7 +118,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       {isError && !data ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
         <Column gap={spacing.s10} flex={1} style={styles.list}><Skeleton width="100%" height={170} rounded={radius.card} /><Skeleton width="100%" height={140} rounded={radius.card} /></Column>
       ) : (
-        <FlatList testID="doubt-list" style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListEmptyComponent={<EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListEmptyComponent={<EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
       )}
       <Column gap={spacing.s8} style={[styles.composer, { paddingBottom: bottom - 2 }]}>
         <SubmitError />

@@ -71,12 +71,13 @@ html,body,#map{height:100%;margin:0;background:${colors.surfaceAccent};-webkit-t
   // Més refugis, bola més gran. S'atura a 86 perquè no tapi les del costat, i a 44 perquè es pugui tocar
   function groupSize(n){return Math.min(86,Math.max(44,Math.round(36+2.7*Math.sqrt(n))))}
   var points=[],byId={},shown=null,mode='cluster',chosen=null,me=null;
-  var HEAT_END=12;
+  // El mapa de calor ensenya els refugis, ja separats, un zoom abans que els grups: a l'11 les taques quasi no es veuen
+  var HEAT_END=11,GROUPS_END=12;
   function plain(){
-    var group=L.markerClusterGroup({maxClusterRadius:78,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false,iconCreateFunction:groupIcon,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches});
+    var group=L.markerClusterGroup({maxClusterRadius:78,disableClusteringAtZoom:mode==='heatmap'?HEAT_END:GROUPS_END,showCoverageOnHover:false,spiderfyOnMaxZoom:false,iconCreateFunction:groupIcon,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches});
     group.addLayers(points.map(function(p){var m=L.marker([p.lat,p.lng],{icon:icon(p.kind),title:p.name,alt:p.name});m.on('click',function(){send({type:'select',id:p.id})});return m}));
     return group;}
-  function heat(){return L.heatLayer(points.map(function(p){return[p.lat,p.lng,.5]}),{radius:25,blur:15,max:2.5,minOpacity:.35,maxZoom:HEAT_END,gradient:{0:'${colors.heatLow}',.4:'${colors.heatHigh}',.7:'${colors.accent}',1:'${colors.brandDark}'}})}
+  function heat(){return L.heatLayer(points.map(function(p){return[p.lat,p.lng,.5]}),{radius:25,blur:15,max:2.5,minOpacity:.35,maxZoom:GROUPS_END,gradient:{0:'${colors.heatLow}',.4:'${colors.heatHigh}',.7:'${colors.accent}',1:'${colors.brandDark}'}})}
   function draw(){if(shown)map.removeLayer(shown);shown=(mode==='heatmap'&&map.getZoom()<HEAT_END?heat():plain()).addTo(map)}
   var hot=map.getZoom()<HEAT_END;
   map.on('zoomend',function(){var now=map.getZoom()<HEAT_END;if(mode==='heatmap'&&now!==hot)draw();hot=now});

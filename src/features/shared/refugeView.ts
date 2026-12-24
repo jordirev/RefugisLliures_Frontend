@@ -1,6 +1,5 @@
 /** Com s'ensenya un refugi: el tipus, l'estat, el lloc, la foto i el que hi ha. Un sol lloc per a tota l'app. */
-import type { ImageSource } from 'expo-image';
-import type { ConditionLevel, IconName, RefugeKind } from '../../design-system';
+import type { ConditionLevel, IconName, PhotoFile, PhotoSource, RefugeKind } from '../../design-system';
 import type { ImageMetadata, InfoComp, Location } from '../../models';
 
 const KIND_BY_TYPE: Record<string, RefugeKind> = {
@@ -41,17 +40,21 @@ const TYPE_IMAGES: Record<RefugeKind, number> = {
 export const kindImage = (kind: RefugeKind) => TYPE_IMAGES[kind];
 
 /** `cacheKey` estable: la URL prefirmada canvia a cada petició i trencaria la memòria del disc. */
-export function mediaSource(media: ImageMetadata, size: 'thumb' | 'full' = 'thumb'): ImageSource {
-  const thumb = size === 'thumb' && media.thumb_url;
-  return { uri: thumb || media.url, cacheKey: thumb ? `${media.key}#thumb` : media.key, blurhash: media.blurhash };
+export const fullSource = (media: ImageMetadata): PhotoFile => ({ uri: media.url, cacheKey: media.key });
+
+/** Per a `Photo`. Un vídeo només té el pòster: la seva `url` no és cap imatge. */
+export function mediaSource(media: ImageMetadata): PhotoSource {
+  const full = fullSource(media);
+  if (!media.thumb_url) return { ...full, blurhash: media.blurhash };
+  return { uri: media.thumb_url, cacheKey: `${media.key}#thumb`, blurhash: media.blurhash, large: isVideo(media) ? undefined : full };
 }
 
 const VIDEO_EXTENSIONS = /\.(mp4|mov|avi|webm|m4v)$/;
 export const isVideo = (media: Pick<ImageMetadata, 'url' | 'media_type'>) =>
   media.media_type ? media.media_type === 'video' : VIDEO_EXTENSIONS.test((media.url ?? '').toLowerCase().split('?')[0]);
 
-export function coverOf(refuge: Pick<Location, 'images_metadata' | 'type'>): ImageSource | number {
-  const media = refuge.images_metadata?.find((item) => !isVideo(item) || item.thumb_url);
+export function coverOf(refuge: Pick<Location, 'images_metadata' | 'type'>, hidden?: ReadonlySet<string>): PhotoSource | number {
+  const media = refuge.images_metadata?.find((item) => !hidden?.has(item.key) && (!isVideo(item) || item.thumb_url));
   return media ? mediaSource(media) : kindImage(kindOf(refuge.type));
 }
 

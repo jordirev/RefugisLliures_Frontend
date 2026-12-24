@@ -3,6 +3,7 @@ import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import React from 'react';
+import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { MapDocumentOptions, MapEvent } from '../../../features/map/mapDocument';
@@ -80,6 +81,21 @@ describe('Mapa', () => {
     await act(async () => answer({ latitude: 42.6, longitude: 0.5 }));
     expect(sent('user').at(-1)).toEqual({ type: 'user', at: { lat: 42.6, lng: 0.5 } });
     expect(sent('view').at(-1)).toMatchObject({ lat: 42.6, lng: 0.5 });
+  });
+
+  it('si s\'apaga la ubicació del mòbil, el punt desapareix, i torna en encendre-la', async () => {
+    const listeners: ((state: any) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((type: any, listener: any) => { if (type === 'change') listeners.push(listener); return { remove: () => undefined } as any; });
+    const back = () => act(async () => { listeners.at(-1)!('active'); });
+    const available = jest.spyOn(locationRepository, 'isAvailable').mockResolvedValue(false);
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await waitFor(() => expect(sent('user').at(-1)?.at).toBeTruthy(), WAIT);
+    await back();
+    await waitFor(() => expect(sent('user').at(-1)?.at).toBeNull(), WAIT);
+    available.mockResolvedValue(true);
+    await back();
+    await waitFor(() => expect(sent('user').at(-1)?.at).toBeTruthy(), WAIT);
   });
 
   it('un segon toc apaga la ubicació si es veu; si el mapa s\'ha mogut lluny, hi torna', async () => {

@@ -1,9 +1,8 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Column, Text, colors, radius, spacing } from '../../../design-system';
+import { Column, Text, colors, radius, spacing, Photo } from '../../../design-system';
 import { useMediaReports, useResolveMediaReport } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { mediaSource } from '../../shared/refugeView';
@@ -23,7 +22,7 @@ export function ReviewReportScreen() {
   if (!report) return <MissingReport about="photo" isLoading={isLoading} />;
   return (
     <DecisionForm about="photo" subtitle={refuge?.name} onResolve={(action, statement) => resolve({ reportId: report.id, action, statement, refugeId: report.refuge_id ?? undefined, creatorUid: report.media_creator_uid })}>
-      <Image source={report.media ? mediaSource(report.media, 'full') : null} style={styles.photo} contentFit="cover" />
+      <Photo source={report.media ? mediaSource(report.media) : null} style={styles.photo} />
       <Column gap={spacing.s2}>
         <Text variant="card">{`«${t(`report.reasons.${report.reason}`)}»`}</Text>
         {report.details ? <Text>{report.details}</Text> : null}

@@ -1,5 +1,5 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -8,6 +8,24 @@ import { colors, layout, spacing } from '../tokens';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
+import { usePullToReload, type Reload } from './PullToReload';
+
+const KeyboardContext = createContext(false);
+
+/** Si el teclat és obert. iOS avisa abans que surti i Android, després. */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return open;
+}
 
 /**
  * Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat;
@@ -15,11 +33,13 @@ import { Note } from './Feedback';
  */
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
+  const typing = useContext(KeyboardContext);
   const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
   const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
-    bottom: above(spacing.s12, layout.bottomInset),
+    // El teclat ja tapa la barra del sistema: no cal deixar-li lloc
+    bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
     /** Lloc de més al final del que es desplaça, perquè la barra del sistema no en tapi l'últim tros. */
     scrollEnd: insets.bottom,
@@ -35,15 +55,21 @@ export function LightStatusBar() {
 /**
  * Arrel de cada pantalla. Mentre una acció espera el servidor no es pot sortir:
  * ni amb el botó, ni amb el gest d'iOS, ni amb el botó d'enrere d'Android.
+ * Amb el teclat obert, el contingut s'encongeix perquè no tapi el que s'escriu.
  */
 export function Screen({ children, style, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
   const submit = useSubmitController();
+  const keyboardOpen = useKeyboardOpen();
   usePreventRemove(submit.busyId !== null, () => undefined);
   return (
     <SubmitProvider value={submit}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, style]} testID={testID}>
-        {children}
-      </KeyboardAvoidingView>
+      <KeyboardContext.Provider value={keyboardOpen}>
+        {/* Android tampoc no aparta la finestra: amb l'app de vora a vora, el teclat s'hi posa al damunt */}
+        <KeyboardAvoidingView behavior="padding" style={[styles.screen, style]} testID={testID}>
+          {/* Una capa absoluta ignora el marge del pare: l'ha de tenir un nivell més amunt */}
+          <View style={styles.flex}>{children}</View>
+        </KeyboardAvoidingView>
+      </KeyboardContext.Provider>
     </SubmitProvider>
   );
 }
@@ -97,15 +123,19 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
   tabBar?: boolean;
   /** Hi ha un `Footer` a sota, que ja deixa lloc per a la barra del sistema. */
   aboveFooter?: boolean;
+  /** Què es fa en estirar avall. Sense, no s'hi pot estirar. */
+  reload?: Reload;
 }
 
-export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, ...rest }: BodyProps) {
+export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
   const { scrollEnd, tabScrollEnd } = useScreenInsets();
   const end = tabBar ? tabScrollEnd : scrollEnd;
+  const refreshControl = usePullToReload(reload);
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      refreshControl={refreshControl}
       {...rest}
       style={styles.flex}
       contentContainerStyle={[

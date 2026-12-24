@@ -1,21 +1,22 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Body, Column, IconButton, ListGroup, ListRow, Press, Row, Screen, Text, colors, layout, radius, spacing, typography, useGoBack, useScreenInsets } from '../../../design-system';
+import { Altitude, Body, Column, IconButton, ListGroup, ListRow, Press, Row, Screen, Text, colors, layout, radius, spacing, typography, useGoBack, useScreenInsets, Photo } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatAltitude } from '../../../utils/numbers';
-import { coverOf, kindOf } from '../../shared/refugeView';
+import { kindOf } from '../../shared/refugeView';
+import { useCover } from '../../shared/useCover';
 import { useExplorer } from '../ExplorerContext';
 import { NO_FILTERS } from '../filters';
 import { searchRefuges } from '../search';
 
 function RefugeRow({ refuge, onPress }: { refuge: Location; onPress: () => void }) {
   const { t, i18n } = useTranslation();
+  const cover = useCover(refuge);
   return (
     <Press testID={`result-${refuge.id}`} feedback="fade" accessibilityLabel={refuge.name} onPress={onPress} style={styles.row}>
-      <Image source={coverOf(refuge)} style={styles.image} contentFit="cover" />
+      <Photo source={cover} style={styles.image} />
       <Column flex={1} gap={1}>
         <Text weight="semibold">{refuge.name}</Text>
         <Text variant="small" tone="soft">{t(`kinds.${kindOf(refuge.type)}`)}</Text>

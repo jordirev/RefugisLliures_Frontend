@@ -9,6 +9,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
 import { formatDay } from '../../utils/dates';
 import { formatAltitude } from '../../utils/numbers';
+import { useReload } from '../shared/useReload';
 import { ErrorState } from '../shared/ErrorState';
 import { RefugeListItem } from '../shared/RefugeListItem';
 import { kindOf } from '../shared/refugeView';
@@ -53,6 +54,7 @@ export function SavedScreen() {
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
   const list: SavedList = params?.list ?? 'favourites';
   const { favourites, visited, nextVisit } = useSavedLists();
+  const reload = useReload(['users'], ['refugeVisits', 'user']);
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
   const restore = useRestoreSaved();
@@ -94,7 +96,7 @@ export function SavedScreen() {
       <View style={styles.segments}>
         <SegmentedControl testID="saved-list" value={list} onChange={(next) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } })} options={[{ value: 'favourites', label: t('saved.favourites') }, { value: 'visited', label: t('saved.visited') }]} />
       </View>
-      <Body gap={spacing.s8} padding={styles.body} tabBar>{content()}</Body>
+      <Body testID="saved-scroll" reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content()}</Body>
     </Screen>
   );
 }

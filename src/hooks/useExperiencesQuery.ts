@@ -189,14 +189,9 @@ export function useDeleteExperience() {
         return oldData.filter(exp => exp.id !== experienceId);
       });
 
-      // Invalidar el refugi (les fotos de l'experiència també estan al refugi)
-      void queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
-      void queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
-      // Invalidar filtres de refugis ja que les fotos afecten el refugi
-      void queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
-
-      // Invalidar dades del user (num_shared_experiences, uploaded_photos_keys)
-      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      // Invalidar el refugi (les fotos de l'experiència també hi són,
+      // i a les llistes) i l'usuari (num_shared_experiences, uploaded_photos_keys)
+      invalidateMediaQueries(queryClient, { refugeId, keepExperiences: true });
     },
   });
 }

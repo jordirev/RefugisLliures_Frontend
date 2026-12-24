@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, colors, radius, spacing, useSnackbar } from '../../../design-system';
+import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, colors, radius, spacing, useSnackbar, Photo } from '../../../design-system';
 import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
@@ -45,7 +44,7 @@ export function ReportScreen() {
       <Body aboveFooter gap={spacing.s16} padding={styles.body}>
         {photo ? (
           <Row gap={spacing.s14}>
-            <Image source={mediaSource(photo)} style={styles.photo} contentFit="cover" />
+            <Photo source={mediaSource(photo)} style={styles.photo} />
             <Column flex={1} gap={1}><Text weight="semibold">{t('report.subject.media', { name })}</Text>{refuge ? <Text variant="small" tone="soft">{refuge.name}</Text> : null}</Column>
           </Row>
         ) : null}

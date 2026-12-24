@@ -6,6 +6,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
 import { mediaRepository, sessionRepository, userRepository } from '../../../repositories';
 
@@ -52,6 +53,22 @@ describe('Canviar la contrasenya', () => {
     await press('change-password-submit');
     expect(await seeText(t('changePass.saved'))).toBeTruthy();
     expect(change).toHaveBeenLastCalledWith(PASSWORD, 'NovaClau25!');
+  });
+});
+
+describe('Un idioma que el servidor encara no coneix', () => {
+  afterEach(() => changeLanguage('ca'));
+  it('es queda al telèfon, i mana per sobre del que digui el compte', async () => {
+    const update = jest.spyOn(userRepository, 'update').mockResolvedValue(null as any);
+    await renderScreen(LanguageScreen);
+    await press('language-eu');
+    await waitFor(() => expect(update).toHaveBeenCalledWith('marta', { language: 'eu' }), WAIT);
+    // En tornar a obrir l'app, el compte encara diu català: s'ha de tornar a provar de desar el basc
+    expect(await applyAccountLanguage('ca')).toBe('eu');
+    // Quan el servidor ja el té, l'elecció deixa d'estar pendent
+    expect(await applyAccountLanguage('eu')).toBeNull();
+    expect(await applyAccountLanguage('ca')).toBeNull();
+    update.mockRestore();
   });
 });
 

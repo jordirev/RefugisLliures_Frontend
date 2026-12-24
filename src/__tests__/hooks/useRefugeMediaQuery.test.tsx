@@ -156,6 +156,28 @@ describe('useDeleteRefugeMedia', () => {
     expect(mockedService.deleteRefugeMedia).toHaveBeenCalledWith('refuge-1', 'media-key-1');
   });
 
+  it('treu la foto també de les targetes de Desats i de la llista, i les torna a demanar', async () => {
+    mockedService.deleteRefugeMedia.mockResolvedValue(undefined);
+    const refuge = { id: 'refuge-1', images_metadata: [{ key: 'media-key-1' }, { key: 'media-key-2' }] };
+    const other = { id: 'refuge-2', images_metadata: [{ key: 'media-key-9' }] };
+    const lists = [['users', 'u', 'favouriteRefuges'], ['refuges', 'list']];
+    lists.forEach((key) => queryClient.setQueryData(key, [refuge, other]));
+    queryClient.setQueryData(['refuges', 'detail', 'refuge-1'], refuge);
+    queryClient.setQueryData(['users', 'u', 'visitedRefuges', 'dates'], [{ refuge, visited_on: '2026-05-01' }, { refuge: other, visited_on: null }]);
+    const { result } = await renderHook(() => useDeleteRefugeMedia(), { wrapper: createWrapper(queryClient) });
+
+    await act(async () => { await result.current.mutateAsync({ refugeId: 'refuge-1', mediaKey: 'media-key-1' }); });
+
+    const left = { ...refuge, images_metadata: [{ key: 'media-key-2' }] };
+    lists.forEach((key) => {
+      expect(queryClient.getQueryData(key)).toEqual([left, other]);
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    });
+    expect(queryClient.getQueryData(['refuges', 'detail', 'refuge-1'])).toEqual(left);
+    expect(queryClient.getQueryData(['users', 'u', 'visitedRefuges', 'dates'])).toEqual([{ refuge: left, visited_on: '2026-05-01' }, { refuge: other, visited_on: null }]);
+    expect(queryClient.getQueryState(['users', 'u', 'visitedRefuges', 'dates'])?.isInvalidated).toBe(true);
+  });
+
   it('should delete media with experienceId', async () => {
     mockedService.deleteRefugeMedia.mockResolvedValue(undefined);
 

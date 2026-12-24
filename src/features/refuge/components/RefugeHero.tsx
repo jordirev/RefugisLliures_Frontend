@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, breakpoints, colors, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, type IconName } from '../../../design-system';
+import { Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, breakpoints, colors, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, type IconName, Photo } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata, Location } from '../../../models';
 import { formatAge } from '../../../utils/dates';
 import { formatAltitude } from '../../../utils/numbers';
-import { conditionOf, coverOf, isVideo, kindOf, placeOf } from '../../shared/refugeView';
+import { conditionOf, isVideo, kindOf, placeOf } from '../../shared/refugeView';
+import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
 const HERO_HEIGHT = 340;
@@ -48,6 +48,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
   const { top } = useScreenInsets();
   const { show } = useSnackbar();
   const { saved, toggle } = useSavedRefuge(refuge.id);
+  const image = useCover(refuge);
   const condition = conditionOf(refuge);
   const kind = kindOf(refuge.type);
   const lastTimes: { icon: IconName; value: string; label: string }[] = [
@@ -64,7 +65,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
     <View>
       <View style={[styles.hero, { height: width >= 700 ? 420 : HERO_HEIGHT }]}>
         <Press feedback="none" accessibilityLabel={t('refugePage.openPhotos')} disabled={!cover} onPress={() => cover && navigation.navigate('PhotoViewer', { refugeId: refuge.id, photoKey: cover.key })} style={styles.fill}>
-          <Image source={coverOf(refuge)} style={styles.fill} contentFit="cover" contentPosition="center" />
+          <Photo source={image} style={styles.fill} />
         </Press>
         <Row gap={spacing.s8} style={[styles.heroTop, { top }]}>
           <IconButton testID="header-back" icon="arrowLeft" label={t('ds.back')} look="raised" onPress={goBack} />

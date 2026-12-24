@@ -4,6 +4,11 @@ import type { LocationRepository } from '../types';
 const toCoordinates = (position: ExpoLocation.LocationObject | null) =>
   position ? { latitude: position.coords.latitude, longitude: position.coords.longitude } : null;
 
+async function isAvailable() {
+  const { status } = await ExpoLocation.getForegroundPermissionsAsync();
+  return status === 'granted' && (await ExpoLocation.hasServicesEnabledAsync());
+}
+
 export const deviceLocation: LocationRepository = {
   async getCurrent() {
     const { status } = await ExpoLocation.requestForegroundPermissionsAsync();
@@ -15,7 +20,7 @@ export const deviceLocation: LocationRepository = {
     }
   },
   async getLastKnown() {
-    const { status } = await ExpoLocation.getForegroundPermissionsAsync();
-    return status === 'granted' ? toCoordinates(await ExpoLocation.getLastKnownPositionAsync()) : null;
+    return (await isAvailable()) ? toCoordinates(await ExpoLocation.getLastKnownPositionAsync()) : null;
   },
+  isAvailable,
 };

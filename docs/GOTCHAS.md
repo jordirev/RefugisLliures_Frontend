@@ -9,6 +9,8 @@
 - **NO posis `animationName` dins de `StyleSheet.create`**: Reanimated avisa per consola i l'animació no va. Va a un `const motion` a part.
 - **NO facis esperar el servidor amb un `Button`**: `SubmitButton` és qui bloqueja la pantalla i posa el límit de 15 segons.
 - **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
+- **Posa `collapsable={false}` a una `View` que canvia d'opacitat o d'accessibilitat i té fills**, si la pantalla es pot tancar en aquell moment. Android la crea o la treu segons aquests estils i mou els fills de pare; si `react-native-screens` ja els està animant, l'app peta amb «child already has a parent». Va passar en publicar fotos, al botó de confirmar.
+- **NO esperis `getCurrentPositionAsync` per ensenyar la ubicació**: el GPS pot trigar uns quants segons. `locate()` ensenya l'última posició coneguda i després l'afina.
 - **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
 
 ## Serveis i xarxa
@@ -19,6 +21,8 @@
 4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
 5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
+
+6b. Si el servidor rebutja un token acabat de refrescar, `rejectedSession.ts` ho recorda i `apiClient` no torna a refrescar ni React Query a reintentar (`queryClient.ts`). Un compte d'un altre projecte de Firebase feia desenes de peticions **[FET]**.
 
 ## React Query
 7. **NO cridis serveis de mutació directament des de la UI**: passa per un hook amb invalidacions. Fotos/vídeos/avatar: `useMediaUpload`; esborrat: `useDeleteRefugeMedia`; invalidacions comunes a `src/hooks/mediaInvalidation.ts`. Queda pendent l'esborrat d'avatar (`AvatarPopup`) **[FET]**.

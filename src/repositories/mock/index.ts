@@ -328,6 +328,7 @@ export const mockRepositories: Repositories = {
   location: {
     getCurrent: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
     getLastKnown: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
+    isAvailable: async () => true,
   },
 
   offlineMap: {

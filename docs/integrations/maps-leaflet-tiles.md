@@ -5,10 +5,10 @@
 ## Arquitectura
 - `src/features/map/mapDocument.ts` genera la pàgina de Leaflet; `components/MapFrame.tsx` la carrega en `react-native-webview` i `MapFrame.web.tsx` en un `iframe` **[FET]**. `components/RefugeMap.tsx` és el component que fan servir les pantalles.
 - Llibreries **empaquetades dins l'app** (RGPD): Leaflet 1.9.4, leaflet.heat 0.2.0 i leaflet.markercluster 1.5.3 a `src/vendor/leaflet/leafletAssets.ts`; **cap petició a unpkg.com ni a cap CDN** **[FET]**.
-- Tiles: OpenStreetMap (per defecte) o OpenTopoMap (capa de relleu i pas «On és» de «Refugi nou»). L'atribució es veu sempre sobre el mapa **[FET]**.
+- Tiles: OpenStreetMap (per defecte) o OpenTopoMap (capa de relleu i pas «On és» de «Refugi nou»). L'atribució es veu sempre sobre el mapa, en una sola línia **[FET]**.
 
 ## Comunicació app ↔ mapa
-Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `tile`) i `MapEvent` (`ready`, `select`, `move`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
+Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `tile`) i `MapEvent` (`ready`, `select`, `move`, `user-seen`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
 
 ## Cache offline (`src/services/MapCacheService.ts`)
 - Tiles a `documentDirectory/map_cache/{z}_{x}_{y}.png` (`expo-file-system`, API `File`/`Directory`/`Paths`); metadades a AsyncStorage `map_cache_metadata`; llista de refugis a `map_cache_refuges` (L39-41).

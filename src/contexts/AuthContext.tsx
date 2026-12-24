@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
 import { sessionRepository, userRepository, type SessionUser } from '../repositories';
 import { User, Location } from '../models';
-import { changeLanguage, LanguageCode, LANGUAGES } from '../i18n';
+import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, LanguageCode } from '../i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
 import { resetSessionRights } from '../services/mediaSession';
@@ -35,6 +35,13 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** L'app agafa l'idioma del compte. Si en aquest telèfon se n'ha triat un que el compte no té, el torna a provar de desar. */
+async function syncLanguage(uid: string, accountLanguage?: string) {
+  const pending = await applyAccountLanguage(accountLanguage);
+  if (!pending) return;
+  void userRepository.update(uid, { language: pending }).then((saved) => (saved ? forgetLanguageChoice() : undefined)).catch(() => undefined);
+}
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -82,14 +89,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             setFavouriteRefugeIds(userData.favourite_refuges || []);
             setVisitedRefugeIds(userData.visited_refuges || []);
             
-            // Canviar l'idioma de l'aplicació segons l'idioma de l'usuari del backend
-            if (userData.language) {
-              const userLanguage = userData.language.toLowerCase();
-              // Verificar que l'idioma sigui suportat
-              if (Object.keys(LANGUAGES).includes(userLanguage)) {
-                await changeLanguage(userLanguage as LanguageCode);
-              }
-            }
+            await syncLanguage(user.uid, userData.language);
           } else {
             console.log('No s\'han pogut carregar les dades d\'usuari del backend després de ' + maxRetries + ' intents.');
             setBackendUser(null);
@@ -124,6 +124,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const signup = async (email: string, password: string, username: string, language: string, birthDate?: string) => {
+    await keepLanguageChoice(language as LanguageCode);
     await sessionRepository.signUp({ email, password, username, language, birthDate });
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
@@ -132,6 +133,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // La declaració de drets de pujada és per sessió
     resetSessionRights();
     await sessionRepository.signOut();
+    // L'idioma triat era d'aquest compte: no s'ha de desar al del següent que entri
+    await forgetLanguageChoice();
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
@@ -162,13 +165,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setFavouriteRefugeIds(userData.favourite_refuges || []);
         setVisitedRefugeIds(userData.visited_refuges || []);
         
-        // Actualitzar l'idioma de l'aplicació
-        if (userData.language) {
-          const userLanguage = userData.language.toLowerCase();
-          if (Object.keys(LANGUAGES).includes(userLanguage)) {
-            await changeLanguage(userLanguage as LanguageCode);
-          }
-        }
+        await syncLanguage(firebaseUser.uid, userData.language);
       }
     }
   };

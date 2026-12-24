@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { Image } from 'expo-image';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Button, Column, ConditionLabel, HeartButton, KindTag, Places, Press, Row, Text, colors, duration, easeOut, radius, shadows, spacing } from '../../../design-system';
+import { Altitude, Button, Column, ConditionLabel, HeartButton, KindTag, Places, Press, Row, Text, colors, duration, easeOut, radius, shadows, spacing, Photo } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatAltitude } from '../../../utils/numbers';
-import { conditionOf, coverOf, kindOf, placeOf } from '../../shared/refugeView';
+import { conditionOf, kindOf, placeOf } from '../../shared/refugeView';
+import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
 /** Fitxa curta del refugi triat al mapa. */
@@ -16,11 +16,12 @@ export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout
   const navigation = useAppNavigation();
   const reduced = useReducedMotion();
   const { saved, toggle } = useSavedRefuge(refuge.id);
+  const cover = useCover(refuge);
   const open = () => navigation.navigate('Refuge', { id: refuge.id });
   return (
     <Animated.View key={refuge.id} testID="selection-card" onLayout={(event) => onLayout(event.nativeEvent.layout.height)} style={[styles.card, reduced ? null : enterMotion]}>
       <Press feedback="fade" accessibilityLabel={refuge.name} accessibilityHint={t('explore.viewRefuge')} onPress={open} style={styles.main}>
-        <Image source={coverOf(refuge)} style={styles.image} contentFit="cover" transition={duration.color} />
+        <Photo source={cover} style={styles.image} transition={duration.color} />
         <Column gap={spacing.s4} flex={1}>
           <Text variant="section" numberOfLines={2}>{refuge.name}</Text>
           <Text variant="small" tone="soft" numberOfLines={1}>{placeOf(refuge)}</Text>

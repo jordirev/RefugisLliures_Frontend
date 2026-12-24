@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { Column, Fold, Icon, Press, Text, colors, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
@@ -22,7 +22,7 @@ export function CorrectionRow({ testID, label, value, before, open, onToggle, on
   return (
     <View style={changed ? styles.changed : null}>
       <View style={styles.row}>
-        <Press testID={testID} feedback="fade" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ expanded: open }} onPress={onToggle} style={styles.main}>
+        <Press testID={testID} feedback="fade" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ expanded: open }} onPress={() => { Keyboard.dismiss(); onToggle(); }} style={styles.main}>
           <Column flex={1} gap={1}>
             <Text variant="small" tone="soft">{label}</Text>
             <Text weight={changed ? 'semibold' : 'medium'} tone={changed ? 'brand' : 'default'} numberOfLines={2}>{value}</Text>

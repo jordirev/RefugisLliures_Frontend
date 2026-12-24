@@ -1337,6 +1337,7 @@
     "errorProposals": "No hemos podido cargar las propuestas",
     "errorReports": "No hemos podido cargar las denuncias",
     "errorVisits": "No hemos podido cargar quién va",
+    "reloadFailed": "No se ha podido actualizar. Te dejamos lo que ya teníamos.",
     "errorGeneric": "No hemos podido cargar la pantalla",
     "errorText": "El servidor no responde. No es cosa tuya. Espera un momento y vuelve a intentarlo.",
     "loadingRefuges": "Cargando los refugios",
@@ -1347,6 +1348,19 @@
     "noResultsNone": "Prueba con menos filtros.",
     "removeOne": "Quitar «{{name}}»",
     "clearAll": "Limpiar todos los filtros"
+  },
+  "visitReport": {
+    "title": "Has estado aquí",
+    "intro": "Solo hace falta el día. Lo demás es opcional, y ayuda a quien vaya después.",
+    "asListed": "¿Es como dice la ficha?",
+    "check": "Ábrelo si ha cambiado",
+    "changed": "Lo has cambiado",
+    "reviewed": "Un administrador revisará los cambios antes de que salgan en la ficha.",
+    "seenOn": "Visto en la visita del {{date}}.",
+    "save": "Guardar la visita",
+    "done": "Visita guardada",
+    "doneWithChanges": "¡Gracias! Revisaremos los cambios de la ficha.",
+    "partly": "La reseña ya se ha publicado, pero los cambios de la ficha no se han podido enviar. Vuelve a probarlo."
   },
   "refugePage": {
     "sections": {
@@ -1392,8 +1406,8 @@
     "openMap": "Ver el refugio en el mapa",
     "coordinates": "Coordenadas",
     "copied": "Coordenadas copiadas",
-    "more": "Rutas, tiempo y descargas",
-    "moreText": "Wikiloc, Windy, GPX y KML",
+    "more": "Descargar el refugio",
+    "moreText": "GPX y KML",
     "routes": "Rutas que pasan cerca",
     "opensAt": "Se abre en {{site}}",
     "weather": "Previsión del tiempo",

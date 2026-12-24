@@ -6,7 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Logo, SnackbarHost, colors, layout, useScreenInsets } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
-import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../features/refuge';
+import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
 import { AboutScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../features/proposals';
@@ -62,6 +62,7 @@ export function RootNavigator() {
             <Stack.Screen name="Refuge" component={RefugeScreen} />
             <Stack.Screen name="RefugeVisits" component={RefugeVisitsScreen} />
             <Stack.Screen name="ExperienceForm" component={ExperienceFormScreen} />
+            <Stack.Screen name="VisitReport" component={VisitReportScreen} />
             <Stack.Screen name="UploadPhotos" component={UploadPhotosScreen} />
             <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{ animation: 'fade', contentStyle: styles.dark }} />
             <Stack.Screen name="Report" component={ReportScreen} />

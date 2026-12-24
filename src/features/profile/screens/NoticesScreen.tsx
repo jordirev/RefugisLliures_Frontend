@@ -5,6 +5,7 @@ import { APPEALS_EMAIL } from '../../../config/legal';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ModerationNotice } from '../../../models';
 import { formatDay } from '../../../utils/dates';
+import { useReload } from '../../shared/useReload';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useNotices } from '../useNotices';
 
@@ -47,11 +48,12 @@ function NoticeCard({ notice }: { notice: ModerationNotice }) {
 export function NoticesScreen() {
   const { t } = useTranslation();
   const { notices, isLoading, markSeen } = useNotices();
+  const reload = useReload(['users']);
   useEffect(() => markSeen(), [markSeen]);
   return (
     <Screen testID="notices-screen">
       <Header title={t('profilePage.notices')} />
-      <Body gap={spacing.s14} padding={styles.body}>
+      <Body reload={reload} gap={spacing.s14} padding={styles.body}>
         {isLoading ? <Skeleton width="100%" height={260} rounded={radius.card} /> : null}
         {!isLoading && !notices.length ? <EmptyState icon={{ name: 'shield', tone: 'accent' }} title={t('notice.emptyTitle')} text={t('notice.emptyText')} /> : null}
         {notices.map((notice) => <NoticeCard key={notice.id} notice={notice} />)}

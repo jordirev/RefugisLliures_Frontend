@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
@@ -85,6 +86,25 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
       setFocus((current) => current ?? { id: 1, lat: position.latitude, lng: position.longitude, zoom: 10 });
     }).catch(() => undefined);
   }, []);
+
+  const { showMe } = preferences;
+  useEffect(() => {
+    // Si s'apaga la ubicació del mòbil, el punt ja no diu res de cert: es treu, i torna en encendre-la
+    const check = async () => {
+      if (!(await locationRepository.isAvailable())) {
+        setUserLocation(null);
+        setIsLocated(false);
+      } else if (showMe) {
+        const position = await locationRepository.getLastKnown();
+        setUserLocation((current) => current ?? position);
+      }
+    };
+    const run = () => void check().catch(() => undefined);
+    const listeners = [AppState.addEventListener('change', (state) => state === 'active' && run())];
+    // A Android, baixar la barra de dalt i tocar-hi l'interruptor no fa sortir de l'app: només li treu el focus
+    if (Platform.OS === 'android') listeners.push(AppState.addEventListener('focus', run));
+    return () => listeners.forEach((listener) => listener.remove());
+  }, [showMe]);
 
   const update = useCallback((change: Partial<Preferences>) => {
     setPreferences((current) => {

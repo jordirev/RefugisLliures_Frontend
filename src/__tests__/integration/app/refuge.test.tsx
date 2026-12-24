@@ -1,5 +1,5 @@
 /** La fitxa del refugi: experiències, fotos, dubtes, com arribar-hi i emergències. */
-import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -23,6 +23,24 @@ describe('Canviar de secció', () => {
     expect(back()).toBe(1);
     await press('section-info');
     expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
+  });
+
+  it('enrere torna primer a Informació, i des d\'allà surt de la fitxa', async () => {
+    const guard = () => mockPreventRemove.mock.calls.filter(([, callback]) => String(callback).includes('GO_BACK')).at(-1)!;
+    await open('doubts');
+    await screen.findByTestId('doubt-list', {}, WAIT);
+    const [active, leave] = guard();
+    expect(active).toBe(true);
+    leave({ data: { action: { type: 'GO_BACK' } } });
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
+    // Sortir cap a una altra pantalla no s'atura
+    const elsewhere = { type: 'POP_TO' };
+    leave({ data: { action: elsewhere } });
+    expect(mockNavigation.dispatch).toHaveBeenCalledWith(elsewhere);
+    await screen.unmount();
+    await open('info');
+    await screen.findByTestId('refuge-going', {}, WAIT);
+    expect(guard()[0]).toBe(false);
   });
 
   it('en baixar, la capçalera amb el nom surt a sobre de les pestanyes', async () => {
@@ -119,7 +137,7 @@ describe('Fotos', () => {
   };
   it('el visor comença a la foto triada, i passar-les canvia el comptador', async () => {
     await openViewer('mock/ext');
-    const area = screen.getByTestId('photo-viewer').children[1] as any;
+    const area = screen.getByTestId('photo-area');
     await act(async () => { fireEvent(area, 'layout', { nativeEvent: { layout: { width: 750, height: 900 } } }); });
     const before = screen.getByTestId('photo-count').props.children;
     const list = screen.getByTestId('photo-pages');

@@ -9,6 +9,7 @@ import { useRenovations } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Renovation } from '../../../models';
 import { formatMonthOf } from '../../../utils/dates';
+import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
 import { RenovationCard } from '../components/RenovationCard';
 import { peopleOf } from '../renovationView';
@@ -23,6 +24,7 @@ export function RenovationsScreen() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
   const { data, isLoading, isError, refetch } = useRenovations();
+  const reload = useReload(['renovations']);
   const open = useCallback((id: string) => navigation.navigate('Renovation', { id }), [navigation]);
 
   const groups = useMemo<Group[]>(() => {
@@ -46,7 +48,7 @@ export function RenovationsScreen() {
           <View style={styles.segments}>
             <SegmentedControl testID="renovation-list" value={list} onChange={(next) => navigation.navigate('Tabs', { screen: 'Renovations', params: { list: next } })} options={[{ value: 'all', label: t('reform.all') }, { value: 'mine', label: t('reform.mine') }]} />
           </View>
-          <Body gap={spacing.s8} padding={styles.body} tabBar>
+          <Body reload={reload} gap={spacing.s8} padding={styles.body} tabBar>
             {isLoading ? <Column gap={spacing.s8}><Skeleton width={120} height={20} /><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={136} rounded={radius.card} /></Column> : null}
             {!isLoading && !groups.length ? <EmptyState icon={{ name: 'tools', tone: 'accent' }} title={t(list === 'all' ? 'reform.emptyTitle' : 'reform.mineEmptyTitle')} text={t(list === 'all' ? 'reform.emptyText' : 'reform.mineEmptyText')} /> : null}
             {groups.map((group, index) => (

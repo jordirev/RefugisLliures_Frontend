@@ -30,6 +30,7 @@ Tot el que espera el servidor fa servir `SubmitButton`:
 <SubmitButton label={t('visits.join')} validate={isValid} action={() => join(date)} onDone={goBack} errorText={errorText} />
 ```
 - Mentre no contesta: el botó s'aclareix amb el loader al mig i no es pot tocar res més, ni «enrere» (botó del telèfon inclòs).
+- El loader d'un botó només surt si l'espera passa de 300 ms (`duration.spinnerDelay`, `useDelayed`): una resposta ràpida no el fa parpellejar. Per canviar una icona per un loader, `BusyIcon`.
 - Als 15 segons, o si falla, la pantalla es desbloqueja i el botó diu «Torna-ho a provar».
 - `errorText` tradueix l'error; si torna `null`, vol dir que la pantalla ja l'ensenya al seu camp.
 - Les pujades de fitxers passen `timeoutMs={UPLOAD_TIMEOUT_MS}`.
@@ -39,8 +40,15 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 ## Moviment
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`.
+- Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
 - Pestanyes i cerca canvien a l'instant: es toquen contínuament.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
+
+## Files que s'ordenen soles
+`PackedRow` mesura cada targeta i les reparteix en el mínim de línies, amb el buit que sobri a l'última. L'ordre surt de l'amplada real: depèn de l'idioma, la mida de lletra i la pantalla. És per a poques opcions (fins a 12); amb més, es queda l'ordre original.
+
+## Marge de baix
+Els botons del peu fan servir `useScreenInsets().above(extra, mínim)`: suma el que ocupa la barra del telèfon i, si no n'hi ha, deixa només el mínim. No hi posis un marge fix.
 
 ## Mides de pantalla
 El contingut es queda en una columna de 600 px com a màxim. Per sota de 350 px (`breakpoints.compact`) les graelles perden una columna i les etiquetes s'encongeixen. Provat a 320, 360, 390 i 820 px d'ample, al navegador; **no** en un telèfon real.

@@ -19,6 +19,11 @@ describe('Com s\'ensenya un refugi', () => {
     expect(mediaSource({ ...photo('a', '2026-01-01'), thumb_url: 'https://x/t' })).toMatchObject({ uri: 'https://x/t', cacheKey: 'a#thumb' });
     expect(coverOf({ type: 'orri', images_metadata: [photo('a', '2026-01-01')] })).toMatchObject({ cacheKey: 'a' });
   });
+  it('una foto acabada d\'eliminar deixa de ser la portada mentre es pot desfer', () => {
+    const refuge = { type: 'orri', images_metadata: [photo('a', '2026-01-02'), photo('b', '2026-01-01')] };
+    expect(coverOf(refuge, new Set(['a']))).toMatchObject({ cacheKey: 'b' });
+    expect(coverOf(refuge, new Set(['a', 'b']))).toBe(coverOf({ type: 'orri', images_metadata: [] }));
+  });
   it('la distància és la de debò', () => {
     expect(distanceKm({ latitude: 42, longitude: 1 }, { lat: 43, long: 1 })).toBeCloseTo(111.2, 0);
   });

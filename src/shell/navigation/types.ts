@@ -28,6 +28,7 @@ export type RootStackParamList = {
   Refuge: { id: string; section?: RefugeSection };
   RefugeVisits: { id: string; date?: string };
   ExperienceForm: { refugeId: string; experienceId?: string };
+  VisitReport: { refugeId: string };
   UploadPhotos: { refugeId: string };
   PhotoViewer: { refugeId: string; photoKey: string };
   Report: { target: ReportTarget; id: string; refugeId: string };

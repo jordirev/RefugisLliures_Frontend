@@ -1,0 +1,2118 @@
+{
+  "common": {
+    "search": "Bilatu aterpeak...",
+    "filters": "Iragazkiak",
+    "clear": "Garbitu",
+    "apply": "Aplikatu",
+    "cancel": "Utzi",
+    "save": "Gorde",
+    "back": "Atzera",
+    "close": "Itxi",
+    "ok": "Ados",
+    "allow": "Baimendu",
+    "loading": "Kargatzen...",
+    "error": "Errorea",
+    "success": "Eginda",
+    "noResults": "Ez da emaitzarik aurkitu",
+    "readMore": "Irakurri gehiago...",
+    "readLess": "Erakutsi gutxiago",
+    "showLess": "Erakutsi gutxiago",
+    "places": "leku",
+    "download": "Deskargatu",
+    "edit": "Editatu",
+    "delete": "Ezabatu",
+    "remove": "Ezabatu",
+    "goBack": "Itzuli",
+    "info": "Info",
+    "unknown": "Ezezaguna",
+    "pyrenees": "Pirinioak",
+    "optional": "aukerakoa",
+    "locale": "eu",
+    "you": "Zu",
+    "share": "Partekatu",
+    "warning": "Kontuz",
+    "understand": "Ulertu dut",
+    "confirm": "Berretsi",
+    "months": {
+      "january": "Urtarrila",
+      "february": "Otsaila",
+      "march": "Martxoa",
+      "april": "Apirila",
+      "may": "Maiatza",
+      "june": "Ekaina",
+      "july": "Uztaila",
+      "august": "Abuztua",
+      "september": "Iraila",
+      "october": "Urria",
+      "november": "Azaroa",
+      "december": "Abendua"
+    },
+    "days": {
+      "sun": "ig.",
+      "mon": "al.",
+      "tue": "ar.",
+      "wed": "az.",
+      "thu": "og.",
+      "fri": "or.",
+      "sat": "lr."
+    }
+  },
+  "navigation": {
+    "map": "Mapa",
+    "favorites": "Gogokoak",
+    "renovations": "Auzolanak",
+    "profile": "Profila"
+  },
+  "map": {
+    "title": "Aterpeen mapa",
+    "searchPlaceholder": "Bilatu aterpeak...",
+    "noLocationsFound": "Ezin izan dira aterpeak kargatu",
+    "errorLoading": "Ezin izan dira aterpeak kargatu",
+    "noResults": {
+      "title": "Emaitzarik ez",
+      "message": "Ez dago hautatutako iragazkiak betetzen dituen aterperik"
+    }
+  },
+  "favorites": {
+    "title": "Nire gogokoak",
+    "count": "{{count}} aterpe",
+    "count_plural": "{{count}} aterpe",
+    "empty": {
+      "title": "Oraindik ez duzu gogokorik",
+      "message": "Gehitu aterpeak gogokoetara, hemen ikusteko"
+    },
+    "added": "Aterpea gogokoetara gehitu da",
+    "removed": "Aterpea gogokoetatik kendu da",
+    "error": "Ezin izan dira gogokoak kargatu"
+  },
+  "visited": {
+    "title": "Bisitatutako aterpeak",
+    "empty": {
+      "title": "Oraindik ez duzu aterperik bisitatu",
+      "message": "Markatu bisitatu dituzun aterpeak, hemen ikusteko"
+    },
+    "added": "Aterpea bisitatu gisa markatu da",
+    "removed": "Aterpea bisitatuetatik kendu da",
+    "error": "Ezin izan dira bisitatutako aterpeak kargatu"
+  },
+  "renovations": {
+    "title": "Auzolanak eta hobekuntzak",
+    "my_renovations": "Nire auzolanak",
+    "other_renovations": "Beste auzolan batzuk",
+    "count": "{{count}} auzolan",
+    "count_plural": "{{count}} auzolan",
+    "join_whatapp_link": "Sartu WhatsApp taldean",
+    "join_telegram_link": "Sartu Telegram taldean",
+    "join": "Parte hartu",
+    "moreInfo": "Informazioa",
+    "details": "Auzolanaren xehetasunak",
+    "duration": "Iraupena",
+    "startDate": "Hasiera",
+    "endDate": "Amaiera",
+    "description": "Deskribapena",
+    "materialsNeeded": "Behar diren materialak",
+    "organizer": "Antolatzailea",
+    "participants": "Parte-hartzaileak",
+    "leave": "Irten",
+    "editRenovation": "Editatu auzolana",
+    "updatedSuccessfully": "Auzolana eguneratu da",
+    "errorUpdating": "Ezin izan da auzolana eguneratu",
+    "leaveRenovation": "Irten auzolanetik",
+    "confirmLeave": "Ziur auzolan honetatik irten nahi duzula?",
+    "leftSuccessfully": "Auzolanetik irten zara",
+    "errorLeaving": "Ezin izan da auzolanetik irten",
+    "joinedSuccessfully": "Auzolanean izena eman duzu",
+    "errorJoining": "Ezin izan da auzolanean izena eman",
+    "removeParticipant": "Kendu parte-hartzailea",
+    "confirmRemoveParticipant": "Ziur parte-hartzaile hau kendu nahi duzula: {{name}}?",
+    "participantRemovedSuccessfully": "Parte-hartzailea kendu da",
+    "errorRemovingParticipant": "Ezin izan da parte-hartzailea kendu",
+    "deleteRenovation": "Ezabatu auzolana",
+    "confirmDelete": "Ziur auzolan hau ezabatu nahi duzula? Ekintza hau ezin da desegin.",
+    "deletedSuccessfully": "Auzolana ezabatu da",
+    "errorDeleting": "Ezin izan da auzolana ezabatu",
+    "notFound": "Ez da auzolana aurkitu",
+    "errorLoadingDetails": "Ezin izan dira auzolanaren xehetasunak kargatu",
+    "empty": {
+      "title": "Ez dago auzolanik",
+      "message": "Sortu auzolan bat, aterpe libreak zaintzen laguntzeko"
+    },
+    "alerts": {
+      "infoTitle": "Auzolanei buruzko informazioa",
+      "infoMessage": "Hemen ikusten dira erabiltzaileek aterpe libreetan antolatutako auzolanak. Aterpe libreak zaintzen lagundu nahi baduzu, edozein auzolanetan eman dezakezu izena, eta sortzaileak jarritako WhatsApp edo Telegram taldearen bidez hitz egin dezakezu gainerako parte-hartzaileekin.",
+      "infoCreationTittle": "⚠️Auzolan bat sortu aurretik...",
+      "infoCreationMessage": "Auzolan bat sortu aurretik, begiratu indarrean dagoen araudia eta galdetu parke naturalean edo udalean egingarria den."
+    },
+    "join_group_link": "Sartu taldean"
+  },
+  "profile": {
+    "title": "Profila",
+    "stats": {
+      "title": "Nire estatistikak",
+      "visited": "Bisitatutako aterpeak",
+      "renovations": "Konpondutako aterpeak",
+      "contributions": "Partekatutako esperientziak",
+      "photos": "Igotako argazkiak",
+      "memberSince": "Kide noiztik: {{date}}",
+      "memberSinceBis": "Kide noiztik: {{date}}"
+    },
+    "settings": {
+      "title": "Ezarpenak",
+      "preferences": "Hobespenak",
+      "notifications": "Jakinarazpenak",
+      "editProfile": "Editatu profila",
+      "language": "Hizkuntza",
+      "changeEmail": "Aldatu helbide elektronikoa",
+      "changePassword": "Aldatu pasahitza",
+      "myProposals": "Nire proposamenak",
+      "proposalsManagement": "Proposamenen kudeaketa",
+      "help": "Laguntza",
+      "about": "Aplikazioari buruz",
+      "privacy": "Pribatutasuna",
+      "terms": "Baldintzak",
+      "logout": {
+        "title": "Amaitu saioa",
+        "confirmTitle": "Saioa amaitu nahi duzu?",
+        "confirmMessage": "Zure kontuaren saioa amaitzear dago."
+      },
+      "deleteAccount": {
+        "title": "Ezabatu kontua",
+        "confirmTitle": "Kontua ezabatu?",
+        "confirmMessage": "Ekintza honek betiko ezabatuko ditu zure kontua eta hari lotutako datuak. Ziur zaude?",
+        "passwordTitle": "Berretsi zure identitatea",
+        "passwordMessage": "Idatzi oraingo pasahitza, kontua ezabatzeko.",
+        "passwordPlaceholder": "Oraingo pasahitza"
+      },
+      "mediaReportsManagement": "Argazkien salaketen kudeaketa"
+    },
+    "languageSelector": {
+      "title": "Hautatu hizkuntza",
+      "languages": {
+        "ca": "Català",
+        "es": "Español",
+        "en": "English",
+        "fr": "Français"
+      },
+      "updateError": "Ezin izan da hizkuntza zerbitzarian eguneratu"
+    },
+    "avatar": {
+      "changePhoto": "Aldatu argazkia",
+      "deletePhoto": "Ezabatu argazkia",
+      "cropTitle": "Moztu irudia",
+      "permissionDenied": "Baimena ukatuta",
+      "permissionMessage": "Zure argazkietara sartzeko baimena behar dugu. Mesedez, aktibatu gailuaren ezarpenetan.",
+      "permissionRequired": "Baimena behar da",
+      "permissionOptions": "Zure argazkietara sartu behar dugu profileko irudia aldatzeko. Sarbide mugatua edo galeria osorako sarbidea aukera dezakezu.",
+      "requestPermission": "Baimendu sarbidea",
+      "uploadSuccess": "Argazkia eguneratu da",
+      "uploadSuccessMessage": "Zure profileko argazkia eguneratu da",
+      "uploadError": "Ezin izan da argazkia igo",
+      "selectError": "Ezin izan da irudia hautatu",
+      "deleteConfirmTitle": "Ezabatu profileko argazkia",
+      "deleteConfirmMessage": "Ziur zure profileko argazkia ezabatu nahi duzula?",
+      "deleteSuccess": "Argazkia ezabatu da",
+      "deleteSuccessMessage": "Zure profileko argazkia ezabatu da",
+      "deleteError": "Ezin izan da argazkia ezabatu",
+      "tapToChange": "Sakatu profileko argazkia aldatzeko"
+    }
+  },
+  "changePassword": {
+    "title": "Aldatu pasahitza",
+    "description": "Idatzi oraingo pasahitza eta jarri nahi duzun berria.",
+    "currentPassword": "Oraingo pasahitza",
+    "currentPasswordPlaceholder": "Idatzi oraingo pasahitza",
+    "newPassword": "Pasahitz berria",
+    "newPasswordPlaceholder": "Idatzi pasahitz berria",
+    "confirmNewPassword": "Berretsi pasahitz berria",
+    "confirmNewPasswordPlaceholder": "Idatzi berriro pasahitz berria",
+    "submit": "Aldatu pasahitza",
+    "successMessage": "Pasahitza aldatu da.",
+    "errors": {
+      "emptyCurrentPassword": "Mesedez, idatzi oraingo pasahitza",
+      "wrongPassword": "Oraingo pasahitza ez da zuzena",
+      "passwordRequirements": "Pasahitz berriak ez ditu baldintzak betetzen",
+      "samePassword": "Pasahitz berriak oraingoaren desberdina izan behar du",
+      "requiresRecentLogin": "Segurtasunagatik, hasi saioa berriro pasahitza aldatu aurretik",
+      "generic": "Ezin izan da pasahitza aldatu. Mesedez, saiatu berriro."
+    }
+  },
+  "changeEmail": {
+    "title": "Aldatu helbide elektronikoa",
+    "description": "Idatzi zure konturako erabili nahi duzun helbide elektroniko berria.",
+    "currentEmail": "Oraingo helbide elektronikoa",
+    "newEmail": "Helbide elektroniko berria",
+    "newEmailPlaceholder": "Idatzi helbide elektroniko berria",
+    "password": "Pasahitza",
+    "passwordPlaceholder": "Idatzi zure pasahitza",
+    "passwordHelper": "Zure pasahitza behar dugu aldaketa berresteko",
+    "submit": "Aldatu helbide elektronikoa",
+    "successMessage": "Helbide elektronikoa aldatu da. Egiaztapen-mezu bat bidali dugu helbide berrira.",
+    "emailSentMessage": "Egiaztapen-mezu bat bidali dugu zure oraingo helbidera. Sakatu esteka aldaketa berresteko.",
+    "errors": {
+      "emptyPassword": "Mesedez, idatzi zure pasahitza",
+      "wrongPassword": "Pasahitza ez da zuzena",
+      "sameEmail": "Helbide berriak oraingoaren desberdina izan behar du",
+      "requiresRecentLogin": "Segurtasunagatik, hasi saioa berriro helbide elektronikoa aldatu aurretik",
+      "backendError": "Ezin izan da helbidea zerbitzarian eguneratu. Baliteke dagoeneko erabiltzen egotea.",
+      "generic": "Ezin izan da helbide elektronikoa aldatu. Mesedez, saiatu berriro."
+    }
+  },
+  "refuge": {
+    "title": "Zaindaririk gabeko aterpea",
+    "quickActions": "Ekintza azkarrak",
+    "mainActions": "Ekintza nagusiak",
+    "secondaryActions": "Ekintza gehiago",
+    "type": {
+      "shelter": "Harrizko txabola",
+      "noGuarded": "Zaindaririk gabe",
+      "closed": "Itxita",
+      "emergency": "Larrialdietarakoa",
+      "occupiedInSummer": "Udan artzainak hartuta",
+      "unknown": "Ezezaguna"
+    },
+    "commentRequired": "Iruzkin bat idatzi behar da esperientzia argitaratzeko",
+    "condition": {
+      "label": "Egoera:",
+      "excellent": "Bikaina",
+      "good": "Ona",
+      "fair": "Nahikoa",
+      "poor": "Txarra",
+      "unknown": "Ezezaguna"
+    },
+    "details": {
+      "altitude": "Altitudea",
+      "capacity": "Lekuak",
+      "region": "Eskualdea",
+      "occupation": "Okupazioa",
+      "seeOccupation": "Ikusi\n okupazioa",
+      "description": "Deskribapena",
+      "amenities": "Ekipamendua",
+      "localisation": "Kokapena",
+      "services": "Zerbitzuak",
+      "prepareRoute": "Prestatu irteera",
+      "moreInformation": "Informazio gehiago:",
+      "weather": "Eguraldia",
+      "nearbyRoutes": "Inguruko ibilbideak",
+      "information_not_precise": "Baliteke informazioa zehatza ez izatea edo zaharkituta egotea. Aplikazioaren administratzaileek ez dute haren erabileraren erantzukizunik hartzen. \nMendira bazoaz, hartu beharrezko neurriak.",
+      "coordinates": "Koordenatuak",
+      "typeAndCondition": "Mota eta egoera"
+    },
+    "amenities": {
+      "manque_un_mur": "Horma bat falta da",
+      "cheminee": "Tximinia",
+      "poele": "Berogailua",
+      "couvertures": "Mantak",
+      "latrines": "Komunak",
+      "bois": "Egurra gertu",
+      "eau": "Ura gertu",
+      "matelas": "Koltxoiak",
+      "couchage": "Lo egiteko tokia",
+      "bas_flancs": "Literak",
+      "lits": "Oheak",
+      "mezzanine_etage": "Ganbara"
+    },
+    "actions": {
+      "navigate": "Nabigatu",
+      "viewDetails": "Ikusi xehetasunak",
+      "favorite": "Gogokoa",
+      "viewOnMap": "Ikusi mapan",
+      "add": "Gehitu",
+      "visited": "Bisitatua",
+      "ask": "Egin \ngaldera",
+      "shareExperience": "Partekatu\nesperientzia",
+      "addPhoto": "Gehitu argazkia",
+      "editRefuge": "Editatu aterpea",
+      "deleteRefuge": "Ezabatu"
+    },
+    "descriptions": {
+      "addToFavorites": "Gorde aterpe hau zure gogokoetan",
+      "removeFromFavorites": "Kendu aterpe hau gogokoetatik",
+      "markAsVisited": "Markatu bisitatutako aterpe gisa",
+      "markedAsVisited": "Aterpea bisitatu gisa markatu da",
+      "shareRefuge": "Partekatu aterpearen informazioa",
+      "shareYourExperience": "Partekatu zure esperientzia",
+      "askAboutRefuge": "Egin aterpeari buruzko galderak",
+      "uploadPhoto": "Igo aterpearen argazki bat"
+    },
+    "gallery": {
+      "title": "Aterpearen argazki-galeria",
+      "viewAll": "Ikusi dena",
+      "addPhoto": "Gehitu argazkia",
+      "noPhotos": "Aterpe honek ez du argazkirik\nIzan zaitez zureak jartzen lehena!",
+      "addPhotosButton": "Gehitu argazkiak"
+    },
+    "occupation": {
+      "title": "Aterpearen okupazioa",
+      "addVisit": "Gehitu bisita",
+      "editVisit": "Editatu bisita",
+      "deleteVisit": "Ezabatu bisita",
+      "deleteConfirmation": "Ziur bisita hau ezabatu nahi duzula?",
+      "numVisitorsLabel": "Bisitari kopurua",
+      "numVisitorsPlaceholder": "Adib.: 4",
+      "numVisitorsError": "Bisitari kopuruak 0 baino handiagoa izan behar du",
+      "disclaimer": "Ez duzu lekurik erreserbatzen aterpean. Egun horretan aterpe honetara joango zarela adierazten duzu, besterik ez, gainerako erabiltzaileek jakin dezaten.",
+      "placesExceeded": "Aterpearen okupazioa ({{total}} bisitari) lekuak baino handiagoa da ({{places}} leku). Kontuan hartu joan aurretik.",
+      "numVisitorsTooMany": "Bisitari kopurua ezin da {{max}} baino handiagoa izan"
+    }
+  },
+  "filters": {
+    "title": "Iragazkiak",
+    "clearAll": "Garbitu dena",
+    "applyFilters": "Aplikatu iragazkiak",
+    "activeFilters": "{{count}} iragazki aktibo",
+    "activeFilters_plural": "{{count}} iragazki aktibo",
+    "types": {
+      "title": "Aterpe mota",
+      "shelter": "Harrizko txabola",
+      "noGuarded": "Zaindaririk gabe",
+      "closed": "Itxita",
+      "emergency": "Larrialdietarakoa",
+      "occupiedInSummer": "Udan artzainak hartuta",
+      "unknown": "Ezezaguna"
+    },
+    "altitude": "Altitudea",
+    "capacity": "Edukiera",
+    "condition": {
+      "title": "Aterpearen egoera",
+      "excellent": "Bikaina",
+      "good": "Ona",
+      "fair": "Nahikoa",
+      "poor": "Txarra"
+    }
+  },
+  "layers": {
+    "title": "Mapa eta geruzak",
+    "representation": {
+      "title": "Aterpeak nola ikusi",
+      "subtitle": "Aukeratu nola ikusi aterpeak mapan",
+      "heatmap": "Bero-mapa",
+      "heatmapDesc": "Aterpeen dentsitatea koloreekin erakusten du. Markak zooma egitean agertzen dira",
+      "cluster": "Multzoak",
+      "clusterDesc": "Gertu dauden aterpeak zenbaki batean biltzen ditu. Markak zooma egitean agertzen dira"
+    },
+    "mapLayer": {
+      "title": "Maparen geruza",
+      "subtitle": "Hautatu mapa mota",
+      "opentopoDesc": "Mapa topografikoa, sestra-kurbekin eta erliebearekin",
+      "openstreetDesc": "Kaleen mapa, informazio orokorrarekin"
+    },
+    "type": "Mapa mota",
+    "osm": "Bideak eta herriak",
+    "topo": "Sestra-kurbak",
+    "display": "Nola ikusten diren aterpeak",
+    "cluster": "Multzokatuta",
+    "heatmap": "Bero-mapa",
+    "legend": "Zer esan nahi duen marka bakoitzak",
+    "group": "{{count}} aterpeko multzoa",
+    "offline": "Konexiorik gabe",
+    "whole": "Pirinio osoak",
+    "wholeText": "Mapa zehatza eta aterpe guztiak",
+    "download": "Deskargatu",
+    "resume": "Jarraitu",
+    "stop": "Gelditu",
+    "delete": "Ezabatu",
+    "progress": "% {{percent}}",
+    "progressLeft_one": "% {{percent}}, minutu bat falta da",
+    "progressLeft_other": "% {{percent}}, {{count}} minutu inguru falta dira",
+    "ready": "Deskarga-eguna: {{date}}. {{size}} MB",
+    "partial": "Erdizka deskargatuta, % {{percent}}",
+    "failed": "Deskarga gelditu egin da. Egiaztatu konexioa eta jarraitu.",
+    "note": "80 eta 200 MB artean hartzen ditu. Aplikazioa erabiltzen jarrai dezakezu deskargatu bitartean.",
+    "notHere": "Hemen ezin da maparik deskargatu. Egin telefonotik."
+  },
+  "alerts": {
+    "navigation": "Hona nabigatzen: {{name}}",
+    "favoriteUpdated": "Gogokoa eguneratu da",
+    "favoriteError": "Ezin izan dira gogokoak eguneratu",
+    "confirmDelete": "Ziur aterpe hau gogokoetatik kendu nahi duzula?",
+    "deleteSuccess": "Aterpea gogokoetatik kendu da",
+    "shareError": "Ezin izan da partekatu",
+    "linkCopied": "Esteka arbelean kopiatu da",
+    "downloadGPX": {
+      "title": "Deskargatu GPX",
+      "message": "Aterpe honen GPX fitxategia deskargatu nahi duzu: \"{{name}}\"?"
+    },
+    "downloadKML": {
+      "title": "Deskargatu KML",
+      "message": "Aterpe honen KML fitxategia deskargatu nahi duzu: \"{{name}}\"?"
+    },
+    "fileSaved": "Fitxategia gorde da",
+    "fileSavedAt": "Fitxategia hemen gorde da: {{path}}",
+    "fileSavedLocation": "Fitxategia hautatutako lekuan gorde da.",
+    "permissionRequired": "Baimena behar da",
+    "permissionDenied": "Ez da biltegian gordetzeko baimenik eman.",
+    "fileError": "Ezin izan da fitxategia gorde. Partekatzen saiatuko gara.",
+    "cannotOpenLink": "Ezin da esteka ireki",
+    "linkError": "Ezin izan da esteka ireki",
+    "redirectTo": "Hona eramango zaitugu:",
+    "windyMessage": "https://www.windy.com.\n\nEguraldiaren webgune bat da, hainbat iragarpenekin. Gomendagarrienak Meteoblue (MBLUE) eta Arome-HD dira.",
+    "wikilocMessage": "https://eu.wikiloc.com. \n\n⚠️ Baliteke aterpetik igarotzen den ibilbiderik ez egotea. Ziurtatu ibilbidea aterpetik igarotzen dela. ⚠️",
+    "editRefuge": "Editatu: {{name}}",
+    "markedAsVisited": "Bisitatu gisa markatu duzu: {{name}}",
+    "unmarkedAsVisited": "Bisitatuetatik kendu duzu: {{name}}",
+    "shareExperience": {
+      "title": "Partekatu esperientzia",
+      "message": "Aterpean izandako esperientzia partekatzeko aukera. Laster eskuragarri!"
+    },
+    "askQuestion": {
+      "title": "Egin galdera",
+      "message": "Aterpeari buruzko galderak egiteko aukera. Laster eskuragarri!"
+    },
+    "addPhoto": {
+      "title": "Gehitu argazkia",
+      "message": "Aterpearen argazkiak gehitzeko aukera. Laster eskuragarri!"
+    }
+  },
+  "permissions": {
+    "location": {
+      "title": "Kokapenaren baimena",
+      "message": "Gailuaren uneko kokapena erabiltzen utzi nahi duzu?"
+    },
+    "notifications": {
+      "title": "Jakinarazpenen baimena",
+      "message": "Jakinarazpenak bidaltzen utzi nahi duzu?"
+    }
+  },
+  "login": {
+    "title": "Ongi etorri",
+    "subtitle": "Hasi saioa jarraitzeko",
+    "emailPlaceholder": "Helbide elektronikoa",
+    "passwordPlaceholder": "Pasahitza",
+    "forgotPassword": "Pasahitza ahaztu duzu?",
+    "continue": "Jarraitu",
+    "loginButton": "Hasi saioa",
+    "orContinueWith": "edo",
+    "googleButton": "Jarraitu Google-rekin",
+    "noAccount": "Ez duzu konturik?",
+    "signUpLink": "Eman izena",
+    "termsText": "Izena ematean edo saioa hastean, hau onartzen duzu: ",
+    "termsLink": "zerbitzuaren baldintzak",
+    "errors": {
+      "emptyEmail": "Mesedez, idatzi zure helbide elektronikoa",
+      "invalidEmail": "Helbide elektronikoaren formatua ez da baliozkoa",
+      "emptyPassword": "Mesedez, idatzi zure pasahitza",
+      "invalidCredentials": "Erabiltzailea edo pasahitza ez da zuzena"
+    }
+  },
+  "signup": {
+    "title": "Sortu kontua",
+    "subtitle": "Eman izena hasteko",
+    "selectLanguage": "Hautatu zure hizkuntza",
+    "usernamePlaceholder": "Erabiltzaile-izena",
+    "emailPlaceholder": "Helbide elektronikoa",
+    "passwordPlaceholder": "Pasahitza",
+    "confirmPasswordPlaceholder": "Berretsi pasahitza",
+    "signUpButton": "Eman izena",
+    "alreadyHaveAccount": "Baduzu kontua?",
+    "loginLink": "Hasi saioa",
+    "backToLogin": "Itzuli saio-hasierara",
+    "backToLanguage": "Itzuli hizkuntzara",
+    "successMessage": "Kontua sortu da! Begiratu zure posta kontua egiaztatzeko.",
+    "verificationEmailSent": "Egiaztapen-mezua bidali da hona: {{email}}",
+    "errors": {
+      "emptyUsername": "Mesedez, idatzi erabiltzaile-izen bat",
+      "invalidUsername": "Erabiltzaile-izenak 2 eta 20 karaktere artean izan behar ditu",
+      "emptyEmail": "Mesedez, idatzi zure helbide elektronikoa",
+      "invalidEmail": "Helbide elektronikoaren formatua ez da baliozkoa",
+      "emptyPassword": "Mesedez, idatzi pasahitz bat",
+      "passwordMustHave": "Pasahitzak hau izan behar du:",
+      "shortPassword": "\t• Gutxienez 8 karaktere",
+      "minusPassword": "\t• Gutxienez letra xehe bat",
+      "upperPassword": "\t• Gutxienez letra larri bat",
+      "numberPassword": "\t• Gutxienez zenbaki bat",
+      "specialCharPassword": "\t• Gutxienez karaktere berezi bat (!,@,#,$,%,^,&,*)",
+      "passwordMismatch": "Pasahitzak ez datoz bat",
+      "registrationFailed": "Ezin izan da kontua sortu. Lehendik konturik baduzu, saiatu saioa hasten edo berreskuratu pasahitza.",
+      "usernameTooShort": "Erabiltzaile-izenak gutxienez 2 karaktere izan behar ditu",
+      "selectLanguage": "Mesedez, hautatu hizkuntza bat"
+    }
+  },
+  "editProfile": {
+    "title": "Editatu profila",
+    "usernamePlaceholder": "Erabiltzaile-izena",
+    "saveButton": "Gorde aldaketak",
+    "successMessage": "Profila eguneratu da.",
+    "errors": {
+      "emptyUsername": "Mesedez, idatzi erabiltzaile-izen bat",
+      "invalidUsername": "Erabiltzaile-izenak 2 eta 20 karaktere artean izan behar ditu",
+      "generic": "Ezin izan da profila eguneratu. Mesedez, saiatu berriro."
+    }
+  },
+  "auth": {
+    "emailNotVerified": "Zure helbide elektronikoa ez dago egiaztatuta",
+    "checkEmailVerification": "Mesedez, egiaztatu zure helbidea saioa hasi aurretik",
+    "resendVerificationEmail": "Bidali berriro egiaztapen-mezua",
+    "verificationEmailResent": "Egiaztapen-mezua berriro bidali da",
+    "passwordResetEmailSent": "Pasahitza berrezartzeko argibideak bidali dizkizugu mezu elektroniko batean. Begiratu sarrera-ontzia eta spam karpeta.",
+    "passwordResetTitle": "Berreskuratu pasahitza",
+    "passwordResetMessage": "Berreskuratze-mezua hona bidaliko da:",
+    "sendResetEmail": "Bidali mezua",
+    "errors": {
+      "emailInUse": "Helbide elektroniko hau dagoeneko erabiltzen ari da",
+      "invalidEmail": "Helbide elektronikoa ez da baliozkoa",
+      "operationNotAllowed": "Eragiketa ez dago baimenduta",
+      "weakPassword": "Pasahitza ahulegia da",
+      "userDisabled": "Kontu hau desaktibatuta dago",
+      "invalidCredentials": "Kredentzial okerrak",
+      "tooManyRequests": "Saiakera gehiegi. Mesedez, saiatu beranduago",
+      "networkError": "Konexio-errorea. Egiaztatu interneteko konexioa",
+      "generic": "Errore bat gertatu da. Mesedez, saiatu berriro",
+      "googleLoginFailed": "Errorea Google-rekin saioa hastean",
+      "googleSigninNotAvailable": "Google Sign In ez dago erabilgarri Expo Go-n. Erabili build natibo bat aukera hau aktibatzeko.",
+      "deleteFailed": "Ezin izan da kontua ezabatu. Saiatu berriro.",
+      "deleteUnauthorized": "Ezin izan da zure saioa egiaztatu. Hasi saioa berriro eta saiatu."
+    }
+  },
+  "createRenovation": {
+    "title": "Sortu auzolana",
+    "refugeLabel": "Aterpea",
+    "refugeHelper": "Sakatu aterpea aldatzeko",
+    "datesLabel": "Datak",
+    "iniDateLabel": "Hasiera-data",
+    "finDateLabel": "Amaiera-data",
+    "selectDate": "Hautatu data",
+    "selectIniDate": "Hautatu hasiera-data",
+    "selectFinDate": "Hautatu amaiera-data",
+    "descriptionLabel": "Deskribapena",
+    "descriptionPlaceholder": "Deskribatu konpondu edo hobetu beharrekoak...",
+    "materialsLabel": "Behar diren materialak",
+    "materialsPlaceholder": "Zerrendatu behar diren materialak (aukerakoa)...",
+    "groupLinkLabel": "Taldearen esteka",
+    "groupLinkPlaceholder": "https://...",
+    "groupLinkInfo": "Itsatsi hemen auzolana antolatzeko taldearen gonbidapen-esteka (WhatsApp, Telegram...). http:// edo https:// hasiera izan behar du.",
+    "submit": "Sortu auzolana",
+    "viewOverlappingRenovation": "Ikusi auzolana",
+    "errors": {
+      "refugeRequired": "Aterpe bat hautatu behar duzu",
+      "refugeNotFound": "Hautatutako aterpea ez da existitzen",
+      "iniDateRequired": "Hasiera-data hautatu behar duzu",
+      "finDateRequired": "Amaiera-data hautatu behar duzu",
+      "finDateBeforeIniDate": "Amaiera-data ezin da hasierakoa baino lehenagokoa izan",
+      "invalidDate": "Dataren formatua ez da baliozkoa",
+      "descriptionRequired": "Deskribapen bat idatzi behar duzu",
+      "descriptionTooLong": "Deskribapenak ezin ditu 1000 karaktere baino gehiago izan",
+      "groupLinkRequired": "Taldearen esteka gehitu behar duzu",
+      "groupLinkInvalid": "Estekaren hasierak http:// edo https:// izan behar du",
+      "overlapMessage": "Aterpe honetan badago auzolan bat antolatuta egun horietan.",
+      "generic": "Ezin izan da auzolana sortu. Saiatu berriro.",
+      "groupLinkTooLong": "Estekak ezin ditu {{max}} karaktere baino gehiago izan"
+    }
+  },
+  "deleteRefuge": {
+    "title": "Ezabatu aterpea",
+    "warning": "Aterpe hau ezabatzea proposatzera zoaz: '{{name}}'. Administratzaile batek berrikusiko du proposamena.",
+    "commentLabel": "Ezabatzeko arrazoia",
+    "commentPlaceholder": "Azaldu zergatik ezabatu beharko litzatekeen aterpe hau",
+    "minChars": "(gutxienez {{min}})",
+    "confirm": "Bidali proposamena",
+    "success": {
+      "title": "Proposamena bidali da",
+      "message": "Aterpea ezabatzeko proposamena bidali da, eta administratzaile batek berrikusiko du"
+    },
+    "error": {
+      "generic": "Ezin izan da ezabatzeko proposamena bidali. Saiatu berriro"
+    }
+  },
+  "editRefuge": {
+    "title": "Editatu aterpea",
+    "proposalInfo": "Aterpea editatzeko proposamena da, eta administratzaile batek berrikusi eta onartu beharko du",
+    "restoreOriginal": "Berrezarri jatorrizko balioa",
+    "adminCommentPlaceholder": "Administratzailearentzako nahitaezko iruzkina",
+    "minChars": "gutxienez {{min}}",
+    "success": {
+      "title": "Proposamena bidali da",
+      "message": "Zure edizio-proposamena bidali da, eta administratzaile batek berrikusiko du"
+    },
+    "errors": {
+      "commentRequired": "Iruzkina nahitaezkoa da edizioak proposatzeko",
+      "commentTooShort": "Iruzkinak gutxienez {{min}} karaktere izan behar ditu"
+    }
+  },
+  "createRefuge": {
+    "title": "Proposatu aterpea",
+    "proposalInfo": "Aterpea sortzeko proposamena da, eta administratzaile batek berrikusi eta onartu beharko du",
+    "coordinates": "Koordenatuak",
+    "latitude": "Latitudea",
+    "longitude": "Longitudea",
+    "generalInfo": "Informazio orokorra",
+    "namePlaceholder": "Aterpearen izena",
+    "regionPlaceholder": "Autonomia-erkidegoa",
+    "departementPlaceholder": "Probintzia",
+    "pressToEdit": "Sakatu editatzeko",
+    "descriptionPlaceholder": "Deskribatu aterpea...",
+    "links": "Informazio gehigarrirako estekak",
+    "linkPlaceholder": "https://adibidea.com",
+    "addLink": "Gehitu esteka",
+    "adminComment": "Administratzaileentzako iruzkina",
+    "adminCommentPlaceholder": "Administratzaileei aterpea egiaztatzen lagun diezaiekeen informazio gehigarria",
+    "submit": "Bidali proposamena",
+    "photoAlert": {
+      "title": "Aterpearen argazkiak",
+      "message": "Argazkiak administratzaile batek proposamena onartu ondoren igo ahal izango dira"
+    },
+    "duplicates": {
+      "title": "Baliteke aterpea errepikatuta egotea",
+      "message": "Badira antzeko izena duten aterpeak 500 m baino gertuago. Berri bat proposatu aurretik, egiaztatu ez dela bera:",
+      "item": "{{name}} — {{distance}} m",
+      "view": "Ikusi: {{name}}",
+      "fix": "Zuzendu proposamena"
+    },
+    "success": {
+      "title": "Proposamena bidali da",
+      "message": "Zure proposamena bidali da, eta administratzaile batek berrikusiko du"
+    },
+    "error": {
+      "generic": "Ezin izan da proposamena bidali. Saiatu berriro"
+    },
+    "errors": {
+      "nameRequired": "Aterpearen izena nahitaezkoa da",
+      "nameTooLong": "Izenak ezin ditu 100 karaktere baino gehiago izan",
+      "latitudeRequired": "Latitudea nahitaezkoa da",
+      "latitudeAtLeast3Decimals": "Latitudeak gutxienez 3 dezimal izan behar ditu",
+      "longitudeRequired": "Longitudea nahitaezkoa da",
+      "longitudeAtLeast3Decimals": "Longitudeak gutxienez 3 dezimal izan behar ditu",
+      "invalidColon": "Koordenatuetan dezimalen bereizleak puntua (.) izan behar du",
+      "regionTooLong": "Eskualdeak ezin ditu 100 karaktere baino gehiago izan",
+      "departementTooLong": "Probintziak ezin ditu 100 karaktere baino gehiago izan",
+      "altitudeInvalid": "Altitudeak zenbaki oso positiboa izan behar du",
+      "altitudeTooHigh": "Altitudea ezin da 8800 m baino handiagoa izan",
+      "placesInvalid": "Leku kopuruak zenbaki oso positiboa izan behar du",
+      "descriptionTooLong": "Deskribapenak ezin ditu 3000 karaktere baino gehiago izan",
+      "commentTooLong": "Iruzkinak ezin ditu 3000 karaktere baino gehiago izan",
+      "linkInvalid": "Estekak baliozko URLa izan behar du, http:// edo https:// hasierarekin",
+      "linkTooLong": "Esteka bakoitzak 2048 karaktere izan ditzake gehienez",
+      "linkDuplicated": "Esteka errepikatuak daude"
+    }
+  },
+  "doubts": {
+    "title": "Galderak",
+    "noDoubts": "Oraindik ez dago galderarik. Egin zuk lehena!",
+    "doubtPlaceholder": "Idatzi zure galdera...",
+    "answerPlaceholder": "Idatzi zure erantzuna...",
+    "reply": "Erantzun",
+    "replyingTo": "Honi erantzuten: {{name}}",
+    "deleteDoubt": {
+      "title": "Ezabatu galdera",
+      "message": "Ziur galdera hau ezabatu nahi duzula? Erantzun guztiak ere ezabatuko dira.",
+      "success": "Galdera ezabatu da"
+    },
+    "deleteAnswer": {
+      "title": "Ezabatu erantzuna",
+      "message": "Ziur erantzun hau ezabatu nahi duzula?",
+      "success": "Erantzuna ezabatu da"
+    },
+    "errors": {
+      "createDoubtError": "Ezin izan da galdera sortu",
+      "createAnswerError": "Ezin izan da erantzuna sortu",
+      "deleteDoubtError": "Ezin izan da galdera ezabatu",
+      "deleteAnswerError": "Ezin izan da erantzuna ezabatu",
+      "messageTooLong": "Mezuak ezin ditu {{max}} karaktere baino gehiago izan"
+    }
+  },
+  "proposals": {
+    "titleMy": "Nire proposamenak",
+    "titleAdmin": "Proposamenen kudeaketa",
+    "emptyState": "Ez dago proposamenik",
+    "filters": {
+      "all": "Guztiak",
+      "pending": "Zain",
+      "approved": "Onartuak",
+      "rejected": "Baztertuak"
+    },
+    "status": {
+      "pending": "Zain",
+      "approved": "Onartua",
+      "rejected": "Baztertua"
+    },
+    "actions": {
+      "create": "Sortu",
+      "update": "Editatu",
+      "delete": "Ezabatu"
+    },
+    "card": {
+      "unknownRefuge": "Aterpe ezezaguna",
+      "unknownUser": "Erabiltzaile ezezaguna",
+      "createdAt": "Sortze-data:",
+      "reviewedAt": "Berrikuste-data:",
+      "rejectionReason": "Baztertzeko arrazoia",
+      "creator": "Sortzailea",
+      "reviewer": "Berrikuslea"
+    },
+    "detail": {
+      "title": "Proposamenaren xehetasuna",
+      "comment": "Iruzkina",
+      "review": "Berrikuspena",
+      "changes": "Proposatutako aldaketak",
+      "newRefuge": "Aterpe berria",
+      "refugeToDelete": "Ezabatu beharreko aterpea",
+      "current": "Oraingoa",
+      "new": "Berria",
+      "value": "Balioa",
+      "approve": "Onartu",
+      "reject": "Baztertu",
+      "newType": "Mota berria:",
+      "newCondition": "Egoera berria:",
+      "newTypeAndCondition": "Mota eta egoera berriak:"
+    },
+    "approve": {
+      "successTitle": "Proposamena onartu da",
+      "successMessage": "Proposamena ondo onartu da"
+    },
+    "reject": {
+      "successTitle": "Proposamena baztertu da",
+      "successMessage": "Proposamena ondo baztertu da"
+    },
+    "rejectModal": {
+      "title": "Baztertu proposamena",
+      "warning": "Aterpe honen proposamena baztertzera zoaz: '{{name}}'. Mesedez, azaldu baztertzeko arrazoia.",
+      "confirm": "Baztertu proposamena"
+    },
+    "errors": {
+      "loadError": "Ezin izan dira proposamenak kargatu",
+      "loadDetailError": "Ezin izan dira proposamenaren xehetasunak kargatu",
+      "approveError": "Ezin izan da proposamena onartu",
+      "linkAlreadyUsed": "Proposamenaren esteketako bat beste aterpe batena da. Proposamenak zain jarraitzen du: baztertu edo eskatu zuzentzeko",
+      "refugeNotFound": "Proposamenaren aterpea ez da jada existitzen. Baztertu proposamena",
+      "rejectError": "Ezin izan da proposamena baztertu"
+    }
+  },
+  "experiences": {
+    "title": "Esperientziak",
+    "viewMore": "Ikusi esperientzia guztiak",
+    "addFirst": "Partekatu zure esperientzia!",
+    "noExperiences": "Oraindik ez dago partekatutako esperientziarik. \nIzan zaitez zurea partekatzen lehena!",
+    "placeholder": "Partekatu zure esperientzia...",
+    "condition": {
+      "label": "Aterpearen egoera",
+      "required": "Aterpearen egoera adierazi behar da"
+    },
+    "newPhotos": "Argazki berriak",
+    "addPhotos": "Gehitu argazkiak",
+    "deletePhotoInfo": "Argazki bat ezabatzeko, sakatu karruselean eta ezabatu ikustailetik",
+    "updateSuccess": "Esperientzia eguneratu da",
+    "deleteExperience": {
+      "title": "Ezabatu esperientzia",
+      "message": "Ziur esperientzia hau ezabatu nahi duzula? Ekintza hau ezin da desegin.",
+      "success": "Esperientzia ezabatu da"
+    },
+    "errors": {
+      "commentTooLong": "Iruzkinak ezin ditu {max} karaktere baino gehiago izan",
+      "createExperienceError": "Ezin izan da esperientzia sortu",
+      "updateExperienceError": "Ezin izan da esperientzia eguneratu",
+      "deleteExperienceError": "Ezin izan da esperientzia ezabatu",
+      "selectPhotosError": "Ezin izan dira argazkiak hautatu"
+    },
+    "warnings": {
+      "someFilesFailedToUpload": "Fitxategi batzuk ezin izan dira ondo igo"
+    }
+  },
+  "helpSupport": {
+    "title": "Laguntza",
+    "intro": "Aplikazioan akatsen bat aurkitzen baduzue, idatzi hona:",
+    "emailCopied": "Helbidea kopiatu da",
+    "emailCopiedMessage": "Helbide elektronikoa arbelean kopiatu da",
+    "beSpecific": "Mesedez, zehaztu ondo noiz gertatzen den errorea eta, ahal bada, gehitu argazkiak.",
+    "warning": {
+      "title": "Kontuz:",
+      "message": "Ez ditugu hemen aterpeen informazioa aldatzeko eskaerak hartuko. Horretarako, sortu edizio-proposamen bat aterpearen fitxan."
+    }
+  },
+  "aboutApp": {
+    "title": "Aplikazioari buruz",
+    "description": {
+      "intro": "Refugis Lliures Pirinioetako aterpe libreei buruzko informazio zehatza, fidagarria eta zabala emateko sortu da, eta baita haien egoera zaintzeko ere, konpondu nahi dituzten boluntarioen topaketak erraztuz.",
+      "sources": "Aplikazioak aterpe libreei buruz orain arte interneten dauden bi informazio-iturri handienak uztartzen ditu:",
+      "userContributions": "erabiltzaileek beraiek emandako informazioarekin batera."
+    },
+    "creator": {
+      "title": "Sortzaileari buruz:",
+      "greeting": "Kaixo! Jordi Reverter naiz, Refugis Lliures-en sortzailea: orain arteko Pirinioetako aterpe libreen aplikaziorik osatuena.",
+      "description": "Aplikazio hau Universitat Politècnica de Catalunya-n (UPC) egindako Gradu Amaierako Lanaren emaitza da, eta bertan nire bi zaletasunak batu ahal izan ditut: mendia eta softwarea. Txikitatik izan du mendiak leku handia nire bizitzan, eta, batez ere, aterpe libreek. Haietan esperientzia handiak bizi izan ditut eta une asko partekatu ditut mendizaleekin; horregatik erabaki nuen aplikazio hau egitea eta mendiaren munduan nire alea jartzea. Espero dut baliagarria izatea eta hurrengo irteeretan lagun izatea!"
+    }
+  },
+  "termsAndConditions": {
+    "title": "Erabilera-baldintzak",
+    "updateDate": "Azken eguneratzea: 2026ko urtarrilaren 4a",
+    "acceptButton": "Onartu eta itxi",
+    "acceptance": {
+      "title": "1. Baldintzak onartzea",
+      "content": "RefugisLliures aplikazioa deskargatzean, instalatzean edo erabiltzean, baldintza hauek onartzen dituzu. Baldintzaren batekin ados ez bazaude, ezin izango duzu zerbitzua erabili."
+    },
+    "description": {
+      "title": "2. Zerbitzuaren deskribapena",
+      "content": "RefugisLliures aterpe libreei buruzko datuak ikusteko eta kudeatzeko plataforma da. Zerbitzuak denbora errealeko datuak eta mapa-funtzioak erabiltzen ditu, mendi-inguruneetan erabiltzailearen esperientzia hobetzeko."
+    },
+    "permissions": {
+      "title": "3. Baimenen eta gailuaren erabilera",
+      "intro": "Aplikazioak ondo funtziona dezan, baimen hauek behar dira:",
+      "location": {
+        "title": "Kokapena:",
+        "content": "Aterpeekiko duzun kokapena mapan erakusteko."
+      },
+      "media": {
+        "title": "Argazkiak eta bideoak:",
+        "content": "Aplikazioak telefonoaren hautatzailearekin zuk aukeratutakoak baino ez ditu jasotzen. Ez du galeriara edo kamerara sartzeko baimenik eskatzen."
+      },
+      "network": {
+        "title": "Sarearen egoera:",
+        "content": "Datuak Firebase eta Cloudflare-rekin sinkronizatzeko."
+      }
+    },
+    "responsibility": {
+      "title": "4. Erabiltzailearen erantzukizuna",
+      "content": "Erabiltzaileak aplikazioa legez erabiltzeko konpromisoa hartzen du. Informazioa mendiko aterpeei buruzkoa denez, RefugisLliures-ek ez du bere gain hartzen koordenatuen zehaztasunaren edo aterpeen egoera fisikoaren erantzukizunik. Aplikazioaren erabilerak ez ditu ordezkatzen nabigazio-tresna profesionalak, ezta zentzua ere arriskuko jardueretan."
+    },
+    "privacy": {
+      "title": "Pribatutasun-politika (DBEOra egokitua)",
+      "dataController": {
+        "title": "1. Tratamenduaren arduraduna",
+        "content": "Zure datuen tratamenduaren arduraduna RefugisLliures proiektuaren titularra da (Jordi Revilla)."
+      },
+      "dataCollection": {
+        "title": "2. Biltzen ditugun datuak",
+        "intro": "Aplikazioak funtzionatzeko behar-beharrezko datuak bakarrik biltzen ditugu:",
+        "identification": {
+          "title": "Identifikazio-datuak:",
+          "content": "Izena eta helbide elektronikoa, Firebase Authentication bidez."
+        },
+        "location": {
+          "title": "Kokapen-datuak:",
+          "content": "Erabiltzaileak berariazko baimena ematen badu bakarrik."
+        },
+        "userContent": {
+          "title": "Erabiltzailearen edukia:",
+          "content": "Erabiltzaileak bidalitako argazkiak (Cloudflare-n gordeta)."
+        },
+        "usage": {
+          "title": "Erabilera-datuak:",
+          "content": "Estatistika anonimoak, Google Analytics bidez."
+        }
+      },
+      "dataPurpose": {
+        "title": "3. Tratamenduaren helburua",
+        "intro": "Datuak honetarako bakarrik erabiltzen dira:",
+        "point1": "Zure erabiltzaile-profila eta autentifikazioa kudeatzeko.",
+        "point2": "Aterpeekin elkarreragiten uzteko (argazkiak, iruzkinak eta abar gehitzeko).",
+        "point3": "Aplikazioa analisi estatistikoen bidez hobetzeko."
+      },
+      "thirdParties": {
+        "title": "4. Hirugarrenak eta datuen transferentzia",
+        "intro": "Ez ditugu zure datuak hirugarrenekin partekatzen merkataritza-helburuetarako. Hala ere, DBEOren esparrua betetzen duten zerbitzu-hornitzaile hauek erabiltzen ditugu (azpieragileak):",
+        "firebase": {
+          "title": "Firebase (Google):",
+          "content": "Datu-baserako eta autentifikaziorako."
+        },
+        "cloudflare": {
+          "title": "Cloudflare:",
+          "content": "Multimedia-edukia optimizatzeko eta gordetzeko."
+        },
+        "analytics": {
+          "title": "Google Analytics:",
+          "content": "Erroreen jarraipenerako eta erabilera-neurketetarako."
+        }
+      },
+      "rights": {
+        "title": "5. ARCO eskubideak (datuetan sartzea, zuzentzea, ezereztea eta aurka egitea)",
+        "intro": "Erabiltzaile gisa, eskubide hauek dituzu:",
+        "point1": "Zuri buruz zer datu ditugun jakitea.",
+        "point2": "Zure datuak zuzentzeko edo ezabatzeko eskatzea (Firebaseko kontua barne).",
+        "point3": "Datuen tratamendua mugatzea."
+      },
+      "security": {
+        "title": "6. Segurtasuna",
+        "content": "Datu guztiak modu seguruan bidaltzen dira HTTPS protokoloen bidez, eta segurtasun-maila handiko azpiegituretan gordetzen dira (Firebase/Cloudflare)."
+      }
+    }
+  },
+  "media": {
+    "errors": {
+      "invalidType": "Argazkiak (JPEG, PNG, WebP, HEIC) eta bideoak (MP4, MOV, WebM) bakarrik igo daitezke",
+      "tooLarge": "Fitxategia handiegia da (argazkiak 15 MB arte, bideoak 50 MB arte)",
+      "tooLong": "Bideoak {{seconds}} segundoko gehieneko iraupena gainditzen du",
+      "tooManyFiles": "Gehienez {{max}} fitxategi igo ditzakezu aldi berean",
+      "ageNotConfirmed": "Zure adina berretsi behar duzu argazkiak edo bideoak igo aurretik",
+      "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
+      "notOwner": "Esperientziaren sortzaileak bakarrik gehi ditzake argazkiak",
+      "tooManyPendingUploads": "Igoera gehiegi dituzu martxan. Itxaron amaitu arte eta saiatu berriro",
+      "notFound": "Aterpea edo esperientzia ez da jada existitzen",
+      "uploadFailed": "Ezin izan dira fitxategiak igo. Saiatu berriro",
+      "notAllowedTitle": "Ekintza ez dago baimenduta",
+      "rejectedTitle": "Fitxategi batzuk ez dira bidaliko"
+    },
+    "failureReasons": {
+      "missing_object": "Fitxategia ez da zerbitzarira iritsi",
+      "too_large": "Fitxategi handiegia",
+      "invalid_type": "Ez da baliozko argazki edo bideo bat",
+      "processing_error": "Errorea fitxategia prozesatzean",
+      "moderation_blocked": "Moderazioak blokeatuta",
+      "put_failed": "Sare-errorea fitxategia igotzean",
+      "unknown": "Errore ezezaguna"
+    },
+    "permissions": {
+      "title": "Beharrezko baimenak",
+      "message": "Zure argazki eta bideoetara sartzeko baimena behar dugu."
+    },
+    "upload": {
+      "success": "{{count}} fitxategi igo dira",
+      "partial": "{{uploaded}} fitxategi igo dira; {{failed}} ezin izan dira igo:"
+    },
+    "rights": {
+      "title": "Argitaratu aurretik",
+      "intro": "Igotzen dituzun argazkiak eta bideoak izena emandako erabiltzaile guztiek ikusiko dituzte. Argitaratzean, hau adierazten duzu:",
+      "authorship": "Egilea zarela edo egilearen baimena duzula",
+      "peopleConsent": "Agertzen diren pertsonen adostasuna duzula (eta, adingabeen kasuan, haien tutoreena)",
+      "noIllegal": "Ez duela legez kanpoko, sexu- edo indarkeria-edukirik, ezta beste inoren datu pertsonalik ere",
+      "visibility": "Argazkietatik GPS kokapena eta gailuaren datuak kentzen ditugu. Edukia salatu edo ezaba dezakezu ⋮ menutik.",
+      "checkbox": "Hala adierazten dut, eta komunitatearen arauak onartzen ditut",
+      "accept": "Jarraitu"
+    },
+    "viewer": {
+      "moreOptions": "Aukera gehiago",
+      "report": "Salatu",
+      "deleteTitle": "Ezabatu argazkia",
+      "deleteMessage": "Ziur argazki hau ezabatu nahi duzula? Ekintza hau ezin da desegin.",
+      "deleteError": "Ezin izan da argazkia ezabatu",
+      "anonymous": "Anonimoa"
+    },
+    "report": {
+      "title": "Salatu edukia",
+      "intro": "Adierazi zergatik uste duzun eduki honek ez lukeela aplikazioan egon behar. Salaketa berrikusiko dugu eta, kasu larrietan, berehala ezkutatuko dugu.",
+      "groups": {
+        "childSafety": "Adingabeen segurtasuna",
+        "sexualContent": "Sexu-edukia",
+        "violenceHate": "Indarkeria eta gorrotoa",
+        "animalCruelty": "Animalien tratu txarrak",
+        "selfHarm": "Autolesioak",
+        "illegal": "Legez kanpokoa",
+        "privacyRights": "Pribatutasuna eta eskubideak",
+        "fraudSpam": "Iruzurra eta spama",
+        "other": "Besteak"
+      },
+      "reasons": {
+        "child_sexual_abuse": "Adingabeen sexu-abusua edo -esplotazioa",
+        "child_endangerment": "Arriskuan dauden adingabeak / adingabeen irudi desegokiak",
+        "sexual_nonconsensual": "Biluztasuna edo sexu-edukia (baimenik gabeko irudi intimoak eta deepfakeak barne)",
+        "violence_gore": "Indarkeria esplizitua edo eduki odoltsua",
+        "terrorism_extremism": "Terrorismoa edo muturreko indarkeria",
+        "hate_speech": "Gorrotoa edo diskriminazioa",
+        "harassment_bullying": "Jazarpena edo larderia",
+        "animal_cruelty": "Animalien tratu txarrak",
+        "self_harm": "Suizidioa edo autolesioak",
+        "illegal_goods": "Drogak, armak edo legez kanpoko jarduerak",
+        "my_image": "Nire baimenik gabe agertzen naiz (norberaren irudirako eskubidea)",
+        "privacy_personal_data": "Beste batzuen datu pertsonalak (agiriak, matrikulak, helbideak)",
+        "intellectual_property": "Egile- edo marka-eskubideak (ez da argitaratu duenarena)",
+        "fraud_scam_spam": "Iruzurra, spama edo publizitatea",
+        "misleading_irrelevant": "Faltsua da edo ez dagokio aterpe honi",
+        "other": "Besteak (deskribapena behar da)"
+      },
+      "detailsLabel": "Xehetasunak (aukerakoa)",
+      "detailsRequiredLabel": "Xehetasunak (nahitaezkoa)",
+      "detailsPlaceholder": "Azaldu labur arazoa",
+      "goodFaith": "Fede onez adierazten dut salaketa honetako informazioa zuzena eta osoa dela",
+      "submit": "Bidali salaketa",
+      "footnote": "Hona ere idatz dezakezu: {{email}}. Salaketa faltsuek edo gehiegizkoek kontua blokeatzea ekar dezakete.",
+      "successTitle": "Salaketa bidali da",
+      "successMessage": "Eskerrik asko. Lehenbailehen berrikusiko dugu. Informazio gehiago eman edo erabaki baten aurka egin nahi baduzu, idatzi hona: {{email}}.",
+      "errors": {
+        "reasonRequired": "Aukeratu arrazoi bat",
+        "detailsRequired": "«Besteak» arrazoirako deskribapena behar da",
+        "detailsTooLong": "Deskribapenak ezin ditu 1000 karaktere baino gehiago izan",
+        "goodFaithRequired": "Fede oneko adierazpena onartu behar duzu",
+        "generic": "Ezin izan da salaketa bidali. Saiatu berriro",
+        "ownMedia": "Ezin duzu zure edukia salatu",
+        "alreadyReported": "Dagoeneko salatu duzu eduki hau",
+        "notFound": "Eduki hau ez da jada existitzen"
+      }
+    },
+    "admin": {
+      "title": "Argazkien salaketak",
+      "status": {
+        "pending": "Zain",
+        "resolved": "Ebatziak"
+      },
+      "empty": "Ez dago salaketarik",
+      "loadError": "Ezin izan dira salaketak kargatu",
+      "priority": "Lehentasuna: {{priority}}",
+      "reportsCount": "Salaketak: {{count}}",
+      "resolutionAction": "Ekintza",
+      "actions": {
+        "dismiss": "Ezetsi",
+        "remove": "Kendu",
+        "remove_and_strike": "Kendu + ohartarazpena (strike)"
+      },
+      "statementLabel": "Arrazoiak (egileari jakinaraziko zaizkio)",
+      "statementPlaceholder": "Azaldu erabakiaren arrazoiak",
+      "statementRequired": "Arrazoiak idatzi behar dira",
+      "resolved": "Salaketa ebatzi da",
+      "resolveError": "Ezin izan da salaketa ebatzi",
+      "alreadyResolved": "Salaketa hau dagoeneko ebatzita dago",
+      "reportNotFound": "Salaketa hau ez da jada existitzen"
+    },
+    "notices": {
+      "title": "Moderazio-oharrak",
+      "actions": {
+        "remove": "Edukia kendu da",
+        "remove_and_strike": "Edukia kendu da, ohartarazpenarekin",
+        "hide": "Edukia ezkutatuta, berrikusten",
+        "auto_hide": "Edukia automatikoki ezkutatu da",
+        "upload_blocked": "Igoera blokeatu da",
+        "block": "Kontua blokeatu da",
+        "dismiss": "Salaketa ezetsi da",
+        "other": "Oharra"
+      },
+      "strikes": "Metatutako ohartarazpenak: {{count}} / 3",
+      "appeal": "Ados ez bazaude, erabakiaren aurka egin dezakezu hona idatzita: {{email}}."
+    }
+  },
+  "age": {
+    "birthDateLabel": "Jaioteguna",
+    "dayPlaceholder": "EE",
+    "monthPlaceholder": "HH",
+    "yearPlaceholder": "UUUU",
+    "birthDateHint": "Gutxienez 16 urte dituzula egiaztatzeko bakarrik erabiltzen dugu; ez dugu gordetzen.",
+    "gateTitle": "Berretsi zure adina",
+    "gateMessage": "Aplikazioa erabiltzen jarraitzeko, gutxienez {{age}} urte izan behar dituzu. Idatzi zure jaioteguna.",
+    "invalidDate": "Idatzi baliozko data bat (EE/HH/UUUU)",
+    "underageTitle": "Adina ez da nahikoa",
+    "underageMessage": "Gutxienez {{age}} urte izan behar dituzu Refugis Lliures erabiltzeko.",
+    "confirmError": "Ezin izan da adina berretsi. Saiatu berriro",
+    "logout": "Amaitu saioa",
+    "privacyNote": "Gutxieneko adina berretsi duzula bakarrik gordetzen dugu, ez jaioteguna."
+  },
+  "contentErrors": {
+    "notAllowedTitle": "Ekintza ez dago baimenduta",
+    "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
+    "ageNotConfirmed": "16 urte edo gehiago dituzula berretsi behar duzu edukia argitaratu aurretik",
+    "notOwner": "Ez duzu eduki hau ezabatzeko baimenik: sortzaileak edo administratzaile batek bakarrik egin dezake",
+    "expelled": "Sortzaileak auzolan honetatik kendu zaitu, eta ezin duzu berriro izena eman",
+    "refugeNotFound": "Aterpea ez da jada existitzen"
+  },
+  "ds": {
+    "retry": "Saiatu berriro",
+    "back": "Atzera",
+    "save": "Gorde",
+    "unsave": "Kendu gordeetatik",
+    "optional": "(aukerakoa)",
+    "approx": "gutxi gorabehera",
+    "showPassword": "Erakutsi pasahitza",
+    "hidePassword": "Ezkutatu pasahitza",
+    "undo": "Desegin",
+    "loading": "Kargatzen",
+    "removeFilter": "Kendu iragazkia: {{name}}",
+    "backToStep": "Itzuli {{step}}. urratsera: {{name}}",
+    "submitTimeout": "Zerbitzariak ez du erantzun, eta ez dakigu gorde den. Saiatu berriro.",
+    "submitFailed": "Ezin izan da bidali. Saiatu berriro.",
+    "previousMonth": "Aurreko hilabetea",
+    "nextMonth": "Hurrengo hilabetea",
+    "peopleGoing_one": "Pertsona {{count}} apuntatuta",
+    "peopleGoing_other": "{{count}} pertsona apuntatuta",
+    "nobody": "–",
+    "heat": {
+      "low": "Jende gutxi",
+      "high": "Dezente",
+      "full": "Lekuak adina"
+    }
+  },
+  "kinds": {
+    "open": "Zaindaririk gabe",
+    "shepherd": "Artzaina udan",
+    "emergency": "Larrialdia",
+    "closed": "Itxita",
+    "orri": "Harrizko txabola"
+  },
+  "conditions": {
+    "0": "Txarra",
+    "1": "Nahikoa",
+    "2": "Ona",
+    "3": "Bikaina",
+    "unrated": "Egoera baloratu gabe"
+  },
+  "proposal": {
+    "status": {
+      "pending": "Zain",
+      "approved": "Onartua",
+      "rejected": "Baztertua"
+    }
+  },
+  "time": {
+    "now": "oraintxe",
+    "today": "gaur",
+    "hours_one": "duela {{count}} h",
+    "hours_other": "duela {{count}} h",
+    "days_one": "duela egun {{count}}",
+    "days_other": "duela {{count}} egun",
+    "months_one": "duela hilabete {{count}}",
+    "months_other": "duela {{count}} hilabete",
+    "years_one": "duela urte {{count}}",
+    "years_other": "duela {{count}} urte",
+    "yesterday": "atzo"
+  },
+  "tabs": {
+    "Map": "Mapa",
+    "Saved": "Gordeta",
+    "Renovations": "Auzolanak",
+    "Profile": "Profila"
+  },
+  "entry": {
+    "appName": "Refugis Lliures",
+    "tagline": "Pirinioetako etxolak eta harrizko txabolak",
+    "taglineCount": "Pirinioetako {{count}} etxola eta txabola",
+    "email": "Helbide elektronikoa",
+    "emailPlaceholder": "izena@adibidea.com",
+    "password": "Pasahitza",
+    "forgot": "Pasahitza ahaztu dut",
+    "signIn": "Hasi saioa",
+    "google": "Jarraitu Google-rekin",
+    "noAccount": "Ez duzu konturik?",
+    "register": "Eman izena",
+    "acceptPrefix": "Jarraituz gero, hauek onartzen dituzu:",
+    "createPrefix": "Kontua sortzean, hauek onartzen dituzu:",
+    "termsLink": "baldintzak eta pribatutasuna",
+    "offlineHint": "Ez dago konexiorik. Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
+    "offlineEnter": "Sartu konexiorik gabe",
+    "signUp": {
+      "title": "Sortu kontua",
+      "stepOf": "{{step}}. urratsa, {{total}}tik",
+      "who": "Nor zaren",
+      "access": "Sarbidea",
+      "username": "Erabiltzaile-izena",
+      "usernameHint": "Beste mendizaleek ikusiko dute.",
+      "birthDate": "Jaioteguna",
+      "birthPlaceholder": "ee/hh/uuuu",
+      "birthHint": "{{age}} urte edo gehiago izan behar dituzu. Ez diogu inori erakusten.",
+      "language": "Aplikazioaren hizkuntza",
+      "next": "Jarraitu",
+      "emailHint": "Hara bidaliko dugu kontua egiaztatzeko esteka.",
+      "submit": "Sortu kontua",
+      "ruleLength": "8 karaktere edo gehiago",
+      "ruleCase": "Letra xehe bat eta larri bat",
+      "ruleNumber": "Zenbaki bat",
+      "ruleSpecial": "Karaktere berezi bat, ! edo # adibidez",
+      "ruleSpecialMissing": "Karaktere berezi bat falta da, ! edo # adibidez",
+      "usernameLength": "Idatzi 2 eta 20 karaktere artean.",
+      "passwordMissing": "Pasahitzak ez ditu baldintza guztiak betetzen."
+    },
+    "errors": {
+      "email": "Idatzi baliozko helbide bat, izena@adibidea.com bezalakoa.",
+      "password": "Idatzi pasahitza.",
+      "birthDate": "Idatzi benetako data bat, 14/03/1994 adibidez.",
+      "underage": "{{age}} urte edo gehiago izan behar dira aplikazioa erabiltzeko.",
+      "notVerified": "Oraindik ez dago egiaztatuta. Ireki mezuko esteka eta saiatu berriro."
+    },
+    "verify": {
+      "title": "Begiratu zure posta",
+      "textBefore": "Esteka bat bidali dugu hona:",
+      "textAfter": ". Ireki eta itzuli hona: zuzenean sartuko zara.",
+      "spam": "Aurkitzen ez baduzu, begiratu spam karpeta.",
+      "opened": "Ireki dut",
+      "resend": "Bidali esteka berriro",
+      "resent": "Esteka hona bidali da: {{email}}",
+      "change": "Aldatu helbidea"
+    },
+    "reset": {
+      "title": "Berreskuratu pasahitza",
+      "text": "Idatzi zure kontuaren helbide elektronikoa, eta pasahitz berri bat jartzeko esteka bidaliko dizugu.",
+      "submit": "Bidali esteka",
+      "again": "Bidali berriro",
+      "sent": "Esteka hona bidali da: {{email}}. Pantaila hau itxi dezakezu."
+    },
+    "age": {
+      "title": "Noiz jaio zinen?",
+      "text": "{{age}} urte edo gehiago izan behar dira Refugis Lliures erabiltzeko. Behin bakarrik galdetuko dizugu.",
+      "hint": "Adina berretsi duzula bakarrik gordetzen dugu, ez data.",
+      "confirm": "Berretsi",
+      "signOut": "Amaitu saioa"
+    }
+  },
+  "legal": {
+    "title": "Baldintzak eta pribatutasuna",
+    "updated": "Azken eguneratzea: 2026ko urtarrilaren 4a",
+    "terms": "Baldintzak",
+    "privacy": "Pribatutasuna",
+    "acceptance": "Zer onartzen duzun aplikazioa erabiltzean",
+    "description": "Zer eskaintzen duen eta zer ez",
+    "permissions": "Kokapena, argazkiak eta sarea",
+    "responsibility": "Baliteke informazioa aldatu izana",
+    "collected": "Izena, helbidea, kokapena eta argazkiak",
+    "usage": "Kontua, edukia eta hobekuntzak",
+    "thirdParty": "Firebase, Cloudflare eta Google Analytics",
+    "rights": "Ikusi, zuzendu eta ezabatu",
+    "security": "Nola babesten ditugun datuak",
+    "controller": "Nor den datuen arduraduna",
+    "name": {
+      "acceptance": "Baldintzak onartzea",
+      "description": "Zerbitzuaren deskribapena",
+      "permissions": "Gailuaren baimenak",
+      "responsibility": "Zure erantzukizuna",
+      "controller": "Nork tratatzen dituen datuak",
+      "collected": "Biltzen ditugun datuak",
+      "usage": "Zertarako erabiltzen ditugun",
+      "thirdParty": "Hirugarrenen zerbitzuak",
+      "rights": "Zure eskubideak",
+      "security": "Segurtasuna"
+    }
+  },
+  "explore": {
+    "searchPlaceholder": "Izena, harana edo udalerria",
+    "filters": "Iragazkiak",
+    "filtersActive": "Iragazkiak, {{count}} aktibo",
+    "listButton": "{{count}} zerrendan",
+    "mapButton": "Ikusi mapan",
+    "count_one": "{{count}} aterpe",
+    "count_other": "{{count}} aterpe",
+    "near": "Gertuen",
+    "sort": {
+      "distance": "Gertuen",
+      "name": "Izena",
+      "altitude": "Altuenak"
+    },
+    "sortLabel": "Ordenatu honela",
+    "distance": "{{km}} km-ra",
+    "layersButton": "Geruzak eta konexiorik gabeko mapak",
+    "locate": "Nire kokapena",
+    "hideLocation": "Ezkutatu nire kokapena",
+    "locateDenied": "Ez dugu zure kokapena. Aktibatu baimena telefonoaren ezarpenetan.",
+    "propose": "Proposatu aterpe berri bat",
+    "viewRefuge": "Ikusi aterpea",
+    "map": "Aterpeen mapa",
+    "closeSelection": "Itxi fitxa",
+    "searchClear": "Garbitu",
+    "search": {
+      "title": "Bilatu",
+      "places": "Udalerriak",
+      "refuges": "Aterpeak",
+      "recent": "Azken bilaketak",
+      "placeCount_one": "Aterpe {{count}}, {{region}}",
+      "placeCount_other": "{{count}} aterpe, {{region}}",
+      "none": "Emaitzarik ez: «{{query}}»",
+      "noneText": "Saiatu letra gutxiagorekin edo udalerriaren izenarekin.",
+      "start": "Idatzi aterpe, haran edo udalerri baten izena."
+    },
+    "filter": {
+      "clear": "Kendu",
+      "kind": "Mota",
+      "condition": "Egoera",
+      "any": "Edozein",
+      "altitude": "Altitudea",
+      "places": "Lekuak",
+      "all": "Guztiak",
+      "range": "{{from}} – {{to}} m",
+      "rangePlain": "{{from}} – {{to}}",
+      "minAltitude": "Gutxieneko altitudea",
+      "maxAltitude": "Gehieneko altitudea",
+      "minPlaces": "Gutxieneko lekuak",
+      "maxPlaces": "Gehieneko lekuak",
+      "orMore": "{{count}} edo gehiago",
+      "wanted": "Zer aurkitu nahi dudan",
+      "show_zero": "Ez dago aterperik iragazki hauekin",
+      "show_one": "Erakutsi aterpe {{count}}",
+      "show_other": "Erakutsi {{count}} aterpe",
+      "pillKinds": "{{count}} mota",
+      "pillConditions": "{{count}} egoera",
+      "pillUpTo": "Gehienez {{value}}",
+      "pillFrom": "Gutxienez {{value}}",
+      "pillPlaces": "{{value}} leku"
+    }
+  },
+  "amenities": {
+    "cheminee": "Tximinia",
+    "poele": "Berogailua",
+    "eau": "Ura gertu",
+    "bois": "Egurra gertu",
+    "matelas": "Koltxoiak",
+    "couvertures": "Mantak",
+    "bas_flancs": "Literak",
+    "lits": "Oheak",
+    "couchage": "Lo egiteko tokia",
+    "mezzanine_etage": "Ganbara",
+    "latrines": "Komunak",
+    "manque_un_mur": "Horma bat falta da"
+  },
+  "state": {
+    "offlineTitle": "Estaldurarik ez.",
+    "offlineText": "Deskargatutako mapa erabiltzen ari zara. Idazten duzuna estaldura duzunean bidaliko da.",
+    "offlineNoMap": "Ez duzu maparik deskargatu. Idazten duzuna estaldura duzunean bidaliko da.",
+    "queued": "Telefonoan gordeta. Estaldura duzunean bidaliko da.",
+    "errorRefuges": "Ezin izan ditugu aterpeak kargatu",
+    "errorRefuge": "Ezin izan dugu aterpea kargatu",
+    "errorRenovations": "Ezin izan ditugu auzolanak kargatu",
+    "errorSaved": "Ezin izan ditugu gordetakoak kargatu",
+    "errorProposals": "Ezin izan ditugu proposamenak kargatu",
+    "errorReports": "Ezin izan ditugu salaketak kargatu",
+    "errorVisits": "Ezin izan dugu nor doan kargatu",
+    "reloadFailed": "Ezin izan da eguneratu. Lehen genuena erakusten dizugu.",
+    "errorGeneric": "Ezin izan dugu pantaila kargatu",
+    "errorText": "Zerbitzariak ez du erantzuten. Ez da zure errua. Itxaron pixka bat eta saiatu berriro.",
+    "loadingRefuges": "Aterpeak kargatzen",
+    "noResults_one": "Ez dago iragazkia betetzen duen aterperik",
+    "noResults_other": "Ez dago {{count}} iragazkiak betetzen dituen aterperik",
+    "noResultsHint_one": "«{{name}}» kenduta, {{count}} agertzen da.",
+    "noResultsHint_other": "«{{name}}» kenduta, {{count}} agertzen dira.",
+    "noResultsNone": "Saiatu iragazki gutxiagorekin.",
+    "removeOne": "Kendu «{{name}}»",
+    "clearAll": "Garbitu iragazki guztiak"
+  },
+  "visitReport": {
+    "title": "Izan zara hemen",
+    "intro": "Eguna bakarrik behar da. Gainerakoa aukerakoa da, eta ondoren doanari laguntzen dio.",
+    "asListed": "Fitxak dioen bezalakoa da?",
+    "check": "Ireki aldatu bada",
+    "changed": "Aldatu duzu",
+    "reviewed": "Administratzaile batek aldaketak berrikusiko ditu fitxan agertu aurretik.",
+    "seenOn": "Bisita-egunean ikusia: {{date}}.",
+    "save": "Gorde bisita",
+    "done": "Bisita gorde da",
+    "doneWithChanges": "Eskerrik asko! Fitxaren aldaketak berrikusiko ditugu.",
+    "partly": "Iritzia argitaratu da, baina fitxaren aldaketak ezin izan dira bidali. Saiatu berriro."
+  },
+  "refugePage": {
+    "sections": {
+      "info": "Informazioa",
+      "experiences": "Esperientziak",
+      "doubts": "Galderak",
+      "photos": "Argazkiak"
+    },
+    "photoCount_one": "Argazki {{count}}",
+    "photoCount_other": "{{count}} argazki",
+    "openPhotos": "Ikusi argazkiak",
+    "addFirstPhoto": "Gehitu lehen argazkia",
+    "hint": {
+      "open": "Urte osoan irekita, zaindaririk gabe",
+      "shepherd": "Udan artzaina bizi da bertan",
+      "emergency": "Larrialdietarako bakarrik",
+      "closed": "Ezin da sartu",
+      "orri": "Harri lehorrezko etxola"
+    },
+    "altitude": "Altitudea",
+    "places": "Lekuak",
+    "noData": "Daturik ez",
+    "unrated": "Baloratu gabe",
+    "experienceCount_zero": "Esperientziarik ez",
+    "experienceCount_one": "Esperientzia {{count}}",
+    "experienceCount_other": "{{count}} esperientzia",
+    "lastVisit": "Azken bisita",
+    "lastExperience": "Azken esperientzia",
+    "week": {
+      "title": "Nor doan aste honetan",
+      "open": "Ireki egutegia",
+      "label": "Aste honetan apuntatutako jendea. Ireki egutegia",
+      "full": "{{day}}: lekuak adina jende dago apuntatuta.",
+      "over": "{{day}}: lekuak baino jende gehiago dago apuntatuta.",
+      "none": "Oraindik ez da inor apuntatu.",
+      "note": "Ez da erreserba bat: aterpea denontzat irekita dago."
+    },
+    "inside": "Zer aurkituko duzun",
+    "insideNone": "Ez dakigu barruan zer dagoen. Bertan izan bazara, proposatu.",
+    "brokenWall": "Horma bat falta da: ez du haizetik babesten.",
+    "description": "Deskribapena",
+    "arrive": "Nola iritsi",
+    "openMap": "Ikusi aterpea mapan",
+    "coordinates": "Koordenatuak",
+    "copied": "Koordenatuak kopiatu dira",
+    "more": "Deskargatu aterpea",
+    "moreText": "GPX eta KML",
+    "routes": "Inguruko ibilbideak",
+    "opensAt": "{{site}} webgunean irekiko da",
+    "weather": "Eguraldi-iragarpena",
+    "gpx": "Deskargatu puntua GPX formatuan",
+    "gpxText": "GPSrako edo erlojurako",
+    "kml": "Deskargatu puntua KML formatuan",
+    "kmlText": "Google Earth-erako",
+    "fileSaved": "Fitxategia gorde da",
+    "fileFailed": "Ezin izan da fitxategia gorde",
+    "linkFailed": "Ezin izan da esteka ireki",
+    "emergency": "Larrialdia",
+    "emergencyText": "112 zenbakia eta koordenatuak, irakurtzeko",
+    "wrong": "Zerbait gaizki dago?",
+    "wrongText": "Ziur badakizu, proposatu zuzenketa.",
+    "correct": "Zuzendu informazioa",
+    "remove": "Proposatu aterpea ezabatzea",
+    "disclaimer": "Informazioa orientagarria da, eta baliteke aldatu izana. Refugis Lliures-ek ez du haren erantzukizunik hartzen: egiaztatu irten aurretik.",
+    "source_one": "Datuen iturria:",
+    "source_other": "Datuen iturriak:",
+    "going": "Joango naiz",
+    "been": "Izan naiz",
+    "saved": "Zure aterpeetan gorde da",
+    "unsaved": "Zure aterpeetatik kendu da",
+    "condition": "egoera"
+  },
+  "visits": {
+    "title": "Nor doan",
+    "subtitle": "{{name}}, {{count}} leku",
+    "night": "Gaua: {{from}} – {{to}}",
+    "people_zero": "Oraindik ez da inor apuntatu.",
+    "people_one": "Pertsona {{count}} apuntatuta.",
+    "people_other": "{{count}} pertsona apuntatuta.",
+    "peoplePlaces_one": "Pertsona {{count}} apuntatuta, {{places}} lekurako.",
+    "peoplePlaces_other": "{{count}} pertsona apuntatuta, {{places}} lekurako.",
+    "howMany": "Zenbat zarete?",
+    "less": "Gutxiago",
+    "more": "Gehiago",
+    "note": "Ez da erreserba bat: aterpea denontzat irekita dago. Bertan izango zarela abisatzen duzu, jendea antola dadin.",
+    "join_one": "Apuntatu",
+    "join_other": "Apuntatu",
+    "save": "Gorde aldaketa",
+    "doneTitle_one": "Zure gaua: {{from}} – {{to}}",
+    "doneTitle_other": "Zuen gaua: {{from}} – {{to}}",
+    "doneText_one": "Bakarrik zoaz. Guztira, {{total}} pertsona.",
+    "doneText_other": "{{count}} zarete. Guztira, {{total}} pertsona.",
+    "doneTextPlaces_one": "Bakarrik zoaz. Guztira, {{total}} pertsona {{places}} lekurako.",
+    "doneTextPlaces_other": "{{count}} zarete. Guztira, {{total}} pertsona {{places}} lekurako.",
+    "change": "Aldatu",
+    "leave_one": "Ez naiz joango",
+    "leave_other": "Ez gara joango",
+    "doneNote": "Ez da erreserba bat: eraman lo-zakua eta B plan bat, beteta badago ere.",
+    "backToRefuge": "Itzuli aterpera"
+  },
+  "experience": {
+    "summary_one": "Esperientzia {{count}}",
+    "summary_other": "{{count}} esperientzia",
+    "none": "Bat ere ez",
+    "you": "{{name}} (zu)",
+    "someone": "Mendizale bat",
+    "options": "Editatu edo ezabatu",
+    "report": "Salatu esperientzia",
+    "edit": "Editatu",
+    "delete": "Ezabatu",
+    "deleted": "Esperientzia ezabatu da",
+    "tell": "Kontatu nire esperientzia",
+    "emptyTitle": "Oraindik inork ez du kontatu nola egon den",
+    "emptyText": "Bertan lo egin baduzu, esan nola aurkitu duzun. Ondoren doanari baliagarria izango zaio.",
+    "form": {
+      "title": "Zure esperientzia",
+      "condition": "Nola aurkitu duzu aterpea?",
+      "conditionRequired": "Aukeratu nola aurkitu duzun",
+      "when": "Noiz izan zinen?",
+      "comment": "Zer jakin behar du joan nahi duenak?",
+      "commentRequired": "Kontatu nola joan den, bi hitz besterik ez bada ere",
+      "counter": "{{count}} / {{max}} karaktere",
+      "media": "Argazkiak eta bideoak",
+      "publish": "Argitaratu",
+      "save": "Gorde aldaketak",
+      "rights": "Argitaratzean, argazkiak zureak direla eta agertzen direnak ados daudela berresten duzu.",
+      "published": "Esperientzia argitaratu da",
+      "updated": "Esperientzia gorde da",
+      "mediaFailed": "Argitaratu da, baina argazkiak ezin izan dira igo. Gehitu itzazu Argazkiak ataletik.",
+      "offlineMedia": "Estaldurarik gabe testua bakarrik bidaltzen da. Argazkiak geroago gehitu ahal izango dituzu.",
+      "whenMissing": "Aukeratu eguna"
+    },
+    "visited": {
+      "on": "Bisitatua",
+      "off": "Markatu bisitatu gisa",
+      "onText": "Gordeta atalean aurkituko duzu",
+      "offText": "Bisitatuen zerrendan gordeko da"
+    }
+  },
+  "doubt": {
+    "ask": "Galdetu jakin behar duzuna",
+    "askLabel": "Zure galdera",
+    "send": "Bidali",
+    "reply": "Erantzun",
+    "replyTo": "Erantzun honi: {{name}}",
+    "cancelReply": "Utzi erantzuteari",
+    "answers_one": "Erantzun {{count}}",
+    "answers_other": "{{count}} erantzun",
+    "report": "Salatu galdera",
+    "options": "Ezabatu galdera",
+    "deleteAnswer": "Ezabatu erantzuna",
+    "deleted": "Galdera ezabatu da",
+    "answerDeleted": "Erantzuna ezabatu da",
+    "emptyTitle": "Oraindik ez dago galderarik",
+    "emptyText": "Galdetu urik, elurrik edo egurrik dagoen. Bertan izan denak erantzungo dizu."
+  },
+  "photo": {
+    "add": "Gehitu argazkiak edo bideoak",
+    "addShort": "Gehitu",
+    "position": "{{index}}. argazkia, {{total}} guztira",
+    "moveBefore": "Mugitu aurrera",
+    "moveAfter": "Mugitu atzera",
+    "orderHint": "Eduki sakatuta argazki bat eta mugitu ordenatzeko. Lehena izango da lehenik ikusiko dena.",
+    "remove": "Kendu argazkia",
+    "alt": "Argazkiaren egilea: {{name}}",
+    "altVideo": "Bideoaren egilea: {{name}}",
+    "season": {
+      "winter": "{{year}}: negua",
+      "spring": "{{year}}: udaberria",
+      "summer": "{{year}}: uda",
+      "autumn": "{{year}}: udazkena"
+    },
+    "emptyTitle": "Oraindik ez dago argazkirik",
+    "emptyText": "Barruko argazki batek eta kanpoko batek asko laguntzen diote inoiz izan ez denari.",
+    "upload": {
+      "title": "Gehitu argazkiak",
+      "rulesTitle": "Argitaratzeko baldintzak",
+      "rulesText": "Argitaratzean, betetzen dituzula berresten duzu.",
+      "rule1": "Zureak dira edo egilearen baimena duzu.",
+      "rule2": "Agertzen diren pertsonak ados daude. Adingabeak badira, haien tutoreak.",
+      "rule3": "Ez dute legez kanpoko, sexu- edo indarkeria-edukirik erakusten, ezta beste inoren daturik ere.",
+      "rule4": "Komunitatearen arauak onartzen dituzu.",
+      "note": "Kontua duten guztiek ikusiko dituzte. Aurretik GPS kokapena eta gailuaren datuak kentzen ditugu.",
+      "submit": "Berretsi eta argitaratu",
+      "progress": "Igotzen, % {{percent}}",
+      "done_one": "Argazkia argitaratu da",
+      "done_other": "{{count}} argazki argitaratu dira",
+      "partial": "{{uploaded}} argitaratu dira eta {{failed}} ez: {{reason}}",
+      "preparing": "Fitxategiak prestatzen"
+    },
+    "rejected": {
+      "too_long": "«{{name}}» luzeegia da eta ez da bidaliko. Gehienez 60 segundo izan daitezke.",
+      "too_large": "«{{name}}» astunegia da eta ez da bidaliko.",
+      "invalid_type": "«{{name}}» ez da argazki edo bideo bat, eta ez da bidaliko.",
+      "too_many_files": "«{{name}}» ez da bidaliko: gehienez 10 fitxategi izan daitezke.",
+      "other": "«{{name}}» ezin izan da prestatu, eta ez da bidaliko."
+    },
+    "viewer": {
+      "close": "Itxi",
+      "count": "{{index}} / {{total}}",
+      "more": "Argazkiaren aukera gehiago",
+      "report": "Salatu argazkia",
+      "moderate": "Moderatu argazkia",
+      "delete": "Ezabatu argazkia",
+      "deleted": "Argazkia ezabatu da",
+      "gone": "Argazki hau ez dago jada"
+    }
+  },
+  "emergency": {
+    "title": "Larrialdia",
+    "call": "Deitu 112ra",
+    "say": "Esan non zauden. Aterpean bazaude, irakurri hau:",
+    "sayMine": "Esan non zauden. Zure kokapena orain:",
+    "latitude": "Latitudea",
+    "longitude": "Longitudea",
+    "useMine": "Erabili nire kokapena",
+    "useRefuge": "Erabili aterpearena",
+    "noLocation": "Ezin izan dugu zure kokapena aurkitu. Irakurri aterpearena, gertu bazaude.",
+    "radioTitle": "Ez duzu estaldurarik?",
+    "radioText": "Aterpe honetan sorospenerako interfono gorri bat dago horman.",
+    "offline": "Pantaila honek konexiorik gabe funtzionatzen du."
+  },
+  "report": {
+    "title": {
+      "media": "Salatu argazkia",
+      "experience": "Salatu esperientzia",
+      "doubt": "Salatu galdera",
+      "answer": "Salatu erantzuna"
+    },
+    "what": "Zer gertatzen da?",
+    "subject": {
+      "media": "Argazkiaren egilea: {{name}}",
+      "experience": "Esperientziaren egilea: {{name}}",
+      "doubt": "Galderaren egilea: {{name}}",
+      "answer": "Erantzunaren egilea: {{name}}"
+    },
+    "more": "Arrazoi gehiago",
+    "details": "Zerbait gehitu nahi duzu?",
+    "detailsPlaceholder": "Adibidez, zein aterpetakoa den",
+    "submit": "Bidali salaketa",
+    "faith": "Bidaltzean, fede onez adierazten duzu egia dela. Salaketa faltsuek zure kontua blokea dezakete.",
+    "sent": "Salaketa bidali da. Berrikusiko dugu.",
+    "reasons": {
+      "misleading_irrelevant": "Ez da aterpe hau edo engainagarria da",
+      "privacy_personal_data": "Beste pertsona batzuen datuak agertzen dira",
+      "my_image": "Ni edo nire datuak agertzen dira",
+      "violence_gore": "Indarkeria",
+      "sexual_nonconsensual": "Sexu-edukia",
+      "hate_speech": "Gorrotoa edo jazarpena",
+      "harassment_bullying": "Norbaiten aurkako larderia",
+      "fraud_scam_spam": "Spama edo iruzurra",
+      "intellectual_property": "Nirea da eta ez dut baimenik eman",
+      "child_sexual_abuse": "Adingabeen sexu-abusua",
+      "child_endangerment": "Adingabeak arriskuan",
+      "terrorism_extremism": "Terrorismoa edo muturrekotasuna",
+      "animal_cruelty": "Animalien tratu txarrak",
+      "self_harm": "Suizidioa edo autolesioak",
+      "illegal_goods": "Drogak, armak edo legez kanpoko beste zerbait",
+      "other": "Beste zerbait"
+    },
+    "errors": {
+      "reason": "Aukeratu arrazoi bat",
+      "details": "Azaldu zer gertatzen den",
+      "own": "Ezin duzu zure edukia salatu",
+      "already": "Lehendik salatuta zenuen",
+      "gone": "Eduki hau ez dago jada"
+    },
+    "textReasons": {
+      "misleading_irrelevant": "Faltsua da edo ez du aterpe honi buruz hitz egiten",
+      "privacy_personal_data": "Norbaiten datu pertsonalak daude",
+      "intellectual_property": "Baimenik gabe kopiatutako testua da"
+    }
+  },
+  "saved": {
+    "title": "Gordeta",
+    "favourites": "Gogokoak",
+    "visited": "Bisitatuak",
+    "goingOn": "Joateko eguna: {{date}}",
+    "closed": "Itxita",
+    "removed": "Kendu duzu: {{name}}",
+    "emptyTitle": "Oraindik ez duzu aterperik gorde",
+    "emptyText": "Sakatu aterpe baten bihotza, eta hemen izango duzu, estaldurarik gabe ere.",
+    "visitedEmptyTitle": "Oraindik ez duzu aterperik markatu",
+    "visitedEmptyText": "Aterpe bat nola aurkitu duzun kontatzean, bisitatu gisa markatu ahal izango duzu.",
+    "openMap": "Bilatu mapan",
+    "visitedCount_one": "bisitatutako aterpea",
+    "visitedCount_other": "bisitatutako aterpe",
+    "highest": "altuena",
+    "undated": "Datarik gabe"
+  },
+  "reform": {
+    "title": "Auzolanak",
+    "detail": "Auzolana",
+    "mineDetail": "Zure auzolana",
+    "all": "Guztiak",
+    "mine": "Nireak",
+    "create": "Sortu auzolan bat",
+    "joined": "Joango zara",
+    "organising": "Antolatzen duzu",
+    "sectionJoined": "Joango naiz",
+    "sectionOrganising": "Nik antolatutakoak",
+    "mineNote": "Auzolan bat amaitzean, hemendik desagertzen da eta zure profilean gehitzen da.",
+    "days_one": "Egun {{count}}",
+    "days_other": "{{count}} egun",
+    "people_one": "Pertsona {{count}}",
+    "people_other": "{{count}} pertsona",
+    "peopleJoined_one": "Pertsona {{count}} apuntatuta",
+    "peopleJoined_other": "{{count}} pertsona apuntatuta",
+    "peopleWithYou_one": "Oraingoz zu bakarrik zaude",
+    "peopleWithYou_other": "{{count}} pertsona, zu barne",
+    "pair": "{{from}} eta {{to}}",
+    "range": "{{from}} – {{to}}",
+    "emptyTitle": "Orain ez dago auzolanik",
+    "emptyText": "Laguntza behar duen aterperen bat ezagutzen baduzu, antolatu auzolan bat eta jendeak izena emango du.",
+    "mineEmptyTitle": "Ez duzu auzolanik",
+    "mineEmptyText": "Izena emandako edo zuk antolatutako auzolanak hemen agertuko dira.",
+    "share": "Partekatu",
+    "shareText": "Auzolana: {{refuge}}. {{dates}}. {{description}}",
+    "what": "Zer egingo dugun",
+    "bring": "Zer eraman behar den",
+    "who": "Nor doan",
+    "join": "Apuntatu",
+    "joinedTitle": "Joango zara",
+    "openGroup": "Ireki {{app}} taldea",
+    "openGroupPlain": "Ireki taldea",
+    "organiser": "Auzolanaren antolatzailea",
+    "you": "Zu",
+    "youOrganiser": "Zu, antolatzailea",
+    "signedUp": "Izena eman duzu",
+    "seeAll": "Ikusi {{count}} pertsonak",
+    "leave": "Ezin izango naiz joan",
+    "left": "Ez zaude jada apuntatuta",
+    "edit": "Editatu auzolana",
+    "kick": "Kendu",
+    "kickLabel": "Kendu auzolanetik: {{name}}",
+    "kicked": "Kendu duzu: {{name}}",
+    "cancel": "Bertan behera utzi auzolana",
+    "cancelConfirm": "Bai, utzi bertan behera guztiontzat",
+    "cancelText_zero": "Ezin da desegin.",
+    "cancelText_one": "Apuntatutako pertsonak ez du gehiago ikusiko. Ezin da desegin.",
+    "cancelText_other": "Apuntatutako {{count}} pertsonek ez dute gehiago ikusiko. Ezin da desegin.",
+    "cancelled": "Auzolana bertan behera geratu da",
+    "form": {
+      "new": "Auzolan berria",
+      "edit": "Editatu auzolana",
+      "rules": "Argitaratu aurretik, begiratu araudia eta galdetu parke naturalean edo udalean egin daitekeen.",
+      "where": "Non dago?",
+      "wherePlaceholder": "Idatzi aterpearen izena",
+      "whereRequired": "Aukeratu zerrendako aterpe bat",
+      "whereNone": "Ez dugu izen horretako aterperik aurkitu",
+      "days": "Zein egunetan?",
+      "daysHint": "Sakatu lehen eguna eta azkena",
+      "daysRequired": "Aukeratu gutxienez egun bat",
+      "what": "Zer egingo duzue?",
+      "whatRequired": "Azaldu zer egin nahi duzuen",
+      "bring": "Zer eraman behar da?",
+      "bringHint": "Gauza bat lerro bakoitzean. Zerrenda gisa agertuko da.",
+      "group": "Taldearen esteka",
+      "groupHint": "Izena ematen duenak bakarrik ikusiko du.",
+      "groupRequired": "Esteka bat behar da jendea antolatu ahal izateko",
+      "groupNoCode": "Gonbidapen-kodea falta da. Kopiatu esteka WhatsApp edo Telegram-etik, «Gonbidatu esteka bidez» aukeran.",
+      "groupInvalid": "Honek ez dirudi esteka bat",
+      "publish": "Argitaratu auzolana",
+      "save": "Gorde aldaketak",
+      "overlap": "Aterpe honetan badago auzolan bat egun horietan.",
+      "seeOverlap": "Ikusi egun berean den auzolana"
+    }
+  },
+  "profilePage": {
+    "since": "Noiztik aplikazioan: {{date}}",
+    "sinceVowel": "Noiztik aplikazioan: {{date}}",
+    "settings": "Ezarpenak",
+    "stats": {
+      "visited_one": "bisitatutako aterpea",
+      "visited_other": "bisitatutako aterpe",
+      "reforms_one": "egindako auzolana",
+      "reforms_other": "egindako auzolan",
+      "experiences_one": "esperientzia",
+      "experiences_other": "esperientzia",
+      "photos_one": "igotako argazkia",
+      "photos_other": "igotako argazki"
+    },
+    "proposals": "Nire proposamenak",
+    "proposalsPending_one": "{{count}} zain",
+    "proposalsPending_other": "{{count}} zain",
+    "proposalsRejected_one": "{{count}} baztertuta",
+    "proposalsRejected_other": "{{count}} baztertuta",
+    "proposalsNone": "Aterpe berriak eta zuzenketak",
+    "notices": "Moderazio-oharrak",
+    "noticesNew_one": "Ohar berri {{count}}",
+    "noticesNew_other": "{{count}} ohar berri",
+    "noticesNone": "Oharrik ez",
+    "noticesOld_one": "Ohar {{count}}",
+    "noticesOld_other": "{{count}} ohar",
+    "lastRefuges": "Azken aterpeak",
+    "seeAll": "Ikusi guztiak"
+  },
+  "notice": {
+    "blocked": "Zure kontua blokeatuta dago",
+    "other": "Moderazio-oharra",
+    "reason": "Arrazoia: {{text}}",
+    "strikes_one": "Ohartarazpenak: {{count}} / {{max}}. {{max}} ohartarazpenekin kontua blokeatuta geratzen da eta ezin duzu argitaratu.",
+    "strikes_other": "Ohartarazpenak: {{count}} / {{max}}. {{max}} ohartarazpenekin kontua blokeatuta geratzen da eta ezin duzu argitaratu.",
+    "disagree": "Ez nago ados",
+    "disagreeSubject": "Moderazio-ohar batekin ados ez egotea ({{id}})",
+    "noMore": "Ez dago ohar gehiagorik.",
+    "emptyTitle": "Ez duzu oharrik",
+    "emptyText": "Argitaratu duzun zerbait inoiz kentzen badugu, hemen ikusiko duzu arrazoia.",
+    "removed": {
+      "media": "Zure argazki bat kendu dugu",
+      "experience": "Zure esperientzia bat kendu dugu",
+      "doubt": "Zure galdera bat kendu dugu",
+      "answer": "Zure erantzun bat kendu dugu"
+    }
+  },
+  "prefs": {
+    "account": "Kontua",
+    "editProfile": "Editatu profila",
+    "editProfileText": "Izena eta argazkia",
+    "email": "Helbide elektronikoa",
+    "password": "Pasahitza",
+    "language": "Hizkuntza",
+    "admin": "Administrazioa",
+    "adminProposals": "Berrikusteko proposamenak",
+    "adminReports": "Salaketak",
+    "info": "Informazioa",
+    "help": "Laguntza",
+    "about": "Aplikazioari buruz",
+    "terms": "Baldintzak eta pribatutasuna",
+    "signOut": "Amaitu saioa",
+    "deleteAccount": "Ezabatu kontua"
+  },
+  "editProfilePage": {
+    "title": "Editatu profila",
+    "photo": "Aldatu edo kendu profileko argazkia",
+    "photoHint": "Sakatu argazkia aldatzeko",
+    "choose": "Aukeratu beste argazki bat",
+    "removePhoto": "Kendu argazkia",
+    "name": "Erabiltzaile-izena",
+    "nameHint": "Beste mendizaleek ikusten dute.",
+    "save": "Gorde",
+    "saved": "Profila gorde da",
+    "languageNote": "Aplikazioa berehala aldatzen da."
+  },
+  "changeMail": {
+    "title": "Aldatu helbidea",
+    "current": "Orain hau erabiltzen duzu",
+    "new": "Helbide berria",
+    "newHint": "Hara bidaliko dugu esteka. Irekitzen duzunean egingo da aldaketa.",
+    "same": "Dagoeneko zure helbidea da",
+    "password": "Zure pasahitza",
+    "wrongPassword": "Pasahitza ez da zuzena.",
+    "passwordRequired": "Idatzi pasahitza",
+    "submit": "Bidali esteka",
+    "sent": "Esteka hona bidali da: {{email}}"
+  },
+  "changePass": {
+    "title": "Aldatu pasahitza",
+    "current": "Oraingo pasahitza",
+    "new": "Pasahitz berria",
+    "same": "Oraingoaren desberdina izan behar du",
+    "submit": "Gorde pasahitza",
+    "saved": "Pasahitza aldatu da"
+  },
+  "removeAccount": {
+    "title": "Ezabatu kontua",
+    "beforeTitle": "Dena utzi duzun bezala aurkitu nahi duzu?",
+    "beforeText": "Amaitu saioa, besterik ez. Itzultzean, zure kontua hemen izango da.",
+    "savedVisited": "{{saved}} aterpe gordeta eta {{visited}} bisitatuta",
+    "experiences_one": "Esperientzia {{count}}",
+    "experiences_other": "{{count}} esperientzia",
+    "photos_one": "Argazki {{count}}",
+    "photos_other": "{{count}} argazki",
+    "reforms_one": "Antolatzen duzun auzolana",
+    "reforms_other": "Antolatzen dituzun {{count}} auzolanak",
+    "noProfit": "Ez ditugu zure datuak saltzen, ezta haiekin irabazirik lortzen ere.",
+    "signOut": "Amaitu saioa",
+    "continue": "Jarraitu eta ezabatu kontua",
+    "goneTitle": "Betiko ezabatzen da",
+    "gone": {
+      "profile": "Profila, gordetakoak eta bisitatuak",
+      "content": "Esperientziak, galderak eta erantzunak",
+      "media": "Igo dituzun argazkiak eta bideoak",
+      "reforms": "Antolatzen dituzun auzolanak"
+    },
+    "keptTitle": "Geratzen da, zure izenik gabe",
+    "kept": {
+      "proposals": "Bidali dituzun aldaketa-proposamenak"
+    },
+    "password": "Idatzi pasahitza berresteko",
+    "google": "Google-rekin berriro sartzeko eskatuko dizugu, berresteko.",
+    "final": "Ezin da desegin."
+  },
+  "helpPage": {
+    "title": "Laguntza",
+    "q1": "Nola proposatu aterpe berri bat?",
+    "a1": "Mapan, sakatu «+» botoia. Kokatu, esan zer dagoen eta bidali proposamena. Administratzaile batek onartzen duenean agertuko da mapan.",
+    "q2": "Zergatik dago nire proposamena zain?",
+    "a2": "Administratzaile batek banan-banan irakurtzen ditu. Emaitza Profila atalean ikusiko duzu, «Nire proposamenak» aukeran.",
+    "q3": "Nola funtzionatzen dute konexiorik gabeko mapek?",
+    "a3": "Mapan, sakatu geruzen botoia eta deskargatu Pirinioetako mapa. Gero estaldurarik gabe ireki ahal izango duzu.",
+    "q4": "Apuntatzea erreserba egitea da?",
+    "a4": "Ez. Aterpe libreak denontzat irekita daude eta ezin da erreserbatu. Apuntatzeak bertan izango zarela abisatzen die gainerakoei, besterik ez.",
+    "emergency": "Larrialdia mendian",
+    "emergencyText": "Deitu 112ra",
+    "moreTitle": "Ez duzu erantzuna aurkitu?",
+    "moreText": "Idatzi eta lagunduko dizugu.",
+    "mail": "Bidali mezu bat",
+    "mailSubject": "Refugis Lliures-ekin laguntza",
+    "mailFailed": "Ezin izan da posta ireki. Idatzi hona: {{email}}"
+  },
+  "aboutPage": {
+    "text": "Pirinioetako etxola eta txabola irekiak aurkitzeko eta zaintzeko lekua. UPCko gradu amaierako lan gisa sortu zen, Jordi Reverterrek egina.",
+    "sources": "Nondik datozen datuak",
+    "warning": "Baliteke informazioa aldatu izana. Egiaztatu irten aurretik."
+  },
+  "propose": {
+    "mine": "Nire proposamenak",
+    "manage": "Proposamenak",
+    "admin": "Administrazioa",
+    "filter": {
+      "all": "Guztiak",
+      "pending": "Zain",
+      "approved": "Onartuak",
+      "rejected": "Baztertuak"
+    },
+    "new": "Proposatu aterpe berri bat",
+    "action": {
+      "create": "Aterpe berria",
+      "update": "Zuzenketa",
+      "delete": "Ezabatzea"
+    },
+    "by": {
+      "create": "Aterpe berria, egilea: {{name}}",
+      "update": "Zuzenketa, egilea: {{name}}",
+      "delete": "Ezabatzea, egilea: {{name}}"
+    },
+    "emptyTitle": "Oraindik ez duzu ezer proposatu",
+    "emptyText": "Mapan agertzen ez den aterpe bat ezagutzen baduzu, gehitu.",
+    "noneTitle": "Ez dago bat ere",
+    "noneText": "Saiatu beste iragazki batekin.",
+    "adminEmptyTitle": "Dena berrikusita",
+    "adminEmptyText": "Ez dago proposamenik zain.",
+    "fromTo": "{{label}}: {{from}} → {{to}}",
+    "adds": "Gehitzen du: «{{name}}»",
+    "removes": "Kentzen du: «{{name}}»",
+    "and": "{{first}} eta {{last}}",
+    "at": "{{altitude}}, {{place}}",
+    "field": {
+      "name": "Izena",
+      "coord": "Koordenatuak",
+      "altitude": "Altitudea",
+      "places": "Lekuak",
+      "type": "Mota",
+      "condition": "Egoera",
+      "region": "Eskualdea",
+      "departement": "Udalerria",
+      "description": "Deskribapena",
+      "links": "Estekak",
+      "amenities": "Zer dagoen",
+      "brokenWall": "Horma bat falta da"
+    },
+    "yes": "Badago",
+    "no": "Ez dago",
+    "empty": "Daturik ez",
+    "now": "Orain",
+    "proposed": "Proposamena",
+    "changes": "Zer aldatzen den",
+    "data": "Datuak",
+    "deleteWhat": "Zer ezabatu nahi den",
+    "yourComment": "Zure iruzkina",
+    "why": "Zergatik",
+    "steps": {
+      "sent": "Bidalita",
+      "review": "Berrikusten",
+      "result": "Emaitza"
+    },
+    "status": {
+      "pending": "Bidaltze-eguna: {{date}}. Administratzaile batek berrikusiko du, eta hemen ikusiko duzu emaitza.",
+      "approved": "Onartze-eguna: {{date}}. Aldaketa aplikazioan dago jada.",
+      "rejected": "Baztertze-eguna: {{date}}."
+    },
+    "rejectedWhy": "Zergatik baztertu den",
+    "openRefuge": "Ikusi oraingo fitxa",
+    "approvedBefore_zero": "Onartutako proposamenik ez",
+    "approvedBefore_one": "Onartutako proposamen {{count}}",
+    "approvedBefore_other": "Onartutako {{count}} proposamen",
+    "approve": "Onartu",
+    "reject": "Baztertu",
+    "approved": "Proposamena onartu da",
+    "rejected": "Proposamena baztertu da",
+    "alreadyReviewed": "Norbaitek berrikusi du dagoeneko",
+    "gone": "Ez dugu proposamen hau aurkitu",
+    "rejectTitle": "Baztertu proposamena",
+    "rejectReasons": {
+      "unverified": "Ezin da egiaztatu",
+      "exists": "Badago lehendik",
+      "wrong": "Datuak ez dira zuzenak",
+      "other": "Beste arrazoi bat"
+    },
+    "explain": "Azaldu honi: {{name}}",
+    "explainHint": "Proposamenarekin batera ikusiko du.",
+    "explainRequired": "Azaldu arrazoia",
+    "rejectSubmit": "Baztertu eta bidali",
+    "sent": "Proposamena bidali da",
+    "explainAny": "Azaldu",
+    "whyReject": "Zergatik?"
+  },
+  "newRefuge": {
+    "title": "Aterpe berria",
+    "close": "Irten bidali gabe",
+    "step": "{{step}}. urratsa, {{total}}tik",
+    "back": "Atzera",
+    "next": "Jarraitu",
+    "steps": {
+      "where": "Non dagoen",
+      "data": "Datuak",
+      "kind": "Mota",
+      "inside": "Zer dagoen",
+      "review": "Berrikusi"
+    },
+    "moveMap": "Mugitu mapa aterpera arte",
+    "latitude": "Latitudea",
+    "longitude": "Longitudea",
+    "coordError": "Erabili 3 dezimal edo gehiagoko zenbakiak, 42.516 adibidez",
+    "here": "Hemen dago",
+    "nearTitle": "Bat dago {{distance}} m-ra. Bera da?",
+    "nearYes": "Bai, hori da",
+    "nearNo": "Ez, beste bat da",
+    "autofill": "Eskualdea eta udalerria aterperik hurbilenaren arabera bete ditugu. Gutxi gorabeherakoak dira: egiaztatu.",
+    "name": "Izena",
+    "nameRequired": "Idatzi nola duen izena",
+    "region": "Eskualdea",
+    "town": "Udalerria",
+    "altitude": "Altitudea, metrotan",
+    "altitudeError": "0 eta 8800 arteko zenbaki bat",
+    "sleeps": "Lo egiteko lekuak",
+    "sleepsError": "Zenbaki oso bat",
+    "kind": "Zein motatakoa da?",
+    "condition": "Zein egoeratan dago?",
+    "inside": "Zer dago bertan?",
+    "insideText": "Sakatu dagoen guztia. Ziur ez bazaude, utzi markatu gabe.",
+    "problem": "Arazoren bat dago?",
+    "brokenWall": "Horma bat falta da",
+    "brokenWallText": "Ohar gisa agertuko da fitxaren goialdean",
+    "change": "Aldatu",
+    "kindAndCondition": "Mota eta egoera",
+    "insideNone": "Ezer markatu gabe",
+    "placesShort_one": "Leku {{count}}",
+    "placesShort_other": "{{count}} leku",
+    "description": "Deskribapena",
+    "characters_one": "Karaktere {{count}}",
+    "characters_other": "{{count}} karaktere",
+    "links": "Estekak",
+    "linksHint": "Bat lerro bakoitzean",
+    "linksError": "https:// hasiera izan behar dute, eta ezin dira errepikatu",
+    "comment": "Berrikusiko duenari zerbait esan nahi diozu?",
+    "commentPlaceholder": "Nola dakizun, noiz joan zinen",
+    "submit": "Bidali proposamena",
+    "note": "Ez da mapan agertzen administratzaile batek onartu arte.",
+    "duplicate": "Puntu honetatik {{distance}} m-ra badago: {{name}}.",
+    "openDuplicate": "Ikusi: {{name}}",
+    "linkUsed": "Esteka hauetako bat beste aterpe batean dago jada",
+    "autofillAll": "Eskualdea, udalerria eta altitudea maparen puntuaren arabera bete ditugu. Gutxi gorabeherakoak dira: egiaztatu.",
+    "autofillAltitude": "Altitudea maparen puntuaren arabera bete dugu. Gutxi gorabeherakoa da: egiaztatu."
+  },
+  "editRefugePage": {
+    "title": "Zuzendu",
+    "intro_zero": "Sakatu gaizki dagoen datua.",
+    "intro_one": "Sakatu gaizki dagoen datua. Datu {{count}} aldatu duzu.",
+    "intro_other": "Sakatu gaizki dagoen datua. {{count}} datu aldatu dituzu.",
+    "place": "Udalerria eta eskualdea",
+    "amenities": "Ekipamendua",
+    "things_zero": "Ezer ez",
+    "things_one": "Gauza {{count}}",
+    "things_other": "{{count}} gauza",
+    "with": "{{things}}, gehituta: {{name}}",
+    "without": "{{things}}, kenduta: {{name}}",
+    "before": "Lehen: {{value}}",
+    "restore": "Berreskuratu: {{name}}",
+    "seen": "Zer ikusi duzu?",
+    "seenHint": "Berrikusi behar duenari laguntzen dio.",
+    "seenShort": "Azaldu pixka bat gehiago: {{count}} karaktere falta dira.",
+    "nothing": "Oraindik ez duzu daturik aldatu",
+    "submit": "Bidali zuzenketa"
+  },
+  "deleteRefugePage": {
+    "title": "Proposatu ezabatzea",
+    "why": "Zergatik ezabatu beharko litzateke?",
+    "hint": "Adibidez: erori egin da, etxe partikularra da, errepikatuta dago.",
+    "closedTitle": "Itxita bakarrik dago?",
+    "closedText": "Zuzendu informazioa",
+    "submit": "Bidali proposamena",
+    "note": "Mapan jarraituko du administratzaile batek berrikusi arte."
+  },
+  "moderate": {
+    "title": "Salaketak",
+    "emptyTitle": "Ez dago salaketarik zain",
+    "emptyText": "Norbaitek argazki edo testu bat salatzen duenean, hemen agertuko da.",
+    "count_one": "Salaketa {{count}}",
+    "count_other": "{{count}} salaketa",
+    "avatar": "Profileko argazkia",
+    "uploadedBy": "Igo duena: {{name}}",
+    "keepText": "Salaketak ixten dira",
+    "removeText": "Arrazoia azaltzen diogu, kontuan ohartarazpenik jarri gabe",
+    "strikeText": "3 ohartarazpenekin blokeatuta geratzen da",
+    "say": "Zer esango diogu?",
+    "sayRequired": "Idatzi azalpen bat",
+    "gone": "Salaketa hau ebatzita dago jada",
+    "photoFirst": "Esperientzia honetako argazki batek adingabeen abusuagatiko salaketa bat du zain. Ebatzi hori lehenago.",
+    "failed": {
+      "media": "Ezin izan dira argazkien salaketak kargatu.",
+      "texts": "Ezin izan dira testuen salaketak kargatu."
+    },
+    "text": {
+      "review": "Berrikusi testua",
+      "keep": "Mantendu",
+      "remove": "Kendu",
+      "strike": "Kendu eta jarri ohartarazpena kontuan",
+      "sayKeep": "Zergatik mantentzen duzu?",
+      "submitKeep": "Mantendu testua",
+      "submitRemove": "Kendu testua",
+      "kept": "Testua mantendu da",
+      "removed": "Testua kendu da",
+      "kind": {
+        "experience": "Esperientzia",
+        "doubt": "Galdera",
+        "answer": "Erantzuna"
+      },
+      "consequence": {
+        "experience": "Esperientziaren argazkiak ere ezabatuko dira.",
+        "doubt": "Erantzunak ere ezabatuko dira.",
+        "answer": "Haren mendeko erantzunak ere ezabatuko dira."
+      },
+      "edited": "Egileak geroago aldatu du. Orain hau dio:",
+      "deleted": "Testu hau ez da jada existitzen.",
+      "unavailable": "Testua ez dago jada erabilgarri."
+    },
+    "photo": {
+      "review": "Berrikusi argazkia",
+      "keep": "Mantendu",
+      "remove": "Kendu",
+      "strike": "Kendu eta jarri ohartarazpena kontuan",
+      "sayKeep": "Zergatik mantentzen duzu?",
+      "submitKeep": "Mantendu argazkia",
+      "submitRemove": "Kendu argazkia",
+      "kept": "Argazkia mantendu da",
+      "removed": "Argazkia kendu da"
+    }
+  }
+}

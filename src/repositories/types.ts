@@ -135,8 +135,10 @@ export interface UserCoordinates { latitude: number; longitude: number }
 export interface LocationRepository {
   /** Demana permís si cal. `null` si l'usuari no el dona o el GPS no respon. */
   getCurrent(): Promise<UserCoordinates | null>;
-  /** Última posició coneguda sense demanar cap permís. */
+  /** Última posició coneguda sense demanar cap permís. `null` si la ubicació del mòbil és apagada. */
   getLastKnown(): Promise<UserCoordinates | null>;
+  /** Si la ubicació del mòbil és encesa i l'app hi té permís. No demana res. */
+  isAvailable(): Promise<boolean>;
 }
 
 export interface OfflineMapStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }

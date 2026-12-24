@@ -1327,6 +1327,7 @@
     "errorProposals": "We couldn’t load the proposals",
     "errorReports": "We couldn’t load the reports",
     "errorVisits": "We couldn’t load who’s going",
+    "reloadFailed": "Couldn’t refresh. Showing what we already had.",
     "errorGeneric": "We couldn’t load this screen",
     "errorText": "The server isn’t responding. It’s not you. Wait a moment and try again.",
     "loadingRefuges": "Loading huts",
@@ -1337,6 +1338,19 @@
     "noResultsNone": "Try fewer filters.",
     "removeOne": "Remove “{{name}}”",
     "clearAll": "Clear all filters"
+  },
+  "visitReport": {
+    "title": "You’ve been here",
+    "intro": "Only the day is needed. The rest is optional, and helps whoever goes next.",
+    "asListed": "Is it as described?",
+    "check": "Open it if it has changed",
+    "changed": "You’ve changed this",
+    "reviewed": "An administrator will review the changes before they appear on the page.",
+    "seenOn": "Seen on the visit of {{date}}.",
+    "save": "Save the visit",
+    "done": "Visit saved",
+    "doneWithChanges": "Thank you! We’ll review the changes to the page.",
+    "partly": "Your review is published, but the changes to the page couldn’t be sent. Try again."
   },
   "refugePage": {
     "sections": {
@@ -1382,8 +1396,8 @@
     "openMap": "View the hut on the map",
     "coordinates": "Coordinates",
     "copied": "Coordinates copied",
-    "more": "Routes, weather and downloads",
-    "moreText": "Wikiloc, Windy, GPX and KML",
+    "more": "Download the refuge",
+    "moreText": "GPX and KML",
     "routes": "Routes nearby",
     "opensAt": "Opens on {{site}}",
     "weather": "Weather forecast",

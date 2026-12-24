@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Keyboard, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTranslation } from '../../hooks/useTranslation';
 import { colors, layout, radius, spacing, typography } from '../tokens';
 import { Column, Icon, Press, Row, Text, useScreenBlocked } from '../primitives';
@@ -111,7 +111,7 @@ interface DisclosureFieldProps {
 export function DisclosureField({ label, value, placeholder, icon = 'chevronDown', error, hint, ok, open, onToggle, children, testID }: DisclosureFieldProps) {
   return (
     <FieldFrame label={label} error={error} hint={hint} ok={ok}>
-      <Press testID={testID} feedback="fade" onPress={onToggle} accessibilityLabel={`${label}, ${value || placeholder || ''}`} accessibilityState={{ expanded: open }} style={[styles.box, error ? styles.boxError : open ? styles.boxFocused : null]}>
+      <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); onToggle(); }} accessibilityLabel={`${label}, ${value || placeholder || ''}`} accessibilityState={{ expanded: open }} style={[styles.box, error ? styles.boxError : open ? styles.boxFocused : null]}>
         <Text style={styles.flex} tone={value ? 'default' : 'soft'} numberOfLines={1}>{value || placeholder}</Text>
         <Icon name={icon} size={icon === 'calendar' ? 22 : 18} color={icon === 'calendar' ? colors.text : colors.textSoft} strokeWidth={icon === 'calendar' ? 1.75 : 2} />
       </Press>

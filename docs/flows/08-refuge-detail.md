@@ -4,6 +4,7 @@
 - **Pantalles** (`src/features/refuge`): `RefugeScreen` amb quatre seccions (Informació, Experiències, Dubtes, Fotos) i `EmergencyScreen`.
 - **Hooks**: `useRefugeSheet`.
 - És una sola ruta (`Refuge`, amb `id` i `section`). Sense valoracions l'estat és «Sense valorar»: ja no es calcula a partir dels equipaments.
+- **Informació** (`InfoLayer`) no es desmunta en canviar de secció: les altres s'hi posen al damunt amb una fosa, i en tornar-hi és al mateix punt.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

@@ -20,6 +20,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Refuge: 'refugi/:id',
       RefugeVisits: 'refugi/:id/visites',
       ExperienceForm: 'refugi/:refugeId/experiencia',
+      VisitReport: 'refugi/:refugeId/hi-he-estat',
       UploadPhotos: 'refugi/:refugeId/pujar-fotos',
       PhotoViewer: 'refugi/:refugeId/foto',
       Report: 'denunciar',
