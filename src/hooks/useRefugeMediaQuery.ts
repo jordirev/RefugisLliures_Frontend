@@ -6,7 +6,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefugeMediaService } from '../services/RefugeMediaService';
+import { mediaRepository } from '../repositories';
 import { ImageMetadata } from '../models';
 import { queryKeys } from '../config/queryClient';
 import { invalidateMediaQueries } from './mediaInvalidation';
@@ -19,7 +19,7 @@ export function useRefugeMedia(refugeId: string | undefined) {
     queryKey: refugeId ? queryKeys.refugeMedia(refugeId) : ['refugeMedia', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
-      return await RefugeMediaService.getRefugeMedia(refugeId);
+      return await mediaRepository.listByRefuge(refugeId);
     },
     enabled: !!refugeId,
   });
@@ -45,7 +45,7 @@ export function useDeleteRefugeMedia() {
       experienceId?: string | null;
       creatorUid?: string | null;
     }) => {
-      await RefugeMediaService.deleteRefugeMedia(refugeId, mediaKey);
+      await mediaRepository.remove(refugeId, mediaKey);
       return { refugeId, mediaKey, experienceId, creatorUid };
     },
     onSuccess: ({ refugeId, mediaKey, creatorUid }) => {

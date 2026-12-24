@@ -4,8 +4,7 @@
 > Aquest document descriu el costat frontend. El contracte detallat de cada endpoint és a la documentació del backend (`Backend/RefugisLliures_Backend/docs/`). La integració completa es documentarà al nivell `TFG/`.
 
 ## URL base
-`https://refugislliures-backend.onrender.com/api`, **hard-coded** com a constant `API_BASE_URL` a cada servei **[FET]**:
-`src/services/UsersService.ts:6`, `MediaUploadService.ts`, `MediaModerationService.ts`, `RenovationService.ts:4`, `RefugeVisitService.ts:19`, `RefugisService.ts:6`, `ExperienceService.ts:10`, `DoubtsService.ts:4`, `RefugeMediaService.ts:8`, `RefugeProposalsService.ts:15` i `MapCacheService.ts:43`. No hi ha variable d'entorn ni manera d'apuntar a un backend local sense editar codi. `__mocks__/env.js` defineix `API_URL`, però el codi no el llegeix.
+`https://refugislliures-api.onrender.com/api`, a la constant `API_BASE_URL` de `src/config/api.ts`: **l'únic lloc** on s'escriu; els serveis i els tests la importen **[FET]**. És un servei provisional de Render (Frankfurt, pla gratuït, base de dades `dev`): s'adorm al cap de 15 minuts sense ús i la primera petició pot trigar prop d'un minut. No hi ha config per entorn.
 
 ## Client HTTP (`src/services/apiClient.ts`)
 | Funció | Comportament |
@@ -33,6 +32,7 @@ Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefi
 | Usuaris | `POST /users/` (+ `birth_date`), `GET/PATCH/DELETE /users/{uid}/` (el `DELETE` esborra dades **i** el compte de Firebase; 204 = ok, 500 `{error, error_id}` = dades ja esborrades però compte Firebase viu o R2 caigut, idempotent: el client reintenta un cop i després mostra `delete_failed`; 401/403 → `delete_unauthorized`), `DELETE /users/{uid}/avatar/`, `PATCH /users/{uid}/age-confirmation/`, `GET /users/{uid}/moderation-notices/`, `.../favorite-refuges/`, `.../visited-refuges/` | `POST /users/` envia `email` de més; idioma en majúscules des de Settings |
 | Visites | `GET /refuges/{id}/visits/`, `GET /users/{uid}/visits/`, `POST/PATCH/DELETE /refuges/{id}/visits/{date}/` | coincideix; `num_visitors` ≤ 100 i data `YYYY-MM-DD` estricta (vegeu més avall) |
 | Renovations | `GET/POST /renovations/`, `GET/PATCH/DELETE /renovations/{id}/`, participants, `GET /refuges/{id}/renovations/` | `?id=` redundant a PATCH/DELETE; DELETE trencat des de la UI |
+| Llista de refugis | `GET /refuges/` i `GET /refuges/?altitude_min=0` | sense filtres només hi ha nom i punt: `src/services/allRefuges.ts` ajunta les dues respostes |
 | Refugis, fotos, propostes, experiències, dubtes | vegeu fluxos 07-11 | |
 
 ## Mitjans, moderació i edat (feature `images`)

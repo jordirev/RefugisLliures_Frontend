@@ -1,9 +1,11 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
+import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { 
   getAuth,
   initializeAuth,
+  browserLocalPersistence,
   // @ts-ignore: només exportada al bundle de React Native (condició "react-native"), no als typings web
   getReactNativePersistence,
   GoogleAuthProvider,
@@ -66,7 +68,8 @@ const app = initializeApp(firebaseConfig);
 function createAuth() {
   try {
     return initializeAuth(app, {
-      persistence: getReactNativePersistence(secureAuthStorage),
+      // El navegador no té Keystore ni Keychain: hi fa servir el seu emmagatzematge
+      persistence: Platform.OS === 'web' ? browserLocalPersistence : getReactNativePersistence(secureAuthStorage),
     });
   } catch (e: any) {
     // Fast refresh: l'auth ja estava inicialitzat

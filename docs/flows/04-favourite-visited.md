@@ -1,5 +1,11 @@
 # Flux 4 — Refugis preferits i visitats
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/saved`): `SavedScreen` (Preferits i Visitats).
+- **Hooks**: `useSavedLists`, `features/shared/useSavedRefuge`.
+- Tocar el cor canvia a l'instant; si el servidor falla, torna enrere i ho diu. En treure un refugi de la llista surt «Desfer» (`useRestoreSaved`).
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Peces

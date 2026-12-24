@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logApi } from './fetchWithLog';
+import { fetchAllRefuges } from './allRefuges';
 
 interface TileBounds {
   north: number;
@@ -33,6 +34,12 @@ interface BasicRefugeInfo {
   surname?: string | null;
   coord: { lat: number; long: number };
   geohash?: string;
+  type?: string;
+  altitude?: number | null;
+  places?: number | null;
+  condition?: number | null;
+  region?: string | null;
+  departement?: string | null;
 }
 
 export class MapCacheService {
@@ -40,7 +47,6 @@ export class MapCacheService {
   private static readonly METADATA_KEY = 'map_cache_metadata';
   private static readonly REFUGES_KEY = 'map_cache_refuges';
   private static readonly TILE_SERVER = 'https://a.tile.opentopomap.org';
-  private static readonly API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
   
   // Bounds dels Pirineus (Espanya i França)
   public static readonly PYRENEES_BOUNDS: TileBounds = {
@@ -130,7 +136,8 @@ export class MapCacheService {
     minZoom: number = 6,
     maxZoom: number = 14,
     onProgress?: (downloaded: number, total: number, percentage: number) => void,
-    onComplete?: (success: boolean) => void
+    onComplete?: (success: boolean) => void,
+    signal?: AbortSignal
   ): Promise<boolean> {
     try {
       await this.initializeCache();
@@ -165,7 +172,7 @@ export class MapCacheService {
 
       // Descarregar tiles en petits lots per evitar sobrecarregar
       const batchSize = 5;
-      for (let i = 0; i < tiles.length; i += batchSize) {
+      for (let i = 0; i < tiles.length && !signal?.aborted; i += batchSize) {
         const batch = tiles.slice(i, i + batchSize);
         
         const batchPromises = batch.map(async (tile) => {
@@ -320,23 +327,10 @@ export class MapCacheService {
    */
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const url = `${this.API_BASE_URL}/refuges/`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        logApi('ERROR', `Error downloading refuges: ${response.status}`);
-        return false;
-      }
-      
-      const data = await response.json();
-      
-      if (!data || !data.results || !Array.isArray(data.results)) {
-        logApi('ERROR', 'Invalid refuges data structure');
-        return false;
-      }
+      const refuges = await fetchAllRefuges((url) => fetch(url));
 
       // Extreure només la informació bàsica
-      const basicRefuges: BasicRefugeInfo[] = data.results.map((refuge: any) => ({
+      const basicRefuges: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,
         surname: refuge.surname || null,
@@ -344,7 +338,14 @@ export class MapCacheService {
           lat: refuge.coord?.lat || 0,
           long: refuge.coord?.long || 0
         },
-        geohash: refuge.geohash || null
+        geohash: refuge.geohash || null,
+        // El que cal per ensenyar la fitxa curta i filtrar sense connexió
+        type: refuge.type,
+        altitude: refuge.altitude,
+        places: refuge.places,
+        condition: refuge.condition,
+        region: refuge.region,
+        departement: refuge.departement
       }));
 
       // Guardar a AsyncStorage

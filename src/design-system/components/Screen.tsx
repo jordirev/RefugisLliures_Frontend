@@ -1,0 +1,138 @@
+import React from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from '../../hooks/useTranslation';
+import { colors, layout, spacing } from '../tokens';
+import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
+import { IconButton } from './IconButton';
+import { Note } from './Feedback';
+
+export function useScreenInsets() {
+  const insets = useSafeAreaInsets();
+  return {
+    top: Math.max(insets.top + spacing.s4, layout.topInset),
+    bottom: Math.max(insets.bottom, layout.bottomInset),
+    tabBarBottom: Math.max(insets.bottom, layout.tabBarBottom),
+  };
+}
+
+/**
+ * Arrel de cada pantalla. Mentre una acció espera el servidor no es pot sortir:
+ * ni amb el botó, ni amb el gest d'iOS, ni amb el botó d'enrere d'Android.
+ */
+export function Screen({ children, style, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const submit = useSubmitController();
+  usePreventRemove(submit.busyId !== null, () => undefined);
+  return (
+    <SubmitProvider value={submit}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, style]} testID={testID}>
+        {children}
+      </KeyboardAvoidingView>
+    </SubmitProvider>
+  );
+}
+
+/** Torna enrere o, si s'ha entrat per un enllaç directe, a l'inici. */
+export function useGoBack() {
+  const navigation = useNavigation<any>();
+  return () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Tabs'));
+}
+
+interface HeaderProps {
+  title: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+  onBack?: () => void;
+  backIcon?: Extract<IconName, 'arrowLeft' | 'close'>;
+  backLabel?: string;
+}
+
+export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft', backLabel }: HeaderProps) {
+  const { t } = useTranslation();
+  const { top } = useScreenInsets();
+  const goBack = useGoBack();
+  return (
+    <View style={[styles.header, { paddingTop: top + spacing.s2 }]}>
+      <IconButton testID="header-back" icon={backIcon} label={backLabel ?? t('ds.back')} look="raised" onPress={onBack ?? goBack} />
+      <Column flex={1}>
+        <Text variant="card" align="center" numberOfLines={1}>{title}</Text>
+        {subtitle ? <Text variant="caption" tone="soft" align="center" numberOfLines={1}>{subtitle}</Text> : null}
+      </Column>
+      {right ?? <View style={styles.headerSide} />}
+    </View>
+  );
+}
+
+/** Capçalera gran de les pestanyes. */
+export function LargeHeader({ title, right }: { title: string; right?: React.ReactNode }) {
+  const { top } = useScreenInsets();
+  return (
+    <View style={[styles.largeHeader, { paddingTop: top }]}>
+      <Text variant="display" style={styles.flex}>{title}</Text>
+      {right}
+    </View>
+  );
+}
+
+interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
+  gap?: number;
+  padding?: StyleProp<ViewStyle>;
+  /** Deixa lloc per a la barra de pestanyes flotant. */
+  tabBar?: boolean;
+}
+
+export function Body({ children, gap = spacing.s24, padding, tabBar, ...rest }: BodyProps) {
+  return (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      {...rest}
+      style={styles.flex}
+      contentContainerStyle={[
+        styles.body,
+        styles.column,
+        { gap },
+        padding,
+        tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null,
+      ]}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+/** Accions fixes a baix, a prop del polze. */
+export function Footer({ children, note, vertical }: { children: React.ReactNode; note?: string; vertical?: boolean }) {
+  const { bottom } = useScreenInsets();
+  return (
+    <View style={[styles.footer, styles.column, { paddingBottom: bottom }]}>
+      {note ? <Text variant="small" tone="soft" align="center">{note}</Text> : null}
+      <View style={vertical ? styles.footerColumn : styles.footerRow}>{children}</View>
+    </View>
+  );
+}
+
+/** Error de l'últim enviament. Es posa al cos, a prop del que s'estava fent. */
+export function SubmitError() {
+  const { t } = useTranslation();
+  const { error } = useSubmit();
+  if (!error) return null;
+  return <Note kind="error" text={error.text ?? t(error.timeout ? 'ds.submitTimeout' : 'ds.submitFailed')} />;
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.background },
+  column: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.s8, paddingHorizontal: layout.gutter, paddingBottom: spacing.s10 },
+  headerSide: { width: layout.touch },
+  largeHeader: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.s8, minHeight: 110, paddingHorizontal: layout.gutter, paddingBottom: spacing.s10,
+    width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center',
+  },
+  body: { flexGrow: 1, paddingHorizontal: layout.gutter, paddingTop: spacing.s8, paddingBottom: spacing.s28 },
+  footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },
+  footerColumn: { gap: spacing.s8 },
+});

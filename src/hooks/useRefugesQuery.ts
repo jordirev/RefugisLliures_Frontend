@@ -3,21 +3,22 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefugisService } from '../services/RefugisService';
+import { refugeRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { Location } from '../models';
 
 /**
  * Hook to fetch all refuges with optional filters
  */
-export function useRefuges(filters?: Record<string, any>) {
+export function useRefuges(filters?: Record<string, any>, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: queryKeys.refugesList(filters),
     queryFn: async () => {
       if (!filters || Object.keys(filters).length === 0) {
-        return await RefugisService.getRefugis();
+        return await refugeRepository.list();
       }
-      return await RefugisService.getRefugis(filters);
+      return await refugeRepository.list(filters);
     },
     // Uses default staleTime from queryClient (10 minutes)
   });
@@ -31,7 +32,7 @@ export function useRefuge(id: string | undefined) {
     queryKey: id ? queryKeys.refuge(id) : ['refuges', 'detail', 'undefined'],
     queryFn: async () => {
       if (!id) throw new Error('Refuge ID is required');
-      return await RefugisService.getRefugiById(id);
+      return await refugeRepository.getById(id);
     },
     enabled: !!id,
   });
@@ -43,14 +44,14 @@ export function useRefuge(id: string | undefined) {
  */
 export function useRefugesBatch(ids: string[] | undefined) {
   return useQuery({
-    queryKey: ids ? ['refuges', 'batch', ...ids.sort()] : ['refuges', 'batch', 'undefined'],
+    queryKey: ids ? ['refuges', 'batch', ...[...ids].sort((a, b) => a.localeCompare(b))] : ['refuges', 'batch', 'undefined'],
     queryFn: async () => {
       if (!ids || ids.length === 0) return [];
       // Carregar tots els refuges en paral·lel
       const results = await Promise.all(
         ids.map(async (id) => {
           try {
-            return await RefugisService.getRefugiById(id);
+            return await refugeRepository.getById(id);
           } catch (error) {
             console.error(`Error loading refuge ${id}:`, error);
             return null;
@@ -84,8 +85,8 @@ export function useCreateRefuge() {
     },
     onSuccess: () => {
       // Invalidate proposals queries to show the new proposal
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }
@@ -103,9 +104,9 @@ export function useUpdateRefuge() {
     },
     onSuccess: (_, variables) => {
       // Invalidate the specific refuge and proposals
-      queryClient.invalidateQueries({ queryKey: queryKeys.refuge(variables.refugeId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(variables.refugeId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }
@@ -123,8 +124,8 @@ export function useDeleteRefuge() {
     },
     onSuccess: () => {
       // Invalidate proposals
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }

@@ -1,5 +1,10 @@
 # Flux 1 — Registre (email/contrasenya)
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/entry`): `SignUpScreen` (dos passos: nom i data de naixement; correu i contrasenya), `VerifyEmailScreen`, `TermsScreen`.
+- L'idioma surt triat segons el telèfon i es pot canviar al primer pas. Acceptar els termes queda escrit a sobre del botó de crear el compte.
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Peces

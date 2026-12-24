@@ -8,13 +8,14 @@ import {
   ExperienceUpdateResponseDTO,
   ExperienceDeleteResponseDTO
 } from './dto/ExperienceDTO';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per crear una nova experiència
  */
 export interface CreateExperienceRequest {
+  /** Dia de la visita (AAAA-MM-DD), que no pot ser futur */
+  visited_on?: string;
   refuge_id: string;
   comment: string;
   /** Valoració de l'estat del refugi (0-3). Obligatori en crear (sense valor, el backend respon 400) */
@@ -31,6 +32,8 @@ export interface CreateExperienceRequest {
  * Interfície per actualitzar una experiència
  */
 export interface UpdateExperienceRequest {
+  /** Dia de la visita (AAAA-MM-DD). Si no s'envia, no es toca */
+  visited_on?: string;
   comment?: string;
   /** Valoració de l'estat del refugi (0-3). Al backend és opcional en editar, però l'app l'envia sempre */
   condition: number;
@@ -98,7 +101,7 @@ export class ExperienceService {
 
   /**
    * Crea una nova experiència (només text) per a un refugi.
-   * POST /api/experiences/  JSON {refuge_id, comment, condition}  (condition 0-3 obligatori)
+   * POST /api/experiences/  JSON {refuge_id, comment, condition, visited_on?}  (condition 0-3 obligatori)
    * @throws ApiError amb codi `user_blocked` o `age_not_confirmed` (403)
    * Els fitxers es pugen després amb upload-intents (target=experience).
    * Requereix autenticació
@@ -112,6 +115,7 @@ export class ExperienceService {
         refuge_id: request.refuge_id,
         comment: request.comment,
         condition: request.condition,
+        ...(request.visited_on ? { visited_on: request.visited_on } : null),
       });
       
       if (response.status === 403) {
@@ -155,7 +159,7 @@ export class ExperienceService {
 
   /**
    * Actualitza el comentari d'una experiència existent.
-   * PATCH /api/experiences/{experience_id}/  JSON {comment, condition}
+   * PATCH /api/experiences/{experience_id}/  JSON {comment, condition, visited_on?}
    * Els fitxers nous es pugen amb upload-intents (target=experience).
    * Requereix autenticació i ser el creador de l'experiència (el backend ho comprova: 403)
    * @throws ApiError amb codi `user_blocked` o `age_not_confirmed` (403)
@@ -168,9 +172,12 @@ export class ExperienceService {
       const url = `${API_BASE_URL}/experiences/${experienceId}/`;
       
       assertValidCondition(request.condition);
-      const body: { comment?: string; condition: number } = { condition: request.condition };
+      const body: { comment?: string; condition: number; visited_on?: string } = { condition: request.condition };
       if (request.comment) {
         body.comment = request.comment;
+      }
+      if (request.visited_on) {
+        body.visited_on = request.visited_on;
       }
       
       const response = await apiPatch(url, body);

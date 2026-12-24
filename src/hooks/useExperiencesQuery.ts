@@ -3,14 +3,13 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  ExperienceService, 
-  CreateExperienceRequest, 
-  UpdateExperienceRequest 
+import type {
+  CreateExperienceRequest,
+  UpdateExperienceRequest,
 } from '../services/ExperienceService';
-import { mapExperienceFromDTO } from '../services/mappers/ExperienceMapper';
+import { experienceRepository, mediaRepository } from '../repositories';
 import { Experience } from '../models';
-import { MediaUploadService, MediaUploadResult, UploadFailureDTO } from '../services/MediaUploadService';
+import type { MediaUploadResult, UploadFailureDTO } from '../services/MediaUploadService';
 import { queryKeys } from '../config/queryClient';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
@@ -25,7 +24,7 @@ async function uploadExperienceFiles(
 ): Promise<{ upload: MediaUploadResult | null; uploadError: unknown }> {
   if (!files || files.length === 0) return { upload: null, uploadError: null };
   try {
-    const upload = await MediaUploadService.uploadFiles({
+    const upload = await mediaRepository.upload({
       target: 'experience',
       refugeId,
       experienceId,
@@ -46,8 +45,7 @@ export function useExperiences(refugeId: string | undefined) {
     queryKey: refugeId ? queryKeys.refugeExperiences(refugeId) : ['experiences', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
-      const experiencesDTO = await ExperienceService.getExperiencesByRefuge(refugeId);
-      return experiencesDTO.map(mapExperienceFromDTO);
+      return await experienceRepository.listByRefuge(refugeId);
     },
     enabled: !!refugeId,
   });
@@ -63,12 +61,12 @@ export function useCreateExperience() {
 
   return useMutation({
     mutationFn: async (request: CreateExperienceRequest) => {
-      const response = await ExperienceService.createExperience({
+      const { experience, message } = await experienceRepository.create({
         refuge_id: request.refuge_id,
         comment: request.comment,
         condition: request.condition,
+        visited_on: request.visited_on,
       });
-      const experience = mapExperienceFromDTO(response.experience);
       const { upload, uploadError } = await uploadExperienceFiles(request.refuge_id, experience.id, request.files);
       if (upload && upload.uploaded.length > 0) {
         experience.images_metadata = [...(experience.images_metadata || []), ...upload.uploaded];
@@ -79,7 +77,7 @@ export function useCreateExperience() {
         uploaded_files: upload ? upload.uploaded.map((m) => m.key) : [],
         failed_files: failed,
         uploadError,
-        message: response.message,
+        message,
         refuge_id: request.refuge_id,
         hasFiles: !!request.files && request.files.length > 0,
       };
@@ -100,7 +98,7 @@ export function useCreateExperience() {
         invalidateMediaQueries(queryClient, { refugeId });
       } else {
         // Invalidar dades del user (num_shared_experiences)
-        queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+        void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
       }
     },
   });
@@ -125,17 +123,18 @@ export function useUpdateExperience() {
     }) => {
       const hasFiles = !!request.files && request.files.length > 0;
       // Sempre es fa el PATCH: porta el comentari i la valoració (condition)
-      const response = await ExperienceService.updateExperience(experienceId, {
+      const { experience, message } = await experienceRepository.update(experienceId, {
         comment: request.comment,
         condition: request.condition,
+        visited_on: request.visited_on,
       });
       const { upload, uploadError } = await uploadExperienceFiles(refugeId, experienceId, request.files);
       return {
-        experience: response?.experience ? mapExperienceFromDTO(response.experience) : undefined,
+        experience,
         uploaded_files: upload ? upload.uploaded.map((m) => m.key) : [],
         failed_files: upload ? upload.failed : ([] as UploadFailureDTO[]),
         uploadError,
-        message: response?.message,
+        message,
         experienceId,
         refugeId,
         hasFiles,
@@ -178,7 +177,7 @@ export function useDeleteExperience() {
       experienceId: string; 
       refugeId: string 
     }) => {
-      await ExperienceService.deleteExperience(experienceId);
+      await experienceRepository.remove(experienceId);
       return { experienceId, refugeId };
     },
     onSuccess: ({ experienceId, refugeId }) => {
@@ -191,13 +190,13 @@ export function useDeleteExperience() {
       });
 
       // Invalidar el refugi (les fotos de l'experiència també estan al refugi)
-      queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
-      queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
       // Invalidar filtres de refugis ja que les fotos afecten el refugi
-      queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
 
       // Invalidar dades del user (num_shared_experiences, uploaded_photos_keys)
-      queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
     },
   });
 }

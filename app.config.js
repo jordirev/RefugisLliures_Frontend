@@ -37,7 +37,7 @@ export default {
     splash: {
       image: "./assets/logo.png",
       resizeMode: "contain",
-      backgroundColor: "#FF6000"
+      backgroundColor: "#1C3D32"
     },
     
     assetBundlePatterns: ["**/*"],
@@ -53,7 +53,7 @@ export default {
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/logo.png",
-        backgroundColor: "#FF6000"
+        backgroundColor: "#1C3D32"
       },
       package: "com.refugislliures.app",
       versionCode: 1, // S'incrementar amb cada nova versió de producció

@@ -1,9 +1,8 @@
 /**
  * MSW Handlers per a mockejar les crides HTTP als serveis
  */
+import { API_BASE_URL } from '../../../config/api';
 import { http, HttpResponse } from 'msw';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
 
 /** Host fictici per a les URL PUT prefirmades de R2 als tests */
 export const MOCK_R2_PUT_BASE = 'https://mock-r2.example.com';
@@ -77,6 +76,11 @@ export const handlers = [
     const type = url.searchParams.get('type');
     const condition = url.searchParams.get('condition');
     const name = url.searchParams.get('name');
+
+    // Com el backend de debò: sense cap filtre només hi ha el nom i el punt
+    if (![...url.searchParams.keys()].some((key) => ['name', 'type', 'condition', 'altitude_min', 'altitude_max', 'places_min', 'places_max'].includes(key))) {
+      return HttpResponse.json({ count: mockRefugis.length, results: mockRefugis.map(({ id, name: label, coord }) => ({ id, name: label, coord, geohash: null })) });
+    }
 
     let filtered = [...mockRefugis];
 

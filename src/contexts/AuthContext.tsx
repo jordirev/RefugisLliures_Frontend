@@ -1,15 +1,13 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { AuthService } from '../services/AuthService';
-import type { FirebaseUser } from '../services/AuthService';
+import { sessionRepository, userRepository, type SessionUser } from '../repositories';
 import { User, Location } from '../models';
-import { UsersService } from '../services/UsersService';
 import { changeLanguage, LanguageCode, LANGUAGES } from '../i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
 import { resetSessionRights } from '../services/mediaSession';
 
 interface AuthContextType {
-  firebaseUser: FirebaseUser | null;
+  firebaseUser: SessionUser | null;
   backendUser: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
@@ -17,8 +15,8 @@ interface AuthContextType {
   authToken: string | null;
   favouriteRefugeIds: string[];
   visitedRefugeIds: string[];
-  setFavouriteRefugeIds: (ids: string[]) => void;
-  setVisitedRefugeIds: (ids: string[]) => void;
+  setFavouriteRefugeIds: React.Dispatch<React.SetStateAction<string[]>>;
+  setVisitedRefugeIds: React.Dispatch<React.SetStateAction<string[]>>;
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   signup: (email: string, password: string, username: string, language: string, birthDate?: string) => Promise<void>;
@@ -44,7 +42,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<SessionUser | null>(null);
   const [backendUser, setBackendUser] = useState<User | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -54,7 +52,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Subscriure's als canvis d'autenticació de Firebase
   useEffect(() => {
-    const unsubscribe = AuthService.onAuthStateChange(async (user) => {
+    const unsubscribe = sessionRepository.onChange(async (user) => {
       setFirebaseUser(user);
       
       if (user) {
@@ -65,7 +63,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           
           // Carregar dades de l'usuari des del backend amb retry
           // per gestionar el cas on l'usuari s'acaba de crear i el backend encara està processant
-          let userData = await UsersService.getUserByUid(user.uid, token);
+          let userData = await userRepository.getById(user.uid, token);
           let retries = 0;
           const maxRetries = 3;
           
@@ -73,7 +71,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             retries++;
             console.log(`Intent ${retries} de ${maxRetries} per carregar dades d'usuari...`);
             await new Promise(resolve => setTimeout(resolve, 1000)); // Esperar 1 segon
-            userData = await UsersService.getUserByUid(user.uid, token);
+            userData = await userRepository.getById(user.uid, token);
           }
           
           // Validar que s'hagin obtingut dades de l'usuari
@@ -116,46 +114,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const user = await AuthService.login({ email, password });
+    await sessionRepository.signIn({ email, password });
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const loginWithGoogle = async () => {
-    const user = await AuthService.loginWithGoogle();
+    await sessionRepository.signInWithGoogle();
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const signup = async (email: string, password: string, username: string, language: string, birthDate?: string) => {
-    await AuthService.signUp({ email, password, username, language, birthDate });
+    await sessionRepository.signUp({ email, password, username, language, birthDate });
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const logout = async () => {
     // La declaració de drets de pujada és per sessió
     resetSessionRights();
-    await AuthService.logout();
+    await sessionRepository.signOut();
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const deleteAccount = async (password?: string) => {
-    await AuthService.deleteAccount(password);
+    await sessionRepository.deleteAccount(password);
     // La declaració de drets de pujada és per sessió (igual que al logout)
     resetSessionRights();
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const refreshToken = async (): Promise<string | null> => {
-    const token = await AuthService.getAuthToken(true);
+    const token = await sessionRepository.refreshToken();
     setAuthToken(token);
     return token;
   };
 
   const reloadUser = async () => {
-    await AuthService.reloadUser();
+    await sessionRepository.reload();
     if (firebaseUser) {
       const token = await firebaseUser.getIdToken(true);
       setAuthToken(token);
-      const userData = await UsersService.getUserByUid(firebaseUser.uid, token);
+      const userData = await userRepository.getById(firebaseUser.uid, token);
       
       if (userData) {
         setBackendUser(userData);
@@ -180,7 +178,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUserData = async () => {
     if (firebaseUser && authToken) {
       try {
-        const userData = await UsersService.getUserByUid(firebaseUser.uid, authToken);
+        const userData = await userRepository.getById(firebaseUser.uid, authToken);
         if (userData) {
           setBackendUser(userData);
           
@@ -198,20 +196,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!firebaseUser) {
       throw new Error('No user is logged in');
     }
-    const updated = await UsersService.confirmAge(firebaseUser.uid, birthDate);
+    const updated = await userRepository.confirmAge(firebaseUser.uid, birthDate);
     // El backend retorna l'usuari serialitzat (age_confirmed: true); si no, actualització local
     setBackendUser((prev) =>
       updated ? { ...updated, age_confirmed: true } : prev ? { ...prev, age_confirmed: true } : prev
     );
-    queryClient.invalidateQueries({ queryKey: queryKeys.user(firebaseUser.uid) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.user(firebaseUser.uid) });
   };
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
-    await AuthService.changePassword(currentPassword, newPassword);
+    await sessionRepository.changePassword(currentPassword, newPassword);
   };
 
   const changeEmail = async (password: string, newEmail: string) => {
-    await AuthService.changeEmail(password, newEmail);
+    await sessionRepository.changeEmail(password, newEmail);
   };
 
   const updateUsername = async (newUsername: string) => {
@@ -220,7 +218,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     // Actualitzar nom d'usuari al backend
-    const updatedUser = await UsersService.updateUser(
+    const updatedUser = await userRepository.update(
       firebaseUser.uid,
       { username: newUsername },
       authToken || undefined
@@ -235,7 +233,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     
     // Invalidar tota la cache d'usuaris (detall, lots de participants, perfils...) perquè
     // arreu es mostri el nom nou
-    queryClient.invalidateQueries({ queryKey: queryKeys.users });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.users });
   };
 
   // Entrar en mode offline (permet accés sense autenticació)

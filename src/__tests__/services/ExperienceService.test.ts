@@ -2,6 +2,7 @@
  * Tests for ExperienceService
  */
 
+import { API_BASE_URL } from '../../config/api';
 import { ExperienceService } from '../../services/ExperienceService';
 import { apiGet, apiClient, apiPost, apiPatch } from '../../services/apiClient';
 
@@ -56,7 +57,7 @@ describe('ExperienceService', () => {
 
       expect(result).toEqual([mockExperienceDTO]);
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/?refuge_id=refuge-1'
+        `${API_BASE_URL}/experiences/?refuge_id=refuge-1`
       );
     });
 
@@ -128,7 +129,7 @@ describe('ExperienceService', () => {
       expect(result).toEqual(mockCreateResponse);
       // Flux nou: JSON (els fitxers es pugen després amb upload-intents)
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/',
+        `${API_BASE_URL}/experiences/`,
         { refuge_id: 'refuge-1', comment: 'Great experience!', condition: 2 }
       );
     });
@@ -228,7 +229,7 @@ describe('ExperienceService', () => {
 
       expect(result).toEqual(mockUpdateResponse);
       expect(mockedApiPatch).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/exp-1/',
+        `${API_BASE_URL}/experiences/exp-1/`,
         { comment: 'Updated comment', condition: 2 }
       );
     });
@@ -326,7 +327,7 @@ describe('ExperienceService', () => {
 
       await expect(ExperienceService.deleteExperience('exp-1')).resolves.toBeUndefined();
       expect(mockedApiClient).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/experiences/exp-1/',
+        `${API_BASE_URL}/experiences/exp-1/`,
         { method: 'DELETE' }
       );
     });

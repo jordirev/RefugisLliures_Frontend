@@ -1,0 +1,103 @@
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useAuth } from '../../contexts/AuthContext';
+import { Logo, SnackbarHost, colors, layout, useScreenInsets } from '../../design-system';
+import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
+import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
+import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../features/refuge';
+import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
+import { AboutScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
+import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../features/proposals';
+import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
+import { useReconnect } from '../../features/shared/useConnectivity';
+import { linking } from './linking';
+import { TabsNavigator } from './TabsNavigator';
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } };
+
+/** Mentre no se sap si hi ha sessió: el mateix verd de l'entrada, sense salts de color. */
+function Splash() {
+  return <View style={styles.splash}><Logo width={150} /></View>;
+}
+
+function useSessionStage() {
+  const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode } = useAuth();
+  useReconnect(isOfflineMode, exitOfflineMode);
+  if (isLoading) return 'loading';
+  if (isOfflineMode) return 'app';
+  if (!isAuthenticated) return 'entry';
+  return backendUser?.age_confirmed === false ? 'age' : 'app';
+}
+
+export function RootNavigator() {
+  const stage = useSessionStage();
+  const navigation = useNavigationContainerRef<RootStackParamList>();
+  const [onTabs, setOnTabs] = useState(true);
+  const { bottom, tabBarBottom } = useScreenInsets();
+  const track = () => setOnTabs(navigation.getRootState()?.routes.at(-1)?.name === 'Tabs');
+
+  if (stage === 'loading') return <Splash />;
+  return (
+    <NavigationContainer ref={navigation} linking={linking} theme={theme} onReady={track} onStateChange={track} documentTitle={{ formatter: () => 'Refugis Lliures' }}>
+      <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, contentStyle: styles.content }}>
+        {stage === 'entry' ? (
+          <Stack.Group navigationKey="entry">
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+            <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+          </Stack.Group>
+        ) : null}
+        {stage === 'age' ? <Stack.Screen name="AgeGate" component={AgeGateScreen} /> : null}
+        {stage === 'app' ? (
+          <Stack.Group navigationKey="app">
+            <Stack.Screen name="Tabs" component={TabsNavigator} />
+            <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
+            <Stack.Screen name="Filters" component={FiltersScreen} />
+            <Stack.Screen name="MapLayers" component={MapLayersScreen} />
+            <Stack.Screen name="Refuge" component={RefugeScreen} />
+            <Stack.Screen name="RefugeVisits" component={RefugeVisitsScreen} />
+            <Stack.Screen name="ExperienceForm" component={ExperienceFormScreen} />
+            <Stack.Screen name="UploadPhotos" component={UploadPhotosScreen} />
+            <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{ animation: 'fade', contentStyle: styles.dark }} />
+            <Stack.Screen name="Report" component={ReportScreen} />
+            <Stack.Screen name="Emergency" component={EmergencyScreen} />
+            <Stack.Screen name="Renovation" component={RenovationScreen} />
+            <Stack.Screen name="RenovationForm" component={RenovationFormScreen} />
+            <Stack.Screen name="Notices" component={NoticesScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="Language" component={LanguageScreen} />
+            <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+            <Stack.Screen name="Help" component={HelpScreen} />
+            <Stack.Screen name="About" component={AboutScreen} />
+            <Stack.Screen name="MyProposals" component={MyProposalsScreen} />
+            <Stack.Screen name="ManageProposals" component={ManageProposalsScreen} />
+            <Stack.Screen name="Proposal" component={ProposalScreen} />
+            <Stack.Screen name="RejectProposal" component={RejectProposalScreen} />
+            <Stack.Screen name="RefugeForm" component={RefugeFormScreen} />
+            <Stack.Screen name="EditRefuge" component={EditRefugeScreen} />
+            <Stack.Screen name="DeleteRefuge" component={DeleteRefugeScreen} />
+            <Stack.Screen name="Reports" component={ReportsScreen} />
+            <Stack.Screen name="ReviewReport" component={ReviewReportScreen} />
+            <Stack.Screen name="ReviewText" component={ReviewTextScreen} />
+          </Stack.Group>
+        ) : null}
+        <Stack.Screen name="Terms" component={TermsScreen} />
+      </Stack.Navigator>
+      <SnackbarHost bottom={onTabs ? tabBarBottom + layout.tabBarHeight + 12 : bottom + layout.buttonHeight + 12} />
+    </NavigationContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandDark },
+  content: { backgroundColor: colors.background },
+  dark: { backgroundColor: colors.photoBackground },
+});

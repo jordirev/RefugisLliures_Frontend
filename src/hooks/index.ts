@@ -2,7 +2,6 @@
  * Custom hooks exports
  */
 
-export * from './useCustomAlert';
 export * from './useFavourite';
 export * from './useTranslation';
 export * from './useVisited';

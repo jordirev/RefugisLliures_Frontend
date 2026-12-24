@@ -1,12 +1,11 @@
 /**
- * React Query hooks de moderació de mitjans
+ * React Query hooks de moderació: denúncies de fotos i de textos, i avisos
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { moderationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
-import { MediaModerationService } from '../services/MediaModerationService';
-import { mapMediaReportFromDTO, mapModerationNoticeFromDTO } from '../services/mappers/MediaModerationMapper';
-import { MediaReportAction, MediaReportReason } from '../models';
+import type { MediaReportAction, MediaReportReason, TextReportKind } from '../models';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
 /**
@@ -20,12 +19,7 @@ export function useReportMedia() {
       reason: MediaReportReason;
       details?: string;
     }) => {
-      await MediaModerationService.reportMedia({
-        refuge_id: variables.refugeId,
-        media_key: variables.mediaKey,
-        reason: variables.reason,
-        details: variables.details,
-      });
+      await moderationRepository.reportMedia(variables);
       return variables;
     },
   });
@@ -38,11 +32,41 @@ export function useMediaReports(status: 'pending' | 'resolved', enabled = true) 
   return useQuery({
     queryKey: queryKeys.mediaReports(status),
     queryFn: async () => {
-      const dtos = await MediaModerationService.getMediaReports(status);
-      return dtos.map(mapMediaReportFromDTO);
+      return await moderationRepository.listReports(status);
     },
     enabled,
     staleTime: 60 * 1000,
+  });
+}
+
+/** Denúncies de textos per a admins. */
+export function useTextReports(status: 'pending' | 'resolved', enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.textReports(status),
+    queryFn: () => moderationRepository.listTextReports(status),
+    enabled,
+    staleTime: 60 * 1000,
+  });
+}
+
+/** Resoldre totes les denúncies d'un text. Retirar una experiència també n'esborra les fotos. */
+export function useResolveTextReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (variables: { reportId: string; action: MediaReportAction; statement: string; contentType: TextReportKind; refugeId?: string; creatorUid?: string | null }) => {
+      await moderationRepository.resolveTextReport(variables.reportId, variables.action, variables.statement);
+      return variables;
+    },
+    onSuccess: ({ action, contentType, refugeId, creatorUid }) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.textReports() });
+      if (action === 'dismiss') return;
+      if (contentType === 'experience') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
+        invalidateMediaQueries(queryClient, { refugeId, uid: creatorUid || undefined });
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ['doubts'] });
+      }
+    },
   });
 }
 
@@ -59,14 +83,11 @@ export function useResolveMediaReport() {
       refugeId?: string;
       creatorUid?: string | null;
     }) => {
-      await MediaModerationService.resolveMediaReport(variables.reportId, {
-        action: variables.action,
-        statement: variables.statement,
-      });
+      await moderationRepository.resolveReport(variables.reportId, variables.action, variables.statement);
       return variables;
     },
     onSuccess: (variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
       if (variables.action !== 'dismiss') {
         invalidateMediaQueries(queryClient, {
           refugeId: variables.refugeId,
@@ -85,10 +106,17 @@ export function useModerationNotices(uid: string | undefined) {
     queryKey: uid ? queryKeys.moderationNotices(uid) : ['users', 'undefined', 'moderationNotices'],
     queryFn: async () => {
       if (!uid) return [];
-      const dtos = await MediaModerationService.getModerationNotices(uid);
-      return dtos.map(mapModerationNoticeFromDTO);
+      return await moderationRepository.listNotices(uid);
     },
     enabled: !!uid,
     retry: 0,
+  });
+}
+
+/** Denunciar qualsevol cosa publicada. Les fotos i els textos van a llocs diferents del servidor. */
+export function useReportContent() {
+  return useMutation({
+    mutationFn: ({ target, id, refugeId, reason, details }: { target: 'media' | TextReportKind; id: string; refugeId: string; reason: MediaReportReason; details?: string }) =>
+      target === 'media' ? moderationRepository.reportMedia({ refugeId, mediaKey: id, reason, details }) : moderationRepository.reportText({ kind: target, id, reason, details }),
   });
 }

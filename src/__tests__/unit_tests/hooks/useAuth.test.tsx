@@ -557,7 +557,7 @@ describe('useAuth Hook', () => {
         act(async () => {
           await result.current.updateUsername('newusername');
         })
-      ).rejects.toThrow('Failed to update username');
+      ).rejects.toThrow('El servidor no ha pogut completar la petició');
     });
   });
 

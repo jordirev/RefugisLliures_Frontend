@@ -1,0 +1,21 @@
+import { addDays, addMonths, daysBetween, formatAge, formatMonthOf, formatRelative, mondayIndex, weekOf } from '../../../utils/dates';
+import { t } from '../../testHelpers/realCatalan';
+
+describe('Dates', () => {
+  it('el canvi d\'hora no menja cap dia', () => {
+    expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
+    expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
+  });
+  it('canvia d\'any', () => expect([addMonths('2026-12', 1), addMonths('2026-01', -1)]).toEqual(['2027-01', '2025-12']));
+  it('la setmana comença en dilluns', () => {
+    expect(weekOf('2026-12-23')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']);
+    expect(mondayIndex(2026, 11, 27)).toBe(6);
+  });
+  it('«Desembre 2026»', () => expect(formatMonthOf('2026-12', 'ca')).toBe('Desembre 2026'));
+  it('el temps que fa es diu en paraules', () => {
+    const now = new Date('2026-12-23T12:00:00Z');
+    expect(formatRelative('2026-12-22T11:00:00Z', 'ca', t as any, now)).toBe(t('time.yesterday'));
+    expect(formatRelative('2026-12-20T11:00:00Z', 'ca', t as any, now)).toBe(t('time.days', { count: 3 }));
+    expect(formatAge('2026-12-12', t as any, now)).toBe('Fa 11 dies');
+  });
+});

@@ -1,10 +1,9 @@
-import { User, Location, AvatarMetadata } from '../models';
+import { User, Location, AvatarMetadata, VisitedLocation } from '../models';
 import { UserRefugiInfoResponseDTO, UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from './apiClient';
 import { ApiError, readJsonSafe } from './apiErrors';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Interfície per a les dades de creació d'un usuari
@@ -305,7 +304,7 @@ export class UsersService {
    * @param authToken - Token d'autenticació de Firebase (opcional)
    * @returns Un llistat amb els refugis visitats o null si hi ha error
    */
-  static async getVisitedRefuges(uid: string, authToken?: string): Promise<Location[] | null> {
+  static async getVisitedRefuges(uid: string, authToken?: string): Promise<VisitedLocation[] | null> {
     try {
       const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
       
@@ -339,14 +338,14 @@ export class UsersService {
    * 
    * @param uid - UID de l'usuari
    * @param refuge_id - ID del refugi a afegir als visitats
-   * @param authToken - Token d'autenticació de Firebase (opcional)
+   * @param visitedOn - Dia de la visita (AAAA-MM-DD). Si ja era visitat, el servidor es queda la data més recent
    * @returns El refugi afegit o null si hi ha error
    */
-  static async addVisitedRefuge(uid: string, refuge_id: string, authToken?: string): Promise<Location | null> {
+  static async addVisitedRefuge(uid: string, refuge_id: string, visitedOn?: string): Promise<Location | null> {
     try {
       const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
       
-      const response = await apiPost(url, { refuge_id });
+      const response = await apiPost(url, visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
       
       if (!response.ok) {
         const errorData = await response.json();

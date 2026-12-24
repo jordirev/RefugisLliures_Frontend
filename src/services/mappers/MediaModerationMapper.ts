@@ -31,6 +31,7 @@ export function mapModerationNoticeFromDTO(dto: ModerationNoticeDTO): Moderation
     type: dto.type ?? null,
     automated: dto.automated ?? null,
     redress: dto.redress ?? null,
+    content_type: dto.content_type ?? 'media',
     media_key: dto.media_key ?? null,
     refuge_id: dto.refuge_id ?? null,
     action: dto.action ?? dto.type ?? null,

@@ -1,5 +1,11 @@
 # Flux 11 — Experiències
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/refuge`): `ExperienceFormScreen` i `ExperiencesSection`.
+- **Hooks**: `useRefugeSheet`.
+- La data de la visita és `visited_on` (AAAA-MM-DD), a l'experiència i al refugi visitat. En editar una experiència antiga sense data, el camp surt buit i no s'envia fins que algú el tria. Publicar no marca el refugi com a visitat al servidor: ho fa l'app amb `POST /users/{uid}/visited-refuges/`, i sense cobertura totes dues coses van a la bústia de sortida (`outbox.ts`).
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Peces

@@ -8,6 +8,7 @@
  * - confirm (uploaded/failed) i flux complet amb PUT directe
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 import {
@@ -208,7 +209,7 @@ describe('MediaUploadService', () => {
       const result = await MediaUploadService.createUploadIntents(body);
 
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/media/upload-intents/',
+        `${API_BASE_URL}/media/upload-intents/`,
         body
       );
       expect(result).toEqual(uploads);
@@ -264,7 +265,7 @@ describe('MediaUploadService', () => {
       );
       const result = await MediaUploadService.confirmUploads(['u1', 'u2']);
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/media/upload-intents/confirm/',
+        `${API_BASE_URL}/media/upload-intents/confirm/`,
         { upload_ids: ['u1', 'u2'] }
       );
       expect(result.failed).toEqual([{ upload_id: 'u2', reason: 'invalid_type' }]);

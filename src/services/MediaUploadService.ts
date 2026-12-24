@@ -23,8 +23,7 @@ import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
 import * as mediaSession from './mediaSession';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 /* ------------------------------------------------------------------ */
 /* Constants del contracte                                             */
@@ -85,7 +84,7 @@ export const CONFIRM_FAILURE_REASONS = [
 
 export type UploadTarget = 'refuge' | 'experience' | 'avatar';
 
-/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset / crop-picker) */
+/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset) */
 export interface PickedAsset {
   uri: string;
   mimeType?: string | null;

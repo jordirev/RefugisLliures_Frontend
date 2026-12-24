@@ -14,9 +14,9 @@ export function buildBirthDate(day: string, month: string, year: string, today: 
   if (!/^\d{1,2}$/.test(day.trim()) || !/^\d{1,2}$/.test(month.trim()) || !/^\d{4}$/.test(year.trim())) {
     return null;
   }
-  const d = parseInt(day, 10);
-  const m = parseInt(month, 10);
-  const y = parseInt(year, 10);
+  const d = Number.parseInt(day, 10);
+  const m = Number.parseInt(month, 10);
+  const y = Number.parseInt(year, 10);
   if (m < 1 || m > 12 || d < 1 || d > 31) return null;
   if (y < 1900) return null;
 
@@ -33,7 +33,7 @@ export function buildBirthDate(day: string, month: string, year: string, today: 
  * Edat en anys complerts a partir d'una data ISO (YYYY-MM-DD).
  */
 export function computeAge(isoDate: string, today: Date = new Date()): number {
-  const [y, m, d] = isoDate.split('-').map((n) => parseInt(n, 10));
+  const [y, m, d] = isoDate.split('-').map((n) => Number.parseInt(n, 10));
   let age = today.getFullYear() - y;
   const monthDiff = today.getMonth() + 1 - m;
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age--;
@@ -42,4 +42,16 @@ export function computeAge(isoDate: string, today: Date = new Date()): number {
 
 export function isUnderMinAge(isoDate: string, today: Date = new Date()): boolean {
   return computeAge(isoDate, today) < MIN_AGE;
+}
+
+/** Posa les barres de dd/mm/aaaa mentre s'escriu. */
+export function formatBirthDateInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
+}
+
+/** «14/03/1994» a ISO, o `null` si no és una data real. */
+export function parseBirthDate(text: string): string | null {
+  const [day = '', month = '', year = ''] = text.split('/');
+  return buildBirthDate(day, month, year);
 }

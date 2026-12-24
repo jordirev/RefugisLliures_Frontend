@@ -1,0 +1,161 @@
+import React, { memo, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from '../../hooks/useTranslation';
+import { addMonths, daysInMonth, formatMonth, mondayIndex, toISODate, weekdayNames } from '../../utils/dates';
+import { colors, spacing } from '../tokens';
+import { Column, Press, Row, Text } from '../primitives';
+import { Card } from './Card';
+import { IconButton } from './IconButton';
+
+type Heat = 'none' | 'low' | 'high' | 'full';
+type Band = 'start' | 'middle' | 'end' | null;
+
+/** Com de ple estarà el refugi segons la gent apuntada i les places que té. */
+export function heatOf(people: number, places: number | null | undefined): Heat {
+  if (!people) return 'none';
+  if (!places) return 'low';
+  if (people >= places) return 'full';
+  return people <= places * 0.4 ? 'low' : 'high';
+}
+
+const HEAT = {
+  none: { background: colors.transparent, text: colors.text },
+  low: { background: colors.heatLow, text: colors.brandDark },
+  high: { background: colors.heatHigh, text: colors.brandDark },
+  full: { background: colors.warningSoft, text: colors.warning },
+} as const;
+
+interface DayMarkProps { day: number; people?: number; places?: number | null; selected?: boolean; today?: boolean; band?: Band; caption?: string | null; disabled?: boolean }
+
+/** El mateix dia a tot arreu: a la setmana de la fitxa, al mes i a les reformes. */
+export const DayMark = memo(function DayMark({ day, people = 0, places, selected, today, band, caption, disabled }: DayMarkProps) {
+  const heat = heatOf(people, places);
+  const skin = selected ? { background: colors.accent, text: colors.textOnBrand } : HEAT[heat];
+  const ring = today && !selected ? { borderWidth: 2, borderColor: colors.accent } : heat === 'full' && !selected ? { borderWidth: 1.5, borderColor: colors.warning } : null;
+  return (
+    <>
+      <View style={styles.dayRow}>
+        {band ? <View style={[styles.band, band === 'start' ? styles.bandStart : band === 'end' ? styles.bandEnd : null]} /> : null}
+        <View style={[styles.day, { backgroundColor: skin.background }, ring]}>
+          <Text weight={people || selected || today ? 'bold' : 'medium'} color={disabled ? colors.border : skin.text} numeric maxFontSizeMultiplier={1.2}>{day}</Text>
+        </View>
+      </View>
+      {caption !== undefined && caption !== null ? (
+        <Text variant="caption" weight={people ? 'semibold' : 'regular'} color={heat === 'full' ? colors.warning : people ? colors.brandDark : colors.textSoft} numeric numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.caption}>{caption}</Text>
+      ) : null}
+    </>
+  );
+});
+
+function Legend() {
+  const { t } = useTranslation();
+  const items = [[colors.heatLow, colors.heatLow, 'low'], [colors.heatHigh, colors.heatHigh, 'high'], [colors.warningSoft, colors.warning, 'full']] as const;
+  return (
+    <Row gap={spacing.s14} wrap style={styles.legend}>
+      {items.map(([background, borderColor, key]) => (
+        <Row key={key} gap={spacing.s6}>
+          <View style={[styles.legendDot, { backgroundColor: background, borderColor }]} />
+          <Text variant="caption" tone="soft">{t(`ds.heat.${key}`)}</Text>
+        </Row>
+      ))}
+    </Row>
+  );
+}
+
+export interface CalendarProps {
+  /** Dates triades, en format AAAA-MM-DD. Amb dues, es pinta tot l'interval. */
+  selected: readonly string[];
+  onSelect: (date: string) => void;
+  /** Gent apuntada per dia. Si hi és, cada dia diu quants en van i surt la llegenda. */
+  occupancy?: Readonly<Record<string, number>>;
+  places?: number | null;
+  minDate?: string;
+  maxDate?: string;
+  initialMonth?: string;
+}
+
+export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDate, initialMonth }: CalendarProps) {
+  const { t, i18n } = useTranslation();
+  const today = toISODate(new Date());
+  const [month, setMonth] = useState(() => (initialMonth ?? selected[0] ?? minDate ?? today).slice(0, 7));
+  const [year, monthNumber] = month.split('-').map(Number);
+  const weekdays = useMemo(() => weekdayNames(i18n.language), [i18n.language]);
+  const offset = mondayIndex(year, monthNumber - 1, 1);
+  const total = daysInMonth(year, monthNumber - 1);
+  const first = selected[0];
+  const last = selected[selected.length - 1];
+  const weeks = Math.ceil((offset + total) / 7);
+  const canGoBack = !minDate || month > minDate.slice(0, 7);
+  const canGoForward = !maxDate || month < maxDate.slice(0, 7);
+
+  const cell = (index: number) => {
+    const day = index - offset + 1;
+    if (day < 1 || day > total) return <View key={index} style={styles.cell} />;
+    const date = `${month}-${String(day).padStart(2, '0')}`;
+    const isSelected = date === first || date === last;
+    const inRange = first !== last && date >= first && date <= last;
+    const band: Band = !inRange ? null : date === first ? 'start' : date === last ? 'end' : 'middle';
+    const people = occupancy?.[date] ?? 0;
+    const disabled = (!!minDate && date < minDate) || (!!maxDate && date > maxDate);
+    const caption = occupancy ? (people ? (places ? `${people}/${places}` : String(people)) : ' ') : null;
+    return (
+      <Press key={index} testID={`day-${date}`} disabled={disabled} onPress={() => onSelect(date)} accessibilityLabel={`${day}${people ? `, ${t('ds.peopleGoing', { count: people })}` : ''}`} accessibilityState={{ selected: isSelected || inRange, disabled }} style={[styles.cell, { minHeight: occupancy ? 62 : 44 }]}>
+        <DayMark day={day} people={people} places={places} selected={isSelected || inRange} today={date === today} band={band} caption={caption} disabled={disabled} />
+      </Press>
+    );
+  };
+
+  return (
+    <Card style={[styles.calendar, occupancy ? null : styles.calendarPlain]}>
+      <Row gap={spacing.s4}>
+        <Text variant="card" style={styles.month}>{formatMonth(year, monthNumber - 1, i18n.language)}</Text>
+        <IconButton icon="chevronLeft" label={t('ds.previousMonth')} iconSize={20} color={colors.accentText} disabled={!canGoBack} onPress={() => setMonth(addMonths(month, -1))} testID="calendar-previous" />
+        <IconButton icon="chevronRight" label={t('ds.nextMonth')} iconSize={20} color={colors.accentText} disabled={!canGoForward} onPress={() => setMonth(addMonths(month, 1))} testID="calendar-next" />
+      </Row>
+      <Row>
+        {weekdays.map((name) => <Text key={name} variant="caption" weight="medium" tone="soft" align="center" style={styles.weekday} maxFontSizeMultiplier={1.1}>{name}</Text>)}
+      </Row>
+      <Column gap={spacing.s2}>
+        {Array.from({ length: weeks }, (_, week) => <Row key={week} align="flex-start">{Array.from({ length: 7 }, (_, d) => cell(week * 7 + d))}</Row>)}
+      </Column>
+      {occupancy ? <Legend /> : null}
+    </Card>
+  );
+}
+
+export interface WeekDay { date: string; people: number }
+
+/** La setmana és un sol botó: es toqui on es toqui, obre el calendari. */
+export function WeekStrip({ days, places, onPress, accessibilityLabel }: { days: readonly WeekDay[]; places?: number | null; onPress: () => void; accessibilityLabel: string }) {
+  const { t, i18n } = useTranslation();
+  const today = toISODate(new Date());
+  const weekdays = weekdayNames(i18n.language);
+  return (
+    <Press testID="week-strip" onPress={onPress} accessibilityLabel={accessibilityLabel} style={styles.week}>
+      {days.map(({ date, people }, index) => (
+        <View key={date} style={styles.weekDay}>
+          <Text variant="caption" weight={date === today ? 'semibold' : 'regular'} tone={date === today ? 'accent' : 'soft'} maxFontSizeMultiplier={1.1}>{weekdays[index]}</Text>
+          <DayMark day={Number(date.slice(8))} people={people} places={places} today={date === today} caption={people ? (places ? `${people}/${places}` : String(people)) : t('ds.nobody')} />
+        </View>
+      ))}
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  calendar: { paddingTop: spacing.s8, paddingHorizontal: spacing.s8 },
+  calendarPlain: { paddingBottom: spacing.s12 },
+  month: { flex: 1, paddingLeft: spacing.s8 },
+  weekday: { flex: 1, paddingBottom: spacing.s6 },
+  cell: { flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.s6, paddingTop: 2 },
+  dayRow: { width: '100%', alignItems: 'center', justifyContent: 'center' },
+  day: { width: 40, height: 40, maxWidth: '100%', borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  band: { ...StyleSheet.absoluteFill, backgroundColor: colors.surfaceAccent },
+  bandStart: { left: '50%' },
+  bandEnd: { right: '50%' },
+  caption: { lineHeight: 14 },
+  legend: { marginTop: spacing.s6, paddingVertical: spacing.s12, paddingHorizontal: spacing.s8, borderTopWidth: 1, borderTopColor: colors.line },
+  legendDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1 },
+  week: { flexDirection: 'row', gap: spacing.s2, paddingTop: spacing.s14, paddingHorizontal: spacing.s8, paddingBottom: spacing.s12, borderRadius: 20, backgroundColor: colors.surface },
+  weekDay: { flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.s6 },
+});

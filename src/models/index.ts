@@ -68,7 +68,22 @@ export interface Location {
   condition?: number; // 0: pobre, 1: normal, 2: bé, 3: excel·lent
   visitors?: string[] | null;
   images_metadata?: ImageMetadata[];
+  /** Hi ha un interfon de socors a la paret. Dada pendent de backend. */
+  emergency_radio?: boolean;
+  /** Dia de l'última visita anunciada que ja ha passat. Dada pendent de backend. */
+  last_visit_on?: string | null;
 }
+
+/** Refugi visitat amb la data, si se sap. */
+export interface VisitedRefuge {
+  refuge: Location;
+  visited_on: string | null;
+}
+
+/** Refugi de la llista de visitats tal com arriba del servei. */
+export type VisitedLocation = Location & { visited_on?: string };
+
+export type TextReportKind = 'experience' | 'doubt' | 'answer';
 
 export interface Filters {
   types: string[]; // "non gardé", "cabane ouverte mais ocupee par le berger l ete", "fermée", "orri", "emergence"
@@ -151,6 +166,27 @@ export interface MediaReport {
 }
 
 /**
+ * Denúncia d'un text (vista d'administració)
+ */
+export interface TextReport {
+  id: string;
+  content_type: TextReportKind;
+  content_id: string;
+  /** El que es va denunciar */
+  text: string;
+  /** El que diu ara; null si ja no existeix */
+  current_text: string | null;
+  refuge_id: string | null;
+  refuge_name: string | null;
+  content_creator_uid: string | null;
+  reason: MediaReportReason | string;
+  details: string | null;
+  status: MediaReportStatus | string;
+  priority: string | null;
+  created_at: string | null;
+}
+
+/**
  * Avís de moderació a l'usuari (declaració de motius, art. 17 DSA)
  */
 export interface ModerationNotice {
@@ -158,6 +194,8 @@ export interface ModerationNotice {
   type?: string | null;
   automated?: boolean | null;
   redress?: string | null;
+  /** De què parla l'avís */
+  content_type?: 'media' | TextReportKind | string | null;
   media_key?: string | null;
   refuge_id?: string | null;
   action?: string | null;
@@ -223,6 +261,8 @@ export interface Experience {
   modified_at: string; // ISO date string
   comment: string;
   condition?: number; // Estat del refugi segons l'usuari (0-3)
+  /** Dia de la visita (AAAA-MM-DD). Les experiències antigues no en tenen. */
+  visited_on?: string | null;
   images_metadata?: ImageMetadata[]; // 
 }
 

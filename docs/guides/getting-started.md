@@ -20,13 +20,19 @@ cp .env.example .env      # i omple'l: vegeu firebase-setup.md
 ## 3. Executar l'app
 | Opció | Comanda | Quan |
 |---|---|---|
-| Build nativa d'Android (dev client) | `npm run android` (`expo run:android`) | **Recomanada.** Necessària per a Google Sign-In i el retall d'avatar (`react-native-image-crop-picker`). |
+| Build nativa d'Android (dev client) | `npm run android` (`expo run:android`) | **Recomanada.** Necessària per a Google Sign-In. |
 | Servidor Metro | `npm start` (`expo start`) | Un cop instal·lada la build de desenvolupament; prem `a` per obrir-la a Android. |
-| Expo Go | `npm start` i escanejar el QR | Només per a proves ràpides: **no** funcionen Google Sign-In ni el retall d'avatar (el codi mostra un avís). |
+| Expo Go | `npm start` i escanejar el QR | Només per a proves ràpides: **no** funciona Google Sign-In. |
 
 Perfils d'EAS (`eas.json`): `development` (dev client, APK intern), `preview` (APK intern), `production` (app-bundle). Vegeu [integrations/eas-ci-tooling.md](../integrations/eas-ci-tooling.md).
 
-> L'app sempre parla amb el backend de producció a Render (URL fixa a cada servei, vegeu [integrations/backend-api.md](../integrations/backend-api.md)). La primera petició pot trigar uns segons si el servidor estava aturat.
+> L'app sempre parla amb el backend de Render que diu `src/config/api.ts` (ara el provisional, amb la base de dades `dev`; vegeu [integrations/backend-api.md](../integrations/backend-api.md)). La primera petició pot trigar uns segons si el servidor estava aturat.
+
+### Provar-la sense backend ni Firebase
+```bash
+EXPO_PUBLIC_USE_MOCKS=1 npx expo start --web
+```
+A PowerShell: `$env:EXPO_PUBLIC_USE_MOCKS=1; npx expo start --web`. Fa servir les dades de `src/repositories/mock`; els canvis duren fins que es recarrega la pàgina. Des de l'adreça es poden forçar casos: `?sessio=no`, `?sessio=edat`, `?dades=error`, `?dades=buit`, `?dades=lent`; i des de la consola, `__refugisMock.latency`, `.offline` i `.hang`.
 
 ## 4. Scripts útils
 ```bash

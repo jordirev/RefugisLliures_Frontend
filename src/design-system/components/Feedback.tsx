@@ -1,0 +1,138 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View, type DimensionValue } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { useTranslation } from '../../hooks/useTranslation';
+import { colors, duration, easeOut, radius, shadows, spacing } from '../tokens';
+import { Column, Icon, Row, Text, type IconName } from '../primitives';
+import { TextAction } from './Card';
+
+const NOTES = {
+  info: { background: colors.surfaceAccent, color: colors.accentText, icon: 'info' },
+  warning: { background: colors.warningSoft, color: colors.warning, icon: 'warning' },
+  error: { background: colors.dangerSoft, color: colors.danger, icon: 'warning' },
+  success: { background: colors.surfaceAccent, color: colors.accentText, icon: 'check' },
+} as const satisfies Record<string, { background: string; color: string; icon: IconName }>;
+
+/** Avís dins de la pantalla. Substitueix les finestres emergents. */
+export function Note({ title, text, kind = 'info', icon }: { title?: string; text: string; kind?: keyof typeof NOTES; icon?: IconName }) {
+  const skin = NOTES[kind];
+  return (
+    <View style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
+      <Icon name={icon ?? skin.icon} size={20} color={skin.color} />
+      <Text variant="small" style={styles.flex}>{title ? <Text variant="small" weight="semibold">{title} </Text> : null}{text}</Text>
+    </View>
+  );
+}
+
+export type SnackbarKind = 'done' | 'warning';
+
+export function Snackbar({ text, kind = 'done', action, onAction }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View style={[styles.snack, reduced ? null : motion.snackIn]} accessibilityLiveRegion="polite">
+      <Icon name={kind === 'done' ? 'check' : 'warning'} size={20} color={colors.accentOnDark} strokeWidth={2.2} />
+      <Text variant="small" weight="medium" tone="onBrand" style={styles.flex}>{text}</Text>
+      {action ? <View style={styles.snackAction}><TextAction label={action} tone="onDarkAccent" onPress={onAction} testID="snackbar-action" /></View> : null}
+    </Animated.View>
+  );
+}
+
+interface Message { id: number; text: string; undo?: () => void; kind: SnackbarKind }
+interface SnackbarApi { message: Message | null; show: (text: string, undo?: () => void, kind?: SnackbarKind) => void; hide: () => void }
+const SnackbarContext = createContext<SnackbarApi>({ message: null, show: () => undefined, hide: () => undefined });
+const SNACKBAR_MS = 5000;
+
+/** Un sol missatge alhora, que sobreviu al canvi de pantalla després d'enviar. */
+export function SnackbarProvider({ children }: { children: React.ReactNode }) {
+  const [message, setMessage] = useState<Message | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hide = useCallback(() => {
+    clearTimeout(timer.current);
+    setMessage(null);
+  }, []);
+  const show = useCallback((text: string, undo?: () => void, kind: SnackbarKind = 'done') => {
+    clearTimeout(timer.current);
+    setMessage({ id: Date.now(), text, undo, kind });
+    AccessibilityInfo.announceForAccessibility?.(text);
+    timer.current = setTimeout(() => setMessage(null), SNACKBAR_MS);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const api = useMemo(() => ({ message, show, hide }), [message, show, hide]);
+  return <SnackbarContext.Provider value={api}>{children}</SnackbarContext.Provider>;
+}
+export const useSnackbar = () => useContext(SnackbarContext);
+
+/** Lloc on surt el missatge actiu. El posa el navegador, a sobre de la barra o del peu. */
+export function SnackbarHost({ bottom }: { bottom: number }) {
+  const { t } = useTranslation();
+  const { message, hide } = useSnackbar();
+  if (!message) return null;
+  return (
+    <View style={[styles.host, { bottom }]} pointerEvents="box-none">
+      <Snackbar
+        key={message.id}
+        text={message.text}
+        kind={message.kind}
+        action={message.undo ? t('ds.undo') : undefined}
+        onAction={() => {
+          message.undo?.();
+          hide();
+        }}
+      />
+    </View>
+  );
+}
+
+export function Skeleton({ width, height, rounded = 8 }: { width: DimensionValue; height: number; rounded?: number }) {
+  const reduced = useReducedMotion();
+  return <Animated.View style={[styles.skeleton, reduced ? null : motion.pulse, { width, height, borderRadius: rounded }]} />;
+}
+
+export function SkeletonCards({ count = 6 }: { count?: number }) {
+  const { t } = useTranslation();
+  return (
+    <Column gap={spacing.s8} accessible accessibilityLabel={t('ds.loading')}>
+      {Array.from({ length: count }, (_, index) => (
+        <Row key={index} gap={spacing.s14} style={styles.skeletonCard}>
+          <Skeleton width={88} height={88} rounded={radius.thumb} />
+          <Column gap={spacing.s10} flex={1}>
+            <Skeleton width="68%" height={17} />
+            <Skeleton width="44%" height={13} />
+            <Skeleton width="76%" height={13} />
+          </Column>
+        </Row>
+      ))}
+    </Column>
+  );
+}
+
+/** Marca verda de «fet». En sortir, el traç es dibuixa. */
+export function CheckBadge({ size = 36, animated = true }: { size?: number; animated?: boolean }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View style={[styles.check, { width: size, height: size, borderRadius: size / 2 }, animated && !reduced ? motion.popIn : null]}>
+      <Icon name="check" size={size * 0.56} color={colors.textOnBrand} strokeWidth={2.6} />
+    </Animated.View>
+  );
+}
+
+// Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
+const motion = {
+  snackIn: { animationName: { from: { transform: [{ translateY: 20 }], opacity: 0 } }, animationDuration: duration.snack, animationTimingFunction: easeOut },
+  pulse: { animationName: { to: { opacity: 0.5 } }, animationDuration: duration.skeleton, animationIterationCount: 'infinite', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' },
+  popIn: { animationName: { from: { transform: [{ scale: 0.6 }], opacity: 0 } }, animationDuration: duration.check, animationTimingFunction: easeOut },
+} as any;
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  note: { flexDirection: 'row', gap: spacing.s10, paddingVertical: spacing.s14, paddingHorizontal: spacing.s16, borderRadius: radius.note },
+  snack: {
+    minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: spacing.s4, paddingLeft: 18, paddingRight: spacing.s8,
+    borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high,
+  },
+  snackAction: { paddingHorizontal: spacing.s14 },
+  host: { position: 'absolute', left: spacing.s16, right: spacing.s16, maxWidth: 568, alignSelf: 'center', marginHorizontal: 'auto' },
+  skeleton: { backgroundColor: colors.skeleton },
+  skeletonCard: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.s10 },
+  check: { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+});

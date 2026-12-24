@@ -10,6 +10,7 @@
  * - deleteAnswer
  */
 
+import { API_BASE_URL } from '../../../config/api';
 import { DoubtsService } from '../../../services/DoubtsService';
 import { apiGet, apiPost, apiDelete } from '../../../services/apiClient';
 
@@ -47,7 +48,7 @@ describe('DoubtsService', () => {
       const result = await DoubtsService.getDoubtsByRefuge('refuge-123');
 
       expect(apiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/?refuge_id=refuge-123'
+        `${API_BASE_URL}/doubts/?refuge_id=refuge-123`
       );
       expect(result).toEqual(mockDoubts);
     });
@@ -109,7 +110,7 @@ describe('DoubtsService', () => {
       });
 
       expect(apiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/',
+        `${API_BASE_URL}/doubts/`,
         { refuge_id: 'refuge-123', message: 'Nova pregunta' }
       );
       expect(result).toEqual(mockDoubt);
@@ -150,7 +151,7 @@ describe('DoubtsService', () => {
       await expect(DoubtsService.deleteDoubt('doubt-123')).resolves.toBeUndefined();
 
       expect(apiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/doubts/doubt-123/'
+        `${API_BASE_URL}/doubts/doubt-123/`
       );
     });
 

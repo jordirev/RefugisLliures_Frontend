@@ -1,252 +1,118 @@
 /**
- * Tests unitaris del hook useMediaUpload
- *
- * Cobreix:
- * - Declaració de drets abans de la primera pujada de la sessió
- * - Picker només amb imatges i vídeos (avatar: només imatges)
- * - Fitxers fora de la llista blanca: avís i no s'envien
- * - Invalidacions de React Query (registre queryKeys)
- * - Errors amb codi (user_blocked, age_not_confirmed, not_owner) i fallades parcials
+ * Tests unitaris del hook useMediaUpload: triar i preparar fitxers, pujar-los i avisar la resta de l'app.
+ * Els avisos els ensenya la pantalla: el hook en torna el motiu.
  */
-
 import React from 'react';
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
-import { useMediaUpload } from '../../../hooks/useMediaUpload';
-import { MediaUploadService, MediaUploadError } from '../../../services/MediaUploadService';
+import { getFailureReasonKey, getUploadErrorKey, useMediaUpload } from '../../../hooks/useMediaUpload';
+import { MediaUploadError, MediaUploadService } from '../../../services/MediaUploadService';
 
 const mockedPicker = ImagePicker as jest.Mocked<typeof ImagePicker>;
+const photo = { uri: 'file:///photo.jpg', fileName: 'photo.jpg', mimeType: 'image/jpeg', width: 4000, height: 3000 };
+const pdf = { uri: 'file:///doc.pdf', fileName: 'doc.pdf', mimeType: 'application/pdf' };
+const prepared = [{ uri: 'file:///a.webp', contentType: 'image/webp', size: 2048, mediaType: 'image' as const }];
 
 describe('useMediaUpload', () => {
   let queryClient: QueryClient;
   let uploadSpy: jest.SpyInstance;
-  const showAlert = jest.fn();
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-
-  const renderUpload = async () => await renderHook(() => useMediaUpload({ showAlert }), { wrapper });
+  const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const renderUpload = () => renderHook(() => useMediaUpload(), { wrapper });
+  const run = async <T,>(work: () => Promise<T>) => {
+    let value!: T;
+    await act(async () => { value = await work(); });
+    return value;
+  };
 
   beforeEach(() => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     MediaUploadService.resetSessionRights();
-    showAlert.mockClear();
+    mockedPicker.launchImageLibraryAsync.mockClear();
     mockedPicker.requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' } as any);
-    mockedPicker.launchImageLibraryAsync.mockResolvedValue({
-      canceled: false,
-      assets: [
-        { uri: 'file:///photo.jpg', mimeType: 'image/jpeg', width: 4000, height: 3000 },
-        { uri: 'file:///doc.pdf', mimeType: 'application/pdf' },
-      ],
-    } as any);
-    uploadSpy = jest.spyOn(MediaUploadService, 'uploadFiles').mockResolvedValue({
-      uploaded: [{ key: 'k1', url: 'u', uploaded_at: 'd', creator_uid: 'me' }],
-      failed: [],
-    });
+    mockedPicker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [photo, pdf] } as any);
+    uploadSpy = jest.spyOn(MediaUploadService, 'uploadFiles').mockResolvedValue({ uploaded: [{ key: 'k1', url: 'u', uploaded_at: 'd', creator_uid: 'me' }], failed: [] });
   });
-
   afterEach(() => {
     uploadSpy.mockRestore();
     queryClient.clear();
   });
 
-  /** Accepta la declaració de drets quan el hook la demana */
-  const acceptRightsWhenAsked = async (result: any) => {
-    await waitFor(() => expect(result.current.rightsModalProps.visible).toBe(true));
-    await act(() => {
-      result.current.rightsModalProps.onAccept();
-    });
-  };
-
-  it('demana la declaració de drets abans de la primera pujada i no la torna a demanar', async () => {
+  it('tria imatges i vídeos, i separa els fitxers no permesos amb el seu motiu, sense pujar res', async () => {
     const { result } = await renderUpload();
-
-    let promise: Promise<any>;
-    await act(() => {
-      promise = result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1', uid: 'me' });
-    });
-    await acceptRightsWhenAsked(result);
-    await act(async () => {
-      await promise;
-    });
-    expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(true);
-
-    // Segona pujada: no es torna a mostrar el modal
-    await act(async () => {
-      await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1', uid: 'me' });
-    });
-    expect(result.current.rightsModalProps.visible).toBe(false);
-    expect(uploadSpy).toHaveBeenCalledTimes(2);
-  });
-
-  it('si es cancel·la la declaració no obre el picker ni puja res', async () => {
-    const { result } = await renderUpload();
-    let promise: Promise<any>;
-    await act(() => {
-      promise = result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1' });
-    });
-    await waitFor(() => expect(result.current.rightsModalProps.visible).toBe(true));
-    await act(() => {
-      result.current.rightsModalProps.onCancel();
-    });
-    let value: any;
-    await act(async () => {
-      value = await promise;
-    });
-    expect(value).toBeNull();
-    expect(mockedPicker.launchImageLibraryAsync).not.toHaveBeenCalled();
+    const picked = await run(() => result.current.pick());
+    expect(mockedPicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, selectionLimit: 10 }));
+    expect(picked).toEqual({ status: 'picked', files: [expect.objectContaining({ contentType: 'image/webp', mediaType: 'image' })], rejected: [{ name: 'doc', code: 'invalid_type' }] });
     expect(uploadSpy).not.toHaveBeenCalled();
   });
 
-  it('obre el picker només amb imatges i vídeos, descarta fitxers no permesos i puja la resta', async () => {
-    MediaUploadService.confirmRightsForSession();
+  it('els fitxers que passen del límit queden fora', async () => {
+    mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [photo, { ...photo, fileName: 'segona.jpg' }] } as any);
     const { result } = await renderUpload();
+    const picked: any = await run(() => result.current.pick({ limit: 1 }));
+    expect(picked.files).toHaveLength(1);
+    expect(picked.rejected).toEqual([{ name: 'segona', code: 'too_many_files' }]);
+  });
 
-    await act(async () => {
-      await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1', uid: 'me' });
+  it('avatar: una sola imatge, i un vídeo es rebutja', async () => {
+    mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///clip.mp4', fileName: 'clip.mp4', mimeType: 'video/mp4' }] } as any);
+    const { result } = await renderUpload();
+    const picked: any = await run(() => result.current.pick({ avatar: true }));
+    expect(mockedPicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaTypes: ['images'], allowsMultipleSelection: false, selectionLimit: 1 }));
+    expect(picked.files).toHaveLength(0);
+    expect(picked.rejected).toHaveLength(1);
+  });
+
+  it('diu si no hi ha permís o si no s\'ha triat res', async () => {
+    const { result } = await renderUpload();
+    mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: true, assets: null } as any);
+    expect(await run(() => result.current.pick())).toEqual({ status: 'cancelled' });
+    mockedPicker.requestMediaLibraryPermissionsAsync.mockResolvedValueOnce({ status: 'denied' } as any);
+    expect(await run(() => result.current.pick())).toEqual({ status: 'denied' });
+  });
+
+  it('en pujar deixa constància de la declaració de drets abans d\'enviar res', async () => {
+    uploadSpy.mockImplementationOnce(async () => {
+      expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(true);
+      return { uploaded: [], failed: [] };
     });
-
-    expect(mockedPicker.launchImageLibraryAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, selectionLimit: 10 })
-    );
-    // El PDF s'ha rebutjat abans de crear cap intent
-    expect(showAlert).toHaveBeenCalledWith('media.errors.rejectedTitle', expect.stringContaining('media.errors.invalidType'));
-    expect(uploadSpy).toHaveBeenCalledTimes(1);
-    const variables = uploadSpy.mock.calls[0][0];
-    expect(variables.target).toBe('refuge');
-    expect(variables.refugeId).toBe('r1');
-    expect(variables.files).toHaveLength(1);
-    expect(variables.files[0]).toEqual(expect.objectContaining({ contentType: 'image/webp', mediaType: 'image' }));
+    const { result } = await renderUpload();
+    expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(false);
+    await run(() => result.current.upload({ target: 'refuge', refugeId: 'r1', uid: 'me', files: prepared }));
+    expect(uploadSpy).toHaveBeenCalledWith(expect.objectContaining({ target: 'refuge', refugeId: 'r1', files: prepared }));
+    expect(uploadSpy.mock.calls[0][0]).not.toHaveProperty('uid');
   });
 
   it('invalida refugi, mitjans, experiències, llista i usuari després de pujar', async () => {
-    MediaUploadService.confirmRightsForSession();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
     const { result } = await renderUpload();
-
-    await act(async () => {
-      await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1', uid: 'me' });
-    });
-
-    const keys = invalidateSpy.mock.calls.map((c: any) => c[0].queryKey);
-    expect(keys).toEqual(
-      expect.arrayContaining([
-        ['refuges', 'detail', 'r1'],
-        ['refugeMedia', 'r1'],
-        ['experiences', 'refuge', 'r1'],
-        ['refuges', 'list'],
-        ['users', 'detail', 'me'],
-      ])
-    );
-    expect(showAlert).toHaveBeenCalledWith('common.success', 'media.upload.success');
+    await run(() => result.current.upload({ target: 'refuge', refugeId: 'r1', uid: 'me', files: prepared }));
+    expect(invalidateSpy.mock.calls.map((call: any) => call[0].queryKey)).toEqual(expect.arrayContaining([
+      ['refuges', 'detail', 'r1'], ['refugeMedia', 'r1'], ['experiences', 'refuge', 'r1'], ['refuges', 'list'], ['users', 'detail', 'me'],
+    ]));
   });
 
-  it('avatar: picker només d\'imatges i selecció única', async () => {
-    MediaUploadService.confirmRightsForSession();
-    mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({
-      canceled: false,
-      assets: [{ uri: 'file:///me.png', mimeType: 'image/png', width: 600, height: 600 }],
-    } as any);
+  it.each(['user_blocked', 'age_not_confirmed', 'not_owner', 'too_many_pending_uploads'])('propaga l\'error %s a la pantalla i no reintenta', async (code) => {
+    uploadSpy.mockRejectedValueOnce(new MediaUploadError('no', code, 403));
     const { result } = await renderUpload();
-
     await act(async () => {
-      await result.current.pickAndUpload({ target: 'avatar', uid: 'me' });
+      await expect(result.current.upload({ target: 'refuge', refugeId: 'r1', files: prepared })).rejects.toMatchObject({ code });
     });
-
-    expect(mockedPicker.launchImageLibraryAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ mediaTypes: ['images'], allowsMultipleSelection: false, selectionLimit: 1 })
-    );
-    expect(uploadSpy.mock.calls[0][0].target).toBe('avatar');
-  });
-
-  it('avatar: un vídeo passat com a asset es rebutja', async () => {
-    MediaUploadService.confirmRightsForSession();
-    const { result } = await renderUpload();
-    let value: any;
-    await act(async () => {
-      value = await result.current.pickAndUpload(
-        { target: 'avatar', uid: 'me' },
-        { assets: [{ uri: 'file:///clip.mp4', mimeType: 'video/mp4' }] }
-      );
-    });
-    expect(value).toBeNull();
-    expect(uploadSpy).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['user_blocked', 'media.errors.userBlocked'],
-    ['age_not_confirmed', 'media.errors.ageNotConfirmed'],
-    ['not_owner', 'media.errors.notOwner'],
-  ])('mostra una alerta específica per al codi %s', async (code, key) => {
-    MediaUploadService.confirmRightsForSession();
-    uploadSpy.mockRejectedValueOnce(new MediaUploadError('forbidden', code, 403));
-    const { result } = await renderUpload();
-
-    let value: any;
-    await act(async () => {
-      value = await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1' });
-    });
-
-    expect(value).toBeNull();
-    expect(showAlert).toHaveBeenCalledWith('media.errors.notAllowedTitle', key);
-  });
-
-  it('429 too_many_pending_uploads: alerta clara i cap reintent automàtic', async () => {
-    MediaUploadService.confirmRightsForSession();
-    uploadSpy.mockRejectedValueOnce(new MediaUploadError('Massa pujades', 'too_many_pending_uploads', 429));
-    const { result } = await renderUpload();
-
-    let value: any;
-    await act(async () => {
-      value = await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1' });
-    });
-
-    expect(value).toBeNull();
-    expect(showAlert).toHaveBeenCalledWith('common.error', 'media.errors.tooManyPendingUploads');
     expect(uploadSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('mostra els motius de les fallades parcials del confirm', async () => {
-    MediaUploadService.confirmRightsForSession();
-    uploadSpy.mockResolvedValueOnce({
-      uploaded: [],
-      failed: [{ upload_id: 'u1', reason: 'moderation_blocked' }],
-    });
+  it('torna les fallades parcials', async () => {
+    const failed = [{ upload_id: 'u1', reason: 'moderation_blocked' }];
+    uploadSpy.mockResolvedValueOnce({ uploaded: [], failed });
     const { result } = await renderUpload();
-
-    await act(async () => {
-      await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1' });
-    });
-
-    expect(showAlert).toHaveBeenCalledWith(
-      'common.error',
-      expect.stringContaining('media.failureReasons.moderation_blocked')
-    );
+    expect(await run(() => result.current.upload({ target: 'refuge', refugeId: 'r1', files: prepared }))).toEqual({ uploaded: [], failed });
   });
 
-  it('permís de galeria denegat: avís i cap pujada', async () => {
-    MediaUploadService.confirmRightsForSession();
-    mockedPicker.requestMediaLibraryPermissionsAsync.mockResolvedValueOnce({ status: 'denied' } as any);
-    const { result } = await renderUpload();
-
-    await act(async () => {
-      await result.current.pickAndUpload({ target: 'refuge', refugeId: 'r1' });
-    });
-
-    expect(showAlert).toHaveBeenCalledWith('media.permissions.title', 'media.permissions.message');
-    expect(uploadSpy).not.toHaveBeenCalled();
-  });
-
-  it('pickMedia retorna els fitxers preparats sense pujar-los (experiències)', async () => {
-    MediaUploadService.confirmRightsForSession();
-    const { result } = await renderUpload();
-    let files: any;
-    await act(async () => {
-      files = await result.current.pickMedia();
-    });
-    expect(files).toHaveLength(1);
-    expect(uploadSpy).not.toHaveBeenCalled();
+  it('cada codi té el seu text, i un de desconegut un de general', () => {
+    expect(getUploadErrorKey('user_blocked')).toBe('media.errors.userBlocked');
+    expect(getUploadErrorKey('too_many_pending_uploads')).toBe('media.errors.tooManyPendingUploads');
+    expect(getUploadErrorKey('nou_codi')).toBe('media.errors.uploadFailed');
+    expect(getFailureReasonKey('moderation_blocked')).toBe('media.failureReasons.moderation_blocked');
+    expect(getFailureReasonKey(null)).toBe('media.failureReasons.unknown');
   });
 });

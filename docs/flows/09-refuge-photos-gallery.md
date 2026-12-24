@@ -1,5 +1,12 @@
 # Flux 9 — Pujar fotos/vídeos a un refugi, galeria, denúncia i esborrat
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/refuge`): `UploadPhotosScreen`, `PhotoViewerScreen` i `PhotosSection`; denunciar, a `features/moderation/screens/ReportScreen`.
+- **Hooks**: `useMediaUpload`, `features/shared/useMediaPicker`.
+- `useMediaUpload` ara torna `{ pick, upload, progress, isPreparing, isUploading }` i no ensenya cap avís: `pick` diu quins fitxers s'han rebutjat i per què. La declaració de drets és el text de sobre del botó, i `upload` en deixa constància abans d'enviar res.
+- **Denúncies** (`src/features/moderation`): una sola llista de fotos i textos (`useReportQueue`), que es revisen a `ReviewReportScreen` i `ReviewTextScreen` amb el mateix formulari (`DecisionForm`). Les de textos van per `TextModerationService`: `POST /text-reports/`, `GET` i `PATCH /admin/text-reports/`. Els errors es distingeixen pel codi (`own_content`, `already_reported`, `already_resolved`, `media_review_pending`). Retirar un text l'esborra amb tot el que en penja, i la pantalla ho avisa.
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 > Feature `images` (octubre 2026): pujada amb **URL PUT prefirmada** a `quarantine/` + `confirm`; el backend recodifica (neteja EXIF/GPS), genera miniatura i blurhash. Contracte: [integrations/backend-api.md §Mitjans](../integrations/backend-api.md#mitjans-moderació-i-edat-feature-images).
 

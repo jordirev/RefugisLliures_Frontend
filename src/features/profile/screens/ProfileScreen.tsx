@@ -1,0 +1,83 @@
+import React, { useCallback } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
+import { Avatar, Card, Column, ContourBackground, IconButton, ListRow, Row, Rows, Screen, SectionHeader, Text, colors, layout, spacing, useScreenInsets } from '../../../design-system';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { formatMonthYear } from '../../../utils/dates';
+import { formatNumber } from '../../../utils/numbers';
+import { RefugeListItem } from '../../shared/RefugeListItem';
+import { useNotices } from '../useNotices';
+import { useProfileSummary } from '../useProfileSummary';
+
+const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
+
+export function ProfileScreen() {
+  const { t, i18n } = useTranslation();
+  const navigation = useAppNavigation();
+  const focused = useIsFocused();
+  const { top } = useScreenInsets();
+  const { user, stats, proposals, lastRefuges } = useProfileSummary();
+  const { notices, unseen } = useNotices();
+  const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
+  const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
+  const proposalText = [proposals.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
+  const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : notices.length ? t('profilePage.noticesOld', { count: notices.length }) : t('profilePage.noticesNone');
+  return (
+    <Screen testID="profile-screen">
+      {focused ? <StatusBar style="light" /> : null}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <View style={[styles.hero, { paddingTop: top + 8 }]}>
+          <ContourBackground strength={0.28} fade={false} />
+          <Row gap={spacing.s16} style={styles.identity}>
+            <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            <Column flex={1} gap={spacing.s2}>
+              <Text variant="title" tone="onBrand" testID="profile-name">{user?.username ?? ''}</Text>
+              {since ? <Text variant="small" tone="onBrandSoft">{t(/^[aeiou]/i.test(since) ? 'profilePage.sinceVowel' : 'profilePage.since', { date: since })}</Text> : null}
+            </Column>
+            <IconButton testID="open-settings" icon="settings" look="onDark" label={t('profilePage.settings')} onPress={() => navigation.navigate('Settings')} style={styles.settings} />
+          </Row>
+        </View>
+        <Column gap={spacing.s16} style={styles.body}>
+          <Card raised>
+            {[0, 2].map((start) => (
+              <Row key={start} align="stretch" style={start ? styles.lineTop : null}>
+                {STATS.slice(start, start + 2).map((key, index) => (
+                  <Column key={key} flex={1} gap={1} style={[styles.stat, index ? styles.lineLeft : null]}>
+                    <Text variant="figure" numeric>{formatNumber(stats[key], i18n.language)}</Text>
+                    <Text variant="small" tone="soft">{t(`profilePage.stats.${key}`, { count: stats[key] })}</Text>
+                  </Column>
+                ))}
+              </Row>
+            ))}
+          </Card>
+          <Card>
+            <Rows>
+              <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />
+              <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} />
+            </Rows>
+          </Card>
+          {lastRefuges.length ? (
+            <Column gap={spacing.s10} style={styles.last}>
+              <SectionHeader title={t('profilePage.lastRefuges')} action={t('profilePage.seeAll')} onAction={() => navigation.navigate('Tabs', { screen: 'Saved', params: { list: 'visited' } })} />
+              {lastRefuges.map((refuge) => <RefugeListItem key={refuge.id} refuge={refuge} onPress={openRefuge} />)}
+            </Column>
+          ) : null}
+        </Column>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: { flexGrow: 1, paddingBottom: layout.tabBarSpace + spacing.s12 },
+  hero: { paddingHorizontal: spacing.s20, paddingBottom: 78, backgroundColor: colors.brandDark, overflow: 'hidden' },
+  identity: { width: '100%', maxWidth: layout.maxContentWidth - 8, alignSelf: 'center' },
+  settings: { alignSelf: 'flex-start' },
+  body: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', marginTop: -52, paddingHorizontal: layout.gutter },
+  stat: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
+  last: { paddingTop: spacing.s8 },
+  lineTop: { borderTopWidth: 1, borderTopColor: colors.line },
+  lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
+});

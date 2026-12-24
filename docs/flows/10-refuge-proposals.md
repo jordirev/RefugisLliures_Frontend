@@ -1,5 +1,11 @@
 # Flux 10 — Crear, editar i eliminar refugis via propostes, i revisió admin
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/proposals`): `RefugeFormScreen` (cinc passos), `EditRefugeScreen`, `DeleteRefugeScreen`, `MyProposalsScreen`, `ManageProposalsScreen`, `ProposalScreen`, `RejectProposalScreen`.
+- **Hooks**: `useProposal`.
+- A «Refugi nou» l'esborrany es conserva fins que s'envia. Regió i municipi s'omplen amb el refugi més proper (menys de 5 km) i l'altitud amb `GET /refuges/elevation/`, tot marcat com a aproximat. Una correcció envia només el que ha canviat (`correctionOf`).
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 Els usuaris no modifiquen refugis directament: envien **propostes** que un admin aprova o rebutja. Els hooks `useCreateRefuge/useUpdateRefuge/useDeleteRefuge` de `src/hooks/useRefugesQuery.ts:76-130` només llancen "Use RefugeProposalsService..." **[FET]**.

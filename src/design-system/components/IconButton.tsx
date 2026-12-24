@@ -1,0 +1,130 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+import { useTranslation } from '../../hooks/useTranslation';
+import { colors, duration, easeOut, layout, radius, shadows } from '../tokens';
+import { Icon, Press, type IconName } from '../primitives';
+import { Spinner } from './Button';
+
+interface IconButtonProps {
+  icon: IconName;
+  label: string;
+  onPress?: () => void;
+  /** `raised` és blanc amb ombra, `soft` verd clar, `solid` verd ple i `onDark` va sobre fosc. */
+  look?: 'plain' | 'raised' | 'soft' | 'solid' | 'onDark';
+  color?: string;
+  size?: number;
+  iconSize?: number;
+  strokeWidth?: number;
+  busy?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+const LOOKS = {
+  plain: { style: null, icon: colors.text },
+  raised: { style: { backgroundColor: colors.surface, boxShadow: shadows.low }, icon: colors.text },
+  soft: { style: { backgroundColor: colors.surfaceAccent }, icon: colors.accentText },
+  solid: { style: { backgroundColor: colors.accent, boxShadow: shadows.low }, icon: colors.textOnBrand },
+  onDark: { style: { backgroundColor: colors.onDarkControl }, icon: colors.textOnBrand },
+} as const;
+
+export function IconButton({ icon, label, onPress, look = 'plain', color, size = layout.touch, iconSize = 22, strokeWidth, busy, disabled, style, testID }: IconButtonProps) {
+  const skin = LOOKS[look];
+  return (
+    <Press
+      testID={testID}
+      onPress={onPress}
+      disabled={disabled || busy}
+      ownsSubmit={busy}
+      accessibilityLabel={label}
+      accessibilityState={{ busy: !!busy, disabled: !!disabled || !!busy }}
+      style={[
+        styles.button,
+        { width: size, height: size },
+        skin.style,
+        busy ? { backgroundColor: colors.pending.primary, boxShadow: 'none' } : null,
+        disabled && !busy ? styles.disabled : null,
+        style,
+      ]}
+    >
+      {busy ? (
+        <Spinner color={colors.accentText} size={22} />
+      ) : (
+        <Icon name={icon} size={iconSize} color={color ?? skin.icon} strokeWidth={strokeWidth} />
+      )}
+    </Press>
+  );
+}
+
+interface HeartButtonProps {
+  saved: boolean;
+  onToggle: () => void;
+  style?: StyleProp<ViewStyle>;
+  size?: number;
+  testID?: string;
+}
+
+/** Desar un refugi: en marcar-lo el cor fa un batec; en treure'l només es buida. */
+export function HeartButton({ saved, onToggle, style, size = layout.touch, testID }: HeartButtonProps) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  // El batec només surt quan l'usuari toca el cor, mai en pintar la pantalla.
+  const [beat, setBeat] = useState(0);
+  const previous = useRef(saved);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (saved && !previous.current && touched.current) setBeat((n) => n + 1);
+    previous.current = saved;
+  }, [saved]);
+  const beating = beat > 0 && saved && !reduced;
+
+  return (
+    <Press
+      testID={testID}
+      accessibilityLabel={t(saved ? 'ds.unsave' : 'ds.save')}
+      accessibilityState={{ selected: saved }}
+      onPress={() => {
+        touched.current = true;
+        if (!saved) Haptics.selectionAsync().catch(() => undefined);
+        onToggle();
+      }}
+      style={[styles.button, { width: size, height: size }, style]}
+    >
+      {beating ? <Animated.View key={`ring-${beat}`} style={[styles.ring, motion.ring]} pointerEvents="none" /> : null}
+      <Animated.View key={`heart-${beating ? beat : 0}`} style={beating ? motion.beat : null}>
+        <Icon name="heart" size={24} color={saved ? colors.accent : colors.textSoft} fill={saved ? colors.accent : 'none'} />
+      </Animated.View>
+    </Press>
+  );
+}
+
+// Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
+const motion = {
+  ring: {
+    animationName: { from: { transform: [{ scale: 0.55 }], opacity: 0.45 }, to: { transform: [{ scale: 1.15 }], opacity: 0 } },
+    animationDuration: duration.ring,
+    animationTimingFunction: easeOut,
+  },
+  beat: {
+    animationName: { '0%': { transform: [{ scale: 0.78 }] }, '45%': { transform: [{ scale: 1.18 }] }, '100%': { transform: [{ scale: 1 }] } },
+    animationDuration: duration.heart,
+    animationTimingFunction: easeOut,
+  },
+} as any;
+
+const styles = StyleSheet.create({
+  button: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  disabled: { opacity: 0.4 },
+  ring: {
+    position: 'absolute',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: colors.accent,
+    opacity: 0,
+  },
+});

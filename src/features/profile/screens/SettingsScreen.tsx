@@ -1,0 +1,56 @@
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
+import { Body, Card, Header, ListGroup, ListRow, Rows, Screen, spacing, useSnackbar } from '../../../design-system';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useIsAdmin } from '../../../hooks/useIsAdmin';
+import { useProposals } from '../../../hooks/useProposalsQuery';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { LANGUAGES, type LanguageCode } from '../../../i18n';
+import { sessionRepository } from '../../../repositories';
+import { useReportQueue } from '../../moderation';
+
+export function SettingsScreen() {
+  const { t, i18n } = useTranslation();
+  const navigation = useAppNavigation();
+  const { show } = useSnackbar();
+  const { firebaseUser, logout } = useAuth();
+  const isAdmin = useIsAdmin();
+  const { data: proposals } = useProposals('pending', undefined, isAdmin);
+  const { items: reports } = useReportQueue(isAdmin);
+  const hasPassword = sessionRepository.usesPassword();
+  const count = (list: readonly unknown[] | undefined) => (list?.length ? String(list.length) : undefined);
+  return (
+    <Screen testID="settings-screen">
+      <Header title={t('profilePage.settings')} />
+      <Body gap={spacing.s24} padding={styles.body}>
+        <ListGroup title={t('prefs.account')}>
+          <ListRow testID="open-edit-profile" icon="user" title={t('prefs.editProfile')} subtitle={t('prefs.editProfileText')} onPress={() => navigation.navigate('EditProfile')} />
+          {/* Amb Google, el correu i la contrasenya es canvien al compte de Google */}
+          {hasPassword ? <ListRow testID="open-email" icon="mail" title={t('prefs.email')} subtitle={firebaseUser?.email ?? undefined} onPress={() => navigation.navigate('ChangeEmail')} /> : <ListRow icon="mail" title={t('prefs.email')} subtitle={firebaseUser?.email ?? undefined} right={null} />}
+          {hasPassword ? <ListRow testID="open-password" icon="lock" title={t('prefs.password')} onPress={() => navigation.navigate('ChangePassword')} /> : null}
+          <ListRow testID="open-language" icon="globe" title={t('prefs.language')} value={LANGUAGES[i18n.language as LanguageCode]?.nativeName} onPress={() => navigation.navigate('Language')} />
+        </ListGroup>
+        {isAdmin ? (
+          <ListGroup title={t('prefs.admin')}>
+            <ListRow testID="open-manage-proposals" icon="edit" title={t('prefs.adminProposals')} value={count(proposals)} onPress={() => navigation.navigate('ManageProposals')} />
+            <ListRow testID="open-reports" icon="flag" title={t('prefs.adminReports')} value={count(reports)} onPress={() => navigation.navigate('Reports')} />
+          </ListGroup>
+        ) : null}
+        <ListGroup title={t('prefs.info')}>
+          <ListRow testID="open-help" icon="help" title={t('prefs.help')} onPress={() => navigation.navigate('Help')} />
+          <ListRow testID="open-about" icon="info" title={t('prefs.about')} onPress={() => navigation.navigate('About')} />
+          <ListRow testID="open-terms" icon="shield" title={t('prefs.terms')} onPress={() => navigation.navigate('Terms')} />
+        </ListGroup>
+        <Card>
+          <Rows>
+            <ListRow testID="sign-out" icon="logout" title={t('prefs.signOut')} right={null} onPress={() => logout().catch(() => show(t('ds.submitFailed'), undefined, 'warning'))} />
+            <ListRow testID="open-delete-account" icon="trash" tone="danger" title={t('prefs.deleteAccount')} onPress={() => navigation.navigate('DeleteAccount')} />
+          </Rows>
+        </Card>
+      </Body>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({ body: { paddingTop: spacing.s12, paddingBottom: 28 } });

@@ -1,5 +1,11 @@
 # Flux 7 — Mapa, cerca, filtres i mapes offline
 
+## Interfície actual (desembre 2026)
+- **Pantalles** (`src/features/map`): `ExplorerScreen` (mapa i llista), `SearchScreen`, `FiltersScreen`, `MapLayersScreen`.
+- **Hooks**: `useExplorer` (`ExplorerContext`), `useOfflineMap`.
+- Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). El mapa descarregat es fa servir quan no hi ha connexió.
+- Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
+
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Peces

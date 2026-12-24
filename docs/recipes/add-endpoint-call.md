@@ -30,7 +30,7 @@ Regles:
 - No afegeixis `?id=` redundants (com `RenovationService.ts:168,209`).
 - Multipart: construeix `FormData` i **no** fixis `Content-Type`. (Fotos, vídeos i avatar **no** són multipart: usa `useMediaUpload`.)
 - No posis textos d'usuari al servei: retorna codis/estats i tradueix a la UI amb `t(...)`.
-- `API_BASE_URL` avui està duplicat a cada servei; si en crees un de nou, reutilitza el mateix valor (idealment centralitzar-lo, vegeu [TECH_DEBT](../TECH_DEBT.md)).
+- Importa `API_BASE_URL` de `src/config/api.ts`: és l'únic lloc on s'escriu l'adreça del backend.
 
 ## 3. Mapper — `src/services/mappers/<Domini>Mapper.ts`
 Funció pura `mapXFromDTO(dto): X` (p. ex. `src/services/mappers/RenovationMapper.ts:11-22`). Exporta-la a `src/services/mappers/index.ts`. No descartis camps que la UI pugui necessitar (el mapper de renovations perd `expelled_uids`).
@@ -56,8 +56,8 @@ export function useRenovationSummary(id?: string) {
 - Exporta el hook a `src/hooks/index.ts` amb **export amb nom** (`export *` no reexporta `default`).
 
 ## 6. UI
-- Consumeix el hook; mostra estats `isLoading`/`isError`; errors amb `useCustomAlert` + `t('...')`.
-- No cridis `showAlert` de manera síncrona dins l'`onPress` d'un altre alert: `CustomAlert` el tanca just després (`src/components/CustomAlert.tsx:35-42`).
+- Consumeix el hook; mostra estats `isLoading`/`isError`; errors al camp o amb `useSnackbar` + `t('...')`.
+- Si l'acció espera el servidor, `SubmitButton` ([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md)).
 - Textos nous a **les quatre** locales `src/i18n/locales/{ca,es,en,fr}.json`.
 
 ## 7. Tests

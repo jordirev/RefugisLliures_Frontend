@@ -8,7 +8,7 @@
 - La carpeta `android/` existeix en local però **no** està versionada (`git ls-files android` buit); no hi ha `ios/` **[FET]**.
 - Des d'SDK 57 `npx expo prebuild` **neteja i regenera** `android/` per defecte (`--no-clean` per desactivar-ho). No afecta el repo (CNG: `android/` és al `.gitignore`), però qualsevol canvi manual local a `android/` es perd **[FET]**.
 - Comandes: `npm start` (expo start), `npm run android` (`expo run:android`).
-- Google Sign-In i `react-native-image-crop-picker` necessiten **build nativa** (dev client), no Expo Go **[FET pel codi de fallback]**.
+- Google Sign-In necessita **build nativa** (dev client), no Expo Go **[FET pel codi de fallback]**.
 - Passos per posar en marxa l'entorn: [guides/getting-started.md](../guides/getting-started.md).
 
 ## EAS (`eas.json`, `.eas/workflows/create-production-builds.yml`)

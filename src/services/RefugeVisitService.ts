@@ -17,8 +17,7 @@ import {
 import { MAX_NUM_VISITORS } from '../utils/visitLimits';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
 import { mapRefugeVisitFromDTO, mapRefugeVisitsFromDTO } from './mappers/RefugeVisitMapper';
-
-const API_BASE_URL = 'https://refugislliures-backend.onrender.com/api';
+import { API_BASE_URL } from '../config/api';
 
 export { MAX_NUM_VISITORS };
 

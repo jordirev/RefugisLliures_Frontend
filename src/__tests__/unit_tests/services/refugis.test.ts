@@ -605,129 +605,18 @@ describe('Mappers de Refugis', () => {
       expect(location.type).toBeUndefined();
     });
 
-    it('hauria de determinar condició 0 quan falta un mur', () => {
-      const refugiDTO: RefugiDTO = {
-        id: '1',
-        name: 'Test',
-        coord: { long: 1, lat: 42 },
-        info_comp: {
-          manque_un_mur: 1,
-          cheminee: 1,
-          poele: 1,
-          couvertures: 1,
-          latrines: 1,
-          bois: 1,
-          eau: 1,
-          matelas: 1,
-          couchage: 1,
-          bas_flancs: 1,
-          lits: 1,
-          mezzanine_etage: 1,
-        },
-      };
-
-      const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.condition).toBe(0);
+    it.each([
+      ['falta un mur', { manque_un_mur: 1, cheminee: 1, poele: 1 }],
+      ['hi ha molts equipaments', { manque_un_mur: 0, cheminee: 1, poele: 1, couvertures: 1, latrines: 1, bois: 1, eau: 1, matelas: 1, lits: 1 }],
+      ['no hi ha cap equipament', { manque_un_mur: 0, cheminee: 0, poele: 0 }],
+    ])('sense valoracions no inventa la condició: %s', (_cas, info) => {
+      const refugiDTO = { id: '1', name: 'Test', coord: { long: 1, lat: 42 }, info_comp: info } as unknown as RefugiDTO;
+      expect(mapRefugiFromDTO(refugiDTO).condition).toBeUndefined();
     });
 
-    it('hauria de determinar condició 3 amb 8+ comoditats', () => {
-      const refugiDTO: RefugiDTO = {
-        id: '1',
-        name: 'Test',
-        coord: { long: 1, lat: 42 },
-        info_comp: {
-          manque_un_mur: 0,
-          cheminee: 1,
-          poele: 1,
-          couvertures: 1,
-          latrines: 1,
-          bois: 1,
-          eau: 1,
-          matelas: 1,
-          couchage: 1,
-          bas_flancs: 1,
-          lits: 1,
-          mezzanine_etage: 0,
-        },
-      };
-
-      const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.condition).toBe(3);
-    });
-
-    it('hauria de determinar condició 2 amb 5-7 comoditats', () => {
-      const refugiDTO: RefugiDTO = {
-        id: '1',
-        name: 'Test',
-        coord: { long: 1, lat: 42 },
-        info_comp: {
-          manque_un_mur: 0,
-          cheminee: 1,
-          poele: 1,
-          couvertures: 1,
-          latrines: 1,
-          bois: 1,
-          eau: 1,
-          matelas: 0,
-          couchage: 0,
-          bas_flancs: 0,
-          lits: 0,
-          mezzanine_etage: 0,
-        },
-      };
-
-      const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.condition).toBe(2);
-    });
-
-    it('hauria de determinar condició 1 amb 3-4 comoditats', () => {
-      const refugiDTO: RefugiDTO = {
-        id: '1',
-        name: 'Test',
-        coord: { long: 1, lat: 42 },
-        info_comp: {
-          manque_un_mur: 0,
-          cheminee: 1,
-          poele: 1,
-          couvertures: 1,
-          latrines: 1,
-          bois: 0,
-          eau: 0,
-          matelas: 0,
-          couchage: 0,
-          bas_flancs: 0,
-          lits: 0,
-          mezzanine_etage: 0,
-        },
-      };
-
-      const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.condition).toBe(1);
-    });
-
-    it('hauria de determinar condició 0 amb menys de 3 comoditats', () => {
-      const refugiDTO: RefugiDTO = {
-        id: '1',
-        name: 'Test',
-        coord: { long: 1, lat: 42 },
-        info_comp: {
-          manque_un_mur: 0,
-          cheminee: 1,
-          poele: 1,
-          couvertures: 0,
-          latrines: 0,
-          bois: 0,
-          eau: 0,
-          matelas: 0,
-          couchage: 0,
-          bas_flancs: 0,
-          lits: 0,
-          mezzanine_etage: 0,
-        },
-      };
-
-      const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.condition).toBe(0);
+    it('hauria de mantenir la condició 0 que envia el backend', () => {
+      const refugiDTO: RefugiDTO = { id: '1', name: 'Test', coord: { long: 1, lat: 42 }, condition: 0 };
+      expect(mapRefugiFromDTO(refugiDTO).condition).toBe(0);
     });
 
     it('hauria de retornar undefined quan no hi ha info_comp', () => {

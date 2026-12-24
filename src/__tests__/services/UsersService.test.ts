@@ -2,6 +2,7 @@
  * Tests for UsersService
  */
 
+import { API_BASE_URL } from '../../config/api';
 import { UsersService } from '../../services/UsersService';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from '../../services/apiClient';
 
@@ -66,7 +67,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/',
+        `${API_BASE_URL}/users/`,
         userData
       );
     });
@@ -104,7 +105,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/'
+        `${API_BASE_URL}/users/user-123/`
       );
     });
 
@@ -144,7 +145,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiPatch).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/',
+        `${API_BASE_URL}/users/user-123/`,
         { username: 'UpdatedUser' }
       );
     });
@@ -173,7 +174,7 @@ describe('UsersService', () => {
 
       expect(result).toBe(true);
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/'
+        `${API_BASE_URL}/users/user-123/`
       );
     });
 
@@ -213,7 +214,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/favorite-refuges/'
+        `${API_BASE_URL}/users/user-123/favorite-refuges/`
       );
     });
 
@@ -266,7 +267,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/favorite-refuges/',
+        `${API_BASE_URL}/users/user-123/favorite-refuges/`,
         { refuge_id: 'refuge-1' }
       );
     });
@@ -295,7 +296,7 @@ describe('UsersService', () => {
 
       expect(result).toBe(true);
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/favorite-refuges/refuge-1/'
+        `${API_BASE_URL}/users/user-123/favorite-refuges/refuge-1/`
       );
     });
 
@@ -324,7 +325,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiGet).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/visited-refuges/'
+        `${API_BASE_URL}/users/user-123/visited-refuges/`
       );
     });
 
@@ -353,7 +354,7 @@ describe('UsersService', () => {
 
       expect(result).toBeDefined();
       expect(mockedApiPost).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/visited-refuges/',
+        `${API_BASE_URL}/users/user-123/visited-refuges/`,
         { refuge_id: 'refuge-1' }
       );
     });
@@ -382,7 +383,7 @@ describe('UsersService', () => {
 
       expect(result).toBe(true);
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/visited-refuges/refuge-1/'
+        `${API_BASE_URL}/users/user-123/visited-refuges/refuge-1/`
       );
     });
 
@@ -410,7 +411,7 @@ describe('UsersService', () => {
 
       expect(result).toBe(true);
       expect(mockedApiDelete).toHaveBeenCalledWith(
-        'https://refugislliures-backend.onrender.com/api/users/user-123/avatar/'
+        `${API_BASE_URL}/users/user-123/avatar/`
       );
     });
 

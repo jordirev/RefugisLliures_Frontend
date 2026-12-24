@@ -80,7 +80,7 @@ describe('useRefuges', () => {
   });
 
   it('should fetch all refuges', async () => {
-    mockedService.getRefugis.mockResolvedValue(mockRefugesList);
+    mockedService.getAllRefugis.mockResolvedValue(mockRefugesList);
 
     const { result } = await renderHook(() => useRefuges(), {
       wrapper: createWrapper(queryClient),
@@ -91,7 +91,7 @@ describe('useRefuges', () => {
     });
 
     expect(result.current.data).toEqual(mockRefugesList);
-    expect(mockedService.getRefugis).toHaveBeenCalledWith();
+    expect(mockedService.getAllRefugis).toHaveBeenCalledWith();
   });
 
   it('should fetch refuges with filters', async () => {
@@ -110,7 +110,7 @@ describe('useRefuges', () => {
   });
 
   it('should handle error', async () => {
-    mockedService.getRefugis.mockRejectedValue(new Error('Network error'));
+    mockedService.getAllRefugis.mockRejectedValue(new Error('Network error'));
 
     const { result } = await renderHook(() => useRefuges(), {
       wrapper: createWrapper(queryClient),
