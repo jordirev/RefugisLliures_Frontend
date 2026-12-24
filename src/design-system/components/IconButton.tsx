@@ -102,7 +102,7 @@ export function HeartButton({ saved, onToggle, style, size = layout.touch, testI
     >
       {beating ? <Animated.View key={`ring-${beat}`} style={[styles.ring, motion.ring]} pointerEvents="none" /> : null}
       <Animated.View key={`heart-${beating ? beat : 0}`} style={beating ? motion.beat : null}>
-        <Icon name="heart" size={24} color={saved ? colors.accent : colors.textSoft} fill={saved ? colors.accent : 'none'} />
+        <Icon name="heart" size={24} color={saved ? colors.accentText : colors.textSoft} fill={saved ? colors.accentText : 'none'} />
       </Animated.View>
     </Press>
   );
@@ -131,7 +131,7 @@ const sheet = themed((colors) => StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: colors.accent,
+    borderColor: colors.accentText,
     opacity: 0,
   },
 }));

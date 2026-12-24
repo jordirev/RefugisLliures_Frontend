@@ -11,7 +11,7 @@
 Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `theme`, `tile`) i `MapEvent` (`ready`, `select`, `move`, `user-seen`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
 
 ## Una sola càrrega i mode fosc
-- La pestanya del mapa no se separa mai de la finestra (`src/shell/navigation/createKeptTabs.tsx`, opció `stays`): les altres s'hi posen al damunt. Amb el navegador de pestanyes de React Navigation, Android desenganxava el WebView i en tornar es repintava **[FET]**.
+- La pestanya del mapa no se separa mai de la finestra (`src/shell/navigation/createKeptTabs.tsx`, opció `stays`): les altres s'hi posen al damunt. Amb el navegador de pestanyes de React Navigation, Android desenganxa la pestanya que no es veu, i el mapa es tornava a pintar en tornar-hi **[INFERÈNCIA]**.
 - La pàgina ignora una mida de zero: si no, Leaflet llençaria les imatges i les tornaria a demanar.
 - De nit, les imatges d'OSM es giren de color amb un filtre CSS i les d'OpenTopoMap només s'enfosqueixen. No es demana cap imatge diferent.
 

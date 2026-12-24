@@ -56,7 +56,7 @@ describe('Mapa', () => {
   });
 
   it('«enrere» treu el refugi triat, i sense cap triat surt de l\'app com sempre', async () => {
-    const pressed: (() => boolean | null | undefined)[] = [];
+    const pressed: ((event?: any) => unknown)[] = [];
     jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_name, handler) => { pressed.push(handler); return { remove: () => { pressed.splice(pressed.indexOf(handler), 1); } }; });
     await renderScreen(ExplorerScreen);
     await emit({ type: 'ready' } as MapEvent);

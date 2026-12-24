@@ -41,6 +41,8 @@ const light = {
   /** Superfície translúcida sobre el mapa. */
   material: alpha(palette.white, 0.92),
   attribution: alpha(palette.white, 0.84),
+  /** Vel sobre les imatges de mapa, que de nit enlluernarien. */
+  mapShade: 'transparent',
   line: palette.line,
   border: palette.border,
   track: palette.track,
@@ -93,6 +95,7 @@ const dark: Colors = {
   segmentActive: night.raised,
   material: alpha(night.surface, 0.94),
   attribution: alpha(night.surface, 0.84),
+  mapShade: alpha(night.background, 0.45),
   line: night.line,
   border: night.border,
   track: night.track,

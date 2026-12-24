@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { KindMarker, Press, Text, radius, spacing, themed, useThemed, type RefugeKind } from '../../../design-system';
 
@@ -28,6 +28,7 @@ export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng
       {tiles.map(({ x, y }) => (
         <Image key={`${x}-${y}`} source={{ uri: `https://a.tile.opentopomap.org/${ZOOM}/${x}/${y}.png` }} cachePolicy="disk" style={[styles.tile, { left: Math.round(x * TILE - left), top: Math.round(y * TILE - top) }]} />
       ))}
+      <View pointerEvents="none" style={styles.shade} />
       <KindMarker variant="pin" kind={kind} />
       <Text variant="credit" weight="medium" numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.credit}>© OpenStreetMap, OpenTopoMap</Text>
     </Press>
@@ -36,6 +37,7 @@ export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng
 
 const sheet = themed((colors) => StyleSheet.create({
   map: { height: HEIGHT, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAccent },
+  shade: { ...StyleSheet.absoluteFill, backgroundColor: colors.mapShade },
   tile: { position: 'absolute', width: TILE, height: TILE },
   credit: { position: 'absolute', left: spacing.s8, bottom: spacing.s8, paddingHorizontal: 7, paddingVertical: 1, borderRadius: radius.thumb / 2, overflow: 'hidden', backgroundColor: colors.attribution },
 }));
