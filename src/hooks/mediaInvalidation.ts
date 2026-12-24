@@ -34,12 +34,12 @@ export function invalidateMediaQueries(
   { refugeId, uid, keepExperiences = false }: { refugeId?: string; uid?: string; /** La llista d'experiències ja és bona: tornar-la a demanar podria ressuscitar l'esborrada. */ keepExperiences?: boolean }
 ) {
   if (refugeId) {
-    queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.refugeMedia(refugeId) });
-    if (!keepExperiences) queryClient.invalidateQueries({ queryKey: queryKeys.refugeExperiences(refugeId) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.refugesList() });
-    queryClient.invalidateQueries({ predicate: isSavedList });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.refugeMedia(refugeId) });
+    if (!keepExperiences) void queryClient.invalidateQueries({ queryKey: queryKeys.refugeExperiences(refugeId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.refugesList() });
+    void queryClient.invalidateQueries({ predicate: isSavedList });
   }
   // Comptador de fotos de l'usuari / avatar
-  queryClient.invalidateQueries({ queryKey: uid ? queryKeys.user(uid) : ['users', 'detail'] });
+  void queryClient.invalidateQueries({ queryKey: uid ? queryKeys.user(uid) : ['users', 'detail'] });
 }

@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 const SETTLE = { duration: 340, dampingRatio: 1 } as const;
 
 /** Pàgines de costat que es passen lliscant. Segueixen el dit, i en deixar-lo anar compta l'embranzida que porta. */
-export function SwipePages({ index, onChange, children, testID }: { index: number; onChange: (index: number) => void; children: React.ReactNode[]; testID?: string }) {
+export function SwipePages({ index, onChange, children, testID }: { index: number; onChange: (index: number) => void; children: React.ReactElement[]; testID?: string }) {
   const [width, setWidth] = useState(useWindowDimensions().width);
   const last = children.length - 1;
   const target = useSharedValue(-index * width);
@@ -47,7 +47,7 @@ export function SwipePages({ index, onChange, children, testID }: { index: numbe
       <View collapsable={false} style={styles.window} testID={testID} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <Animated.View style={[styles.row, { width: width * children.length }, moving]}>
           {children.map((page, position) => (
-            <View key={position} style={{ width }} accessibilityElementsHidden={position !== index} importantForAccessibility={position === index ? 'auto' : 'no-hide-descendants'}>{page}</View>
+            <View key={page.key ?? position} style={{ width }} accessibilityElementsHidden={position !== index} importantForAccessibility={position === index ? 'auto' : 'no-hide-descendants'}>{page}</View>
           ))}
         </Animated.View>
       </View>

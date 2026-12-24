@@ -15,7 +15,7 @@ function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.Da
 }
 
 /** En basc `Intl` escriu «abenduaren 12(a)» i «2026(e)ko»: els parèntesis són una terminació per triar, i la tria depèn del número. */
-const tidy = (text: string) => text.replace(/\((a)\)/g, '$1').replace(/(\d+)\(e\)ko/g, (_, year: string) => `${year}${basqueYearEnding(year)}`);
+const tidy = (text: string) => text.replace(/\((a)\)/g, '$1').replace(/(\d{4})\(e\)ko/g, (_, year: string) => `${year}${basqueYearEnding(year)}`);
 /** Els números que acaben en consonant (bat, bost, hamar, hamabost, ehun) volen una «e». */
 const basqueYearEnding = (year: string) => ((Number(year) % 100 === 0 && Number(year) % 1000 !== 0) || [1, 5, 10, 15].includes(Number(year) % 100 % 20) ? 'eko' : 'ko');
 
