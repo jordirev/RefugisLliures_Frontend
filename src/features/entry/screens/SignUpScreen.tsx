@@ -46,7 +46,7 @@ export function SignUpScreen() {
     <Screen testID="signup-screen">
       <Header title={t('entry.signUp.title')} subtitle={t('entry.signUp.stepOf', { step: step + 1, total: 2 })} onBack={step === 0 ? goBack : () => setStep(0)} />
       <Steps current={step} steps={[{ label: t('entry.signUp.who'), onPress: () => setStep(0) }, { label: t('entry.signUp.access') }]} />
-      <Body padding={styles.body}>
+      <Body aboveFooter padding={styles.body}>
         {step === 0 ? (
           <>
             <Field testID="signup-username" label={t('entry.signUp.username')} hint={t('entry.signUp.usernameHint')} value={form.username} onChangeText={set('username')} error={errors.username} maxLength={USERNAME_MAX} autoComplete="username-new" />

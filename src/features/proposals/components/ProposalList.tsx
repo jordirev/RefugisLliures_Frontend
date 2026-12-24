@@ -36,9 +36,10 @@ interface ProposalListProps {
   withAuthor?: boolean;
   empty: { title: string; text: string };
   onOpen: (id: string) => void;
+  aboveFooter?: boolean;
 }
 
-export function ProposalList({ query, initialFilter, withAuthor = false, empty, onOpen }: ProposalListProps) {
+export function ProposalList({ query, initialFilter, withAuthor = false, aboveFooter, empty, onOpen }: ProposalListProps) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState(initialFilter);
   const { data, isLoading, isError, refetch } = query;
@@ -50,7 +51,7 @@ export function ProposalList({ query, initialFilter, withAuthor = false, empty, 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters} contentContainerStyle={styles.filterRow}>
         {FILTERS.map((value) => <Chip key={value} testID={`filter-${value}`} label={t(`propose.filter.${value}`)} selected={filter === value} onPress={() => setFilter(value)} />)}
       </ScrollView>
-      <Body gap={spacing.s8} padding={styles.body}>
+      <Body aboveFooter={aboveFooter} gap={spacing.s8} padding={styles.body}>
         {isLoading ? <Column gap={spacing.s8}><Skeleton width="100%" height={96} rounded={radius.card} /><Skeleton width="100%" height={96} rounded={radius.card} /></Column> : null}
         {!isLoading && !items.length ? <EmptyState icon={{ name: 'edit', tone: 'accent' }} title={isInitial ? empty.title : t('propose.noneTitle')} text={isInitial ? empty.text : t('propose.noneText')} /> : null}
         {items.map((item) => <ProposalCard key={item.id} proposal={item} withAuthor={withAuthor} onPress={onOpen} />)}

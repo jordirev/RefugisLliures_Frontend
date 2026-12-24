@@ -39,7 +39,7 @@ export function UploadPhotosScreen() {
   return (
     <Screen testID="upload-screen">
       <Header title={t('photo.upload.title')} subtitle={refuge?.name} />
-      <Body gap={spacing.s20} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s20} padding={styles.body}>
         <MediaTiles picker={picker} />
         <Column gap={spacing.s12}>
           <Text variant="card">{t('photo.upload.confirmTitle')}</Text>

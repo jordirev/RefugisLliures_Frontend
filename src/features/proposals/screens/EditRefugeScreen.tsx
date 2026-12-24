@@ -81,7 +81,7 @@ function Correction({ refuge }: { refuge: Location }) {
   };
   return (
     <>
-      <Body gap={18} padding={styles.body}>
+      <Body aboveFooter gap={18} padding={styles.body}>
         <Text tone="soft">{t('editRefugePage.intro', { count: changed.length })}</Text>
         <Card>
           <Rows inset={0}>

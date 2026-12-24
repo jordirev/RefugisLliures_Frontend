@@ -54,7 +54,7 @@ export function EditProfileScreen() {
   return (
     <Screen testID="edit-profile">
       <Header title={t('editProfilePage.title')} />
-      <Body padding={styles.body}>
+      <Body aboveFooter padding={styles.body}>
         <Column gap={spacing.s12} align="center" style={styles.photo}>
           <Press testID="avatar-button" accessibilityLabel={t('editProfilePage.photo')} accessibilityState={{ expanded: menuOpen }} onPress={hasPhoto ? () => setMenuOpen(!menuOpen) : choose} disabled={isPreparing}>
             <Avatar name={name} uri={photo ? photo.uri : photo === null ? null : current?.url} cacheKey={photo === undefined ? current?.key : undefined} size={132} />

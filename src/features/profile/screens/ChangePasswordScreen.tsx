@@ -25,7 +25,7 @@ export function ChangePasswordScreen() {
   return (
     <Screen testID="change-password">
       <Header title={t('changePass.title')} />
-      <Body padding={styles.body}>
+      <Body aboveFooter padding={styles.body}>
         <Field testID="current-password" label={t('changePass.current')} password value={current} onChangeText={setCurrent} error={errors.current} autoComplete="current-password" />
         <Column gap={spacing.s12}>
           <Field testID="new-password" label={t('changePass.new')} password value={next} onChangeText={setNext} error={errors.next} autoComplete="new-password" />

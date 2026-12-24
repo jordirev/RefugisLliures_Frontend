@@ -1,11 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Avatar, Column, IconButton, Menu, Row, Screen, Text, colors, spacing, useGoBack, useScreenInsets, type MenuItem } from '../../../design-system';
+import { Avatar, Column, IconButton, LightStatusBar, Menu, Row, Screen, Text, colors, spacing, useGoBack, useScreenInsets, type MenuItem } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useMediaReports } from '../../../hooks/useMediaModerationQuery';
@@ -93,7 +92,7 @@ export function PhotoViewerScreen() {
 
   return (
     <Screen testID="photo-viewer" style={styles.screen}>
-      <StatusBar style="light" />
+      <LightStatusBar />
       <Row style={[styles.header, { paddingTop: top }]}>
         <IconButton testID="header-back" icon="close" look="onDark" label={t('photo.viewer.close')} onPress={goBack} />
         <Text weight="semibold" tone="onBrand" align="center" numeric style={styles.flex} testID="photo-count">{photos.length ? t('photo.viewer.count', { index: index + 1, total: photos.length }) : ''}</Text>

@@ -42,7 +42,7 @@ export function ReportScreen() {
   return (
     <Screen testID="report-screen">
       <Header title={t(`report.title.${target}`)} />
-      <Body gap={spacing.s16} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s16} padding={styles.body}>
         {photo ? (
           <Row gap={spacing.s14}>
             <Image source={mediaSource(photo)} style={styles.photo} contentFit="cover" />
