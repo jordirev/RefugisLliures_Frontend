@@ -11,7 +11,7 @@ export type MapCommand =
   | { type: 'points'; points: MapPoint[]; representation: Representation }
   | { type: 'select'; id: string | null }
   | { type: 'layer'; layer: MapLayer | 'offline' }
-  | { type: 'user'; lat: number; lng: number }
+  | { type: 'user'; at: { lat: number; lng: number } | null }
   | { type: 'view'; lat: number; lng: number; zoom: number }
   | { type: 'tile'; key: string; uri: string | null };
 export type MapEvent =
@@ -19,6 +19,7 @@ export type MapEvent =
   | { type: 'select'; id: string }
   | { type: 'background' }
   | { type: 'move'; lat: number; lng: number }
+  | { type: 'user-seen'; seen: boolean }
   | { type: 'tile'; key: string; z: number; x: number; y: number };
 
 const markerSvg = (kind: RefugeKind) =>
@@ -66,11 +67,13 @@ html,body,#map{height:100%;margin:0;background:${colors.surfaceAccent};-webkit-t
   var svg=function(kind,size){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+(glyphs[kind]||glyphs.open)+'</svg>'};
   function icon(kind){return L.divIcon({className:'hit',iconSize:[44,44],html:'<div class="dot">'+svg(kind,24)+'</div>'})}
   function chosenIcon(kind){return L.divIcon({className:'hit',iconSize:[60,60],html:'<div class="chosen">'+svg(kind,38)+'</div>'})}
-  function groupIcon(cluster){var n=cluster.getChildCount();var s=n>=15?52:n>=8?46:44;return L.divIcon({className:'',iconSize:[s,s],html:'<div class="group">'+n+'</div>'})}
+  function groupIcon(cluster){var n=cluster.getChildCount();var s=groupSize(n);return L.divIcon({className:'',iconSize:[s,s],html:'<div class="group" style="font-size:'+Math.round(16+(s-44)/8)+'px">'+n+'</div>'})}
+  // Més refugis, bola més gran. S'atura a 86 perquè no tapi les del costat, i a 44 perquè es pugui tocar
+  function groupSize(n){return Math.min(86,Math.max(44,Math.round(36+2.7*Math.sqrt(n))))}
   var points=[],byId={},shown=null,mode='cluster',chosen=null,me=null;
   var HEAT_END=12;
   function plain(){
-    var group=L.markerClusterGroup({maxClusterRadius:64,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false,iconCreateFunction:groupIcon,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches});
+    var group=L.markerClusterGroup({maxClusterRadius:78,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false,iconCreateFunction:groupIcon,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches});
     group.addLayers(points.map(function(p){var m=L.marker([p.lat,p.lng],{icon:icon(p.kind),title:p.name,alt:p.name});m.on('click',function(){send({type:'select',id:p.id})});return m}));
     return group;}
   function heat(){return L.heatLayer(points.map(function(p){return[p.lat,p.lng,.5]}),{radius:25,blur:15,max:2.5,minOpacity:.35,maxZoom:HEAT_END,gradient:{0:'${colors.heatLow}',.4:'${colors.heatHigh}',.7:'${colors.accent}',1:'${colors.brandDark}'}})}
@@ -79,12 +82,15 @@ html,body,#map{height:100%;margin:0;background:${colors.surfaceAccent};-webkit-t
   map.on('zoomend',function(){var now=map.getZoom()<HEAT_END;if(mode==='heatmap'&&now!==hot)draw();hot=now});
   map.on('click',function(){send({type:'background'})});
   ${picker ? "map.on('moveend',function(){var c=map.getCenter();send({type:'move',lat:c.lat,lng:c.lng})});" : ''}
+  // Per saber si el botó d'ubicació ha de tornar a centrar o apagar-la
+  function seen(){send({type:'user-seen',seen:!!me&&map.getBounds().contains(me.getLatLng())})}
+  map.on('moveend',function(){if(me)seen()});
   var run={
     points:function(c){points=c.points;mode=c.representation;byId={};points.forEach(function(p){byId[p.id]=p});draw()},
     select:function(c){if(chosen){map.removeLayer(chosen);chosen=null}var p=c.id&&byId[c.id];if(p){chosen=L.marker([p.lat,p.lng],{icon:chosenIcon(p.kind),zIndexOffset:1000,alt:p.name}).addTo(map);
       var at=map.latLngToContainerPoint([p.lat,p.lng]),h=map.getSize().y;if(at.y>h*.55||at.y<h*.2||at.x<30||at.x>map.getSize().x-80)map.panTo(map.containerPointToLatLng([at.x,at.y+h*.12]))}},
     layer:function(c){map.removeLayer(base);base=layers[c.layer]().addTo(map)},
-    user:function(c){if(me)map.removeLayer(me);me=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="me"></div>'}),interactive:false,keyboard:false}).addTo(map)},
+    user:function(c){if(me)map.removeLayer(me);me=null;if(c.at)me=L.marker([c.at.lat,c.at.lng],{icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="me"></div>'}),interactive:false,keyboard:false}).addTo(map);seen()},
     view:function(c){map.setView([c.lat,c.lng],c.zoom)},
     tile:function(c){if(waiting[c.key])waiting[c.key](c.uri)}
   };

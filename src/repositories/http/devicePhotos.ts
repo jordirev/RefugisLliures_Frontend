@@ -5,8 +5,7 @@ import type { MediaRepository } from '../types';
 
 export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare'> = {
   async pick({ imagesOnly, limit }) {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') return 'denied';
+    // El selector del sistema només dona a l'app el que es tria: no cal cap permís de galeria
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: imagesOnly ? ['images'] : ['images', 'videos'],
       allowsMultipleSelection: limit > 1,

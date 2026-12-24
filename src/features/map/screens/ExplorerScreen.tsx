@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { TabParamList } from '../../../shell/navigation/types';
-import { breakpoints, Row, Screen, colors, layout, spacing, useScreenInsets, useSnackbar } from '../../../design-system';
+import { Screen, colors, layout, spacing, useScreenInsets, useSnackbar } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
@@ -23,10 +23,12 @@ export function ExplorerScreen() {
   const { width } = useWindowDimensions();
   const { tabBarBottom } = useScreenInsets();
   const { show } = useSnackbar();
-  const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate } = useExplorer();
+  const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation } = useExplorer();
   const { status } = useOfflineMap();
   const focused = useIsFocused();
   const [locating, setLocating] = useState(false);
+  const [userSeen, setUserSeen] = useState(false);
+  const canHide = isLocated && userSeen;
   const [cardHeight, setCardHeight] = useState(208);
 
   // Un mapa sense cap punt no diu res: si els filtres ho treuen tot, s'ensenya quin convé treure
@@ -38,7 +40,13 @@ export function ExplorerScreen() {
   const wide = width >= 900;
   const controlsBottom = selected && !wide ? cardBottom + cardHeight + 12 : aboveTabs;
 
+  /** Un toc centra; quan ja se'l veu, un altre toc apaga la ubicació. Si el mapa s'ha mogut lluny, torna a centrar. */
   const findMe = async () => {
+    if (locating) return;
+    if (canHide) {
+      hideLocation();
+      return;
+    }
     setLocating(true);
     const found = await locate().catch(() => null);
     setLocating(false);
@@ -49,19 +57,19 @@ export function ExplorerScreen() {
   return (
     <Screen testID="explorer-screen">
       {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
-      <View style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
-        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} />
-        <View style={[styles.controls, { bottom: controlsBottom }]}><MapControls onLocate={findMe} locating={locating} /></View>
+      <View collapsable={false} style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
+        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} onUserSeen={setUserSeen} />
+        <View style={[styles.controls, { bottom: controlsBottom }]}><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
         {selected ? (
           <>
             {!wide ? <View style={[styles.credit, { bottom: controlsBottom }]}><Attribution layer={layer} /></View> : null}
             <View style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} onLayout={setCardHeight} /></View>
           </>
         ) : (
-          <Row gap={spacing.s8} align="flex-end" style={[styles.bottomRow, width < breakpoints.compact ? styles.bottomStack : null, { bottom: aboveTabs }]} pointerEvents="box-none">
-            <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
+          <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
             <Attribution layer={layer} />
-          </Row>
+            <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
+          </View>
         )}
       </View>
       {isList && focused ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
@@ -78,7 +86,6 @@ const styles = StyleSheet.create({
   controls: { position: 'absolute', right: layout.gutter },
   credit: { position: 'absolute', left: spacing.s10, right: 80, flexDirection: 'row' },
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
-  bottomRow: { position: 'absolute', left: layout.gutter, right: 84 },
-  bottomStack: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
+  bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },
   toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

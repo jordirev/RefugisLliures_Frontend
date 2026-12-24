@@ -7,7 +7,7 @@ import { render } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 export const mockNavigation = {
-  navigate: jest.fn(), popTo: jest.fn(), goBack: jest.fn(), replace: jest.fn(), push: jest.fn(), reset: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), dispatch: jest.fn(),
+  navigate: jest.fn(), preload: jest.fn(), popTo: jest.fn(), goBack: jest.fn(), replace: jest.fn(), push: jest.fn(), reset: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()), canGoBack: jest.fn(() => true), isFocused: jest.fn(() => true), getState: jest.fn(() => ({ routes: [{ name: 'Tabs' }, { name: 'X' }], index: 1 })), getParent: jest.fn(),
 };
 let mockParams: Record<string, unknown> | undefined;

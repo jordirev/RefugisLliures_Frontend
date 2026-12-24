@@ -54,14 +54,48 @@ describe('Mapa', () => {
     await gone('selection-card');
   });
 
-  it('la meva ubicació centra el mapa, i sense permís ho diu', async () => {
+  it('la meva ubicació centra el mapa', async () => {
     await renderScreen(ExplorerScreen);
     await emit({ type: 'ready' } as MapEvent);
     await press('locate');
     await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255, lng: 0.3705 }), WAIT);
+  });
+
+  it('sense permís o sense GPS ho diu', async () => {
+    jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);
     jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
     await press('locate');
     expect(await seeText(t('explore.locateDenied'))).toBeTruthy();
+  });
+
+  it('no espera el GPS: ensenya l\'última posició i després l\'afina', async () => {
+    let answer: (value: any) => void = () => undefined;
+    jest.spyOn(locationRepository, 'getCurrent').mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await press('locate');
+    await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255 }), WAIT);
+    await act(async () => answer({ latitude: 42.6, longitude: 0.5 }));
+    expect(sent('user').at(-1)).toEqual({ type: 'user', at: { lat: 42.6, lng: 0.5 } });
+    expect(sent('view').at(-1)).toMatchObject({ lat: 42.6, lng: 0.5 });
+  });
+
+  it('un segon toc apaga la ubicació si es veu; si el mapa s\'ha mogut lluny, hi torna', async () => {
+    await renderScreen(ExplorerScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await press('locate');
+    await waitFor(() => expect(sent('view').length).toBeGreaterThan(0), WAIT);
+    await emit({ type: 'user-seen', seen: false } as MapEvent);
+    const views = sent('view').length;
+    await press('locate');
+    await waitFor(() => expect(sent('view').length).toBeGreaterThan(views), WAIT);
+    await emit({ type: 'user-seen', seen: true } as MapEvent);
+    expect(screen.getByLabelText(t('explore.hideLocation'))).toBeTruthy();
+    await press('locate');
+    expect(sent('user').at(-1)).toEqual({ type: 'user', at: null });
+    expect(screen.getByLabelText(t('explore.locate'))).toBeTruthy();
   });
 
   it('respon les peces del mapa desat, també si no es poden llegir', async () => {
@@ -142,8 +176,12 @@ describe('Filtres', () => {
     await screen.findByTestId('results-count', {}, WAIT);
     const count = () => screen.getByTestId('results-count').props.children;
     const before = count();
-    await press('kind-closed');
+    // Cap marcat vol dir tots: només es marca el que es vol veure
+    expect(screen.getByTestId('kind-open').props.accessibilityState.selected).toBe(false);
+    await press('kind-open');
     await press('condition-2');
+    await press('condition-3');
+    expect(screen.getByTestId('condition-2').props.accessibilityState.checked).toBe(true);
     await press('amenity-cheminee');
     const [lowest, highest] = [screen.getByLabelText(t('explore.filter.minAltitude')), screen.getByLabelText(t('explore.filter.maxAltitude'))];
     await act(async () => { fireEvent(lowest, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } }); });

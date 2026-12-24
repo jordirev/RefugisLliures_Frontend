@@ -31,6 +31,6 @@ export function authErrorKey(errorCode: string): string {
   }
 }
 
-/** Error d'autenticació a text. Els errors propis (sense connexió, Google) porten el codi al missatge. */
-export const authErrorText = (t: (key: string) => string) => (error: any): string =>
-  t(authErrorKey(error?.code ?? error?.message ?? ''));
+/** Error d'autenticació a text. Els errors propis (sense connexió, Google) porten el codi al missatge. Tirar enrere a Google no n'és cap: `null`. */
+export const authErrorText = (t: (key: string) => string) => (error: any): string | null =>
+  error?.message === 'LOGIN_CANCELLED' ? null : t(authErrorKey(error?.code ?? error?.message ?? ''));

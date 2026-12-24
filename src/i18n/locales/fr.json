@@ -299,7 +299,7 @@
     "amenities": {
       "manque_un_mur": "Manque un mur",
       "cheminee": "Cheminée",
-      "poele": "Poêle",
+      "poele": "Poêle à bois",
       "couvertures": "Couvertures",
       "latrines": "Latrines",
       "bois": "Bois proche",
@@ -849,8 +849,8 @@
         "content": "Pour afficher votre position sur la carte par rapport aux refuges."
       },
       "media": {
-        "title": "Multimédia/Caméra :",
-        "content": "Pour permettre le téléversement de photos des refuges."
+        "title": "Photos et vidéos :",
+        "content": "L’app ne reçoit que celles que tu choisis avec le sélecteur du téléphone. Elle ne demande accès ni à la galerie ni à l’appareil photo."
       },
       "network": {
         "title": "État du réseau :",
@@ -1270,6 +1270,7 @@
     "distance": "à {{km}} km",
     "layersButton": "Calques et cartes hors connexion",
     "locate": "Ma position",
+    "hideLocation": "Masquer ma position",
     "locateDenied": "Nous n’avons pas ta position. Active l’autorisation dans les réglages du téléphone.",
     "propose": "Proposer un nouveau refuge",
     "viewRefuge": "Voir le refuge",
@@ -1290,7 +1291,7 @@
     "filter": {
       "clear": "Les retirer",
       "kind": "Type",
-      "minCondition": "État minimum",
+      "condition": "État",
       "any": "N’importe lequel",
       "altitude": "Altitude",
       "places": "Places",
@@ -1307,7 +1308,7 @@
       "show_one": "Afficher {{count}} refuge",
       "show_other": "Afficher {{count}} refuges",
       "pillKinds": "{{count}} types",
-      "pillCondition": "{{name}} ou mieux",
+      "pillConditions": "{{count}} états",
       "pillUpTo": "Jusqu’à {{value}}",
       "pillFrom": "À partir de {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1315,7 +1316,7 @@
   },
   "amenities": {
     "cheminee": "Cheminée",
-    "poele": "Vaisselle",
+    "poele": "Poêle à bois",
     "eau": "Eau à proximité",
     "bois": "Bois à proximité",
     "matelas": "Matelas",
@@ -1508,6 +1509,10 @@
   "photo": {
     "add": "Ajouter des photos ou vidéos",
     "addShort": "Ajouter",
+    "position": "Photo {{index}} sur {{total}}",
+    "moveBefore": "Déplacer avant",
+    "moveAfter": "Déplacer après",
+    "orderHint": "Maintiens une photo appuyée et déplace-la pour les ordonner. La première s’affichera en premier.",
     "remove": "Retirer la photo",
     "alt": "Photo de {{name}}",
     "altVideo": "Vidéo de {{name}}",
@@ -1521,7 +1526,8 @@
     "emptyText": "Une photo de l’intérieur et une de l’extérieur aident beaucoup ceux qui n’y sont jamais allés.",
     "upload": {
       "title": "Ajouter des photos",
-      "confirmTitle": "En publiant, tu confirmes que",
+      "rulesTitle": "Conditions de publication",
+      "rulesText": "En publiant, tu confirmes que tu les respectes.",
       "rule1": "Elles sont à toi ou tu as l’accord de leur auteur.",
       "rule2": "Les personnes visibles sont d’accord. Pour les mineurs, leurs tuteurs.",
       "rule3": "Elles ne montrent rien d’illégal, de sexuel ou de violent, ni les données d’autrui.",
@@ -1532,7 +1538,6 @@
       "done_one": "Photo publiée",
       "done_other": "{{count}} photos publiées",
       "partial": "{{uploaded}} publiées et {{failed}} non : {{reason}}",
-      "denied": "L’app n’a pas accès à tes photos. Autorise-la dans les réglages du téléphone.",
       "preparing": "Préparation des fichiers"
     },
     "rejected": {

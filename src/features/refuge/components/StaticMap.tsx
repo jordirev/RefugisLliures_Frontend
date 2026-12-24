@@ -28,7 +28,7 @@ export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng
         <Image key={`${x}-${y}`} source={{ uri: `https://a.tile.opentopomap.org/${ZOOM}/${x}/${y}.png` }} cachePolicy="disk" style={[styles.tile, { left: Math.round(x * TILE - left), top: Math.round(y * TILE - top) }]} />
       ))}
       <KindMarker variant="pin" kind={kind} />
-      <Text variant="caption" weight="medium" maxFontSizeMultiplier={1.1} style={styles.credit}>© OpenStreetMap, OpenTopoMap</Text>
+      <Text variant="credit" weight="medium" numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.credit}>© OpenStreetMap, OpenTopoMap</Text>
     </Press>
   );
 }

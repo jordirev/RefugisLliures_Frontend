@@ -13,3 +13,4 @@ export * from './RefugeCard';
 export * from './Surfaces';
 export * from './TabBar';
 export * from './KindMarker';
+export * from './PackedRow';

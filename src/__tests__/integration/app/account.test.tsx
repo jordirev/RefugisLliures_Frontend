@@ -84,11 +84,7 @@ describe('Editar el perfil', () => {
   });
 
   it('explica per què no es pot fer servir una foto', async () => {
-    const pick = jest.spyOn(mediaRepository, 'pick').mockResolvedValue('denied');
     await renderScreen(EditProfileScreen);
-    await press('avatar-button');
-    expect(await seeText(t('photo.upload.denied'))).toBeTruthy();
-    pick.mockRestore();
     jest.spyOn(mediaRepository, 'prepare').mockRejectedValue(failure('invalid_type'));
     await press('avatar-button');
     expect(await seeText(t('media.errors.invalidType'))).toBeTruthy();

@@ -13,6 +13,30 @@ import { getTodayMadridDateString } from '../../../utils/visitLimits';
 isolateTests();
 const open = (section?: string) => renderScreen(RefugeScreen, { id: 'armena', section });
 
+describe('Canviar de secció', () => {
+  const back = () => screen.getAllByTestId('header-back').length;
+  it('la informació es queda muntada a sota, sense que es pugui tocar ni llegir', async () => {
+    await open('experiences');
+    await screen.findByTestId('tell-experience', {}, WAIT);
+    expect(screen.queryByTestId('refuge-going')).toBeNull();
+    expect(screen.getByTestId('refuge-going', { includeHiddenElements: true })).toBeTruthy();
+    expect(back()).toBe(1);
+    await press('section-info');
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
+  });
+
+  it('en baixar, la capçalera amb el nom surt a sobre de les pestanyes', async () => {
+    await open();
+    await screen.findByTestId('refuge-going', {}, WAIT);
+    const scrollTo = (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('refuge-info'), { nativeEvent: { contentOffset: { x: 0, y } } }); });
+    await act(async () => { fireEvent(screen.getByTestId('refuge-hero'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 600 } } }); });
+    await scrollTo(100);
+    expect(back()).toBe(1);
+    await scrollTo(600);
+    expect(back()).toBe(2);
+  });
+});
+
 describe('Experiències', () => {
   it('ensenya el resum i les targetes, i les fotos obren el visor', async () => {
     await open('experiences');
@@ -147,12 +171,32 @@ describe('Pujar fotos', () => {
     expect(await seeText(t('media.failureReasons.moderation_blocked').toLowerCase())).toBeTruthy();
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
   });
+});
 
-  it('sense permís per a la galeria ho explica', async () => {
-    jest.spyOn(mediaRepository, 'pick').mockResolvedValue('denied');
+describe('Ordenar les fotos abans de publicar', () => {
+  const action = (index: number, actionName: string) => act(async () => { fireEvent(screen.getByTestId(`media-${index}`), 'accessibilityAction', { nativeEvent: { actionName } }); });
+  it('l\'ordre triat és el que s\'envia', async () => {
+    const asset = (uri: string) => ({ uri, fileName: uri, mimeType: 'image/jpeg' });
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue([asset('a.jpg'), asset('b.jpg'), asset('c.jpg')] as any);
+    const upload = jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [], failed: [] });
     await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
     await press('add-media');
-    expect(await seeText(t('photo.upload.denied'))).toBeTruthy();
+    expect(await seeText(t('photo.orderHint'))).toBeTruthy();
+    await action(2, 'before');
+    await action(1, 'before');
+    await press('upload-submit');
+    await waitFor(() => expect(upload).toHaveBeenCalled(), WAIT);
+    expect(upload.mock.calls[0][0].files.map((file) => file.uri)).toEqual(['c.jpg', 'a.jpg', 'b.jpg']);
+  });
+});
+
+describe('Condicions per publicar fotos', () => {
+  it('surten plegades i es llegeixen en tocar-les', async () => {
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    expect(await screen.findByText(t('photo.upload.rulesText'), {}, WAIT)).toBeTruthy();
+    expect(screen.queryByText(t('photo.upload.rule3'))).toBeNull();
+    await press('upload-rules');
+    expect(screen.getByText(t('photo.upload.rule3'))).toBeTruthy();
   });
 });
 

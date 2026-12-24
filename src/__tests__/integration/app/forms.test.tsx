@@ -35,6 +35,7 @@ describe('Proposar un refugi', () => {
 
   it('si no es pot saber on soc, ho diu', async () => {
     jest.spyOn(locationRepository, 'getCurrent').mockResolvedValue(null);
+    jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);
     await renderScreen(RefugeFormScreen);
     await press('pick-locate');
     expect(await seeText(t('explore.locateDenied'))).toBeTruthy();

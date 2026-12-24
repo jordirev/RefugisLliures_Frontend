@@ -14,9 +14,20 @@ describe('Filtres', () => {
   it('sense filtres surten tots, també els que no tenen dades', () => {
     expect(filterRefuges(list, NO_FILTERS)).toHaveLength(3);
   });
-  it('un refugi sense valorar no compleix cap estat mínim, i la mitjana s\'arrodoneix', () => {
-    expect(ids(filterRefuges(list, { ...NO_FILTERS, minCondition: 3 }))).toEqual(['Refuge de Armeña']);
-    expect(filterRefuges(list, { ...NO_FILTERS, minCondition: 0 })).toHaveLength(2);
+  it('només surten els estats marcats; un refugi sense valorar no n\'és cap, i la mitjana s\'arrodoneix', () => {
+    expect(ids(filterRefuges(list, { ...NO_FILTERS, conditions: [3] }))).toEqual(['Refuge de Armeña']);
+    expect(ids(filterRefuges(list, { ...NO_FILTERS, conditions: [1, 3] }))).toEqual(['Refuge de Armeña', 'Cabana armada']);
+    expect(filterRefuges(list, { ...NO_FILTERS, conditions: [2] })).toHaveLength(0);
+  });
+  it('marcar tots els tipus és el mateix que no marcar-ne cap', () => {
+    const all = { ...NO_FILTERS, kinds: ['open', 'orri', 'emergency', 'shepherd', 'closed'] as const };
+    expect(filterRefuges(list, all)).toHaveLength(3);
+    expect(activeFilters(all)).toEqual([]);
+  });
+  it('xemeneia i estufa són filtres diferents', () => {
+    const warm = [refuge('Amb xemeneia', { info_comp: { cheminee: 1, poele: 0 } as any }), refuge('Amb estufa', { info_comp: { cheminee: 0, poele: 1 } as any })];
+    expect(ids(filterRefuges(warm, { ...NO_FILTERS, amenities: ['cheminee'] }))).toEqual(['Amb xemeneia']);
+    expect(ids(filterRefuges(warm, { ...NO_FILTERS, amenities: ['poele'] }))).toEqual(['Amb estufa']);
   });
   it('l\'últim valor de places vol dir «o més»', () => {
     expect(ids(filterRefuges(list, { ...NO_FILTERS, places: [10, 20] }))).toEqual(['Refuge de Armeña', 'Cabana armada']);
@@ -27,9 +38,9 @@ describe('Filtres', () => {
     expect(ids(filterRefuges(list, { ...NO_FILTERS, place: 'Osca', amenities: ['eau'] }))).toEqual(['Refuge de Armeña']);
   });
   it('cada filtre actiu sap com queda la cerca sense ell', () => {
-    const filters = { ...NO_FILTERS, minCondition: 3 as const, amenities: ['eau', 'bois'] as const };
+    const filters = { ...NO_FILTERS, conditions: [3] as const, amenities: ['eau', 'bois'] as const };
     const active = activeFilters(filters);
-    expect(active.map((item) => item.id)).toEqual(['condition', 'eau', 'bois']);
+    expect(active.map((item) => item.id)).toEqual(['conditions', 'eau', 'bois']);
     expect(active[2].without.amenities).toEqual(['eau']);
   });
   it('sense resultats, proposa treure el filtre que en deixa veure més', () => {

@@ -26,7 +26,7 @@ export interface UploadMediaVariables {
 }
 /** Fitxer que no s'enviarà i per què (codi d'error). */
 export interface RejectedFile { name: string; code: string }
-export type PickResult = { status: 'picked'; files: PreparedMediaFile[]; rejected: RejectedFile[] } | { status: 'cancelled' } | { status: 'denied' };
+export type PickResult = { status: 'picked'; files: PreparedMediaFile[]; rejected: RejectedFile[] } | { status: 'cancelled' };
 
 const UPLOAD_ERRORS: Record<string, string> = {
   invalid_type: 'media.errors.invalidType',
@@ -64,7 +64,6 @@ export function useMediaUpload() {
   /** Obre la galeria i torna els fitxers comprimits; els que no s'accepten surten a `rejected`. */
   const pick = useCallback(async ({ avatar = false, limit = MAX_FILES }: { avatar?: boolean; limit?: number } = {}): Promise<PickResult> => {
     const picked = await mediaRepository.pick({ imagesOnly: avatar, limit: avatar ? 1 : limit });
-    if (picked === 'denied') return { status: 'denied' };
     if (!picked) return { status: 'cancelled' };
     const nameOf = (index: number) => (picked[index].fileName ?? `${index + 1}`).replace(/\.[^.]+$/, '');
     const files: PreparedMediaFile[] = [];

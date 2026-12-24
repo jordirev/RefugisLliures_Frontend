@@ -300,7 +300,7 @@
     "amenities": {
       "manque_un_mur": "Falta un mur",
       "cheminee": "Xemeneia",
-      "poele": "Vaixella",
+      "poele": "Estufa",
       "couvertures": "Mantes",
       "latrines": "Latrines",
       "bois": "Fusta a prop",
@@ -850,8 +850,8 @@
         "content": "Per mostrar la teva posició en el mapa respecte als refugis."
       },
       "media": {
-        "title": "Multimèdia/Càmera:",
-        "content": "Per permetre la pujada de fotos dels refugis."
+        "title": "Fotos i vídeos:",
+        "content": "L’app només rep els que tries tu amb el selector del mòbil. No demana accés a la galeria ni a la càmera."
       },
       "network": {
         "title": "Estat de la xarxa:",
@@ -1271,6 +1271,7 @@
     "distance": "a {{km}} km",
     "layersButton": "Capes i mapes sense connexió",
     "locate": "La meva ubicació",
+    "hideLocation": "Amagar la meva ubicació",
     "locateDenied": "No tenim la teva ubicació. Activa el permís a la configuració del telèfon.",
     "propose": "Proposar un refugi nou",
     "viewRefuge": "Veure el refugi",
@@ -1291,7 +1292,7 @@
     "filter": {
       "clear": "Treure’ls",
       "kind": "Tipus",
-      "minCondition": "Estat mínim",
+      "condition": "Estat",
       "any": "Qualsevol",
       "altitude": "Altitud",
       "places": "Places",
@@ -1308,7 +1309,7 @@
       "show_one": "Mostrar {{count}} refugi",
       "show_other": "Mostrar {{count}} refugis",
       "pillKinds": "{{count}} tipus",
-      "pillCondition": "{{name}} o millor",
+      "pillConditions": "{{count}} estats",
       "pillUpTo": "Fins a {{value}}",
       "pillFrom": "Des de {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1316,7 +1317,7 @@
   },
   "amenities": {
     "cheminee": "Xemeneia",
-    "poele": "Vaixella",
+    "poele": "Estufa",
     "eau": "Aigua a prop",
     "bois": "Fusta a prop",
     "matelas": "Matalassos",
@@ -1509,6 +1510,10 @@
   "photo": {
     "add": "Afegir fotos o vídeos",
     "addShort": "Afegir",
+    "position": "Foto {{index}} de {{total}}",
+    "moveBefore": "Moure-la abans",
+    "moveAfter": "Moure-la després",
+    "orderHint": "Mantén premuda una foto i mou-la per ordenar-les. La primera és la que es veurà abans.",
     "remove": "Treure la foto",
     "alt": "Foto de {{name}}",
     "altVideo": "Vídeo de {{name}}",
@@ -1522,7 +1527,8 @@
     "emptyText": "Una foto de dins i una de fora ajuden molt qui no hi ha estat mai.",
     "upload": {
       "title": "Afegir fotos",
-      "confirmTitle": "En publicar confirmes que",
+      "rulesTitle": "Condicions per publicar",
+      "rulesText": "En publicar confirmes que les compleixes.",
       "rule1": "Són teves o tens permís de qui les ha fet.",
       "rule2": "Les persones que hi surten hi estan d’acord. Si són menors, els seus tutors.",
       "rule3": "No mostren res il·legal, sexual o violent, ni dades d’altres persones.",
@@ -1533,7 +1539,6 @@
       "done_one": "Foto publicada",
       "done_other": "{{count}} fotos publicades",
       "partial": "{{uploaded}} publicades i {{failed}} no: {{reason}}",
-      "denied": "L’app no té permís per veure les teves fotos. Activa’l a la configuració del telèfon.",
       "preparing": "Preparant els fitxers"
     },
     "rejected": {

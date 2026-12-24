@@ -4,7 +4,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../../hooks/useTranslation';
 import { colors, duration, easeOut, layout, radius, shadows } from '../tokens';
-import { Icon, Press, type IconName } from '../primitives';
+import { Icon, Press, useDelayed, type IconName } from '../primitives';
 import { Spinner } from './Button';
 
 interface IconButtonProps {
@@ -33,6 +33,7 @@ const LOOKS = {
 
 export function IconButton({ icon, label, onPress, look = 'plain', color, size = layout.touch, iconSize = 22, strokeWidth, busy, disabled, style, testID }: IconButtonProps) {
   const skin = LOOKS[look];
+  const waiting = useDelayed(!!busy);
   return (
     <Press
       testID={testID}
@@ -45,12 +46,12 @@ export function IconButton({ icon, label, onPress, look = 'plain', color, size =
         styles.button,
         { width: size, height: size },
         skin.style,
-        busy ? { backgroundColor: colors.pending.primary, boxShadow: 'none' } : null,
+        waiting ? { backgroundColor: colors.pending.primary, boxShadow: 'none' } : null,
         disabled && !busy ? styles.disabled : null,
         style,
       ]}
     >
-      {busy ? (
+      {waiting ? (
         <Spinner color={colors.accentText} size={22} />
       ) : (
         <Icon name={icon} size={iconSize} color={color ?? skin.icon} strokeWidth={strokeWidth} />

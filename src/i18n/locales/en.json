@@ -286,7 +286,7 @@
     "amenities": {
       "manque_un_mur": "One wall missing",
       "cheminee": "Fireplace",
-      "poele": "Crockery",
+      "poele": "Stove",
       "couvertures": "Blankets",
       "latrines": "Latrines",
       "bois": "Firewood near",
@@ -836,8 +836,8 @@
         "content": "To show your position on the map relative to the shelters."
       },
       "media": {
-        "title": "Media/Camera:",
-        "content": "To allow uploading photos of the shelters."
+        "title": "Photos and videos:",
+        "content": "The app only receives the ones you pick with your phone’s own picker. It does not ask for access to your gallery or camera."
       },
       "network": {
         "title": "Network status:",
@@ -1257,6 +1257,7 @@
     "distance": "{{km}} km away",
     "layersButton": "Layers and offline maps",
     "locate": "My location",
+    "hideLocation": "Hide my location",
     "locateDenied": "We don’t have your location. Turn on the permission in your phone’s settings.",
     "propose": "Suggest a new hut",
     "viewRefuge": "See the hut",
@@ -1277,7 +1278,7 @@
     "filter": {
       "clear": "Clear them",
       "kind": "Type",
-      "minCondition": "Minimum condition",
+      "condition": "Condition",
       "any": "Any",
       "altitude": "Altitude",
       "places": "Places",
@@ -1294,7 +1295,7 @@
       "show_one": "Show {{count}} hut",
       "show_other": "Show {{count}} huts",
       "pillKinds": "{{count}} types",
-      "pillCondition": "{{name}} or better",
+      "pillConditions": "{{count}} conditions",
       "pillUpTo": "Up to {{value}}",
       "pillFrom": "From {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1302,7 +1303,7 @@
   },
   "amenities": {
     "cheminee": "Fireplace",
-    "poele": "Cookware",
+    "poele": "Stove",
     "eau": "Water nearby",
     "bois": "Wood nearby",
     "matelas": "Mattresses",
@@ -1495,6 +1496,10 @@
   "photo": {
     "add": "Add photos or videos",
     "addShort": "Add",
+    "position": "Photo {{index}} of {{total}}",
+    "moveBefore": "Move earlier",
+    "moveAfter": "Move later",
+    "orderHint": "Press and hold a photo and move it to reorder them. The first one is shown first.",
     "remove": "Remove the photo",
     "alt": "Photo by {{name}}",
     "altVideo": "Video by {{name}}",
@@ -1508,7 +1513,8 @@
     "emptyText": "One photo inside and one outside help a lot if you’ve never been.",
     "upload": {
       "title": "Add photos",
-      "confirmTitle": "By publishing you confirm that",
+      "rulesTitle": "Conditions for publishing",
+      "rulesText": "By publishing you confirm that you meet them.",
       "rule1": "They’re yours or you have the author’s permission.",
       "rule2": "The people in them agree. For minors, their guardians do.",
       "rule3": "They show nothing illegal, sexual or violent, nor other people’s data.",
@@ -1519,7 +1525,6 @@
       "done_one": "Photo published",
       "done_other": "{{count}} photos published",
       "partial": "{{uploaded}} published, {{failed}} not: {{reason}}",
-      "denied": "The app can’t access your photos. Allow it in your phone settings.",
       "preparing": "Preparing files"
     },
     "rejected": {

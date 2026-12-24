@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewSt
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { duration, easeOut } from '../tokens';
 import { useScreenBlocked } from './submit';
+import { useDelayed } from './useDelayed';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const BLOCKED_OPACITY = 0.42;
@@ -21,8 +22,10 @@ export function Press({ style, children, feedback = 'scale', ownsSubmit, disable
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
   const blocked = useScreenBlocked() && !ownsSubmit;
+  // Es bloqueja a l'instant, però només s'apaga si l'espera s'allarga
+  const dimmed = useDelayed(blocked);
   const scale = pressed && feedback === 'scale' && !reduced ? 0.97 : 1;
-  const opacity = blocked ? BLOCKED_OPACITY : pressed && feedback !== 'none' ? (feedback === 'scale' ? 0.9 : 0.72) : 1;
+  const opacity = dimmed ? BLOCKED_OPACITY : pressed && feedback !== 'none' ? (feedback === 'scale' ? 0.9 : 0.72) : 1;
 
   return (
     <AnimatedPressable

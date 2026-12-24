@@ -114,8 +114,8 @@ export interface ProposalRepository {
 export interface MediaRepository {
   listByRefuge(refugeId: string): Promise<ImageMetadata[]>;
   remove(refugeId: string, key: string): Promise<boolean>;
-  /** Obre la galeria del telèfon. `null` si es cancel·la, `denied` si no hi ha permís. */
-  pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | 'denied' | null>;
+  /** Obre la galeria del telèfon. `null` si es cancel·la. */
+  pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | null>;
   /** Valida i comprimeix. Falla amb un codi si el fitxer no s'accepta. */
   prepare(asset: PickedAsset, options: { avatar: boolean }): Promise<PreparedMediaFile>;
   upload(params: UploadFilesParams): Promise<MediaUploadResult>;

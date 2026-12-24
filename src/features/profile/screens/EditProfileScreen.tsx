@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Body, Card, Column, Field, Fold, Footer, Header, Icon, ListRow, Note, Press, Rows, Screen, Spinner, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Avatar, Body, BusyIcon, Card, Column, Field, Fold, Footer, Header, ListRow, Note, Press, Rows, Screen, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getFailureReasonKey, getUploadErrorKey, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -32,7 +32,6 @@ export function EditProfileScreen() {
     setMenuOpen(false);
     setPhotoError(null);
     const result = await pick({ avatar: true });
-    if (result.status === 'denied') setPhotoError(t('photo.upload.denied'));
     if (result.status !== 'picked') return;
     if (result.files.length) setPhoto(result.files[0]);
     else setPhotoError(t(getUploadErrorKey(result.rejected[0]?.code)));
@@ -58,7 +57,7 @@ export function EditProfileScreen() {
         <Column gap={spacing.s12} align="center" style={styles.photo}>
           <Press testID="avatar-button" accessibilityLabel={t('editProfilePage.photo')} accessibilityState={{ expanded: menuOpen }} onPress={hasPhoto ? () => setMenuOpen(!menuOpen) : choose} disabled={isPreparing}>
             <Avatar name={name} uri={photo ? photo.uri : photo === null ? null : current?.url} cacheKey={photo === undefined ? current?.key : undefined} size={132} />
-            <View style={styles.camera}>{isPreparing ? <Spinner color={colors.textOnBrand} size={18} /> : <Icon name="camera" size={19} color={colors.textOnBrand} />}</View>
+            <View style={styles.camera}><BusyIcon busy={isPreparing} name="camera" size={19} color={colors.textOnBrand} /></View>
           </Press>
           <Text variant="small" tone="soft">{t('editProfilePage.photoHint')}</Text>
         </Column>

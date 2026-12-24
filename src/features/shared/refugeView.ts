@@ -59,6 +59,7 @@ export type AmenityKey = keyof InfoComp;
 /** Equipaments en l'ordre en què s'ensenyen. La paret que falta no és un equipament sinó un avís. */
 export const AMENITIES: readonly { key: AmenityKey; icon: IconName }[] = [
   { key: 'cheminee', icon: 'chimney' },
+  { key: 'poele', icon: 'stove' },
   { key: 'eau', icon: 'water' },
   { key: 'bois', icon: 'wood' },
   { key: 'matelas', icon: 'mattress' },
@@ -67,7 +68,6 @@ export const AMENITIES: readonly { key: AmenityKey; icon: IconName }[] = [
   { key: 'lits', icon: 'bed' },
   { key: 'couchage', icon: 'sleepZone' },
   { key: 'mezzanine_etage', icon: 'loft' },
-  { key: 'poele', icon: 'cup' },
   { key: 'latrines', icon: 'latrine' },
 ];
 

@@ -518,9 +518,10 @@ export class MediaUploadService {
       return { uploaded: [], failed: clientFailures };
     }
 
-    const confirm = await MediaUploadService.confirmUploads(putOk);
+    // El servidor les desa d'una en una i ensenya primer l'última: a l'inrevés, la primera que s'ha triat surt la primera
+    const confirm = await MediaUploadService.confirmUploads([...putOk].reverse());
     return {
-      uploaded: confirm.uploaded.map(mapImageMetadataFromDTO),
+      uploaded: confirm.uploaded.map(mapImageMetadataFromDTO).reverse(),
       failed: [...confirm.failed, ...clientFailures],
     };
   }

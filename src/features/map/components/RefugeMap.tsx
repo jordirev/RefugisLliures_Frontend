@@ -19,11 +19,13 @@ interface RefugeMapProps {
   userLocation?: UserCoordinates | null;
   /** Mode de tria: diu on és el centre cada cop que el mapa s'atura. */
   onMove?: (lat: number, lng: number) => void;
+  /** Diu si el punt de l'usuari es veu al tros de mapa que hi ha a la pantalla. */
+  onUserSeen?: (seen: boolean) => void;
 }
 const NONE: readonly Location[] = [];
 
 /** Mapa de refugis. Tradueix els canvis de les propietats en missatges per a la pàgina de Leaflet. */
-export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, layer, representation = 'cluster', userLocation, onMove }: RefugeMapProps) {
+export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, layer, representation = 'cluster', userLocation, onMove, onUserSeen }: RefugeMapProps) {
   const { t } = useTranslation();
   const frame = useRef<MapFrameHandle>(null);
   const [ready, setReady] = useState(false);
@@ -52,13 +54,14 @@ export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, 
     send({ type: 'layer', layer });
   }, [layer, ready, send]);
   useEffect(() => {
-    if (ready && userLocation) send({ type: 'user', lat: userLocation.latitude, lng: userLocation.longitude });
+    if (ready) send({ type: 'user', at: userLocation ? { lat: userLocation.latitude, lng: userLocation.longitude } : null });
   }, [ready, send, userLocation]);
 
   const handle = (event: MapEvent) => {
     if (event.type === 'ready') setReady(true);
     else if (event.type === 'select') onSelect?.(event.id);
     else if (event.type === 'background') onSelect?.(null);
+    else if (event.type === 'user-seen') onUserSeen?.(event.seen);
     else if (event.type === 'move') onMove?.(event.lat, event.lng);
     else if (event.type === 'tile') void offlineMapRepository.readTile(event.z, event.x, event.y).catch(() => null).then((uri) => send({ type: 'tile', key: event.key, uri }));
   };

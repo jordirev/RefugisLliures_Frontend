@@ -14,7 +14,8 @@ export const duration = {
   menu: 180,
   pill: 240,
   fold: 260,
-  snack: 280,
+  snack: 360,
+  snackOut: 260,
   check: 320,
   marker: 320,
   card: 340,
@@ -23,6 +24,8 @@ export const duration = {
   step: 850,
   stepDelay: 120,
   spinner: 800,
+  /** Espera mínima abans d'ensenyar un loader: si la resposta és ràpida, el botó no parpelleja. */
+  spinnerDelay: 300,
   skeleton: 1100,
 } as const;
 

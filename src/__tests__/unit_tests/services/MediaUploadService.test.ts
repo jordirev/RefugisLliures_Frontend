@@ -331,8 +331,8 @@ describe('MediaUploadService', () => {
         expect.objectContaining({ httpMethod: 'PUT', headers: { 'Content-Type': 'image/webp' } })
       );
       expect(uploadTaskCalls[0][2].headers.Authorization).toBeUndefined();
-      // Confirm amb tots dos ids
-      expect(mockedApiPost.mock.calls[1][1]).toEqual({ upload_ids: ['u1', 'u2'] });
+      // El servidor ensenya primer l'última que desa: es confirmen a l'inrevés
+      expect(mockedApiPost.mock.calls[1][1]).toEqual({ upload_ids: ['u2', 'u1'] });
       // Resultat
       expect(result.uploaded[0]).toEqual(
         expect.objectContaining({ key: 'refugis-lliures/r1/uuid.webp', thumb_url: 'https://r2/thumb', blurhash: 'LKO2' })

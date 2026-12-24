@@ -9,13 +9,17 @@ import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type Icon
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
 
-/** Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat. */
+/**
+ * Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat;
+ * amb gestos o a l'iPhone no se suma cap marge de més, i els botons no queden enlaire.
+ */
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
-  const tabBarBottom = Math.max(insets.bottom + spacing.s8, layout.tabBarBottom);
+  const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
+  const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
-    bottom: Math.max(insets.bottom + spacing.s12, layout.bottomInset),
+    bottom: above(spacing.s12, layout.bottomInset),
     tabBarBottom,
     /** Lloc de més al final del que es desplaça, perquè la barra del sistema no en tapi l'últim tros. */
     scrollEnd: insets.bottom,

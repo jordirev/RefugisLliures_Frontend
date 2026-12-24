@@ -34,7 +34,6 @@ export function LoginScreen() {
       navigation.navigate('VerifyEmail', { email: email.trim() });
     }
   };
-  const googleError = (error: any) => (error?.message === 'LOGIN_CANCELLED' ? null : authErrorText(t)(error));
 
   return (
     <Screen testID="login-screen">
@@ -51,7 +50,7 @@ export function LoginScreen() {
           <Column gap={spacing.s10}>
             <SubmitButton testID="login-submit" label={t('entry.signIn')} validate={validate} action={signIn} errorText={authErrorText(t)} />
             {offline ? <Button testID="login-offline" kind="surface" icon="download" label={t('entry.offlineEnter')} onPress={enterOfflineMode} /> : null}
-            {sessionRepository.canUseGoogle() ? <SubmitButton testID="login-google" kind="surface" leading={<GoogleMark />} label={t('entry.google')} action={loginWithGoogle} errorText={googleError} /> : null}
+            {sessionRepository.canUseGoogle() ? <SubmitButton testID="login-google" kind="surface" leading={<GoogleMark />} label={t('entry.google')} action={loginWithGoogle} errorText={authErrorText(t)} /> : null}
           </Column>
           <Row gap={spacing.s6} justify="center">
             <Text tone="soft">{t('entry.noAccount')}</Text>

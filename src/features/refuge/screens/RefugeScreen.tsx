@@ -1,14 +1,16 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RefugeSection, RootStackParamList } from '../../../shell/navigation/types';
-import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, colors, layout, spacing } from '../../../design-system';
+import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, colors, duration, layout, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { placeOf } from '../../shared/refugeView';
 import { DoubtsSection } from '../components/DoubtsSection';
 import { ExperiencesSection } from '../components/ExperiencesSection';
+import { InfoLayer } from '../components/InfoLayer';
 import { InfoSection } from '../components/InfoSection';
 import { PhotosSection } from '../components/PhotosSection';
 import { RefugeHero } from '../components/RefugeHero';
@@ -23,6 +25,7 @@ export function RefugeScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Refuge'>>();
   const { id, section = 'info' } = params;
   const { refuge, isError, retry, photos, photosReady, week, today, experienceCount, lastExperience } = useRefugeSheet(id);
+  const reduced = useReducedMotion();
   const setSection = (next: RefugeSection) => navigation.setParams({ section: next } as never);
   const tabs = <SectionTabs value={section} onChange={setSection} tabs={SECTIONS.map((value) => ({ value, label: t(`refugePage.sections.${value}`) }))} />;
 
@@ -35,31 +38,37 @@ export function RefugeScreen() {
       </Screen>
     );
   }
+  const header = <Header title={refuge.name} subtitle={placeOf(refuge)} />;
+  const fadeIn = reduced ? undefined : FadeIn.duration(duration.color);
   const goToForm = () => navigation.navigate('ExperienceForm', { refugeId: id });
   return (
     <Screen testID="refuge-screen">
-      {section === 'info' ? (
-        <>
-          <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} style={styles.flex}>
-            <RefugeHero refuge={refuge} photos={photos} photosReady={photosReady} experienceCount={experienceCount} lastExperience={lastExperience} onOpenPhotos={() => (photos.length ? setSection('photos') : navigation.navigate('UploadPhotos', { refugeId: id }))} />
-            <View style={styles.tabs}>{tabs}</View>
-            <InfoSection refuge={refuge} week={week} today={today} />
-          </ScrollView>
+      <InfoLayer
+        covered={section !== 'info'}
+        header={header}
+        tabs={tabs}
+        hero={<RefugeHero refuge={refuge} photos={photos} photosReady={photosReady} experienceCount={experienceCount} lastExperience={lastExperience} onOpenPhotos={() => (photos.length ? setSection('photos') : navigation.navigate('UploadPhotos', { refugeId: id }))} />}
+        footer={
           <Footer>
             <View style={styles.flex}><Button testID="refuge-going" icon="calendar" label={t('refugePage.going')} onPress={() => navigation.navigate('RefugeVisits', { id })} /></View>
             <View style={styles.flex}><Button testID="refuge-been" kind="secondary" label={t('refugePage.been')} onPress={goToForm} style={styles.narrow} /></View>
           </Footer>
-        </>
-      ) : (
-        <>
-          <Header title={refuge.name} subtitle={placeOf(refuge)} />
+        }
+      >
+        <InfoSection refuge={refuge} week={week} today={today} />
+      </InfoLayer>
+      {section === 'info' ? null : (
+        <Animated.View entering={fadeIn} exiting={reduced ? undefined : FadeOut.duration(duration.press)} style={styles.over}>
+          {header}
           {tabs}
-          {section === 'experiences' ? <ExperiencesSection refuge={refuge} /> : null}
-          {section === 'doubts' ? <DoubtsSection refugeId={id} /> : null}
-          {section === 'photos' ? <PhotosSection refugeId={id} /> : null}
-          {section === 'experiences' ? <Footer vertical><Button testID="tell-experience" label={t('experience.tell')} onPress={goToForm} /></Footer> : null}
-          {section === 'photos' ? <Footer vertical><Button testID="add-photos" icon="camera" label={t('photo.add')} onPress={() => navigation.navigate('UploadPhotos', { refugeId: id })} /></Footer> : null}
-        </>
+          <Animated.View key={section} entering={fadeIn} style={styles.flex}>
+            {section === 'experiences' ? <ExperiencesSection refuge={refuge} /> : null}
+            {section === 'doubts' ? <DoubtsSection refugeId={id} /> : null}
+            {section === 'photos' ? <PhotosSection refugeId={id} /> : null}
+            {section === 'experiences' ? <Footer vertical><Button testID="tell-experience" label={t('experience.tell')} onPress={goToForm} /></Footer> : null}
+            {section === 'photos' ? <Footer vertical><Button testID="add-photos" icon="camera" label={t('photo.add')} onPress={() => navigation.navigate('UploadPhotos', { refugeId: id })} /></Footer> : null}
+          </Animated.View>
+        </Animated.View>
       )}
     </Screen>
   );
@@ -68,6 +77,6 @@ export function RefugeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   narrow: { paddingHorizontal: spacing.s8 },
-  tabs: { backgroundColor: colors.background },
+  over: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
   loading: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
 });

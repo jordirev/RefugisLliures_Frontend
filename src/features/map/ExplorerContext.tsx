@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
@@ -17,8 +17,8 @@ export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
 const PREFERENCES_KEY = '@refugis_map_preferences';
 const MAX_RECENT = 5;
-interface Preferences { layer: MapLayer; representation: Representation; recent: string[] }
-const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [] };
+interface Preferences { layer: MapLayer; representation: Representation; recent: string[]; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean }
+const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [], showMe: true };
 
 interface ExplorerValue extends Preferences {
   isOffline: boolean;
@@ -40,13 +40,20 @@ interface ExplorerValue extends Preferences {
   userLocation: UserCoordinates | null;
   /** Fals si no hi ha permís o el GPS no respon. */
   locate: () => Promise<UserCoordinates | null>;
+  /** L'usuari ha demanat veure's al mapa. */
+  isLocated: boolean;
+  hideLocation: () => void;
   setLayer: (layer: MapLayer) => void;
   setRepresentation: (representation: Representation) => void;
   addRecent: (query: string) => void;
 }
 
 const ExplorerContext = createContext<ExplorerValue | null>(null);
+/** Si l'última posició coneguda queda més lluny que això de la bona, el mapa es torna a centrar. */
+const FAR_KM = 0.05;
 const NO_REFUGES: readonly Location[] = [];
+/** Un sol comparador: crear-ne un per parella, com fa `localeCompare`, és lent amb 1.500 refugis. */
+const byName = new Intl.Collator();
 
 /** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
@@ -60,12 +67,19 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const [selectedId, select] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
+  const [isLocated, setIsLocated] = useState(false);
+  const request = useRef(0);
   const [preferences, setPreferences] = useState(DEFAULTS);
 
   useEffect(() => {
-    AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => saved && setPreferences({ ...DEFAULTS, ...JSON.parse(saved) })).catch(() => undefined);
-    // Sense demanar permís: el permís només es demana quan algú toca «La meva ubicació»
-    locationRepository.getLastKnown().then((position) => {
+    AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => {
+      const stored: Preferences = saved ? { ...DEFAULTS, ...JSON.parse(saved) } : DEFAULTS;
+      if (saved) setPreferences(stored);
+      return stored.showMe;
+    }, () => DEFAULTS.showMe).then((showMe) => {
+      // Sense demanar permís: el permís només es demana quan algú toca «La meva ubicació»
+      return showMe ? locationRepository.getLastKnown() : null;
+    }).then((position) => {
       if (!position) return;
       setUserLocation(position);
       setFocus((current) => current ?? { id: 1, lat: position.latitude, lng: position.longitude, zoom: 10 });
@@ -91,15 +105,38 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     moveTo(average((refuge) => refuge.coord.lat), average((refuge) => refuge.coord.long), refuges.length > 1 ? 11 : 13);
   }, [moveTo]);
   const locate = useCallback(async () => {
-    const position = await locationRepository.getCurrent();
-    if (!position) return null;
-    setUserLocation(position);
-    moveTo(position.latitude, position.longitude, 12);
-    return position;
-  }, [moveTo]);
+    request.current += 1;
+    const id = request.current;
+    const place = (position: UserCoordinates) => {
+      setUserLocation(position);
+      moveTo(position.latitude, position.longitude, 12);
+      setIsLocated(true);
+      update({ showMe: true });
+      return position;
+    };
+    // El GPS pot trigar uns quants segons: mentrestant, s'ensenya l'última posició que se'n sap
+    const last = await locationRepository.getLastKnown().catch(() => null);
+    if (!last) {
+      const position = await locationRepository.getCurrent();
+      return position && id === request.current ? place(position) : position;
+    }
+    void locationRepository.getCurrent().then((position) => {
+      if (!position || id !== request.current) return;
+      setUserLocation(position);
+      if (distanceKm(last, { lat: position.latitude, long: position.longitude }) > FAR_KM) moveTo(position.latitude, position.longitude, 12);
+    }).catch(() => undefined);
+    return place(last);
+  }, [moveTo, update]);
+  const hideLocation = useCallback(() => {
+    request.current += 1;
+    setUserLocation(null);
+    setIsLocated(false);
+    update({ showMe: false });
+  }, [update]);
 
   const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
-  const sortBy = chosenSort ?? (userLocation ? 'distance' : 'name');
+  const byDefault = userLocation ? 'distance' : 'name';
+  const sortBy = chosenSort && (chosenSort !== 'distance' || userLocation) ? chosenSort : byDefault;
   const results = useMemo(() => {
     const found = filterRefuges(all, filters);
     if (sortBy === 'distance' && userLocation) {
@@ -107,16 +144,16 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
       return found.sort((a, b) => distance.get(a.id)! - distance.get(b.id)!);
     }
     if (sortBy === 'altitude') return found.sort((a, b) => (b.altitude ?? 0) - (a.altitude ?? 0));
-    return found.sort((a, b) => a.name.localeCompare(b.name));
+    return found.sort((a, b) => byName.compare(a.name, b.name));
   }, [all, filters, sortBy, userLocation]);
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, selected, select, focus, showOnMap, showArea, userLocation, locate,
+    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
-  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, update]);
+  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

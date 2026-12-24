@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Column, FilterPill, Icon, Note, Press, Text, colors, layout, radius, shadows, spacing, useScreenInsets } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -7,9 +8,19 @@ import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
 import { useFilterLabels } from '../useFilterLabels';
 
+/** Prou perquè el mapa ja s'hagi pintat, i abans que ningú arribi al botó. */
+const PRELOAD_MS = 400;
+
 function SearchBar({ activeCount }: { activeCount: number }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
+  const focused = useIsFocused();
+  // Els filtres es deixen preparats: en tocar el botó només cal ensenyar-los
+  useEffect(() => {
+    if (!focused) return undefined;
+    const timer = setTimeout(() => navigation.preload('Filters'), PRELOAD_MS);
+    return () => clearTimeout(timer);
+  }, [focused, navigation]);
   return (
     <View style={styles.bar}>
       <Press testID="open-search" feedback="fade" accessibilityRole="search" accessibilityLabel={t('explore.searchPlaceholder')} onPress={() => navigation.navigate('Search')} style={styles.search}>

@@ -170,7 +170,7 @@ export class AuthService {
       await GoogleSignin.hasPlayServices();
 
       // 3. Fer sign in amb Google
-      const userInfo = await GoogleSignin.signIn();
+      const userInfo = await AuthService.chooseGoogleAccount();
       
       // 4. Obtenir l'ID token
       const { idToken } = userInfo.data || {};
@@ -213,13 +213,8 @@ export class AuthService {
 
       return firebaseUser;
     } catch (error: any) {
-      console.error('Error durant el login amb Google:', error);
-      
-      // Si l'usuari cancel·la el procés de login
-      if (error.code === 'SIGN_IN_CANCELLED') {
-        throw new Error('LOGIN_CANCELLED');
-      }
-      
+      // Tirar enrere no és cap error
+      if (error.message !== 'LOGIN_CANCELLED') console.error('Error durant el login amb Google:', error);
       throw error;
     }
   }
@@ -232,6 +227,14 @@ export class AuthService {
       webClientId: FIREBASE_WEB_CLIENT_ID,
       offlineAccess: false,
     });
+  }
+
+  /** Obre el selector de comptes. Si l'usuari tira enrere, llança `LOGIN_CANCELLED`. */
+  private static async chooseGoogleAccount() {
+    const response = await GoogleSignin.signIn();
+    // Des de la versió 13 de la llibreria, tirar enrere és una resposta i no un error
+    if (response.type === 'cancelled') throw new Error('LOGIN_CANCELLED');
+    return response;
   }
 
   private static async getGoogleIdToken(): Promise<string> {
@@ -247,7 +250,7 @@ export class AuthService {
       console.warn("No s'ha pogut netejar el compte de Google anterior:", e);
     }
 
-    const userInfo = await GoogleSignin.signIn();
+    const userInfo = await AuthService.chooseGoogleAccount();
     const { idToken } = userInfo.data || {};
 
     if (!idToken) {
@@ -280,15 +283,8 @@ export class AuthService {
     if (!GoogleSignin) {
       throw new Error('GOOGLE_SIGNIN_NOT_AVAILABLE');
     }
-    try {
-      const idToken = await AuthService.getGoogleIdToken();
-      await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
-    } catch (error: any) {
-      if (error.code === 'SIGN_IN_CANCELLED') {
-        throw new Error('LOGIN_CANCELLED');
-      }
-      throw error;
-    }
+    const idToken = await AuthService.getGoogleIdToken();
+    await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
   }
 
   /**

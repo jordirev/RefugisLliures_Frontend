@@ -106,16 +106,16 @@ export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: {
   );
 }
 
-/** Els quatre estats d'un refugi, amb dibuix, color i nom. */
-export function ConditionPicker({ value, onChange }: { value: ConditionLevel | null; onChange: (value: ConditionLevel) => void }) {
+/** Els quatre estats d'un refugi, amb dibuix, color i nom. Amb una llista se'n poden marcar uns quants. */
+export function ConditionPicker({ value, onChange }: { value: ConditionLevel | null | readonly ConditionLevel[]; onChange: (value: ConditionLevel) => void }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   return (
     <Row gap={spacing.s8} align="stretch">
       {([0, 1, 2, 3] as const).map((level) => {
-        const selected = value === level;
+        const selected = Array.isArray(value) ? value.includes(level) : value === level;
         return (
-          <Press key={level} testID={`condition-${level}`} accessibilityRole="radio" accessibilityLabel={t(`conditions.${level}`)} accessibilityState={{ checked: selected }} onPress={() => onChange(level)} style={[styles.condition, selected ? styles.selected : styles.unselected]}>
+          <Press key={level} testID={`condition-${level}`} accessibilityRole={Array.isArray(value) ? 'checkbox' : 'radio'} accessibilityLabel={t(`conditions.${level}`)} accessibilityState={{ checked: selected }} onPress={() => onChange(level)} style={[styles.condition, selected ? styles.selected : styles.unselected]}>
             <ConditionMark level={level} size={30} />
             <Text variant={width < breakpoints.compact ? 'caption' : 'small'} weight="semibold" tone={selected ? 'brand' : 'default'} align="center" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{t(`conditions.${level}`)}</Text>
           </Press>

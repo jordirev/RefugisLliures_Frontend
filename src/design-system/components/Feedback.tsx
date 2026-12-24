@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type DimensionValue } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, duration, easeOut, radius, shadows, spacing } from '../tokens';
+import { colors, duration, EASE_OUT_POINTS, easeOut, radius, shadows, spacing } from '../tokens';
 import { Column, Icon, Row, Text, type IconName } from '../primitives';
 import { TextAction } from './Card';
 
@@ -26,10 +26,18 @@ export function Note({ title, text, kind = 'info', icon }: { title?: string; tex
 
 export type SnackbarKind = 'done' | 'warning';
 
+const glide = Easing.bezier(...EASE_OUT_POINTS);
+
+/** Puja mentre apareix i baixa mentre s'esvaeix. Amb el moviment reduït, només s'esvaeix. */
 export function Snackbar({ text, kind = 'done', action, onAction }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void }) {
   const reduced = useReducedMotion();
   return (
-    <Animated.View style={[styles.snack, reduced ? null : motion.snackIn]} accessibilityLiveRegion="polite">
+    <Animated.View
+      entering={reduced ? FadeIn.duration(duration.snack) : FadeInDown.duration(duration.snack).easing(glide)}
+      exiting={reduced ? FadeOut.duration(duration.snackOut) : FadeOutDown.duration(duration.snackOut)}
+      style={styles.snack}
+      accessibilityLiveRegion="polite"
+    >
       <Icon name={kind === 'done' ? 'check' : 'warning'} size={20} color={colors.accentOnDark} strokeWidth={2.2} />
       <Text variant="small" weight="medium" tone="onBrand" style={styles.flex}>{text}</Text>
       {action ? <View style={styles.snackAction}><TextAction label={action} tone="onDarkAccent" onPress={onAction} testID="snackbar-action" /></View> : null}
@@ -66,19 +74,21 @@ export const useSnackbar = () => useContext(SnackbarContext);
 export function SnackbarHost({ bottom }: { bottom: number }) {
   const { t } = useTranslation();
   const { message, hide } = useSnackbar();
-  if (!message) return null;
+  // El marc hi és sempre: si marxés amb el missatge, no el deixaria sortir a poc a poc
   return (
     <View style={[styles.host, { bottom }]} pointerEvents="box-none">
-      <Snackbar
-        key={message.id}
-        text={message.text}
-        kind={message.kind}
-        action={message.undo ? t('ds.undo') : undefined}
-        onAction={() => {
-          message.undo?.();
-          hide();
-        }}
-      />
+      {message ? (
+        <Snackbar
+          key={message.id}
+          text={message.text}
+          kind={message.kind}
+          action={message.undo ? t('ds.undo') : undefined}
+          onAction={() => {
+            message.undo?.();
+            hide();
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -118,7 +128,6 @@ export function CheckBadge({ size = 36, animated = true }: { size?: number; anim
 
 // Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
 const motion = {
-  snackIn: { animationName: { from: { transform: [{ translateY: 20 }], opacity: 0 } }, animationDuration: duration.snack, animationTimingFunction: easeOut },
   pulse: { animationName: { to: { opacity: 0.5 } }, animationDuration: duration.skeleton, animationIterationCount: 'infinite', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' },
   popIn: { animationName: { from: { transform: [{ scale: 0.6 }], opacity: 0 } }, animationDuration: duration.check, animationTimingFunction: easeOut },
 } as any;

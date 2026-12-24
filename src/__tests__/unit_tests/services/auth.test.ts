@@ -333,12 +333,12 @@ describe('AuthService - Tests Unitaris', () => {
     it('hauria de gestionar cancel·lació del login', async () => {
       // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
-      const cancelError: any = new Error('User cancelled');
-      cancelError.code = 'SIGN_IN_CANCELLED';
-      mockGoogleSignin.signIn.mockRejectedValue(cancelError);
+      const log = jest.spyOn(console, 'error');
+      mockGoogleSignin.signIn.mockResolvedValue({ type: 'cancelled', data: null });
 
       // Act & Assert
       await expect(AuthService.loginWithGoogle()).rejects.toThrow('LOGIN_CANCELLED');
+      expect(log).not.toHaveBeenCalled();
     }, 10000);
 
     it('hauria de continuar encara que falli la creació al backend', async () => {

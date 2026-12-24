@@ -4,7 +4,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from '../../hooks/useTranslation';
 import { colors, duration, layout, radius, shadows, spacing } from '../tokens';
-import { Icon, Press, Text, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
+import { Icon, Press, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
 
 export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'plain' | 'plainDanger';
 
@@ -45,6 +45,12 @@ export function Spinner({ color, size = 24 }: { color: string; size?: number }) 
   );
 }
 
+/** Icona que deixa lloc al loader si l'espera s'allarga. */
+export function BusyIcon({ busy, name, size, color, spinnerColor = color, strokeWidth }: { busy?: boolean; name: IconName; size: number; color?: string; spinnerColor?: string; strokeWidth?: number }) {
+  const waiting = useDelayed(!!busy);
+  return waiting ? <Spinner color={spinnerColor ?? colors.accentText} size={size} /> : <Icon name={name} size={size} color={color} strokeWidth={strokeWidth} />;
+}
+
 export interface ButtonProps {
   label: string;
   onPress?: () => void;
@@ -64,8 +70,10 @@ export interface ButtonProps {
 
 export function Button({ label, onPress, kind = 'primary', icon, leading, small, large, disabled, busy, style, testID, accessibilityHint }: ButtonProps) {
   const skin = SKINS[kind];
-  const look = busy ? skin.pending : skin;
-  const border = busy ? skin.pending.border : skin.border;
+  // El bloqueig és immediat; l'aspecte d'espera, només si dura
+  const waiting = useDelayed(!!busy);
+  const look = waiting ? skin.pending : skin;
+  const border = waiting ? skin.pending.border : skin.border;
   return (
     <Press
       testID={testID}
@@ -79,20 +87,21 @@ export function Button({ label, onPress, kind = 'primary', icon, leading, small,
         styles.button,
         small ? styles.small : null,
         large ? styles.large : null,
-        { backgroundColor: look.background, boxShadow: busy ? 'none' : skin.shadow ?? 'none' },
+        { backgroundColor: look.background, boxShadow: waiting ? 'none' : skin.shadow ?? 'none' },
         border ? { borderWidth: 1.5, borderColor: border } : null,
         disabled && !busy ? styles.disabled : null,
         style,
       ]}
     >
-      <View style={[styles.content, busy ? styles.hidden : null]}>
+      {/* `collapsable`: si Android refés aquesta vista mentre la pantalla es tanca, l'app peta */}
+      <View collapsable={false} style={[styles.content, waiting ? styles.hidden : null]}>
         {leading}
         {icon ? <Icon name={icon} size={large ? 24 : 20} color={look.text} /> : null}
         <Text variant={large ? 'section' : small ? 'small' : 'body'} accessibilityRole="text" weight={large ? 'bold' : 'semibold'} color={look.text} align="center" style={styles.label}>
           {label}
         </Text>
       </View>
-      {busy ? (
+      {waiting ? (
         <View style={styles.spinner} pointerEvents="none" testID={testID ? `${testID}-spinner` : 'submit-spinner'}>
           <Spinner color={look.text} />
         </View>

@@ -511,7 +511,7 @@ jest.mock('react-native-reanimated', () => {
     default: { View, Text, Image, ScrollView, createAnimatedComponent: (Component) => Component },
     Easing: { bezier: () => (x) => x, out: (x) => x, inOut: (x) => x, cubic: (x) => x, linear: (x) => x },
     ReduceMotion: { System: 'system', Never: 'never', Always: 'always' },
-    FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
+    FadeIn: chain(), FadeOut: chain(), FadeInDown: chain(), FadeOutDown: chain(), LinearTransition: chain(),
     cubicBezier: (...points) => ({ points }),
     useAnimatedStyle: (style) => style(),
     useReducedMotion: () => true,
