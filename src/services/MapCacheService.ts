@@ -63,7 +63,7 @@ export class MapCacheService {
     try {
       const dir = new Directory(this.CACHE_DIR);
       if (!dir.exists) {
-        await dir.create({ intermediates: true });
+        dir.create({ intermediates: true });
       }
     } catch (error) {
       logApi('ERROR', `Error initializing cache directory: ${error}`);
@@ -269,7 +269,7 @@ export class MapCacheService {
     try {
       const dir = new Directory(this.CACHE_DIR);
       if (dir.exists) {
-        await dir.delete();
+        dir.delete();
       }
       await AsyncStorage.removeItem(this.METADATA_KEY);
       await AsyncStorage.removeItem(this.REFUGES_KEY);

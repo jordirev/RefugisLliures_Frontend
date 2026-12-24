@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { KindMarker, Press, Text, colors, radius, spacing, type RefugeKind } from '../../../design-system';
 
