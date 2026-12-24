@@ -74,7 +74,7 @@ export const httpRepositories: Repositories = {
   },
 
   refuges: {
-    list: (filters) => (filters === undefined ? RefugisService.getRefugis() : RefugisService.getRefugis(filters)),
+    list: (filters) => (filters === undefined ? RefugisService.getAllRefugis() : RefugisService.getRefugis(filters)),
     getById: (id) => RefugisService.getRefugiById(id),
     getElevation: (lat, lng) => RefugisService.getElevation(lat, lng),
   },

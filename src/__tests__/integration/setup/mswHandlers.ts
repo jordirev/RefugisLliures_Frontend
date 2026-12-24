@@ -77,6 +77,11 @@ export const handlers = [
     const condition = url.searchParams.get('condition');
     const name = url.searchParams.get('name');
 
+    // Com el backend de debò: sense cap filtre només hi ha el nom i el punt
+    if (![...url.searchParams.keys()].some((key) => ['name', 'type', 'condition', 'altitude_min', 'altitude_max', 'places_min', 'places_max'].includes(key))) {
+      return HttpResponse.json({ count: mockRefugis.length, results: mockRefugis.map(({ id, name: label, coord }) => ({ id, name: label, coord, geohash: null })) });
+    }
+
     let filtered = [...mockRefugis];
 
     if (name) {

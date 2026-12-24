@@ -32,6 +32,7 @@ Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefi
 | Usuaris | `POST /users/` (+ `birth_date`), `GET/PATCH/DELETE /users/{uid}/` (el `DELETE` esborra dades **i** el compte de Firebase; 204 = ok, 500 `{error, error_id}` = dades ja esborrades però compte Firebase viu o R2 caigut, idempotent: el client reintenta un cop i després mostra `delete_failed`; 401/403 → `delete_unauthorized`), `DELETE /users/{uid}/avatar/`, `PATCH /users/{uid}/age-confirmation/`, `GET /users/{uid}/moderation-notices/`, `.../favorite-refuges/`, `.../visited-refuges/` | `POST /users/` envia `email` de més; idioma en majúscules des de Settings |
 | Visites | `GET /refuges/{id}/visits/`, `GET /users/{uid}/visits/`, `POST/PATCH/DELETE /refuges/{id}/visits/{date}/` | coincideix; `num_visitors` ≤ 100 i data `YYYY-MM-DD` estricta (vegeu més avall) |
 | Renovations | `GET/POST /renovations/`, `GET/PATCH/DELETE /renovations/{id}/`, participants, `GET /refuges/{id}/renovations/` | `?id=` redundant a PATCH/DELETE; DELETE trencat des de la UI |
+| Llista de refugis | `GET /refuges/` i `GET /refuges/?altitude_min=0` | sense filtres només hi ha nom i punt: `src/services/allRefuges.ts` ajunta les dues respostes |
 | Refugis, fotos, propostes, experiències, dubtes | vegeu fluxos 07-11 | |
 
 ## Mitjans, moderació i edat (feature `images`)

@@ -3,6 +3,7 @@ import { RefugisResponseDTO, RefugisSimpleResponseDTO } from './dto/RefugiDTO';
 import { mapRefugisFromDTO } from './mappers/RefugiMapper';
 import { apiGet } from './apiClient';
 import { API_BASE_URL } from '../config/api';
+import { fetchAllRefuges } from './allRefuges';
 
 export class RefugisService {
   /**
@@ -26,8 +27,17 @@ export class RefugisService {
       return null;
     }
   }
+  /** Tots els refugis, amb el que cal per pintar-los i filtrar-los sense tornar a preguntar. */
+  static async getAllRefugis(): Promise<Location[]> {
+    try {
+      return mapRefugisFromDTO(await fetchAllRefuges(apiGet));
+    } catch (error) {
+      console.error('Error loading refugis:', error);
+      throw new Error('No s\'han pogut carregar els refugis');
+    }
+  }
   /**
-   * Obté tots els refugis amb filtres opcionals
+   * Obté els refugis que compleixen uns filtres. Sense cap, el backend només dona nom i coordenades: vegeu `getAllRefugis`.
    */
   static async getRefugis(filters?: {
     altitude_min?: number;

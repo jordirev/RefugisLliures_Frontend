@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logApi } from './fetchWithLog';
-import { API_BASE_URL } from '../config/api';
+import { fetchAllRefuges } from './allRefuges';
 
 interface TileBounds {
   north: number;
@@ -327,23 +327,10 @@ export class MapCacheService {
    */
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/refuges/`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        logApi('ERROR', `Error downloading refuges: ${response.status}`);
-        return false;
-      }
-      
-      const data = await response.json();
-      
-      if (!data || !data.results || !Array.isArray(data.results)) {
-        logApi('ERROR', 'Invalid refuges data structure');
-        return false;
-      }
+      const refuges = await fetchAllRefuges((url) => fetch(url));
 
       // Extreure només la informació bàsica
-      const basicRefuges: BasicRefugeInfo[] = data.results.map((refuge: any) => ({
+      const basicRefuges: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,
         surname: refuge.surname || null,
