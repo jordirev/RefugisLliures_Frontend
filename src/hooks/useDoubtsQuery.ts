@@ -213,7 +213,7 @@ export function useDeleteAnswer() {
       });
 
       // Refer la consulta: el backend és la font de veritat del subarbre esborrat
-      queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }

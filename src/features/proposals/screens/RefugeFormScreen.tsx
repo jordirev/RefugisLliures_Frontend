@@ -86,7 +86,7 @@ export function RefugeFormScreen() {
       draft: fill ? { ...draft, region: neighbour?.refuge.region ?? '', departement: neighbour?.refuge.departement ?? '' } : draft,
     });
     goTo(1);
-    fillAltitude(point);
+    void fillAltitude(point);
   };
   // El servidor la calcula del punt. Si no respon, el camp queda buit i s'omple a mà
   const fillAltitude = async (point: { lat: number; long: number }) => {

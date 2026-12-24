@@ -22,6 +22,6 @@ export function useRefugeSheet(id: string) {
   const people = useMemo(() => Object.fromEntries((visits ?? []).map((visit) => [visit.date.slice(0, 10), visit.total_visitors])), [visits]);
   const today = toISODate(new Date());
   const week = useMemo(() => weekOf(today).map((date) => ({ date, people: people[date] ?? 0 })), [people, today]);
-  const lastExperience = useMemo(() => (experiences ?? []).map((item) => item.visited_on ?? item.modified_at).sort().at(-1) ?? null, [experiences]);
+  const lastExperience = useMemo(() => (experiences ?? []).map((item) => item.visited_on ?? item.modified_at).sort((a, b) => a.localeCompare(b)).at(-1) ?? null, [experiences]);
   return { ...known, today, week, photos, photosReady: !photosPending, experienceCount: experiences?.length ?? null, lastExperience };
 }

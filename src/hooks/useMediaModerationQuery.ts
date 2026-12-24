@@ -58,13 +58,13 @@ export function useResolveTextReport() {
       return variables;
     },
     onSuccess: ({ action, contentType, refugeId, creatorUid }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.textReports() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.textReports() });
       if (action === 'dismiss') return;
       if (contentType === 'experience') {
-        queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
         invalidateMediaQueries(queryClient, { refugeId, uid: creatorUid || undefined });
       } else {
-        queryClient.invalidateQueries({ queryKey: ['doubts'] });
+        void queryClient.invalidateQueries({ queryKey: ['doubts'] });
       }
     },
   });
@@ -87,7 +87,7 @@ export function useResolveMediaReport() {
       return variables;
     },
     onSuccess: (variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.mediaReports() });
       if (variables.action !== 'dismiss') {
         invalidateMediaQueries(queryClient, {
           refugeId: variables.refugeId,

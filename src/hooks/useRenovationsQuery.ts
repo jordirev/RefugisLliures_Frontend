@@ -62,13 +62,13 @@ export function useCreateRenovation() {
     },
     onSuccess: (data) => {
       // Invalidate renovations queries
-      queryClient.invalidateQueries({ queryKey: ['renovations'] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations'] });
       if (data.refuge_id) {
-        queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
+        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
       }
 
       // Invalidar dades del user (num_renovated_refuges)
-      queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
     },
   });
 }
@@ -85,10 +85,10 @@ export function useUpdateRenovation() {
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
       if (data.refuge_id) {
-        queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
+        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
       }
     },
   });
@@ -108,20 +108,20 @@ export function useDeleteRenovation() {
     onSuccess: ({ id, refugeId }) => {
       // Invalidar les llistes de renovations, però NO el detall de la que s'acaba d'esborrar: la pantalla
       // encara el té muntat i el refetch donaria 404 (error i reintents abans de tornar enrere)
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: ['renovations'],
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === id),
       });
 
       // Si la renovació tenia fotos associades al refugi, invalidar el refugi i les llistes
       if (refugeId) {
-        queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
-        queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
-        queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
+        void queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
+        void queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
+        void queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
       }
 
       // Invalidar dades del user (num_renovated_refuges)
-      queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
     },
   });
 }
@@ -138,10 +138,10 @@ export function useJoinRenovation() {
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
       if (data.refuge_id) {
-        queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
+        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
       }
     },
   });
@@ -159,10 +159,10 @@ export function useLeaveRenovation() {
     },
     onSuccess: (data) => {
       // Invalidate specific renovation and lists
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
+      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
       if (data.refuge_id) {
-        queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
+        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
       }
     },
   });

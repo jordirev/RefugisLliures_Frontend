@@ -15,8 +15,8 @@ export function useReportQueue(enabled = true) {
     isLoading: media.isLoading || texts.isLoading,
     failed: failedMedia && failedTexts ? ('all' as const) : failedMedia ? ('media' as const) : failedTexts ? ('texts' as const) : null,
     refetch: () => {
-      if (failedMedia) media.refetch();
-      if (failedTexts) texts.refetch();
+      if (failedMedia) void media.refetch();
+      if (failedTexts) void texts.refetch();
     },
   };
 }

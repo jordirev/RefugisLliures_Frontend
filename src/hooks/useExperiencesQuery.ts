@@ -98,7 +98,7 @@ export function useCreateExperience() {
         invalidateMediaQueries(queryClient, { refugeId });
       } else {
         // Invalidar dades del user (num_shared_experiences)
-        queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+        void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
       }
     },
   });
@@ -190,13 +190,13 @@ export function useDeleteExperience() {
       });
 
       // Invalidar el refugi (les fotos de l'experiència també estan al refugi)
-      queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
-      queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
       // Invalidar filtres de refugis ja que les fotos afecten el refugi
-      queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
 
       // Invalidar dades del user (num_shared_experiences, uploaded_photos_keys)
-      queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
     },
   });
 }

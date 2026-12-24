@@ -6,7 +6,7 @@ export type PasswordRule = 'length' | 'case' | 'number' | 'special';
 const RULES: Record<PasswordRule, (password: string) => boolean> = {
   length: (password) => password.length >= 8,
   case: (password) => /[a-z]/.test(password) && /[A-Z]/.test(password),
-  number: (password) => /[0-9]/.test(password),
+  number: (password) => /\d/.test(password),
   special: (password) => /[!@#$%^&*]/.test(password),
 };
 export const PASSWORD_RULES = Object.keys(RULES) as PasswordRule[];

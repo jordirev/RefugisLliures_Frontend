@@ -21,7 +21,7 @@ export function hsv([h, s, v]: Hsv): string {
 
 /** Afegeix opacitat (0-1) a un color hexadecimal. */
 export function alpha(hex: string, opacity: number): string {
-  const n = parseInt(hex.slice(1), 16);
+  const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${opacity})`;
 }
 

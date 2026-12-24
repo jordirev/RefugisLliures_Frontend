@@ -78,7 +78,7 @@ export function useCreateRefugeVisit() {
       });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }
@@ -113,7 +113,7 @@ export function useUpdateRefugeVisit() {
       });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }
@@ -136,10 +136,10 @@ export function useDeleteRefugeVisit() {
     },
     onSuccess: (_, variables) => {
       // Invalidate refuge visits to refresh the data since total_visitors may have changed
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'refuge', variables.refugeId] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'refuge', variables.refugeId] });
       
       // Also invalidate user visits to refresh them on next access
-      queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
     },
   });
 }

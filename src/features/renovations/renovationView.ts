@@ -30,10 +30,11 @@ export function checkGroupLink(text: string): { link: string } | { problem: Grou
   const trimmed = text.trim();
   if (!trimmed) return { problem: 'required' };
   const link = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const match = /^https?:\/\/([^\s/?#]+\.[^\s/?#]+)(\/\S*)?$/i.exec(link);
-  if (!match || link.length > LINK_MAX) return { problem: 'invalid' };
-  const host = match[1].toLowerCase().replace(/^www\./, '');
-  const code = (match[2] ?? '').replace(/^\//, '');
+  const address = link.slice(link.indexOf('//') + 2);
+  const [site] = address.split('/', 1);
+  if (link.length > LINK_MAX || /\s/.test(link) || /[?#]/.test(site) || !/[^.]\.[^.]/.test(site)) return { problem: 'invalid' };
+  const host = site.toLowerCase().replace(/^www\./, '');
+  const code = address.slice(site.length + 1);
   if (host === 'wa.me' || (host.endsWith('whatsapp.com') && (host !== 'chat.whatsapp.com' || code.length < 10))) return { problem: 'noCode' };
   if ((host === 't.me' || host === 'telegram.me') && !code) return { problem: 'noCode' };
   return { link };

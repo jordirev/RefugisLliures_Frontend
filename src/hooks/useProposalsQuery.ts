@@ -176,46 +176,46 @@ export function useApproveProposal() {
       // Si és una proposta de crear refugi
       if (proposalType === 'create') {
         // Invalidar llista de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
       }
 
       // Si és una proposta d'actualitzar refugi
       if (proposalType === 'update') {
         if (refugeId) {
           // Invalidar el refugi específic
-          queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
         }
         // Invalidar llista de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
         
         // SEMPRE invalidar favourites i visited per actualitzar ProfileScreen i FavouritesScreen
         if (currentUserId) {
-          queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
         }
       }
 
       // Si és una proposta d'eliminar refugi
       if (proposalType === 'delete' && refugeId) {
         // Invalidar el refugi eliminat
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
         
         // Invalidar refugis favorits i visitats (per si estava a la llista)
         if (currentUserId) {
-          queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
-          queryClient.invalidateQueries({ queryKey: queryKeys.user(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.favouriteRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(currentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.user(currentUserId) });
         }
         
         // Invalidar totes les llistes de refugis
-        queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuges });
         
         // Invalidar renovacions del refugi eliminat
-        queryClient.invalidateQueries({ queryKey: queryKeys.refugeRenovations(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refugeRenovations(refugeId) });
       }
 
       // Sempre invalidar totes les queries de users (per si el refugi estava a visited/favourites)
-      queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users });
     },
   });
 }

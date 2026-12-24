@@ -33,12 +33,11 @@ function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: str
   );
 }
 
-function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: string; onReply: (doubt: Doubt, name: string) => void }) {
+function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: string; onReply: (doubt: Doubt) => void }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { hidden, remove } = useUndoableRemoval();
-  const { name } = useAuthor(doubt.creator_uid);
   const { mutateAsync: deleteDoubt } = useDeleteDoubt();
   const menu = useContentMenu('doubt', doubt.id, refugeId, doubt.creator_uid, [
     { icon: 'trash', label: t('doubt.options'), danger: true, testID: `delete-${doubt.id}`, onPress: () => remove(doubt.id, t('doubt.deleted'), () => deleteDoubt({ doubtId: doubt.id, refugeId })) },
@@ -57,7 +56,7 @@ function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: strin
             <Caret open={open} size={16} color={colors.brandDark} />
           </Press>
         ) : null}
-        <View style={styles.reply}><TextAction testID={`reply-${doubt.id}`} label={t('doubt.reply')} onPress={() => onReply(doubt, name)} /></View>
+        <View style={styles.reply}><TextAction testID={`reply-${doubt.id}`} label={t('doubt.reply')} onPress={() => onReply(doubt)} /></View>
       </Row>
       {answers.length ? (
         <Fold open={open}>
@@ -84,7 +83,8 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const blocked = useScreenBlocked();
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [text, setText] = useState('');
-  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
+  const [replyTo, setReplyTo] = useState<Doubt | null>(null);
+  const { name: replyName } = useAuthor(replyTo?.creator_uid);
   const message = text.trim();
 
   const send = () => {
@@ -103,14 +103,14 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       },
     });
   };
-  const reply = (doubt: Doubt, name: string) => {
-    setReplyTo({ id: doubt.id, name });
+  const reply = (doubt: Doubt) => {
+    setReplyTo(doubt);
     input.current?.focus();
   };
 
   const doubts = (data ?? []).filter((item) => !hidden.has(item.id));
   const { width } = useWindowDimensions();
-  const placeholder = replyTo ? t('doubt.replyTo', { name: replyTo.name }) : t('doubt.ask');
+  const placeholder = replyTo ? t('doubt.replyTo', { name: replyName }) : t('doubt.ask');
   return (
     <View style={styles.flex}>
       {isError && !data ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (

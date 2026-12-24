@@ -27,7 +27,7 @@ export function useUndoableRemoval() {
   const remove = useCallback((id: string, text: string, action: () => Promise<unknown>) => {
     change((next) => next.add(id));
     const timer = setTimeout(() => {
-      action()
+      void action()
         .catch(() => show(t('ds.submitFailed'), undefined, 'warning'))
         .finally(() => change((next) => next.delete(id)));
     }, UNDO_MS);

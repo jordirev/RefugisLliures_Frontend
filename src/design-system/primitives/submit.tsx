@@ -67,7 +67,7 @@ export function useSubmitController(): SubmitState {
     if (running.current) return;
     running.current = true;
     setState({ busyId: id, failedId: null, error: null });
-    withTimeout(Promise.resolve().then(action), options.timeoutMs)
+    void withTimeout(Promise.resolve().then(action), options.timeoutMs)
       .then((result) => {
         done.current = options.onDone ? () => options.onDone!(result) : undefined;
         if (mounted.current) setState({ busyId: null, failedId: null, error: null });

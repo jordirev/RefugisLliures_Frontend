@@ -103,6 +103,7 @@ export function PhotoViewerScreen() {
         {photo && height ? (
           <FlatList
             ref={list}
+            testID="photo-pages"
             key={width}
             data={photos}
             horizontal

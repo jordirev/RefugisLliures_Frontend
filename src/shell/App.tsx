@@ -22,7 +22,7 @@ export function App() {
   useEffect(() => startOutbox(queryClient), []);
   useEffect(() => {
     // Les descripcions arriben traduïdes: en canviar d'idioma s'han de tornar a demanar
-    const refetch = () => { queryClient.invalidateQueries({ queryKey: queryKeys.refuges }); };
+    const refetch = () => { void queryClient.invalidateQueries({ queryKey: queryKeys.refuges }); };
     i18n.on('languageChanged', refetch);
     return () => i18n.off('languageChanged', refetch);
   }, []);

@@ -80,10 +80,10 @@ export const flush = (client: QueryClient) =>
 export function startOutbox(client: QueryClient): () => void {
   const trySend = () => flush(client).catch(() => undefined);
   const stopNetwork = NetInfo.addEventListener((state) => {
-    if (state.isConnected) trySend();
+    if (state.isConnected) void trySend();
   });
   const stopSession = sessionRepository.onChange((user) => {
-    if (user) trySend();
+    if (user) void trySend();
   });
   return () => {
     stopNetwork();

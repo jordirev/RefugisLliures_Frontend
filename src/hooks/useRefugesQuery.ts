@@ -44,7 +44,7 @@ export function useRefuge(id: string | undefined) {
  */
 export function useRefugesBatch(ids: string[] | undefined) {
   return useQuery({
-    queryKey: ids ? ['refuges', 'batch', ...ids.sort()] : ['refuges', 'batch', 'undefined'],
+    queryKey: ids ? ['refuges', 'batch', ...[...ids].sort((a, b) => a.localeCompare(b))] : ['refuges', 'batch', 'undefined'],
     queryFn: async () => {
       if (!ids || ids.length === 0) return [];
       // Carregar tots els refuges en paral·lel
@@ -85,8 +85,8 @@ export function useCreateRefuge() {
     },
     onSuccess: () => {
       // Invalidate proposals queries to show the new proposal
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }
@@ -104,9 +104,9 @@ export function useUpdateRefuge() {
     },
     onSuccess: (_, variables) => {
       // Invalidate the specific refuge and proposals
-      queryClient.invalidateQueries({ queryKey: queryKeys.refuge(variables.refugeId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(variables.refugeId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }
@@ -124,8 +124,8 @@ export function useDeleteRefuge() {
     },
     onSuccess: () => {
       // Invalidate proposals
-      queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myProposals() });
     },
   });
 }

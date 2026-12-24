@@ -27,7 +27,7 @@ export function RefugeVisitsScreen() {
   const today = getTodayMadridDateString();
   const byDate = useMemo(() => new Map((visits ?? []).map((visit) => [visit.date.slice(0, 10), visit])), [visits]);
   const occupancy = useMemo(() => Object.fromEntries([...byDate].map(([date, visit]) => [date, visit.total_visitors])), [byDate]);
-  const firstMine = [...byDate.values()].filter((visit) => visit.is_visitor && visit.date.slice(0, 10) >= today).map((visit) => visit.date.slice(0, 10)).sort()[0];
+  const firstMine = [...byDate.values()].filter((visit) => visit.is_visitor && visit.date.slice(0, 10) >= today).map((visit) => visit.date.slice(0, 10)).sort((a, b) => a.localeCompare(b))[0];
   const [picked, setPicked] = useState<string | null>(params.date ?? null);
   const [editing, setEditing] = useState(false);
   const [people, setPeople] = useState(2);

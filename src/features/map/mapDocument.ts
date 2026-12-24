@@ -50,7 +50,7 @@ html,body,#map{height:100%;margin:0;background:${colors.surfaceAccent};-webkit-t
 </head><body><div id="map"></div><script>
 (function(){
   var glyphs=${JSON.stringify(glyphs)};
-  function send(event){var text=JSON.stringify(event);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(text);else window.parent.postMessage({source:'refugis-map',text:text},'*');}
+  function send(event){var text=JSON.stringify(event);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(text);else window.parent.postMessage({source:'refugis-map',text:text},window.origin);}
   var map=L.map('map',{attributionControl:false,zoomControl:false,minZoom:6}).setView([${view.lat},${view.lng}],${view.zoom});
   var waiting={};
   var Offline=L.GridLayer.extend({createTile:function(c,done){
@@ -89,7 +89,7 @@ html,body,#map{height:100%;margin:0;background:${colors.surfaceAccent};-webkit-t
     tile:function(c){if(waiting[c.key])waiting[c.key](c.uri)}
   };
   window.__map=function(command){if(run[command.type])run[command.type](command)};
-  window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&e.data.source==='refugis-app')window.__map(e.data.command)});
+  window.addEventListener('message',function(e){if(e.origin===window.origin&&e.source===window.parent&&e.data&&e.data.source==='refugis-app')window.__map(e.data.command)});
   new ResizeObserver(function(){map.invalidateSize()}).observe(document.getElementById('map'));
   send({type:'ready'});
   ${picker ? "send({type:'move',lat:map.getCenter().lat,lng:map.getCenter().lng});" : ''}

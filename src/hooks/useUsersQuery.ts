@@ -387,7 +387,7 @@ export function useUpdateUserProfile() {
     onSuccess: (data) => {
       // Invalidate every cached user (detail, batches of participants...) so the new data shows everywhere
       if (data?.uid) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.users });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.users });
       }
     },
   });
@@ -399,7 +399,7 @@ export function useUpdateUserProfile() {
  */
 export function useUsers(uids: string[] | undefined) {
   return useQuery({
-    queryKey: uids ? ['users', 'batch', ...uids.sort()] : ['users', 'batch', 'undefined'],
+    queryKey: uids ? ['users', 'batch', ...[...uids].sort((a, b) => a.localeCompare(b))] : ['users', 'batch', 'undefined'],
     queryFn: async () => {
       if (!uids || uids.length === 0) return [];
       // Carregar tots els usuaris en paral·lel

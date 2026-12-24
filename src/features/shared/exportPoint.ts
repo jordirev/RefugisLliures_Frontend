@@ -1,5 +1,7 @@
 /** Punt d'un refugi per al GPS (GPX) o Google Earth (KML). */
 import { Platform } from 'react-native';
+import { Directory, File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import type { Location } from '../../models';
 
 const cdata = (text: string) => `<![CDATA[${text.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
@@ -50,9 +52,8 @@ export async function exportPoint(refuge: Location, format: PointFormat): Promis
     URL.revokeObjectURL(url);
     return true;
   }
-  const { Directory, File, Paths } = await import('expo-file-system');
   if (Platform.OS === 'android') {
-    let directory: InstanceType<typeof Directory>;
+    let directory: Directory;
     try {
       directory = await Directory.pickDirectoryAsync();
     } catch {
@@ -61,7 +62,6 @@ export async function exportPoint(refuge: Location, format: PointFormat): Promis
     await directory.createFile(fileName, mime).write(content);
     return true;
   }
-  const Sharing = await import('expo-sharing');
   const file = new File(Paths.cache, fileName);
   file.create({ overwrite: true });
   await file.write(content);

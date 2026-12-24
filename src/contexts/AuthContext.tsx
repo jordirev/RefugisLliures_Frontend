@@ -201,7 +201,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setBackendUser((prev) =>
       updated ? { ...updated, age_confirmed: true } : prev ? { ...prev, age_confirmed: true } : prev
     );
-    queryClient.invalidateQueries({ queryKey: queryKeys.user(firebaseUser.uid) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.user(firebaseUser.uid) });
   };
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
@@ -233,7 +233,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     
     // Invalidar tota la cache d'usuaris (detall, lots de participants, perfils...) perquè
     // arreu es mostri el nom nou
-    queryClient.invalidateQueries({ queryKey: queryKeys.users });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.users });
   };
 
   // Entrar en mode offline (permet accés sense autenticació)

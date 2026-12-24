@@ -60,7 +60,7 @@ export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, 
     else if (event.type === 'select') onSelect?.(event.id);
     else if (event.type === 'background') onSelect?.(null);
     else if (event.type === 'move') onMove?.(event.lat, event.lng);
-    else if (event.type === 'tile') offlineMapRepository.readTile(event.z, event.x, event.y).then((uri) => send({ type: 'tile', key: event.key, uri }));
+    else if (event.type === 'tile') void offlineMapRepository.readTile(event.z, event.x, event.y).catch(() => null).then((uri) => send({ type: 'tile', key: event.key, uri }));
   };
   return <View style={styles.map} testID="refuge-map"><MapFrame ref={frame} options={options} onEvent={handle} title={t('explore.map')} /></View>;
 }

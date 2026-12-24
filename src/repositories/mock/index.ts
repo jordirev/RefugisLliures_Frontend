@@ -110,7 +110,7 @@ export const mockRepositories: Repositories = {
   session: {
     onChange: (callback) => {
       listeners.add(callback);
-      Promise.resolve().then(() => callback(current)); // com Firebase, sempre asíncron
+      void Promise.resolve().then(() => callback(current)); // com Firebase, sempre asíncron
       return () => listeners.delete(callback);
     },
     currentUser: () => current,
@@ -165,7 +165,7 @@ export const mockRepositories: Repositories = {
       respond(() => {
         changeList(uid, 'visited_refuges', refugeId, true);
         const day = visitedOn ?? db.visitedOn[refugeId] ?? toISODate(new Date());
-        db.visitedOn[refugeId] = [day, db.visitedOn[refugeId] ?? day].sort().at(-1)!;
+        db.visitedOn[refugeId] = [day, db.visitedOn[refugeId] ?? day].sort((a, b) => a.localeCompare(b)).at(-1)!;
         return refugeOf(refugeId);
       }),
     removeVisited: (uid, refugeId) => respond(() => (changeList(uid, 'visited_refuges', refugeId, false), true)),
