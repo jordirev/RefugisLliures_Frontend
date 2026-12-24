@@ -107,8 +107,8 @@ describe('Models de Refugis', () => {
       expect(location.places).toBeNull();
     });
 
-    it('hauria de validar els tipus de refugi (0-5)', () => {
-      const types = [0, 1, 2, 3, 4, 5];
+    it('hauria de validar els tipus de refugi', () => {
+      const types = ['non gardé', 'orri', 'emergence', 'cabane ouverte mais ocupee par le berger l ete', 'fermée'];
       
       types.forEach(type => {
         const location: Location = {
@@ -121,12 +121,7 @@ describe('Models de Refugis', () => {
     });
 
     it('hauria de validar les condicions del refugi', () => {
-      const conditions: Array<'pobre' | 'normal' | 'bé' | 'excel·lent'> = [
-        'pobre',
-        'normal',
-        'bé',
-        'excel·lent',
-      ];
+      const conditions = [0, 1, 2, 3];
 
       conditions.forEach(condition => {
         const location: Location = {
