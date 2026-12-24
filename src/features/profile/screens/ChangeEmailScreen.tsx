@@ -26,7 +26,7 @@ export function ChangeEmailScreen() {
   return (
     <Screen testID="change-email">
       <Header title={t('changeMail.title')} />
-      <Body padding={styles.body}>
+      <Body aboveFooter padding={styles.body}>
         <Text>{t('changeMail.current')} <Text weight="semibold">{current}</Text>.</Text>
         <Field testID="new-email" label={t('changeMail.new')} value={email} onChangeText={setEmail} error={errors.email} hint={t('changeMail.newHint')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         <Field testID="email-password" label={t('changeMail.password')} password value={password} onChangeText={setPassword} error={errors.password} autoComplete="current-password" />

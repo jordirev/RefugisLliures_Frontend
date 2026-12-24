@@ -1,6 +1,5 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { Body, Hero, IconButton, ListGroup, ListRow, Logo, Screen, Text, layout, spacing, useGoBack, useScreenInsets } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
@@ -15,7 +14,6 @@ export function AboutScreen() {
   const { top } = useScreenInsets();
   return (
     <Screen testID="about-screen">
-      <StatusBar style="light" />
       <Hero height={284} top={<View style={[styles.back, { top }]}><IconButton testID="header-back" icon="arrowLeft" look="onDark" label={t('ds.back')} onPress={goBack} /></View>}>
         <Logo width={116} />
         <Text variant="title" tone="onBrand" accessibilityRole="header">Refugis Lliures</Text>

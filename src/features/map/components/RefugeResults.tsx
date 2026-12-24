@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BottomFade, Body, Button, Column, EmptyState, Menu, Row, SkeletonCards, Text, TextAction, layout, spacing } from '../../../design-system';
+import { BottomFade, Body, Button, Column, EmptyState, Menu, Row, SkeletonCards, Text, TextAction, layout, spacing, useScreenInsets } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatNumber } from '../../../utils/numbers';
@@ -63,6 +63,7 @@ export function RefugeResults() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { results, isLoading, userLocation } = useExplorer();
+  const { tabScrollEnd } = useScreenInsets();
   const open = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const renderItem = useCallback(({ item }: { item: Location }) => {
     const km = userLocation ? Math.max(1, Math.round(distanceKm(userLocation, item.coord))) : null;
@@ -84,7 +85,7 @@ export function RefugeResults() {
   if (results.length === 0) return <NoResults />;
   return (
     <View style={styles.flex}>
-      <FlatList data={results} keyExtractor={keyOf} renderItem={renderItem} ListHeaderComponent={ResultsHeader} ListHeaderComponentStyle={styles.above} ItemSeparatorComponent={Gap} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      <FlatList data={results} keyExtractor={keyOf} renderItem={renderItem} ListHeaderComponent={ResultsHeader} ListHeaderComponentStyle={styles.above} ItemSeparatorComponent={Gap} contentContainerStyle={[styles.list, { marginBottom: tabScrollEnd }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
       <BottomFade />
     </View>
   );

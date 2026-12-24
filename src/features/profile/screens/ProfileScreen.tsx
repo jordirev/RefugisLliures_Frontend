@@ -1,9 +1,7 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, ListRow, Row, Rows, Screen, SectionHeader, Text, colors, layout, spacing, useScreenInsets } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Row, Rows, Screen, SectionHeader, Text, colors, layout, spacing, useScreenInsets } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
@@ -16,8 +14,7 @@ const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const focused = useIsFocused();
-  const { top } = useScreenInsets();
+  const { top, tabScrollEnd } = useScreenInsets();
   const { user, stats, proposals, lastRefuges } = useProfileSummary();
   const { notices, unseen } = useNotices();
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
@@ -26,8 +23,8 @@ export function ProfileScreen() {
   const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : notices.length ? t('profilePage.noticesOld', { count: notices.length }) : t('profilePage.noticesNone');
   return (
     <Screen testID="profile-screen">
-      {focused ? <StatusBar style="light" /> : null}
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <LightStatusBar />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { marginBottom: tabScrollEnd }]}>
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>

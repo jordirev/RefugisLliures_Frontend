@@ -40,7 +40,7 @@ export function DecisionForm({ about, subtitle, children, consequence, onResolve
   return (
     <Screen testID="review-report">
       <Header title={t(`moderate.${about}.review`)} subtitle={subtitle} />
-      <Body gap={spacing.s16} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s16} padding={styles.body}>
         {children}
         <Card><Rows>{ACTIONS.map((option) => <RadioRow key={option.key} testID={`action-${option.key}`} title={t(`moderate.${about}.${option.key}`)} subtitle={t(`moderate.${option.key}Text`)} selected={action === option.action} onPress={() => setAction(option.action)} />)}</Rows></Card>
         {consequence && !keeps ? <Note kind="warning" text={consequence} /> : null}

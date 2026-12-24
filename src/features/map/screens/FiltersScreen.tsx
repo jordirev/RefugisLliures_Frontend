@@ -33,7 +33,7 @@ export function FiltersScreen() {
   return (
     <Screen testID="filters-screen">
       <Header title={t('explore.filters')} right={<TextAction testID="filters-clear" label={t('explore.filter.clear')} onPress={() => setDraft(NO_FILTERS)} />} />
-      <Body gap={26} padding={styles.body}>
+      <Body aboveFooter gap={26} padding={styles.body}>
         <Column gap={spacing.s10}>
           <Text variant="card">{t('explore.filter.kind')}</Text>
           <Row gap={spacing.s8} wrap>

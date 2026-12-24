@@ -28,7 +28,7 @@ export function DeleteRefugeScreen() {
   return (
     <Screen testID="delete-refuge">
       <Header title={t('deleteRefugePage.title')} />
-      <Body gap={spacing.s20} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s20} padding={styles.body}>
         {refuge ? <RefugeListItem refuge={refuge} /> : null}
         <Field testID="delete-comment" label={t('deleteRefugePage.why')} area={110} maxLength={LIMITS.comment} value={comment} onChangeText={setComment} error={error} hint={t('deleteRefugePage.hint')} />
         <Card><ListRow testID="delete-edit-instead" icon="edit" title={t('deleteRefugePage.closedTitle')} subtitle={t('deleteRefugePage.closedText')} onPress={() => navigation.replace('EditRefuge', { id: params.id })} /></Card>
