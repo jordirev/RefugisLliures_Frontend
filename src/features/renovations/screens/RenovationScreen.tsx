@@ -3,7 +3,7 @@ import { Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, CheckBadge, Column, Footer, Header, Icon, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Card, CheckBadge, Column, Footer, Header, Icon, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { ErrorState } from '../../shared/ErrorState';
@@ -14,6 +14,7 @@ import { formatRange, groupAppOf, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 function Materials({ items }: { items: readonly string[] }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   if (!items.length) return null;
   return (
@@ -30,6 +31,8 @@ function Materials({ items }: { items: readonly string[] }) {
 
 /** Una reforma. Canvia segons si hi vas, si l'organitzes o si encara t'hi pots apuntar. */
 export function RenovationScreen() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Renovation'>>();
@@ -115,6 +118,7 @@ export function RenovationScreen() {
         {place}
         {what}
         <Materials items={materialsOf(renovation)} />
+        <People people={people} creatorUid={renovation.creator_uid} />
         <SubmitError />
       </Body>
       <Footer vertical><SubmitButton testID="join-renovation" label={t('reform.join')} action={join} errorText={errorText} /></Footer>
@@ -122,7 +126,7 @@ export function RenovationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   paragraph: { lineHeight: 24 },
   chevron: { marginRight: spacing.s14 },
@@ -131,4 +135,4 @@ const styles = StyleSheet.create({
   visitorBody: { paddingTop: spacing.s14, paddingBottom: spacing.s12 },
   joinedBody: { paddingTop: spacing.s14, paddingBottom: 28 },
   organiserBody: { paddingTop: spacing.s14, paddingBottom: 26 },
-});
+}));

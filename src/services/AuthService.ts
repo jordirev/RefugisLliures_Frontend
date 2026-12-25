@@ -12,6 +12,7 @@ import {
   updatePassword,
   updateEmail,
   reauthenticateWithCredential,
+  linkWithCredential,
   EmailAuthProvider,
   verifyBeforeUpdateEmail,
   fetchSignInMethodsForEmail
@@ -91,6 +92,8 @@ export class AuthService {
       let backendUser;
       try {
         backendUser = await UsersService.createUser(userData, token);
+        // Si el servidor encara no coneix el basc, el compte es crea en català i l'app conserva l'idioma triat
+        if (!backendUser && userData.language === 'eu') backendUser = await UsersService.createUser({ ...userData, language: 'ca' }, token);
       } catch (error: any) {
         // 403 underage (o error inesperat): s'esborra el compte de Firebase acabat de crear
         await firebaseUser.delete().catch((e: any) => console.error('Error esborrant l\'usuari de Firebase:', e));
@@ -160,24 +163,8 @@ export class AuthService {
     }
     
     try {
-      // 1. Configurar Google Sign In
-      GoogleSignin.configure({
-        webClientId: FIREBASE_WEB_CLIENT_ID,
-        offlineAccess: false,
-      });
-
-      // 2. Verificar disponibilitat de Google Play Services (només Android)
-      await GoogleSignin.hasPlayServices();
-
-      // 3. Fer sign in amb Google
-      const userInfo = await GoogleSignin.signIn();
-      
-      // 4. Obtenir l'ID token
-      const { idToken } = userInfo.data || {};
-      
-      if (!idToken) {
-        throw new Error('No s\'ha pogut obtenir l\'ID token de Google');
-      }
+      // 1-4. Triar el compte: sempre surt el selector, encara que n'hi hagi un de recordat
+      const idToken = await AuthService.getGoogleIdToken();
 
       // 5. Crear credencial de Firebase amb l'ID token de Google
       const googleCredential = GoogleAuthProvider.credential(idToken);
@@ -213,13 +200,8 @@ export class AuthService {
 
       return firebaseUser;
     } catch (error: any) {
-      console.error('Error durant el login amb Google:', error);
-      
-      // Si l'usuari cancel·la el procés de login
-      if (error.code === 'SIGN_IN_CANCELLED') {
-        throw new Error('LOGIN_CANCELLED');
-      }
-      
+      // Tirar enrere no és cap error
+      if (error.message !== 'LOGIN_CANCELLED') console.error('Error durant el login amb Google:', error);
       throw error;
     }
   }
@@ -232,6 +214,14 @@ export class AuthService {
       webClientId: FIREBASE_WEB_CLIENT_ID,
       offlineAccess: false,
     });
+  }
+
+  /** Obre el selector de comptes. Si l'usuari tira enrere, llança `LOGIN_CANCELLED`. */
+  private static async chooseGoogleAccount() {
+    const response = await GoogleSignin.signIn();
+    // Des de la versió 13 de la llibreria, tirar enrere és una resposta i no un error
+    if (response.type === 'cancelled') throw new Error('LOGIN_CANCELLED');
+    return response;
   }
 
   private static async getGoogleIdToken(): Promise<string> {
@@ -247,7 +237,7 @@ export class AuthService {
       console.warn("No s'ha pogut netejar el compte de Google anterior:", e);
     }
 
-    const userInfo = await GoogleSignin.signIn();
+    const userInfo = await AuthService.chooseGoogleAccount();
     const { idToken } = userInfo.data || {};
 
     if (!idToken) {
@@ -280,15 +270,8 @@ export class AuthService {
     if (!GoogleSignin) {
       throw new Error('GOOGLE_SIGNIN_NOT_AVAILABLE');
     }
-    try {
-      const idToken = await AuthService.getGoogleIdToken();
-      await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
-    } catch (error: any) {
-      if (error.code === 'SIGN_IN_CANCELLED') {
-        throw new Error('LOGIN_CANCELLED');
-      }
-      throw error;
-    }
+    const idToken = await AuthService.getGoogleIdToken();
+    await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
   }
 
   /**
@@ -526,6 +509,42 @@ export class AuthService {
   }
 
   /**
+   * Afegeix una contrasenya a un compte que només entra amb Google; a partir d'aquí s'hi pot entrar de les dues maneres.
+   * No es torna a triar el compte: si Firebase troba la sessió massa antiga, es renova amb el que ja s'està fent servir.
+   */
+  static async createPassword(newPassword: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      throw new Error('No hi ha cap usuari autenticat');
+    }
+    const credential = EmailAuthProvider.credential(user.email, newPassword);
+    try {
+      await linkWithCredential(user, credential);
+    } catch (error: any) {
+      if (error?.code !== 'auth/requires-recent-login') throw error;
+      await AuthService.renewGoogleSession(user);
+      await linkWithCredential(user, credential);
+    }
+  }
+
+  /** Reautentica amb el compte de Google recordat, sense preguntar res. Només si no pot, obre el selector. */
+  private static async renewGoogleSession(user: FirebaseUser): Promise<void> {
+    if (GoogleSignin) {
+      try {
+        AuthService.configureGoogle();
+        const { data } = await GoogleSignin.signInSilently();
+        if (data?.idToken) {
+          await reauthenticateWithCredential(user, GoogleAuthProvider.credential(data.idToken));
+          return;
+        }
+      } catch (error) {
+        console.warn("No s'ha pogut renovar la sessió amb el compte de Google recordat:", error);
+      }
+    }
+    await AuthService.reauthenticate(user);
+  }
+
+  /**
    * Inicia el procés de canvi de correu electrònic de l'usuari actual
    * Requereix reautenticació amb la contrasenya actual
    * Envia un email de verificació al correu actual amb un enllaç per confirmar el canvi
@@ -541,8 +560,6 @@ export class AuthService {
       }
 
       const oldEmail = user.email;
-
-      console.log('Iniciant canvi de correu de:', oldEmail, 'a:', newEmail);
 
       // 1. Comprovar si el nou email ja existeix
       try {
@@ -570,7 +587,7 @@ export class AuthService {
       // 3. Enviar email de verificació ABANS de canviar l'email
       // L'email només es canviarà quan l'usuari faci clic a l'enllaç de verificació
       await verifyBeforeUpdateEmail(user, newEmail);
-      console.log('Email de verificació enviat. L\'email es canviarà quan l\'usuari verifiqui el nou correu:', newEmail);
+      console.log('Email de verificació enviat. L\'email es canviarà quan l\'usuari verifiqui el nou correu');
     } catch (error: any) {
       console.error('Error iniciant canvi de correu electrònic:', error);
       throw error;

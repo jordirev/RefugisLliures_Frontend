@@ -7,7 +7,7 @@
 |---|---|---|
 | Framework | Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Strict TypeScript API de RN (tipus `*Instance` per als refs), Hermes v1 per defecte, New Architecture i edge-to-edge obligatoris | `package.json`, `app.config.js:36` |
 | Llenguatge | TypeScript 6 a `src/` (`App.js`, `index.js` en JS); `tsconfig.json` fixa `strict: false` i `types: ["jest","node"]` | `tsconfig.json` |
-| Navegació | React Navigation 7 (native-stack + bottom-tabs) | `src/shell/navigation/` |
+| Navegació | React Navigation 7 (native-stack + pestanyes pròpies amb `TabRouter`, `createKeptTabs.tsx`) | `src/shell/navigation/` |
 | Interfície | Sistema de disseny propi amb tokens; Reanimated 4 per al moviment, Gesture Handler per als gestos | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | Estat del servidor | TanStack React Query 5 | `src/config/queryClient.ts` |
 | Estat de sessió | React Context (`AuthContext`) | `src/contexts/AuthContext.tsx` |
@@ -51,6 +51,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 | Pantalla | Pinta i navega. Cap color, cap servei, textos amb `t()` | `src/features/refuge/screens/RefugeScreen.tsx` |
 | Façana | Ajunta les consultes i accions d'una pantalla en un sol objecte | `src/features/refuge/useRefugeSheet.ts` |
 | Hook de dades | `queryKey` + repositori; les mutacions invaliden claus a `onSuccess` | `src/hooks/useRenovationsQuery.ts` |
+| Refugis baixats | `withDownloads` embolcalla les lectures d'un refugi: mana el servidor i, si no contesta, surt la còpia | `src/repositories/downloads.ts` |
 | Repositori | Interfície per domini; torna **models**, mai DTO, i **llança** en error | `src/repositories/types.ts` |
 | Servei | HTTP i codis d'error; torna DTO | `src/services/RenovationService.ts` |
 | Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts` |

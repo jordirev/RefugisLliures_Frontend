@@ -5,10 +5,10 @@ Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[IN
 
 ## Stack
 - Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
-- Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + bottom-tabs, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
+- Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + pestanyes pròpies, `createKeptTabs`, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
 - Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
 - Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
-- i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`.
+- i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`, `eu`.
 - Tests: Jest 30 (`@react-native/jest-preset`), React Native Testing Library 14 sobre `test-renderer` (APIs asíncrones: sempre `await render/fireEvent`), MSW 3 i emulador d'Auth (firebase-tools 15).
 
 ## Comandes
@@ -35,8 +35,8 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - `src/screens/` i `src/components/` ja **no existeixen**: els documents que els citen parlen de la interfície anterior, que és a l'historial de git.
 
 ## Convencions
-- Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 4 locales**.
-- Estils només amb tokens de `src/design-system` (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
+- Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 5 locales**.
+- Estils només amb tokens de `src/design-system`, dins de `themed(...)` perquè hi hagi mode clar i fosc (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
 - Les pantalles no criden serveis: passen per un hook i un repositori. Un repositori torna models i **llança** en error.
 - Tot el que espera el servidor es confirma amb `SubmitButton`; missatges amb `useSnackbar`, errors de formulari al camp.
 - Serveis: `export class XService { static async ... }`; DTO `XDTO`; mapper `mapXFromDTO`; models amb camps snake_case del backend (el refugi és `Location`).

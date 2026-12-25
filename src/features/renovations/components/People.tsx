@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { Avatar, Card, Column, Press, Row, Rows, Text, TextAction, spacing } from '../../../design-system';
+import { Keyboard, StyleSheet, View } from 'react-native';
+import { Avatar, AvatarStack, Card, Caret, Column, Fold, Press, Row, Rows, Text, TextAction, spacing, useRevealOnOpen } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAuthor } from '../../shared/useAuthor';
 
-const COLLAPSED = 3;
+/** Fins aquí es veu tothom. Si en són més, l'última rodona diu quants en falten. */
+const FACES = 5;
 
-function Person({ uid, isOrganiser, onRemove }: { uid: string; isOrganiser: boolean; onRemove?: (uid: string, name: string) => void }) {
+function Face({ uid }: { uid: string }) {
+  const { avatar } = useAuthor(uid);
+  return <Avatar {...avatar} size={40} />;
+}
+
+function Person({ uid, isOrganiser, onRemove }: { uid: string; isOrganiser: boolean; onRemove: (uid: string, name: string) => void }) {
   const { t } = useTranslation();
   const { isMe, name, avatar } = useAuthor(uid);
   const role = isMe ? t(isOrganiser ? 'reform.youOrganiser' : 'reform.you') : t(isOrganiser ? 'reform.organiser' : 'reform.signedUp');
@@ -17,32 +23,51 @@ function Person({ uid, isOrganiser, onRemove }: { uid: string; isOrganiser: bool
         <Text weight="semibold" numberOfLines={1}>{name}</Text>
         <Text variant="small" tone="soft" numberOfLines={1}>{role}</Text>
       </Column>
-      {onRemove && !isMe ? <TextAction testID={`kick-${uid}`} tone="danger" label={t('reform.kick')} onPress={() => onRemove(uid, name)} /> : null}
+      {isMe ? null : <TextAction testID={`kick-${uid}`} tone="danger" label={t('reform.kick')} onPress={() => onRemove(uid, name)} />}
     </Row>
   );
 }
 
-/** Qui hi va, primer qui l'organitza i després jo. Si són molts, s'obre a la mateixa targeta. */
-export function People({ people, creatorUid, me, onRemove }: { people: readonly string[]; creatorUid: string; me?: string; onRemove?: (uid: string, name: string) => void }) {
+interface PeopleProps {
+  people: readonly string[];
+  creatorUid: string;
+  me?: string;
+  /** Només el té qui organitza: li obre la llista amb els noms, i en pot treure gent. */
+  onRemove?: (uid: string, name: string) => void;
+}
+
+/** Qui hi va: les cares, primer la de qui organitza i després la meva. */
+export function People({ people, creatorUid, me, onRemove }: PeopleProps) {
   const { t } = useTranslation();
-  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
+  const row = useRevealOnOpen(open);
   const rank = (uid: string) => (uid === creatorUid ? 0 : uid === me ? 1 : 2);
   const sorted = [...people].sort((a, b) => rank(a) - rank(b));
-  const collapsed = !all && !onRemove && sorted.length > COLLAPSED + 1;
+  const shown = sorted.length > FACES ? FACES - 1 : sorted.length;
+  const count = t('reform.people', { count: sorted.length });
+  const faces = (
+    <>
+      <AvatarStack more={sorted.length - shown}>{sorted.slice(0, shown).map((uid) => <Face key={uid} uid={uid} />)}</AvatarStack>
+      <Text variant="small" weight="medium" tone="soft" numeric style={styles.count}>{count}</Text>
+    </>
+  );
   return (
     <Column gap={spacing.s10}>
       <Text variant="section">{t('reform.who')}</Text>
-      <Card>
-        <Rows>
-          {(collapsed ? sorted.slice(0, COLLAPSED) : sorted).map((uid) => <Person key={uid} uid={uid} isOrganiser={uid === creatorUid} onRemove={onRemove} />)}
-          {collapsed ? <Press testID="see-all-people" onPress={() => setAll(true)} accessibilityLabel={t('reform.seeAll', { count: sorted.length })} style={styles.all}><Text weight="semibold" tone="accent">{t('reform.seeAll', { count: sorted.length })}</Text></Press> : null}
-        </Rows>
-      </Card>
+      <View ref={row} collapsable={false}><Card>
+        {onRemove ? (
+          <>
+            <Press testID="see-people" feedback="fade" accessibilityLabel={`${count}. ${t('reform.seePeople')}`} accessibilityState={{ expanded: open }} onPress={() => { Keyboard.dismiss(); setOpen(!open); }} style={styles.faces}>{faces}<Caret open={open} /></Press>
+            <Fold open={open}><Rows>{sorted.map((uid) => <Person key={uid} uid={uid} isOrganiser={uid === creatorUid} onRemove={onRemove} />)}</Rows></Fold>
+          </>
+        ) : <Row accessible accessibilityLabel={count} testID="people-faces" style={styles.faces}>{faces}</Row>}
+      </Card></View>
     </Column>
   );
 }
 
 const styles = StyleSheet.create({
-  person: { minHeight: 76, paddingVertical: spacing.s8, paddingLeft: spacing.s16, paddingRight: spacing.s20 },
-  all: { minHeight: 52, justifyContent: 'center', paddingHorizontal: spacing.s16 },
+  faces: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingVertical: spacing.s12, paddingHorizontal: spacing.s16 },
+  count: { flex: 1 },
+  person: { minHeight: 64, paddingVertical: spacing.s8, paddingLeft: spacing.s16, paddingRight: spacing.s20 },
 });

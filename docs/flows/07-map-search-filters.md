@@ -3,10 +3,21 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/map`): `ExplorerScreen` (mapa i llista), `SearchScreen`, `FiltersScreen`, `MapLayersScreen`.
 - **Hooks**: `useExplorer` (`ExplorerContext`), `useOfflineMap`.
-- Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). El mapa descarregat es fa servir quan no hi ha connexió.
+- Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). Sense connexió es fan servir les zones descarregades: vegeu «Mapa sense connexió».
+- **Mapa sense connexió** (`OfflineZonesScreen`, ruta `/mapa-sense-connexio`): el Pirineu es divideix en 22 zones (`config/mapZones.ts`), que surten com a requadres. Es baixa, s'actualitza o s'esborra cada una per separat; qui tenia el mapa sencer d'abans el conserva (`adoptWholeMap`) **[FET]**.
+- **Amb un refugi triat** desapareixen els botons del mapa i el crèdit d'OpenStreetMap (`map-tools`); en tancar-lo, la targeta baixa i s'esvaeix en 240 ms i els botons tornen.
+- **Barra de lletres** (`LetterIndex`): surt si la llista va per nom o per zones. `rowHeights.ts` calcula on és cada fila amb les alçades ja vistes i, per a la resta, la mitjana de les del mateix tipus; el salt es torna a afinar quan es pinten les files del voltant **[FET]**, al web.
+- **Filtres**: res marcat vol dir «tots». Es poden triar diversos tipus i diversos estats; un refugi sense estat informat no surt si se'n tria algun. «Xemeneia» i «Estufa» (`poele`) són filtres separats. La pantalla es prepara abans que es toqui el botó.
+- **Ordre de la llista** (`ExplorerContext`): distància, nom, altitud, estat i places. Els tres últims són una sola línia cadascun al menú i es giren amb el botó de la fletxa (`sort-reverse`); `MEASURES` diu quins es poden girar. Els refugis sense la dada van sempre al final, i els empats, per nom **[FET]**.
+- **Afegir un refugi**: el botó «+» és a baix a la dreta, tant al mapa com a la llista **[FET]**.
+- **Per zones** (`group-town`): la mateixa llista classificada per municipi (`groupByTown`, `features/map/areas.ts`). L'ordre triat es manté a dins de cada zona; se n'ensenyen 5 (`PER_AREA`) i «Veure'ls tots» obre la resta; les zones van per proximitat si s'ordena per distància i, si no, per ordre alfabètic. Es fa al telèfon, sense cap petició. No es recorda en tancar l'app **[FET]**.
+- **La meva ubicació**: el primer toc centra i ensenya el punt; si ja es veu, un altre toc l'apaga; si el mapa s'ha mogut lluny, hi torna. Apagada, es recorda (`showMe`) i no torna sola en obrir l'app.
+- **Boles dels grups**: creixen amb el nombre de refugis, de 44 a 86 px. Al **mapa de calor** els refugis surten al zoom 11, i al normal els grups es desfan al 12.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Enrere** d'Android treu primer el refugi triat; sense cap triat, surt de l'app.
+- Si s'apaga la ubicació del telèfon, el punt desapareix; torna en encendre-la.
 
 ## Peces
 | Capa | Fitxer |
@@ -89,3 +100,10 @@ sequenceDiagram
 - El HTML de la WebView es regenera quan arriba l'estat de la cache (`LeafletWebMap.tsx:546`) → recàrrega del mapa **[INFERÈNCIA]**.
 - Strings en català fixos a `OfflineMapManager.tsx` i `MapViewComponent.tsx` **[FET]**.
 - Els màxims de filtre (30 places, 3250 m) s'envien com a límit superior quan es toca el filtre i exclouen refugis per sobre **[INFERÈNCIA]**.
+
+## Perill d'allaus
+- **Dades**: `useAvalanches` (`features/shared/avalanches.ts`) → `useAvalancheZones` → `avalancheRepository.listZones` → `AvalancheService` → `GET /api/avalanches/`. **[NO VERIFICAT]** El backend encara no té l'endpoint: mentre respongui 404, la llista és buida i la funció no es veu enlloc.
+- **Quan surt**: només si hi ha alguna zona amb `valid_to` futur. A l'estiu, ni l'interruptor ni la fila de la fitxa.
+- **Mapa**: interruptor a `MapLayersScreen` (`showAvalanches`, desat amb les preferències, apagat per defecte). Les zones van en un `pane` propi sota els refugis i no reben tocs. Una zona sense nivell es pinta amb la vora discontínua, sense color.
+- **Fitxa**: `AvalancheCard` busca la zona amb `zoneAt` (punt dins de polígon) i obre el PDF oficial, o el web del servei si no hi ha PDF. Si la petició falla, o si cap zona cobreix el refugi, ho diu: callar semblaria «no hi ha perill».
+- El nivell és de tota la zona, no d'un vessant. Els textos ho han de dir sempre.

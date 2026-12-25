@@ -207,7 +207,7 @@ describe('Quan el servidor falla', () => {
 
 describe('Filtres que no deixen cap refugi', () => {
   it('el mapa no surt buit: proposa quin filtre treure, i en treure\'l hi torna', async () => {
-    const Both = () => { const { setFilters } = useExplorer(); useEffect(() => setFilters({ ...NO_FILTERS, place: 'Osca', kinds: [], minCondition: 3 }), []); return <ExplorerScreen />; };
+    const Both = () => { const { setFilters } = useExplorer(); useEffect(() => setFilters({ ...NO_FILTERS, place: 'Osca', kinds: ['closed'], conditions: [3], amenities: ['latrines', 'poele'] }), []); return <ExplorerScreen />; };
     await renderScreen(Both);
     expect(await screen.findByTestId('clear-filters', {}, { timeout: 4000 })).toBeTruthy();
     await press('clear-filters');

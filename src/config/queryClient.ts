@@ -4,6 +4,7 @@
  */
 
 import { QueryClient } from '@tanstack/react-query';
+import { rejectedSession } from '../services/rejectedSession';
 
 /**
  * Create and configure the QueryClient
@@ -22,7 +23,8 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 9 * 60 * 1000, // 9 minutes -> les urls prefirmades de les fotos tenen una caducitat de 10 minuts
       gcTime: 15 * 60 * 1000, // 15 minutes (previously cacheTime)
-      retry: 2,
+      // Si el servidor rebutja la sessió, repetir la petició no hi pot fer res
+      retry: (failures) => failures < 2 && !rejectedSession.any(),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
     },
@@ -68,6 +70,9 @@ export const queryKeys = {
   // Media (fotos i vídeos)
   refugeMedia: (refugeId: string) => ['refugeMedia', refugeId] as const,
   refugeExperiences: (refugeId: string) => ['experiences', 'refuge', refugeId] as const,
+
+  // Butlletins d'allaus
+  avalanches: ['avalanches'] as const,
 
   // Moderació
   mediaReports: (status?: string) =>

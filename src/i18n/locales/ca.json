@@ -300,7 +300,7 @@
     "amenities": {
       "manque_un_mur": "Falta un mur",
       "cheminee": "Xemeneia",
-      "poele": "Vaixella",
+      "poele": "Estufa",
       "couvertures": "Mantes",
       "latrines": "Latrines",
       "bois": "Fusta a prop",
@@ -380,6 +380,39 @@
       "poor": "Pobre"
     }
   },
+  "avalanche": {
+    "title": "Allaus",
+    "badge": "Allaus",
+    "danger": "Perill d’allaus {{level}}, {{name}}",
+    "see": "Perill d’allaus: mira el butlletí",
+    "byAltitude": "{{above}} per sobre de {{limit}}, {{below}} per sota",
+    "download": "Baixa el butlletí en PDF ({{provider}})",
+    "open": "Obre el butlletí oficial ({{provider}})",
+    "zoneNote": "És el perill general de la zona {{zone}}, no el d’aquest punt exacte. Llegeix el butlletí abans de sortir.",
+    "outside": "Cap butlletí d’allaus cobreix aquest refugi",
+    "outsideText": "No vol dir que no hi hagi perill.",
+    "failed": "No s’ha pogut carregar el perill d’allaus",
+    "failedText": "Toca per tornar-ho a provar.",
+    "layer": "Perill d’allaus",
+    "layerText": "Pinta cada zona amb el nivell d’avui",
+    "layerNote": "El color és el de tota la zona. No diu quins vessants són segurs.",
+    "unknown": "Les zones sense color tenen butlletí, però el nivell només es pot veure al web oficial.",
+    "sources": "Dades: {{providers}}",
+    "level": {
+      "1": "feble",
+      "2": "moderat",
+      "3": "marcat",
+      "4": "fort",
+      "5": "molt fort"
+    },
+    "problem": {
+      "new_snow": "Neu recent",
+      "wind_slab": "Neu ventada",
+      "persistent_weak_layers": "Capes febles persistents",
+      "wet_snow": "Neu humida",
+      "gliding_snow": "Lliscaments basals"
+    }
+  },
   "layers": {
     "title": "Mapa i capes",
     "representation": {
@@ -405,8 +438,6 @@
     "legend": "Què vol dir cada marca",
     "group": "Un grup de {{count}}",
     "offline": "Sense connexió",
-    "whole": "Pirineus sencers",
-    "wholeText": "Mapa detallat i tots els refugis",
     "download": "Baixar",
     "resume": "Continuar",
     "stop": "Aturar",
@@ -417,8 +448,19 @@
     "ready": "Baixat el {{date}}, {{size}} MB",
     "partial": "Baixada a mitges, {{percent}} %",
     "failed": "La baixada s’ha aturat. Comprova la connexió i continua-la.",
-    "note": "Ocupa entre 80 i 200 MB. Pots continuar fent servir l’app mentre es baixa.",
-    "notHere": "Aquí no es poden baixar mapes. Fes-ho des del telèfon."
+    "notHere": "Aquí no es poden baixar mapes. Fes-ho des del telèfon.",
+    "zones": "Baixar el mapa per zones",
+    "zonesText": "Tria quin tros vols tenir sense connexió",
+    "zonesReady_one": "{{count}} zona baixada, {{size}} MB",
+    "zonesReady_other": "{{count}} zones baixades, {{size}} MB",
+    "downloading": "Baixant {{name}}, {{percent}} %",
+    "pickZone": "Toca la zona del mapa que vols baixar.",
+    "zoneRefuges_one": "{{count}} refugi",
+    "zoneRefuges_other": "{{count}} refugis",
+    "size": "Ocuparà uns {{size}} MB",
+    "waiting": "Esperant torn",
+    "previousZone": "Zona anterior",
+    "nextZone": "Zona següent"
   },
   "alerts": {
     "navigation": "Navegant a {{name}}",
@@ -558,6 +600,7 @@
       "networkError": "Error de connexió. Comprova la teva connexió a internet",
       "generic": "S'ha produït un error. Si us plau, torna-ho a intentar",
       "googleLoginFailed": "Error durant l'autenticació amb Google",
+      "otherGoogleAccount": "Has triat un altre compte de Google. Tria el mateix amb què has entrat.",
       "googleSigninNotAvailable": "Google Sign In no està disponible en Expo Go. Utilitza un build natiu per activar aquesta funcionalitat.",
       "deleteFailed": "No s'ha pogut eliminar el compte. Torna-ho a provar.",
       "deleteUnauthorized": "No s'ha pogut verificar la teva sessió. Torna a iniciar sessió i prova-ho de nou."
@@ -830,100 +873,6 @@
       "description": "Aquesta app ha sigut fruit del meu Treball de Fi de Grau a la Universitat Politècnica de Catalunya (UPC), on he pogut combinar les meves dues passions: la muntanya i el software. Des de ben petit que la muntanya ha ocupat un espai molt important en la meva vida i, sobretot, els refugis lliures. En aquests he viscut grans experiències i compartit molts moments amb gent apassionada de la muntanya i és per això que vaig decidir fer aquesta app i poder aportar el meu gra de sorra en aquest món de la muntanya. Espero que us pugui ser d'utilitat i us acompanyi a les vostres properes sortides!"
     }
   },
-  "termsAndConditions": {
-    "title": "Termes i Condicions d'Ús",
-    "updateDate": "Data de l'última actualització: 4 de gener de 2026",
-    "acceptButton": "Acceptar i Tancar",
-    "acceptance": {
-      "title": "1. Acceptació dels Termes",
-      "content": "En descarregar, instal·lar o utilitzar l'aplicació RefugisLliures, acceptes quedar vinculat per aquests termes. Si no estàs d'acord amb alguna part d'aquests, no podràs accedir al servei."
-    },
-    "description": {
-      "title": "2. Descripció del Servei",
-      "content": "RefugisLliures és una plataforma per a la visualització i gestió de dades sobre refugis lliures. El servei utilitza dades en temps real i funcionalitats de mapa per millorar l'experiència de l'usuari en entorns de muntanya."
-    },
-    "permissions": {
-      "title": "3. Ús de Permisos i Dispositiu",
-      "intro": "Per al correcte funcionament de l'aplicació, es requereixen els següents permisos:",
-      "location": {
-        "title": "Ubicació:",
-        "content": "Per mostrar la teva posició en el mapa respecte als refugis."
-      },
-      "media": {
-        "title": "Multimèdia/Càmera:",
-        "content": "Per permetre la pujada de fotos dels refugis."
-      },
-      "network": {
-        "title": "Estat de la xarxa:",
-        "content": "Per gestionar la sincronització de dades amb Firebase i Cloudflare."
-      }
-    },
-    "responsibility": {
-      "title": "4. Responsabilitat de l'Usuari",
-      "content": "L'usuari es compromet a fer un ús lícit de l'app. Donat que la informació tracta sobre refugis de muntanya, RefugisLliures no es fa responsable de la precisió exacta de les coordenades ni de l'estat físic dels refugis. L'ús de l'app no substitueix les eines de navegació professionals ni el sentit comú en activitats de risc."
-    },
-    "privacy": {
-      "title": "Política de Privacitat (Adaptada al GDPR)",
-      "dataController": {
-        "title": "1. Responsable del Tractament",
-        "content": "El responsable del tractament de les teves dades és el titular del projecte RefugisLliures (Jordi Revilla)."
-      },
-      "dataCollection": {
-        "title": "2. Dades que Recollim",
-        "intro": "Recollim les dades estrictament necessàries per al funcionament de l'app:",
-        "identification": {
-          "title": "Dades d'Identificació:",
-          "content": "Nom i correu electrònic a través de Firebase Authentication."
-        },
-        "location": {
-          "title": "Dades d'Ubicació:",
-          "content": "Només si l'usuari dóna el consentiment explícit."
-        },
-        "userContent": {
-          "title": "Contingut de l'Usuari:",
-          "content": "Fotografies enviades per l'usuari (emmagatzemades a Cloudflare)."
-        },
-        "usage": {
-          "title": "Dades d'Ús:",
-          "content": "Estadístiques anònimes a través de Google Analytics."
-        }
-      },
-      "dataPurpose": {
-        "title": "3. Finalitat del Tractament",
-        "intro": "Les dades s'utilitzen exclusivament per a:",
-        "point1": "Gestionar el teu perfil d'usuari i autenticació.",
-        "point2": "Permetre't interactuar amb els refugis (afegir fotos, comentaris, etc.).",
-        "point3": "Millorar l'aplicació mitjançant anàlisis estadístiques."
-      },
-      "thirdParties": {
-        "title": "4. Tercers i Transferència de Dades",
-        "intro": "No compartim les teves dades amb tercers amb finalitats comercials. Tanmateix, utilitzem els següents proveïdors de serveis (subencarregats) que compleixen amb el marc del GDPR:",
-        "firebase": {
-          "title": "Firebase (Google):",
-          "content": "Per a la base de dades i autenticació."
-        },
-        "cloudflare": {
-          "title": "Cloudflare:",
-          "content": "Per a l'optimització i emmagatzematge de contingut multimèdia."
-        },
-        "analytics": {
-          "title": "Google Analytics:",
-          "content": "Per al seguiment d'errors i mètriques d'ús."
-        }
-      },
-      "rights": {
-        "title": "5. Drets ARCO (Accés, Rectificació, Cancel·lació i Oposició)",
-        "intro": "Com a usuari, tens dret a:",
-        "point1": "Saber quines dades tenim de tu.",
-        "point2": "Demanar la rectificació o eliminació de les teves dades (incloent-hi el teu compte de Firebase).",
-        "point3": "Limitar el tractament de les dades."
-      },
-      "security": {
-        "title": "6. Seguretat",
-        "content": "Totes les dades es transmeten de forma segura mitjançant protocols HTTPS i s'emmagatzemen en infraestructures amb alts estàndards de seguretat (Firebase/Cloudflare)."
-      }
-    }
-  },
   "media": {
     "errors": {
       "invalidType": "Només es poden pujar fotos (JPEG, PNG, WebP, HEIC) i vídeos (MP4, MOV, WebM)",
@@ -1089,6 +1038,7 @@
     "refugeNotFound": "El refugi ja no existeix"
   },
   "ds": {
+    "letters": "Salta a una lletra",
     "retry": "Tornar-ho a provar",
     "back": "Enrere",
     "save": "Desar",
@@ -1125,8 +1075,7 @@
     "0": "Pobre",
     "1": "Correcte",
     "2": "Bé",
-    "3": "Excel·lent",
-    "unrated": "Estat sense valorar"
+    "3": "Excel·lent"
   },
   "proposal": {
     "status": {
@@ -1227,30 +1176,132 @@
   },
   "legal": {
     "title": "Termes i privacitat",
-    "updated": "Actualitzats el 4 de gener de 2026",
     "terms": "Termes",
     "privacy": "Privacitat",
-    "acceptance": "Què acceptes en fer servir l’app",
-    "description": "Què ofereix i què no",
-    "permissions": "Ubicació, fotos i xarxa",
-    "responsibility": "La informació pot haver canviat",
-    "collected": "Nom, correu, ubicació i fotos",
-    "usage": "Compte, contingut i millores",
-    "thirdParty": "Firebase, Cloudflare i Google Analytics",
-    "rights": "Accedir, corregir i eliminar",
-    "security": "Com protegim les dades",
-    "controller": "Qui és el responsable de les dades",
-    "name": {
-      "acceptance": "Acceptació dels termes",
-      "description": "Descripció del servei",
-      "permissions": "Permisos del dispositiu",
-      "responsibility": "La teva responsabilitat",
-      "controller": "Qui tracta les dades",
-      "collected": "Dades que recollim",
-      "usage": "Per a què les fem servir",
-      "thirdParty": "Serveis de tercers",
-      "rights": "Els teus drets",
-      "security": "Seguretat"
+    "updated": "Actualitzats el 25 de desembre de 2026",
+    "acceptance": {
+      "name": "Qui la pot fer servir",
+      "summary": "Acceptació i edat mínima",
+      "p1": "En crear un compte o fer servir Refugis Lliures acceptes aquests termes i la política de privacitat. Si no hi estàs d’acord, no facis servir l’app.",
+      "p2": "Has de tenir {{age}} anys o més. T’ho demanem en registrar-te."
+    },
+    "service": {
+      "name": "Què és l’app",
+      "summary": "Què ofereix i què no",
+      "p1": "És una app gratuïta per trobar refugis lliures dels Pirineus i compartir-ne informació: fotos, experiències, dubtes, reformes i qui hi pensa anar.",
+      "p2": "No és cap servei de reserves. Dir que hi aniràs només avisa la resta.",
+      "p3": "Pot tenir interrupcions. Sense connexió només hi trobaràs el que hagis baixat al telèfon."
+    },
+    "permissions": {
+      "name": "Permisos del telèfon",
+      "summary": "Ubicació, fotos i vídeos",
+      "p1": "Ubicació: només la demanem quan toques «La meva ubicació» o obres la pantalla d’emergències. Serveix per situar-te al mapa i dir-te a quina distància és cada refugi.",
+      "p2": "Fotos i vídeos: l’app només rep els que tries tu. No demana accés a la galeria, a la càmera ni al micròfon."
+    },
+    "content": {
+      "name": "El que hi publiques",
+      "summary": "De qui és i què no s’hi admet",
+      "p1": "El que publiques és teu. Ens deixes guardar-ho, adaptar-ne la mida i ensenyar-ho dins de l’app, gratis i només per oferir el servei. Aquest permís s’acaba quan ho esborres.",
+      "p2": "Les correccions i els refugis nous que s’aproven passen a formar part de la fitxa del refugi i s’hi queden.",
+      "p3": "Puja només contingut teu o que tinguis permís per fer servir, i amb el consentiment de les persones que hi surten.",
+      "p4": "No s’hi admet contingut sexual, violent, d’odi o il·legal, ni publicitat, ni informació falsa sobre un refugi."
+    },
+    "reports": {
+      "name": "Denúncies i bloquejos",
+      "summary": "Què passa si algú no compleix les normes",
+      "p1": "Pots denunciar qualsevol foto, vídeo o text que no compleixi les normes. Ho revisa una persona.",
+      "p2": "Si retirem alguna cosa teva, veuràs al perfil què ha passat i per què, i podràs reclamar per correu.",
+      "p3": "Amb tres infraccions confirmades, el compte es bloqueja. Si hi ha abús de menors, es bloqueja a l’instant."
+    },
+    "mountain": {
+      "name": "La teva responsabilitat",
+      "summary": "La informació pot haver canviat",
+      "p1": "La informació dels refugis ve d’altres usuaris i de fonts públiques, i pot haver canviat. Comprova-la abans de sortir.",
+      "p2": "Les coordenades, els mapes, l’altitud i el risc d’allaus són orientatius. L’app no substitueix el butlletí oficial, un mapa ni el teu criteri.",
+      "p3": "Res d’això no limita els drets que tens com a consumidor."
+    },
+    "license": {
+      "name": "Llicència i fonts",
+      "summary": "De qui són l’app, els mapes i les dades",
+      "p1": "L’app es publica amb la llicència Creative Commons BY-NC-SA 4.0.",
+      "p2": "Els mapes són d’OpenStreetMap i OpenTopoMap, i bona part de les dades dels refugis, de refuges.info i pyrenees-refuges.com. Cada font conserva la seva llicència."
+    },
+    "changes": {
+      "name": "Canvis i llei aplicable",
+      "summary": "Com s’actualitzen aquests termes",
+      "p1": "Si canviem aquests textos, també canviarà la data de dalt de tot.",
+      "p2": "S’aplica la llei espanyola. Si ets consumidor, conserves la protecció de la llei del país on vius."
+    },
+    "controller": {
+      "name": "Qui tracta les dades",
+      "summary": "Responsable i contacte",
+      "p1": "El responsable de les teves dades és Jordi Reverter. Per a qualsevol pregunta, escriu a {{email}}."
+    },
+    "collected": {
+      "name": "Dades que recollim",
+      "summary": "Compte, activitat i fotos",
+      "p1": "Compte: nom d’usuari, correu, idioma i, si en poses, foto de perfil. La contrasenya la guarda Firebase i nosaltres no la veiem.",
+      "p2": "Edat: guardem que has confirmat que tens {{age}} anys o més, no la data de naixement.",
+      "p3": "Activitat: els refugis desats i visitats, quan hi penses anar, i les experiències, els dubtes, les reformes, les propostes i les denúncies que fas.",
+      "p4": "Fotos i vídeos que puges. En les fotos guardem també el dia que es van fer. De tots els fitxers en traiem la ubicació i les dades del telèfon.",
+      "p5": "Un registre d’accions, com ara pujar o esborrar una foto, per seguretat.",
+      "p6": "No hi ha publicitat, analítica ni seguiment."
+    },
+    "location": {
+      "name": "La teva ubicació",
+      "summary": "No surt del telèfon",
+      "p1": "La teva posició es queda al telèfon: no l’enviem al nostre servidor ni la guardem.",
+      "p2": "Per ensenyar el mapa, el telèfon demana les imatges a OpenStreetMap o OpenTopoMap. Aquests serveis veuen la teva adreça IP i quina zona mires.",
+      "p3": "Si proposes un refugi o en corregeixes el lloc, enviem les coordenades que has triat."
+    },
+    "phone": {
+      "name": "El que es queda al telèfon",
+      "summary": "Baixades, cerques i configuració",
+      "p1": "Al telèfon hi ha els refugis i els mapes baixats, les cerques recents, la configuració i els refugis nous que esperen connexió per enviar-se.",
+      "p2": "Ho pots esborrar des de l’app o desinstal·lant-la."
+    },
+    "usage": {
+      "name": "Per a què les fem servir",
+      "summary": "El servei i la seguretat",
+      "p1": "Per oferir-te el servei: el compte, el que publiques i quanta gent anirà a cada refugi. Ho fem perquè tu ens ho demanes en registrar-te.",
+      "p2": "Per seguretat i per revisar denúncies. Ho fem per interès legítim i per obligació legal.",
+      "p3": "No venem les teves dades ni les fem servir per a publicitat o per entrenar intel·ligència artificial."
+    },
+    "visible": {
+      "name": "Qui veu què",
+      "summary": "El que veuen els altres usuaris",
+      "p1": "Els altres usuaris veuen el teu nom, la foto de perfil i el que publiques. No veuen el teu correu."
+    },
+    "providers": {
+      "name": "Serveis de tercers",
+      "summary": "Google, Neon, Cloudflare i Render",
+      "p1": "Google (Firebase): iniciar la sessió i gestionar el compte.",
+      "p2": "Neon: la base de dades, a Frankfurt.",
+      "p3": "Cloudflare: les fotos i els vídeos.",
+      "p4": "Render: el servidor de l’app.",
+      "p5": "Open-Elevation i, si no respon, Open-Meteo: l’altitud d’un punt nou. Ho consulta el nostre servidor, que només envia les coordenades i no diu qui ho demana. Open-Meteo les pot guardar 90 dies.",
+      "p6": "Alguns són empreses dels Estats Units. Poden tractar dades fora de la Unió Europea amb les garanties que exigeix el RGPD."
+    },
+    "retention": {
+      "name": "Quant de temps les guardem",
+      "summary": "I què passa si elimines el compte",
+      "p1": "El compte i el que publiques, fins que ho esborres.",
+      "p2": "En eliminar el compte s’esborren el perfil, les fotos, els vídeos, les experiències, els dubtes i les reformes que organitzes. Les propostes es queden sense el teu nom.",
+      "p3": "El registre d’accions i els dies que vas dir que aniries a un refugi, 12 mesos. Les denúncies, 2 anys.",
+      "p4": "Les proves de contingut il·legal greu, fins a 5 anys."
+    },
+    "rights": {
+      "name": "Els teus drets",
+      "summary": "Accedir, corregir i eliminar",
+      "p1": "Pots demanar una còpia de les teves dades, corregir-les, esborrar-les, limitar-ne l’ús o oposar-t’hi. Escriu a {{email}} i et respondrem en un mes.",
+      "p2": "També pots eliminar el compte tu mateix, des de la configuració.",
+      "p3": "Si creus que no ho hem fet bé, pots reclamar a l’Agència Espanyola de Protecció de Dades (aepd.es) o, a França, a la CNIL (cnil.fr)."
+    },
+    "security": {
+      "name": "Seguretat",
+      "summary": "Com protegim les dades",
+      "p1": "Totes les dades viatgen xifrades. Les fotos són en un magatzem privat i s’hi arriba amb enllaços que caduquen al cap d’una hora.",
+      "p2": "La sessió es guarda xifrada al telèfon."
     }
   },
   "explore": {
@@ -1265,12 +1316,27 @@
     "sort": {
       "distance": "Més a prop",
       "name": "Nom",
-      "altitude": "Més alts"
+      "altitude": "Més alts",
+      "altitudeReversed": "Més baixos",
+      "condition": "Millor estat",
+      "conditionReversed": "Pitjor estat",
+      "places": "Més places",
+      "placesReversed": "Menys places"
     },
     "sortLabel": "Ordenar per",
+    "sortReverse": "Canviar l’ordre: {{order}}",
+    "group": {
+      "all": "Tots junts",
+      "town": "Per zones",
+      "unknown": "Sense zona",
+      "more": "Veure’ls tots ({{count}})",
+      "less": "Veure’n menys"
+    },
     "distance": "a {{km}} km",
     "layersButton": "Capes i mapes sense connexió",
     "locate": "La meva ubicació",
+    "emergency": "Emergència: el 112 i on ets",
+    "hideLocation": "Amagar la meva ubicació",
     "locateDenied": "No tenim la teva ubicació. Activa el permís a la configuració del telèfon.",
     "propose": "Proposar un refugi nou",
     "viewRefuge": "Veure el refugi",
@@ -1282,6 +1348,7 @@
       "places": "Municipis",
       "refuges": "Refugis",
       "recent": "Cerques recents",
+      "removeRecent": "Elimina «{{query}}» de les cerques recents",
       "placeCount_one": "{{count}} refugi, {{region}}",
       "placeCount_other": "{{count}} refugis, {{region}}",
       "none": "Cap resultat per a «{{query}}»",
@@ -1291,7 +1358,7 @@
     "filter": {
       "clear": "Treure’ls",
       "kind": "Tipus",
-      "minCondition": "Estat mínim",
+      "condition": "Estat",
       "any": "Qualsevol",
       "altitude": "Altitud",
       "places": "Places",
@@ -1308,7 +1375,7 @@
       "show_one": "Mostrar {{count}} refugi",
       "show_other": "Mostrar {{count}} refugis",
       "pillKinds": "{{count}} tipus",
-      "pillCondition": "{{name}} o millor",
+      "pillConditions": "{{count}} estats",
       "pillUpTo": "Fins a {{value}}",
       "pillFrom": "Des de {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1316,7 +1383,7 @@
   },
   "amenities": {
     "cheminee": "Xemeneia",
-    "poele": "Vaixella",
+    "poele": "Estufa",
     "eau": "Aigua a prop",
     "bois": "Fusta a prop",
     "matelas": "Matalassos",
@@ -1340,6 +1407,7 @@
     "errorProposals": "No hem pogut carregar les propostes",
     "errorReports": "No hem pogut carregar les denúncies",
     "errorVisits": "No hem pogut carregar qui hi va",
+    "reloadFailed": "No s’ha pogut actualitzar. Et deixem el que ja teníem.",
     "errorGeneric": "No hem pogut carregar la pantalla",
     "errorText": "El servidor no respon. No és cosa teva. Espera un moment i prova-ho altra vegada.",
     "loadingRefuges": "Carregant els refugis",
@@ -1350,6 +1418,19 @@
     "noResultsNone": "Prova-ho amb menys filtres.",
     "removeOne": "Treure «{{name}}»",
     "clearAll": "Netejar tots els filtres"
+  },
+  "visitReport": {
+    "title": "Hi has estat",
+    "intro": "Només cal el dia. La resta és opcional, i ajuda qui hi vagi després.",
+    "asListed": "És com diu la fitxa?",
+    "check": "Obre-ho si ha canviat",
+    "changed": "Ho has canviat",
+    "reviewed": "Un administrador revisarà els canvis abans que surtin a la fitxa.",
+    "seenOn": "Vist a la visita del {{date}}.",
+    "save": "Desar la visita",
+    "done": "Visita desada",
+    "doneWithChanges": "Gràcies! Revisarem els canvis de la fitxa.",
+    "partly": "La ressenya ja s’ha publicat, però els canvis de la fitxa no s’han pogut enviar. Torna-ho a provar."
   },
   "refugePage": {
     "sections": {
@@ -1389,14 +1470,15 @@
     },
     "inside": "Què hi trobaràs",
     "insideNone": "No sabem què hi ha a dins. Si hi has estat, proposa-ho.",
+    "insidePropose": "Proposa què hi ha",
     "brokenWall": "Hi falta una paret: no protegeix del vent.",
     "description": "Descripció",
     "arrive": "Com arribar-hi",
     "openMap": "Veure el refugi al mapa",
     "coordinates": "Coordenades",
     "copied": "Coordenades copiades",
-    "more": "Rutes, temps i descàrregues",
-    "moreText": "Wikiloc, Windy, GPX i KML",
+    "more": "Baixar el refugi",
+    "moreText": "PDF, GPX i KML",
     "routes": "Rutes que hi passen a prop",
     "opensAt": "S’obre a {{site}}",
     "weather": "Previsió del temps",
@@ -1420,7 +1502,7 @@
     "been": "Ja hi he estat",
     "saved": "Desat als teus refugis",
     "unsaved": "Tret dels teus refugis",
-    "condition": "estat"
+    "condition": "Estat"
   },
   "visits": {
     "title": "Qui hi va",
@@ -1509,6 +1591,10 @@
   "photo": {
     "add": "Afegir fotos o vídeos",
     "addShort": "Afegir",
+    "position": "Foto {{index}} de {{total}}",
+    "moveBefore": "Moure-la abans",
+    "moveAfter": "Moure-la després",
+    "orderHint": "Mantén premuda una foto i mou-la per ordenar-les. La primera és la que es veurà abans.",
     "remove": "Treure la foto",
     "alt": "Foto de {{name}}",
     "altVideo": "Vídeo de {{name}}",
@@ -1522,7 +1608,8 @@
     "emptyText": "Una foto de dins i una de fora ajuden molt qui no hi ha estat mai.",
     "upload": {
       "title": "Afegir fotos",
-      "confirmTitle": "En publicar confirmes que",
+      "rulesTitle": "Condicions per publicar",
+      "rulesText": "En publicar confirmes que les compleixes.",
       "rule1": "Són teves o tens permís de qui les ha fet.",
       "rule2": "Les persones que hi surten hi estan d’acord. Si són menors, els seus tutors.",
       "rule3": "No mostren res il·legal, sexual o violent, ni dades d’altres persones.",
@@ -1533,7 +1620,6 @@
       "done_one": "Foto publicada",
       "done_other": "{{count}} fotos publicades",
       "partial": "{{uploaded}} publicades i {{failed}} no: {{reason}}",
-      "denied": "L’app no té permís per veure les teves fotos. Activa’l a la configuració del telèfon.",
       "preparing": "Preparant els fitxers"
     },
     "rejected": {
@@ -1565,6 +1651,12 @@
     "useMine": "Fer servir la meva ubicació",
     "useRefuge": "Fer servir la del refugi",
     "noLocation": "No hem pogut trobar la teva ubicació. Llegeix la del refugi si hi ets a prop.",
+    "locating": "Buscant la teva posició…",
+    "searchAgain": "Tornar a buscar la meva posició",
+    "noLocationAlone": "No hem pogut trobar la teva posició. Truca igualment i digues d’on venies, cap on anaves i què veus al voltant.",
+    "accuracy": "Marge d’error: uns {{meters}} m",
+    "oldMinutes": "Aquesta posició és de fa {{minutes}} min. Si t’has mogut, digues-ho.",
+    "oldHours": "Aquesta posició és de fa {{hours}} h. Si t’has mogut, digues-ho.",
     "radioTitle": "No tens cobertura?",
     "radioText": "En aquest refugi hi ha un interfon de socors, de color vermell, a la paret.",
     "offline": "Aquesta pantalla funciona sense connexió."
@@ -1619,6 +1711,34 @@
       "privacy_personal_data": "Hi ha dades personals d’algú",
       "intellectual_property": "És un text copiat sense permís"
     }
+  },
+  "downloads": {
+    "refresh": "Actualitzar {{name}}",
+    "refreshAll": "Actualitza-ho tot",
+    "refreshed": "{{name}} ja està al dia",
+    "allRefreshed": "Tots els refugis baixats estan al dia",
+    "someFailed_one": "No s’ha pogut actualitzar un refugi",
+    "someFailed_other": "No s’han pogut actualitzar {{count}} refugis",
+    "offlineRefresh": "Cal connexió per actualitzar-ho",
+    "count": "{{used}} de {{max}} refugis",
+    "full": "Ja tens {{max}} refugis baixats, el màxim",
+    "fullText": "Treu-ne algun de Desats per poder baixar aquest.",
+    "title": "Baixats",
+    "save": "Baixar-lo per veure’l sense connexió",
+    "saveText": "La informació, les experiències, els dubtes i les 10 fotos més noves",
+    "saving": "Baixant…",
+    "saved": "Baixat al mòbil",
+    "savedText": "Baixat el {{date}}",
+    "updating": "Posant-lo al dia…",
+    "done": "{{name}} ja es pot veure sense connexió",
+    "failed": "No s’ha pogut baixar el refugi",
+    "offline": "Cal connexió per baixar el refugi",
+    "remove": "Treure {{name}} del mòbil",
+    "removed": "Has tret {{name}} del mòbil",
+    "note": "No tens connexió. Aquesta informació és del {{date}}.",
+    "formats": "Sense connexió, PDF, GPX i KML",
+    "emptyTitle": "Encara no has baixat cap refugi",
+    "emptyText": "Obre un refugi i toca «Baixar el refugi». El podràs veure encara que no tinguis cobertura."
   },
   "saved": {
     "title": "Desats",
@@ -1676,7 +1796,7 @@
     "you": "Tu",
     "youOrganiser": "Tu, que l’organitzes",
     "signedUp": "S’hi ha apuntat",
-    "seeAll": "Veure les {{count}} persones",
+    "seePeople": "Veure qui hi va i treure gent",
     "leave": "No hi podré anar",
     "left": "Ja no hi estàs apuntat",
     "edit": "Editar la reforma",
@@ -1716,6 +1836,8 @@
     }
   },
   "profilePage": {
+    "openPhoto": "Ampliar la foto de perfil",
+    "photoOf": "Foto de perfil de {{name}}",
     "since": "A l’app des del {{date}}",
     "sinceVowel": "A l’app des de l’{{date}}",
     "settings": "Configuració",
@@ -1738,7 +1860,6 @@
     "notices": "Avisos de moderació",
     "noticesNew_one": "{{count}} avís nou",
     "noticesNew_other": "{{count}} avisos nous",
-    "noticesNone": "Cap avís",
     "noticesOld_one": "{{count}} avís",
     "noticesOld_other": "{{count}} avisos",
     "lastRefuges": "Últims refugis",
@@ -1766,14 +1887,15 @@
     "account": "Compte",
     "editProfile": "Editar el perfil",
     "editProfileText": "Nom i foto",
-    "email": "Correu electrònic",
-    "password": "Contrasenya",
     "language": "Idioma",
+    "appearance": "Aparença",
     "admin": "Administració",
     "adminProposals": "Propostes per revisar",
     "adminReports": "Denúncies",
     "info": "Informació",
     "help": "Ajuda",
+    "suggest": "Proposar un canvi a l’app",
+    "suggestSubject": "Proposta de millora",
     "about": "Sobre l’app",
     "terms": "Termes i privacitat",
     "signOut": "Tancar sessió",
@@ -1811,6 +1933,12 @@
     "submit": "Desar la contrasenya",
     "saved": "Contrasenya canviada"
   },
+  "newPass": {
+    "title": "Crear una contrasenya",
+    "text": "Ara entres amb Google. Amb una contrasenya també podràs entrar amb {{email}}.",
+    "saved": "Contrasenya creada",
+    "forEmail": "És el del teu compte de Google. Per canviar-lo, primer crea una contrasenya."
+  },
   "removeAccount": {
     "title": "Eliminar el compte",
     "beforeTitle": "Vols trobar-ho tot com ho has deixat?",
@@ -1847,7 +1975,7 @@
     "q2": "Per què la meva proposta està pendent?",
     "a2": "Un administrador les llegeix una per una. En veuràs el resultat a Perfil, a «Les meves propostes».",
     "q3": "Com funcionen els mapes sense connexió?",
-    "a3": "Al mapa, toca el botó de capes i baixa el mapa dels Pirineus. Després el podràs obrir sense cobertura.",
+    "a3": "Al mapa, toca el botó de capes i «Baixar el mapa per zones». Tria on vas i el podràs obrir sense cobertura.",
     "q4": "Apuntar-m’hi és fer una reserva?",
     "a4": "No. Els refugis lliures són oberts a tothom i no s’hi pot reservar. Apuntar-s’hi només avisa la resta que hi seràs.",
     "emergency": "Emergència a la muntanya",
@@ -1859,12 +1987,24 @@
     "mailFailed": "No s’ha pogut obrir el correu. Escriu-nos a {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altituds quan Open-Elevation no respon, amb el model Copernicus DEM. Llicència CC BY 4.0",
+    "license": "Llicència",
+    "licenseText": "Pots compartir-la i adaptar-la si en dius l’autor, no en fas negoci i ho comparteixes amb la mateixa llicència.",
     "text": "Un lloc per trobar i cuidar les cabanes i els orris oberts dels Pirineus. Va néixer com a treball de fi de grau a la UPC, fet per Jordi Reverter.",
     "sources": "D’on surten les dades",
     "warning": "La informació pot haver canviat. Comprova-la abans de sortir."
   },
   "propose": {
     "mine": "Les meves propostes",
+    "queue": {
+      "waiting": "Per enviar",
+      "waitingText": "Només és al teu mòbil. S’enviarà sol quan tinguis connexió.",
+      "failed": "No s’ha pogut enviar",
+      "failedText": "Continua desat al teu mòbil. Revisa’l i torna’l a enviar.",
+      "review": "Revisar-lo",
+      "discard": "Descartar",
+      "discarded": "Refugi descartat"
+    },
     "manage": "Propostes",
     "admin": "Administració",
     "filter": {
@@ -1902,8 +2042,8 @@
       "places": "Places",
       "type": "Tipus",
       "condition": "Estat",
-      "region": "Regió",
-      "departement": "Municipi",
+      "region": "Municipi",
+      "departement": "Regió",
       "description": "Descripció",
       "links": "Enllaços",
       "amenities": "Què hi ha",
@@ -1984,7 +2124,9 @@
     "altitude": "Altitud, en metres",
     "altitudeError": "Un número entre 0 i 8800",
     "sleeps": "Places per dormir",
-    "sleepsError": "Un número enter",
+    "sleepsUnknown": "No se sap",
+    "sleepsLess": "Una plaça menys",
+    "sleepsMore": "Una plaça més",
     "kind": "De quin tipus és?",
     "condition": "En quin estat és?",
     "inside": "Què s’hi troba?",
@@ -2014,6 +2156,8 @@
     "autofillAltitude": "Hem omplert l’altitud segons el punt del mapa. És aproximada: comprova-la."
   },
   "editRefugePage": {
+    "pickOnMap": "Triar al mapa",
+    "pointTitle": "On és el refugi?",
     "title": "Corregir",
     "intro_zero": "Toca la dada que estigui malament.",
     "intro_one": "Toca la dada que estigui malament. Has canviat {{count}} dada.",
@@ -2096,5 +2240,22 @@
       "kept": "Foto mantinguda",
       "removed": "Foto retirada"
     }
+  },
+  "appearance": {
+    "auto": "Com el mòbil",
+    "light": "Clara",
+    "dark": "Fosca",
+    "note": "«Com el mòbil» canvia sola quan el telèfon passa de clar a fosc."
+  },
+  "pdf": {
+    "save": "Baixar el full en PDF",
+    "saveText": "Tota la informació, per imprimir-la o enviar-la",
+    "making": "Preparant el PDF…",
+    "failed": "No s’ha pogut fer el PDF. Torna-ho a provar amb connexió.",
+    "without": "No hi ha: {{list}}.",
+    "insideUnknown": "Encara no se sap què hi ha a dins.",
+    "degrees": "en graus, minuts i segons",
+    "newest": "Les {{shown}} més noves de {{total}}.",
+    "asOf": "Dades del {{date}}."
   }
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CheckRow, Column, Grid, Text, ToggleTile, colors, spacing } from '../../../design-system';
+import { CheckRow, Column, Grid, Text, ToggleTile, spacing, useColors } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { AMENITIES } from '../../shared/refugeView';
 import type { RefugeDraft } from '../refugeDraft';
@@ -8,6 +8,7 @@ import type { RefugeDraft } from '../refugeDraft';
 type Value = Pick<RefugeDraft, 'amenities' | 'brokenWall'>;
 
 export function AmenityPicker({ value, onChange, compact }: { value: Value; onChange: (value: Partial<Value>) => void; compact?: boolean }) {
+  const colors = useColors();
   const { t } = useTranslation();
   const { amenities, brokenWall } = value;
   return (

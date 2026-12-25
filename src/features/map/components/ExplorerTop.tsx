@@ -1,15 +1,28 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Column, FilterPill, Icon, Note, Press, Text, colors, layout, radius, shadows, spacing, useScreenInsets } from '../../../design-system';
+import { Column, FilterPill, Icon, Note, Press, Text, layout, radius, shadows, spacing, useScreenInsets, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
 import { useFilterLabels } from '../useFilterLabels';
 
+/** Prou perquè el mapa ja s'hagi pintat, i abans que ningú arribi al botó. */
+const PRELOAD_MS = 400;
+
 function SearchBar({ activeCount }: { activeCount: number }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
+  const focused = useIsFocused();
+  // Els filtres es deixen preparats: en tocar el botó només cal ensenyar-los
+  useEffect(() => {
+    if (!focused) return undefined;
+    const timer = setTimeout(() => navigation.preload('Filters'), PRELOAD_MS);
+    return () => clearTimeout(timer);
+  }, [focused, navigation]);
   return (
     <View style={styles.bar}>
       <Press testID="open-search" feedback="fade" accessibilityRole="search" accessibilityLabel={t('explore.searchPlaceholder')} onPress={() => navigation.navigate('Search')} style={styles.search}>
@@ -17,7 +30,7 @@ function SearchBar({ activeCount }: { activeCount: number }) {
         <Text tone="soft" numberOfLines={1} style={styles.flex}>{t('explore.searchPlaceholder')}</Text>
       </Press>
       <Press testID="open-filters" accessibilityLabel={activeCount ? t('explore.filtersActive', { count: activeCount }) : t('explore.filters')} onPress={() => navigation.navigate('Filters')} style={styles.filters}>
-        <Icon name="filter" size={21} color={colors.brandDark} />
+        <Icon name="filter" size={21} color={colors.brandText} />
         {activeCount ? <View style={styles.badge}><Text variant="caption" weight="bold" tone="onBrand" style={styles.badgeText} maxFontSizeMultiplier={1}>{activeCount}</Text></View> : null}
       </Press>
     </View>
@@ -26,6 +39,7 @@ function SearchBar({ activeCount }: { activeCount: number }) {
 
 /** Cerca i filtres actius, iguals al mapa i a la llista. */
 export function ExplorerTop() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { top } = useScreenInsets();
   const { filters, setFilters, isOffline, all } = useExplorer();
@@ -44,7 +58,7 @@ export function ExplorerTop() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   top: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   inset: { paddingHorizontal: layout.gutter },
@@ -55,4 +69,4 @@ const styles = StyleSheet.create({
   badgeText: { lineHeight: 15 },
   pills: { flexGrow: 0 },
   pillsRow: { gap: spacing.s8, paddingHorizontal: layout.gutter, paddingVertical: 2 },
-});
+}));

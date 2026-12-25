@@ -1,14 +1,34 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Field, Footer, Header, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Field, Footer, Header, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
+import { sessionRepository } from '../../../repositories';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { authErrorText } from '../../../utils/authErrors';
 import { emailError } from '../../shared/validation';
 import { isWrongPassword } from '../wrongPassword';
 
-export function ChangeEmailScreen() {
+/** El correu d'un compte de Google és el de Google: per canviar-lo cal poder entrar d'una altra manera. */
+function GoogleEmail() {
+  const { t } = useTranslation();
+  const navigation = useAppNavigation();
+  const { firebaseUser } = useAuth();
+  return (
+    <Screen testID="google-email">
+      <Header title={t('changeMail.title')} />
+      <Body aboveFooter padding={styles.body}>
+        <Text>{t('changeMail.current')} <Text weight="semibold">{firebaseUser?.email ?? ''}</Text>.</Text>
+        <Text>{t('newPass.forEmail')}</Text>
+      </Body>
+      <Footer vertical>
+        <Button testID="email-create-password" label={t('newPass.title')} onPress={() => navigation.replace('ChangePassword')} />
+      </Footer>
+    </Screen>
+  );
+}
+
+function ChangeEmail() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
@@ -48,6 +68,10 @@ export function ChangeEmailScreen() {
       </Footer>
     </Screen>
   );
+}
+
+export function ChangeEmailScreen() {
+  return sessionRepository.usesPassword() ? <ChangeEmail /> : <GoogleEmail />;
 }
 
 const styles = StyleSheet.create({ body: { paddingTop: spacing.s14 } });

@@ -6,6 +6,7 @@
  * - Generació de query keys
  */
 
+import { rejectedSession } from '../../services/rejectedSession';
 import { queryClient, queryKeys } from '../../config/queryClient';
 
 describe('queryClient', () => {
@@ -29,9 +30,13 @@ describe('queryClient', () => {
       expect(defaultOptions.queries?.gcTime).toBe(15 * 60 * 1000);
     });
 
-    it('should have retry configured to 2', () => {
+    it('torna a provar dues vegades, però no si el servidor rebutja la sessió', () => {
       const defaultOptions = queryClient.getDefaultOptions();
-      expect(defaultOptions.queries?.retry).toBe(2);
+      const retry = defaultOptions.queries?.retry as (failures: number, error: Error) => boolean;
+      expect([0, 1, 2].map((failures) => retry(failures, new Error()))).toEqual([true, true, false]);
+      rejectedSession.mark('caducat');
+      expect(retry(0, new Error())).toBe(false);
+      rejectedSession.clear();
     });
 
     it('should have refetchOnWindowFocus disabled', () => {

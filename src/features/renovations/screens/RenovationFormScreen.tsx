@@ -12,6 +12,7 @@ import { formatAltitude, formatNumber } from '../../../utils/numbers';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 import { useExplorer } from '../../map';
 import { searchRefuges } from '../../map/search';
+import { RefugeListItem } from '../../shared/RefugeListItem';
 import { placeOf } from '../../shared/refugeView';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { checkGroupLink, formatRange, lengthOf } from '../renovationView';
@@ -20,6 +21,12 @@ const DESCRIPTION_MAX = 1000;
 const MATERIALS_MAX = 500;
 const SUGGESTIONS = 4;
 type Errors = Partial<Record<'refuge' | 'days' | 'description' | 'link', string | null>>;
+
+/** El refugi triat. Obre la fitxa per sobre del formulari: en tornar enrere, tot el que hi havia escrit hi és. */
+function PickedRefuge({ refuge }: { refuge: Location }) {
+  const navigation = useAppNavigation();
+  return <RefugeListItem refuge={refuge} onPress={(id) => navigation.push('Refuge', { id })} withArrow />;
+}
 
 /** Tria del refugi: s'escriu el nom i les propostes surten a sota. */
 function RefugePicker({ refuge, onPick, error }: { refuge: Location | null; onPick: (refuge: Location | null) => void; error?: string | null }) {
@@ -36,12 +43,12 @@ function RefugePicker({ refuge, onPick, error }: { refuge: Location | null; onPi
         value={refuge?.name ?? text}
         onChangeText={(next) => { setText(next); if (refuge) onPick(null); }}
         placeholder={t('reform.form.wherePlaceholder')}
-        ok={refuge ? detail(refuge) : undefined}
         error={error}
         hint={!refuge && text.trim().length > 1 && !results.length ? t('reform.form.whereNone') : undefined}
         autoCorrect={false}
       />
       {results.length ? <Card><Rows>{results.map((item) => <ListRow key={item.id} testID={`pick-${item.id}`} icon="pin" title={item.name} subtitle={detail(item)} right={null} onPress={() => onPick(item)} />)}</Rows></Card> : null}
+      {refuge ? <PickedRefuge refuge={refuge} /> : null}
     </Column>
   );
 }
@@ -97,7 +104,7 @@ function RenovationForm({ renovation, initialRefuge }: { renovation?: Renovation
       <Header title={t(renovation ? 'reform.form.edit' : 'reform.form.new')} />
       <Body aboveFooter gap={spacing.s20} padding={styles.body}>
         <Note kind="warning" text={t('reform.form.rules')} />
-        {renovation ? <Field label={t('reform.form.where')} value={refuge?.name ?? ''} readOnly ok={refuge ? placeOf(refuge) : undefined} /> : <RefugePicker refuge={refuge} onPick={(next) => { setRefuge(next); setErrors((current) => ({ ...current, refuge: null })); }} error={errors.refuge} />}
+        {renovation ? <Column gap={spacing.s8}><Field label={t('reform.form.where')} value={refuge?.name ?? ''} readOnly />{refuge ? <PickedRefuge refuge={refuge} /> : null}</Column> : <RefugePicker refuge={refuge} onPick={(next) => { setRefuge(next); setErrors((current) => ({ ...current, refuge: null })); }} error={errors.refuge} />}
         <Column gap={spacing.s8}>
           <Row gap={spacing.s8}>
             <Text variant="small" weight="semibold" style={styles.flex}>{t('reform.form.days')}</Text>

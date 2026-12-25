@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Image, type ImageSource } from 'expo-image';
-import { EASE_OUT_POINTS, duration } from '../../../design-system';
+import { EASE_OUT_POINTS, duration } from '../../design-system';
 
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;

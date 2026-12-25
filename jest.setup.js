@@ -135,6 +135,7 @@ jest.mock('firebase/auth', () => {
     updatePassword: jest.fn(),
     updateEmail: jest.fn(),
     reauthenticateWithCredential: jest.fn(),
+    linkWithCredential: jest.fn(),
     EmailAuthProvider: {
       credential: jest.fn(),
     },
@@ -162,9 +163,11 @@ jest.mock('expo-file-system', () => {
       this.contentUri = `content://${this.uri}`;
       this.create = jest.fn();
       this.write = jest.fn().mockResolvedValue(undefined);
+      this.bytes = jest.fn().mockResolvedValue(new Uint8Array([1]));
       this.delete = jest.fn();
     }
   }
+  File.prototype.base64 = async () => 'AQ==';
   File.downloadFileAsync = jest.fn().mockResolvedValue(undefined);
   class Directory {
     constructor(...parts) {
@@ -194,6 +197,12 @@ jest.mock('expo-file-system/legacy', () => ({
     }),
   })),
 }));
+
+// Mock expo-asset: carrega un mòdul natiu en importar-se
+jest.mock('expo-asset', () => ({ Asset: { fromModule: jest.fn((id) => ({ uri: `asset://${id}`, downloadAsync: jest.fn().mockResolvedValue({ localUri: 'file://cache/asset' }) })) } }));
+
+// Mock expo-print: el PDF el fa el telèfon
+jest.mock('expo-print', () => ({ printToFileAsync: jest.fn().mockResolvedValue({ uri: 'file://cache/full.pdf', numberOfPages: 1 }) }));
 
 // Mock expo-sharing
 jest.mock('expo-sharing', () => ({
@@ -285,86 +294,6 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-// Mock @react-navigation/bottom-tabs
-jest.mock('@react-navigation/bottom-tabs', () => {
-  const React = require('react');
-  
-  const createBottomTabNavigator = () => {
-    const Navigator = ({ children, screenOptions, ...props }) => {
-      // Extract all Screen children
-      const screens = React.Children.toArray(children);
-      
-      // Render all screens (executing their children functions if they exist)
-      const renderedScreens = screens.map((screen, index) => {
-        if (!React.isValidElement(screen)) return null;
-        
-        const screenProps = screen.props;
-        const childContent = screenProps.children;
-        const screenOptions = screenProps.options;
-        
-        // Execute tabBarIcon function if it exists to cover those lines
-        let tabBarIconElement = null;
-        if (screenOptions && typeof screenOptions.tabBarIcon === 'function') {
-          // Call with both focused and not focused states
-          tabBarIconElement = React.createElement(
-            'TabBarIcons',
-            { key: `icons-${index}` },
-            screenOptions.tabBarIcon({ focused: true, color: '#000', size: 24 }),
-            screenOptions.tabBarIcon({ focused: false, color: '#888', size: 24 })
-          );
-        }
-        
-        // If children is a function, call it with mock navigation props
-        if (typeof childContent === 'function') {
-          const mockNavigation = {
-            navigate: jest.fn(),
-            popTo: jest.fn(),
-            goBack: jest.fn(),
-            setParams: jest.fn(),
-            addListener: jest.fn((event, callback) => {
-              // Execute blur callback immediately for coverage
-              if (event === 'blur' && typeof callback === 'function') {
-                callback();
-              }
-              return jest.fn();
-            }),
-            isFocused: jest.fn(() => index === 0),
-          };
-          const mockRoute = { params: {}, key: `screen-${index}`, name: screenProps.name };
-          
-          return React.createElement(
-            'Screen',
-            { key: screenProps.name || index, name: screenProps.name },
-            tabBarIconElement,
-            childContent({ navigation: mockNavigation, route: mockRoute })
-          );
-        }
-        
-        return React.createElement(
-          'Screen',
-          { key: screenProps.name || index, name: screenProps.name },
-          tabBarIconElement,
-          childContent
-        );
-      });
-      
-      return React.createElement('Navigator', props, renderedScreens);
-    };
-    
-    const Screen = ({ children, name, ...props }) => {
-      return React.createElement('Screen', { name, ...props }, children);
-    };
-    
-    return { Navigator, Screen };
-  };
-  
-  return {
-    createBottomTabNavigator,
-    BottomTabBarHeightContext: React.createContext(0),
-    BottomTabBarHeightCallbackContext: React.createContext(undefined),
-  };
-});
-
 // Mock react-native-safe-area-context
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
@@ -436,6 +365,7 @@ jest.mock('expo-image', () => {
   const React = require('react');
   const Image = (props) => React.createElement('ExpoImage', props);
   Image.prefetch = jest.fn(() => Promise.resolve(true));
+  Image.loadAsync = jest.fn(() => Promise.resolve({ width: 100, height: 100 }));
   Image.clearMemoryCache = jest.fn(() => Promise.resolve(true));
   Image.clearDiskCache = jest.fn(() => Promise.resolve(true));
   return { Image };
@@ -450,7 +380,7 @@ jest.mock('expo-image-manipulator', () => ({
         resize: jest.fn(() => context),
         renderAsync: jest.fn(() =>
           Promise.resolve({
-            saveAsync: jest.fn(() => Promise.resolve({ uri: `${uri}.webp`, width: 2048, height: 1536 })),
+            saveAsync: jest.fn((options) => Promise.resolve({ uri: `${uri}.webp`, width: 2048, height: 1536, ...(options?.base64 ? { base64: 'Zm90bw==' } : {}) })),
           })
         ),
       };
@@ -511,12 +441,15 @@ jest.mock('react-native-reanimated', () => {
     default: { View, Text, Image, ScrollView, createAnimatedComponent: (Component) => Component },
     Easing: { bezier: () => (x) => x, out: (x) => x, inOut: (x) => x, cubic: (x) => x, linear: (x) => x },
     ReduceMotion: { System: 'system', Never: 'never', Always: 'always' },
-    FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
+    FadeIn: chain(), FadeOut: chain(), FadeInDown: chain(), FadeOutDown: chain(), LinearTransition: chain(),
     cubicBezier: (...points) => ({ points }),
     useAnimatedStyle: (style) => style(),
     useReducedMotion: () => true,
+    useAnimatedRef: () => require('react').useRef(null),
+    useScrollOffset: () => ({ value: 0 }),
     useSharedValue: (initial) => require('react').useRef({ value: initial, get() { return this.value; }, set(next) { this.value = typeof next === 'function' ? next(this.value) : next; } }).current,
     withTiming: (value) => value,
+    withSpring: (value) => value,
   };
 });
 jest.mock('react-native-gesture-handler', () => {
@@ -529,6 +462,7 @@ jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
   getForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
+  hasServicesEnabledAsync: jest.fn(() => Promise.resolve(true)),
   getCurrentPositionAsync: jest.fn(() => Promise.resolve(null)),
   getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
 }));

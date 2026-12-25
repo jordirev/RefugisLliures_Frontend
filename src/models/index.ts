@@ -64,7 +64,9 @@ export interface Location {
   links?: string[];
   type?: string; // "non gardé", "cabane ouverte mais ocupee par le berger l ete", "fermée", "orri", "emergence"
   modified_at?: string; // ISO date string
+  /** El municipi: Benasque, Laruns. El nom del camp ve del backend. */
   region?: string | null;
+  /** La zona gran: departament francès, comunitat autònoma o Andorra. */
   departement?: string | null;
   condition?: number; // 0: pobre, 1: normal, 2: bé, 3: excel·lent
   visitors?: string[] | null;
@@ -288,4 +290,26 @@ export interface Answer {
   message: string;
   created_at: string; // ISO date string
   parent_answer_id?: string | null;
+}
+
+/*******************************  Avalanche Zone Model  ***********************************/
+
+/** De l'1 (feble) al 5 (molt fort), segons l'escala europea. */
+export type AvalancheLevel = 1 | 2 | 3 | 4 | 5;
+export type AvalancheProblem = 'new_snow' | 'wind_slab' | 'persistent_weak_layers' | 'wet_snow' | 'gliding_snow';
+
+/** Zona d'un butlletí oficial d'allaus. El perill és de tota la zona, no de cap vessant concret. */
+export interface AvalancheZone {
+  id: string;
+  name: string;
+  provider: { name: string; url: string };
+  /** El més alt del dia. `null` si el servei no el dona o no ens deixa ensenyar-lo. */
+  level: AvalancheLevel | null;
+  /** Quan el perill canvia amb l'altitud: a sobre i a sota de `limit` metres. */
+  byAltitude: { limit: number; above: AvalancheLevel; below: AvalancheLevel } | null;
+  problems: AvalancheProblem[];
+  valid_to: string; // ISO date string
+  /** El PDF del dia, si el servei en té un d'obert. */
+  bulletin_url: string | null;
+  geometry: { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] };
 }

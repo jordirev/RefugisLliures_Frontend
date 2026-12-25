@@ -9,12 +9,13 @@
  *
  * O des de l'adreça: ?sessio=no (sense entrar), ?sessio=edat (falta confirmar l'edat),
  * ?dades=error (el servidor falla), ?dades=buit (compte acabat d'estrenar),
- * ?dades=lent (els refugis triguen 20 s).
+ * ?dades=lent (els refugis triguen 20 s), ?neu=no (fora de la temporada d'allaus).
  */
 import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { toISODate } from '../../utils/dates';
-import type { OfflineMapStatus, Repositories, SessionUser } from '../types';
+import { withDownloads, type CopyStore } from '../downloads';
+import type { OfflineZoneStatus, RefugeCopy, Repositories, SessionUser } from '../types';
 import * as seed from './seed';
 
 export const mockControl = { latency: 350, offline: false, hang: false, signedOut: false };
@@ -72,7 +73,7 @@ const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.
 
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
-let offlineMap: OfflineMapStatus | null = null;
+const offlineZones: Record<string, OfflineZoneStatus> = {};
 let pending: { email: string } | null = null;
 const listeners = new Set<(user: SessionUser | null) => void>();
 const setCurrent = (next: SessionUser | null) => {
@@ -104,7 +105,17 @@ const changeList = (uid: string, list: 'favourite_refuges' | 'visited_refuges', 
   user[list] = add ? [refugeId, ...rest] : rest;
 };
 
-export const mockRepositories: Repositories = {
+const copies = new Map<string, RefugeCopy>();
+/** Les còpies de prova són a la memòria: s'obliden en recarregar. */
+const memoryCopies: CopyStore = {
+  isAvailable: true,
+  readAll: async () => clone([...copies.values()]),
+  read: async (id) => clone(copies.get(id) ?? null),
+  write: async (copy) => { copies.set(copy.refuge.id, clone(copy)); },
+  remove: async (id) => { copies.delete(id); },
+};
+
+const remote: Omit<Repositories, 'downloads'> = {
   capabilities: { reportText: true, visitDates: true },
 
   session: {
@@ -145,6 +156,7 @@ export const mockRepositories: Repositories = {
     },
     refreshToken: async () => (current ? 'mock-token' : null),
     changePassword: (password) => respond(() => checkPassword(password)),
+    createPassword: () => respond(() => undefined),
     changeEmail: (password) => respond(() => checkPassword(password)),
     isAdmin: async () => current !== null,
     usesPassword: () => true,
@@ -327,26 +339,33 @@ export const mockRepositories: Repositories = {
 
   location: {
     getCurrent: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
+    getExact: async () => ({ latitude: 42.5255, longitude: 0.3705, accuracy: 12, minutesOld: 0 }),
     getLastKnown: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
+    isAvailable: async () => true,
   },
 
   offlineMap: {
     isAvailable: true,
-    status: async () => offlineMap,
-    async download(onProgress, signal) {
-      for (let progress = offlineMap?.progress ?? 0; progress <= 1; progress += 0.01) {
+    status: async () => ({ ...offlineZones }),
+    tileCount: () => 900,
+    async download(zoneId, onProgress, signal) {
+      for (let progress = offlineZones[zoneId]?.progress ?? 0; progress <= 1; progress += 0.02) {
         if (signal.aborted) return false;
-        offlineMap = { progress, isComplete: false, downloadedAt: now(), sizeMb: progress * 142 };
+        offlineZones[zoneId] = { progress, isComplete: false, downloadedAt: now(), sizeMb: progress * 41 };
         onProgress(progress);
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
-      offlineMap = { progress: 1, isComplete: true, downloadedAt: now(), sizeMb: 142 };
+      offlineZones[zoneId] = { progress: 1, isComplete: true, downloadedAt: now(), sizeMb: 41 };
       return true;
     },
-    async clear() {
-      offlineMap = null;
+    async remove(zoneId) {
+      delete offlineZones[zoneId];
     },
     readTile: async () => null,
     listRefuges: () => Promise.resolve(clone(db.refuges)),
   },
+
+  avalanches: { listZones: () => respond(() => (startsWith('neu=no') ? [] : seed.avalancheZones)) },
 };
+
+export const mockRepositories: Repositories = withDownloads(remote, memoryCopies);

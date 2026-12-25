@@ -1,12 +1,15 @@
 # Flux 4 — Refugis preferits i visitats
 
 ## Interfície actual (desembre 2026)
-- **Pantalles** (`src/features/saved`): `SavedScreen` (Preferits i Visitats).
+- **Pantalles** (`src/features/saved`): `SavedScreen` (Preferits, Visitats i Baixats). Es passa d'una a l'altra amb els botons o lliscant.
 - **Hooks**: `useSavedLists`, `features/shared/useSavedRefuge`.
 - Tocar el cor canvia a l'instant; si el servidor falla, torna enrere i ho diu. En treure un refugi de la llista surt «Desfer» (`useRestoreSaved`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- Preferits, Visitats i Baixats es canvien amb els botons de dalt o lliscant (`SwipeTabs`): la peça dels botons segueix el dit.
+- **Baixats**: cada còpia es pot actualitzar, i n'hi ha un botó per actualitzar-les totes.
+- La foto de la targeta surt de la memòria del refugi si hi és (`useCover`): en esborrar-ne una, també canvia aquí.
 
 ## Peces
 | Capa | Fitxer |
@@ -55,3 +58,13 @@ sequenceDiagram
 - `mapperUserRefugiInfoDTO` llança si falta `coord` (`src/services/mappers/RefugiMapper.ts:132-147`) i el servei ho converteix en `null` **[FET]**.
 - `src/hooks/index.ts:7-8` fa `export *` de mòduls amb només `export default` → no reexporta `useFavourite`/`useVisited` **[FET]**.
 - `AppNavigator.handleToggleFavorite` és un no-op (`src/components/AppNavigator.tsx:58-68`) **[FET]**.
+
+## Baixats: un refugi sencer sense connexió
+- **Baixar**: fitxa › «Baixar el refugi» › «Baixar-lo per veure'l sense connexió» (`OfflineRow`, `InfoSection.tsx`). La mateixa fila el treu. A Desats › Baixats, el treu la paperera. Es pot desfer durant 5 s (`useUndoableRemoval`).
+- **Què es desa** (`RefugeCopy`): fitxa, experiències, dubtes i les 10 fotos més noves (`COPY_PHOTOS`), sense vídeos. No es desa qui hi va ni el nom dels autors.
+- **Límit**: 20 refugis (`MAX_COPIES`), uns 200 MB com a molt. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
+- **On**: `<documents>/refugis-baixats/<id>/`, amb les fotos i un `refuge.json` que s'escriu l'últim (`repositories/http/deviceCopies.ts`). És del telèfon i no del compte: no s'esborra en tancar la sessió.
+- **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la es torna a demanar tot (`App.tsx`).
+- **Es posa al dia** sola en obrir la fitxa amb connexió si té més d'un dia.
+- Sense connexió, la fitxa diu de quin dia és la còpia i amaga la setmana (qui hi va canvia cada dia). Desats s'obre per Baixats i els baixats surten també al mapa i a la llista.
+- Un refugi que no és baixat, sense connexió, dona error. Abans es quedava carregant per sempre, perquè `getRefugiById` torna `null` també quan no hi ha xarxa.

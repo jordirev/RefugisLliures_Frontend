@@ -14,9 +14,16 @@ function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.Da
   return cached;
 }
 
+/** En basc `Intl` escriu «abenduaren 12(a)» i «2026(e)ko»: els parèntesis són una terminació per triar, i la tria depèn del número. */
+const tidy = (text: string) => text.replace(/\((a)\)/g, '$1').replace(/(\d{4})\(e\)ko/g, (_, year: string) => `${year}${basqueYearEnding(year)}`);
+/** Els números que acaben en consonant (bat, bost, hamar, hamabost, ehun) volen una «e». */
+const basqueYearEnding = (year: string) => ((Number(year) % 100 === 0 && Number(year) % 1000 !== 0) || [1, 5, 10, 15].includes(Number(year) % 100 % 20) ? 'eko' : 'ko');
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const toISODate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+/** El dia d'un moment, segons el rellotge del telèfon: a la una de la matinada, a UTC encara és ahir. */
+export const localDay = (moment: string) => toISODate(new Date(moment));
 /** Dia de calendari sense hora: a migdia UTC cap fus horari el canvia de dia. */
 export const parseDay = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`);
 export const addDays = (iso: string, days: number) => {
@@ -42,17 +49,17 @@ export const weekOf = (iso: string): string[] => {
 export const weekdayNames = (locale: string) =>
   Array.from({ length: 7 }, (_, index) => formatter(locale, { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + index, 12))));
 export const formatMonth = (year: number, month: number, locale: string) =>
-  capitalize(`${formatter(locale, { month: 'long' }).format(new Date(Date.UTC(year, month, 15)))} ${year}`);
+  locale.startsWith('eu') ? formatMonthYear(`${year}-${pad(month + 1)}-15`, locale) : capitalize(`${formatter(locale, { month: 'long' }).format(new Date(Date.UTC(year, month, 15)))} ${year}`);
 /** «Desembre 2026», a partir de `2026-12`. */
 export const formatMonthOf = (month: string, locale: string) => formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, locale);
 /** «12 de desembre». */
-export const formatDay = (iso: string, locale: string) => formatter(locale, { day: 'numeric', month: 'long' }).format(parseDay(iso));
+export const formatDay = (iso: string, locale: string) => tidy(formatter(locale, { day: 'numeric', month: 'long' }).format(parseDay(iso)));
 /** «12 de desembre de 2026». */
-export const formatLongDate = (iso: string, locale: string) => formatter(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseDay(iso)).replace(' del ', ' de ');
+export const formatLongDate = (iso: string, locale: string) => tidy(formatter(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseDay(iso))).replace(' del ', ' de ');
 /** «dissabte 23 de gener», sense coma. */
 export const formatWeekday = (iso: string, locale: string) => formatter(locale, { weekday: 'long' }).format(parseDay(iso));
 export const formatShortMonth = (iso: string, locale: string) => formatter(locale, { month: 'short' }).format(parseDay(iso)).replace(/^(de |d['’])/, '');
-export const formatMonthYear = (iso: string, locale: string) => formatter(locale, { month: 'long', year: 'numeric' }).format(parseDay(iso)).replace(' del ', ' de ');
+export const formatMonthYear = (iso: string, locale: string) => tidy(formatter(locale, { month: 'long', year: 'numeric' }).format(parseDay(iso))).replace(' del ', ' de ');
 export const dayOfMonth = (iso: string) => parseDay(iso).getUTCDate();
 export { capitalize };
 

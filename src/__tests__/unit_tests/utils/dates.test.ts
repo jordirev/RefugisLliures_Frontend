@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, formatAge, formatMonthOf, formatRelative, mondayIndex, weekOf } from '../../../utils/dates';
+import { addDays, addMonths, daysBetween, formatAge, formatDay, formatLongDate, formatMonthOf, formatMonthYear, formatRelative, mondayIndex, weekOf } from '../../../utils/dates';
 import { t } from '../../testHelpers/realCatalan';
 
 describe('Dates', () => {
@@ -12,6 +12,11 @@ describe('Dates', () => {
     expect(mondayIndex(2026, 11, 27)).toBe(6);
   });
   it('«Desembre 2026»', () => expect(formatMonthOf('2026-12', 'ca')).toBe('Desembre 2026'));
+  it('en basc, la terminació de l\'any depèn de com es llegeix', () => {
+    expect(formatDay('2026-12-12', 'eu')).toBe('abenduaren 12a');
+    expect([2025, 2026, 2030, 2031].map((year) => formatLongDate(`${year}-03-01`, 'eu'))).toEqual(['2025eko martxoaren 1a', '2026ko martxoaren 1a', '2030eko martxoaren 1a', '2031ko martxoaren 1a']);
+    expect([formatMonthOf('2026-12', 'eu'), formatMonthYear('2025-03-01', 'eu')]).toEqual(['2026ko abendua', '2025eko martxoa']);
+  });
   it('el temps que fa es diu en paraules', () => {
     const now = new Date('2026-12-23T12:00:00Z');
     expect(formatRelative('2026-12-22T11:00:00Z', 'ca', t as any, now)).toBe(t('time.yesterday'));

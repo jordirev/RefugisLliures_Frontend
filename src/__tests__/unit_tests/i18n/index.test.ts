@@ -48,12 +48,13 @@ describe('i18n Module', () => {
   });
 
   describe('LANGUAGES constant', () => {
-    it('hauria de tenir els 4 idiomes suportats', () => {
-      expect(Object.keys(LANGUAGES)).toHaveLength(4);
+    it('hauria de tenir els 5 idiomes suportats', () => {
+      expect(Object.keys(LANGUAGES)).toHaveLength(5);
       expect(LANGUAGES).toHaveProperty('ca');
       expect(LANGUAGES).toHaveProperty('es');
       expect(LANGUAGES).toHaveProperty('en');
       expect(LANGUAGES).toHaveProperty('fr');
+      expect(LANGUAGES).toHaveProperty('eu');
     });
 
     it('cada idioma hauria de tenir name i nativeName', () => {

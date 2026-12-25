@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { Icon, Press, Text, colors, radius, spacing, useSnackbar } from '../../../design-system';
+import { Icon, Press, Text, radius, spacing, themed, useColors, useSnackbar, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
 /** Webs d'on s'importen fotos. L'app només obre enllaços d'aquestes. */
@@ -13,6 +13,8 @@ export function sourceName(url: string | null | undefined): string | null {
 
 /** D'on ve una foto importada. Tocar-la obre la pàgina del refugi en aquella web. */
 export function SourceTag({ url, style }: { url: string | null | undefined; style?: StyleProp<ViewStyle> }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { show } = useSnackbar();
   const name = sourceName(url);
@@ -25,7 +27,7 @@ export function SourceTag({ url, style }: { url: string | null | undefined; styl
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   tag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.s4, paddingHorizontal: spacing.s8, paddingVertical: spacing.s4, borderRadius: radius.pill, backgroundColor: colors.scrim },
   name: { flexShrink: 1 },
-});
+}));

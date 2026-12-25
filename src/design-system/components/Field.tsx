@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Keyboard, StyleSheet, TextInput, View, type TextInputProps, type ViewInstance } from 'react-native';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, layout, radius, spacing, typography } from '../tokens';
-import { Column, Icon, Press, Row, Text, useScreenBlocked } from '../primitives';
+import { layout, radius, spacing, typography } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
+import { Icon, Press, Row, Text, useScreenBlocked } from '../primitives';
 import { IconButton } from './IconButton';
 import { Fold } from './Fold';
 import { Card, ListRow, Rows } from './Card';
+import { useRevealOnOpen, useRevealWhileTyping } from './reveal';
 
 interface FieldFrameProps {
   label: string;
@@ -14,13 +16,17 @@ interface FieldFrameProps {
   error?: string | null;
   hint?: string;
   ok?: string | null;
+  /** El que la pantalla ha d'ensenyar sencer en escriure-hi o en obrir-lo. */
+  frame: React.Ref<ViewInstance>;
   children: React.ReactNode;
 }
 
-function FieldFrame({ label, optional, approximate, error, hint, ok, children }: FieldFrameProps) {
+function FieldFrame({ label, optional, approximate, error, hint, ok, frame, children }: FieldFrameProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   return (
-    <Column gap={spacing.s6}>
+    <View ref={frame} collapsable={false} style={styles.frame}>
       <Row gap={spacing.s6} style={styles.label}>
         <Text variant="small" weight="semibold">
           {label}
@@ -42,7 +48,7 @@ function FieldFrame({ label, optional, approximate, error, hint, ok, children }:
         </Row>
       ) : null}
       {hint ? <Text variant="small" tone="soft">{hint}</Text> : null}
-    </Column>
+    </View>
   );
 }
 
@@ -56,15 +62,20 @@ export interface FieldProps extends Omit<TextInputProps, 'style' | 'editable'> {
   /** Alçada del text quan n'hi caben unes quantes línies. */
   area?: number;
   password?: boolean;
+  /** El que ajuda a omplir el camp i s'ha de veure mentre s'hi escriu, com les condicions de la contrasenya. */
+  below?: React.ReactNode;
 }
 
-export function Field({ label, optional, approximate, error, hint, ok, area, password, ...input }: FieldProps) {
+export function Field({ label, optional, approximate, error, hint, ok, area, password, below, ...input }: FieldProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const blocked = useScreenBlocked();
+  const frame = useRevealWhileTyping(focused);
   return (
-    <FieldFrame label={label} optional={optional} approximate={approximate} error={error} hint={hint} ok={ok}>
+    <FieldFrame frame={frame} label={label} optional={optional} approximate={approximate} error={error} hint={hint} ok={ok}>
       <View style={[styles.box, error ? styles.boxError : focused ? styles.boxFocused : null, area ? styles.boxArea : null, blocked ? styles.blocked : null]}>
         <TextInput
           accessibilityLabel={label}
@@ -89,6 +100,7 @@ export function Field({ label, optional, approximate, error, hint, ok, area, pas
           <IconButton icon="eye" label={t(visible ? 'ds.hidePassword' : 'ds.showPassword')} color={visible ? colors.accentText : colors.text} onPress={() => setVisible((v) => !v)} style={styles.inputAction} />
         ) : null}
       </View>
+      {below ? <View style={styles.below}>{below}</View> : null}
     </FieldFrame>
   );
 }
@@ -109,9 +121,12 @@ interface DisclosureFieldProps {
 
 /** Camp que obre les seves opcions a sota, sense tapar la pantalla amb cap finestra. */
 export function DisclosureField({ label, value, placeholder, icon = 'chevronDown', error, hint, ok, open, onToggle, children, testID }: DisclosureFieldProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  const frame = useRevealOnOpen(open);
   return (
-    <FieldFrame label={label} error={error} hint={hint} ok={ok}>
-      <Press testID={testID} feedback="fade" onPress={onToggle} accessibilityLabel={`${label}, ${value || placeholder || ''}`} accessibilityState={{ expanded: open }} style={[styles.box, error ? styles.boxError : open ? styles.boxFocused : null]}>
+    <FieldFrame frame={frame} label={label} error={error} hint={hint} ok={ok}>
+      <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); onToggle(); }} accessibilityLabel={`${label}, ${value || placeholder || ''}`} accessibilityState={{ expanded: open }} style={[styles.box, error ? styles.boxError : open ? styles.boxFocused : null]}>
         <Text style={styles.flex} tone={value ? 'default' : 'soft'} numberOfLines={1}>{value || placeholder}</Text>
         <Icon name={icon} size={icon === 'calendar' ? 22 : 18} color={icon === 'calendar' ? colors.text : colors.textSoft} strokeWidth={icon === 'calendar' ? 1.75 : 2} />
       </Press>
@@ -137,8 +152,10 @@ export function SelectField<T extends string>({ label, value, options, onChange,
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
+  frame: { gap: spacing.s6 },
+  below: { marginTop: spacing.s6 },
   // La línia de text és més alta que la lletra: sense això el nom queda lluny del camp
   label: { marginBottom: -2 },
   box: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: 11, paddingHorizontal: 15, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.field },
@@ -148,4 +165,4 @@ const styles = StyleSheet.create({
   blocked: { opacity: 0.42 },
   input: { ...typography.body, flex: 1, minWidth: 0, minHeight: 24, padding: 0, color: colors.text, outlineStyle: 'none' } as any,
   inputAction: { marginVertical: -10, marginRight: -12, width: layout.touch },
-});
+}));

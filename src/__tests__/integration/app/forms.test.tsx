@@ -7,6 +7,9 @@ import { Linking, Share } from 'react-native';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../../features/proposals';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as outbox from '../../../features/shared/outbox';
+import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { locationRepository, proposalRepository, renovationRepository } from '../../../repositories';
 
 isolateTests();
@@ -33,8 +36,38 @@ describe('Proposar un refugi', () => {
     expect(mockNavigation.replace).toHaveBeenCalledWith('EditRefuge', { id: 'armena' });
   });
 
+  it('la targeta del refugi proper obre la seva fitxa sense deixar el formulari', async () => {
+    await renderScreen(RefugeFormScreen);
+    await place('42,5241', '0,3471');
+    await press('refuge-armena');
+    // Amb navigate i no replace, enrere torna aquí amb el punt posat
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'armena' });
+    expect(mockNavigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('latitude').props.value).toBe('42.5241');
+    expect(screen.getByTestId('near-same')).toBeTruthy();
+  });
+
+  it('dir que és un altre deixa al mapa: pel mateix no torna a preguntar, per un altre sí', async () => {
+    await renderScreen(RefugeFormScreen);
+    await place('42.5241', '0.3471');
+    await waitFor(() => expect(screen.getByTestId('refuge-armena')).toBeTruthy(), WAIT);
+    // Mentre pregunta, no es pot passar al pas següent
+    expect(screen.queryByTestId('place-here')).toBeNull();
+    await press('near-other');
+    expect(screen.queryByTestId('refuge-region')).toBeNull();
+    expect(screen.getByTestId('place-here')).toBeTruthy();
+    await place('42.5245', '0.3471');
+    expect(screen.queryByTestId('near-other')).toBeNull();
+    await place('42.5705', '0.3109');
+    expect(screen.getByTestId('refuge-neis')).toBeTruthy();
+    await press('near-other');
+    await press('place-here');
+    await waitFor(() => expect(screen.getByTestId('refuge-region')).toBeTruthy(), WAIT);
+  });
+
   it('si no es pot saber on soc, ho diu', async () => {
     jest.spyOn(locationRepository, 'getCurrent').mockResolvedValue(null);
+    jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);
     await renderScreen(RefugeFormScreen);
     await press('pick-locate');
     expect(await seeText(t('explore.locateDenied'))).toBeTruthy();
@@ -46,12 +79,20 @@ describe('Proposar un refugi', () => {
     await place('42.51578', '0.35481');
     await press('place-here');
     // Dades: el municipi surt del refugi veí i el nom és obligatori
-    await waitFor(() => expect(screen.getByTestId('refuge-departement').props.value).toBe('Seira'), WAIT);
+    await waitFor(() => expect(screen.getByTestId('refuge-region').props.value).toBe('Seira'), WAIT);
     await press('refuge-next');
     expect(screen.getByTestId('refuge-name')).toBeTruthy();
     await type('refuge-name', 'Cabana de prova');
-    await type('refuge-places', '6');
+    // De «no se sap» a zero, i dues places més
+    await press('stepper-plus'); await press('stepper-plus'); await press('stepper-plus');
     await press('refuge-next');
+    // «No guardat» ja ve triat; l'estat és opcional, i tornar-lo a tocar el treu
+    const checked = (id: string) => screen.getByTestId(id).props.accessibilityState.checked;
+    expect([checked('kind-open'), checked('condition-2')]).toEqual([true, false]);
+    await press('condition-2');
+    expect(checked('condition-2')).toBe(true);
+    await press('condition-2');
+    expect(checked('condition-2')).toBe(false);
     await press('kind-orri');
     await press('condition-2');
     await press('refuge-next');
@@ -80,7 +121,60 @@ describe('Proposar un refugi', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'neis' });
     await press('refuge-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
-    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 6, condition: 2, departement: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
+    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 2, condition: 2, region: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
+  });
+});
+
+describe('Refugi nou sense cobertura', () => {
+  const form = { draft: { ...EMPTY_DRAFT, name: 'Cabana sense cobertura', latitude: '42.61012', longitude: '1.51034' }, comment: '', approximate: false, approximateAltitude: false, dismissedIds: [] };
+  const queue = () => outbox.enqueue({ kind: 'refuge', payload: { name: form.draft.name } as any, form });
+  beforeEach(() => AsyncStorage.removeItem('@refugis_outbox'));
+
+  it('es desa al telèfon, no s\'envia i surt a les propostes', async () => {
+    const propose = jest.spyOn(proposalRepository, 'proposeCreate');
+    await queue();
+    const [{ id }] = await outbox.queuedRefuges();
+    // Es torna a obrir i s'envia: continua sense cobertura
+    jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
+    await renderScreen(RefugeFormScreen, { step: '5', queued: id });
+    await press('refuge-submit');
+    expect(await seeText(t('state.queued'))).toBeTruthy();
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+    expect(propose).not.toHaveBeenCalled();
+    const left = await outbox.queuedRefuges();
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({ failed: false, form: { draft: { name: 'Cabana sense cobertura' } } });
+  });
+
+  it('a les propostes es veu el que espera, i es pot descartar i recuperar', async () => {
+    await queue();
+    await renderScreen(MyProposalsScreen);
+    expect(await seeText('Cabana sense cobertura')).toBeTruthy();
+    expect(screen.getByText(t('propose.queue.waiting'))).toBeTruthy();
+    const [{ id }] = await outbox.queuedRefuges();
+    expect(screen.queryByTestId(`queued-review-${id}`)).toBeNull();
+    await press(`queued-discard-${id}`);
+    await waitFor(() => expect(screen.queryByText('Cabana sense cobertura')).toBeNull(), WAIT);
+    await act(async () => { fireEvent.press(screen.getByText(t('ds.undo'))); });
+    expect(await seeText('Cabana sense cobertura')).toBeTruthy();
+  });
+
+  it('el que no s\'ha pogut enviar es revisa, i un cop enviat ja no espera', async () => {
+    const propose = jest.spyOn(proposalRepository, 'proposeCreate').mockRejectedValueOnce(Object.assign(new Error('x'), { status: 409 }));
+    await queue();
+    await outbox.flush({ invalidateQueries: jest.fn() } as any);
+    const [{ id, failed }] = await outbox.queuedRefuges();
+    expect(failed).toBe(true);
+    const { unmount } = await renderScreen(MyProposalsScreen);
+    await screen.findByTestId(`queued-review-${id}`, {}, WAIT);
+    await press(`queued-review-${id}`);
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugeForm', { step: '5', queued: id });
+    await unmount();
+    await renderScreen(RefugeFormScreen, { step: '5', queued: id });
+    await press('refuge-submit');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana sense cobertura' }), undefined);
+    expect(await outbox.queuedRefuges()).toEqual([]);
   });
 });
 
@@ -101,7 +195,7 @@ describe('Corregir un refugi', () => {
     await type('correct-name-input', 'Un altre nom');
     await press('correct-name-restore');
     await press('correct-places');
-    await type('correct-places-input', '18');
+    await press('stepper-minus');
     await press('correct-amenities');
     await press('amenity-latrines');
     await press('correct-altitude');
@@ -109,14 +203,25 @@ describe('Corregir un refugi', () => {
     await press('correct-type');
     await press('kind-emergency');
     await press('correct-place');
-    await type('correct-region-input', 'Osca');
+    await type('correct-departement-input', 'Osca');
     await type('correct-comment', SEEN);
     await press('correct-submit');
     await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith('Proposal', { id: expect.any(String) }), WAIT);
     const [id, payload, comment] = propose.mock.calls[0];
     expect([id, comment]).toEqual(['armena', SEEN]);
-    expect(payload).toMatchObject({ places: 18, altitude: 1870, region: 'Osca' });
+    expect(payload).toMatchObject({ places: 19, altitude: 1870, departement: 'Osca' });
     expect(payload).not.toHaveProperty('name');
+  });
+
+  it('el mapa s\'obre on és ara, i el punt triat s\'envia com a canvi', async () => {
+    const propose = jest.spyOn(proposalRepository, 'proposeUpdate');
+    await renderScreen(EditRefugeScreen, { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+    expect((await screen.findByTestId('correct-latitude-input', {}, WAIT)).props.value).toBe('42.53000');
+    await press('correct-coord-map');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugePoint', { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+    await type('correct-comment', SEEN);
+    await press('correct-submit');
+    await waitFor(() => expect(propose).toHaveBeenCalledWith('armena', { coord: { lat: 42.53, long: 0.35 } }, SEEN), WAIT);
   });
 
   it('un valor impossible obre el camp i diu què hi falla', async () => {
@@ -194,6 +299,9 @@ describe('Reformes', () => {
     expect(await seeText(t('reform.form.whereNone'))).toBeTruthy();
     await type('renovation-refuge', 'turguilla');
     await press('pick-turguilla');
+    // La targeta obre la fitxa per sobre: el formulari es queda com era
+    await press('refuge-turguilla');
+    expect(mockNavigation.push).toHaveBeenCalledWith('Refuge', { id: 'turguilla' });
     await press('calendar-next');
     const [first] = screen.getAllByTestId(/^day-.*-10$/);
     const from: string = first.props.testID.slice(4);
@@ -239,11 +347,31 @@ describe('Reformes', () => {
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'all' } }), WAIT);
   });
 
+  it('de la gent se\'n veuen les cares: fins a cinc, totes; si en són més, quatre i quants en falten', async () => {
+    const others = (count: number) => ['pau', 'nuria', 'julia', 'quim', 'toni', 'laia'].slice(0, count);
+    const list = await renovationRepository.list();
+    const base = list.find((item) => item.id === 'r3')!;
+    const get = jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, participants_uids: others(4) });
+    await renderScreen(RenovationScreen, { id: 'r3' });
+    await waitFor(() => expect(screen.getByTestId('people-faces').props.accessibilityLabel).toBe(t('reform.people', { count: 5 })), WAIT);
+    expect(screen.queryByText(/^\+\d/)).toBeNull();
+    await screen.unmount();
+    get.mockResolvedValue({ ...base, participants_uids: others(6) });
+    await renderScreen(RenovationScreen, { id: 'r3' });
+    expect(await seeText('+3')).toBeTruthy();
+    // Només qui l'organitza pot obrir la llista
+    expect(screen.queryByTestId('see-people')).toBeNull();
+    get.mockRestore();
+  });
+
   it('qui l\'organitza pot treure algú i anul·lar-la, amb una confirmació', async () => {
     const remove = jest.spyOn(renovationRepository, 'remove');
     await renderScreen(RenovationScreen, { id: 'r4' });
     await press('edit-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm', { id: 'r4' });
+    // Els noms no es veuen fins que toca les cares
+    expect(screen.queryAllByTestId(/^kick-/)).toHaveLength(0);
+    await press('see-people');
     const [kick] = await screen.findAllByTestId(/^kick-/, {}, WAIT);
     const kicked = jest.spyOn(renovationRepository, 'removeParticipant');
     jest.useFakeTimers();
@@ -265,6 +393,10 @@ describe('Reformes', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Renovation', { id: 'r1' });
     await press('create-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm');
+    // Les dues llistes són de costat: es passa de l'una a l'altra amb els botons o lliscant
+    expect(screen.getByTestId('renovation-list-pages')).toBeTruthy();
+    await press('renovation-list-mine');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
     await screen.unmount();
     await renderScreen(RenovationsScreen, { list: 'mine' });
     expect((await screen.findAllByText(new RegExp(`${t('reform.sectionOrganising')}|${t('reform.mineEmptyTitle')}`), {}, WAIT)).length).toBeGreaterThan(0);

@@ -30,14 +30,14 @@ export default {
     slug: "refugis-lliures",
     version: "1.0.0",
     orientation: "portrait",
-    icon: "./assets/logo.png",
-    userInterfaceStyle: "light",
+    icon: "./assets/icon.png",
+    userInterfaceStyle: "automatic",
     owner: "jordirevs-organization",
     
     splash: {
       image: "./assets/logo.png",
       resizeMode: "contain",
-      backgroundColor: "#1C3D32"
+      backgroundColor: "#FFFFFF"
     },
     
     assetBundlePatterns: ["**/*"],
@@ -53,19 +53,25 @@ export default {
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/logo.png",
-        backgroundColor: "#1C3D32"
+        monochromeImage: "./assets/logo.png",
+        backgroundColor: "#FFFFFF"
       },
       package: "com.refugislliures.app",
       versionCode: 1, // S'incrementar amb cada nova versió de producció
       // IMPORTANT: Expo farà servir aquest fitxer de l'arrel per generar la carpeta android/
       googleServicesFile: "./google-services.json",
-      permissions: [
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "READ_MEDIA_VIDEO"
+      // L'únic permís que es demana és la ubicació. Les fotos es trien amb el selector del sistema
+      permissions: ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],
+      // Les llibreries n'afegeixen d'altres que l'app no fa servir
+      blockedPermissions: [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
 
@@ -76,6 +82,7 @@ export default {
           "locationAlwaysAndWhenInUsePermission": "Allow Refugis Lliures to use your location."
         }
       ],
+      ["expo-image-picker", { "cameraPermission": false, "microphonePermission": false }],
       "@react-native-google-signin/google-signin",
       "expo-video",
       "expo-image",

@@ -13,6 +13,9 @@ import { mapPartialRefugiToDTO } from './mappers/RefugiMapper';
 import { apiGet, apiPost } from './apiClient';
 import { ApiError, CONTENT_WRITE_ERROR_CODES, extractApiErrorCode } from './apiErrors';
 import { API_BASE_URL } from '../config/api';
+import { ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
+
+export * from './proposalCodes';
 
 /**
  * Interfície per la resposta d'errors de l'API
@@ -27,21 +30,6 @@ interface ApiErrorResponse {
  */
 interface ApiSuccessResponse {
   message: string;
-}
-
-/** Codi del 409 en proposar un refugi nou massa semblant a un d'existent */
-export const POSSIBLE_DUPLICATES_CODE = 'possible_duplicates';
-
-/** Codis del 409 en aprovar: enllaç ja usat per un altre refugi / proposta ja revisada */
-export const LINK_ALREADY_USED_CODE = 'link_already_used';
-export const REFUGE_NOT_FOUND_CODE = 'refuge_not_found';
-export const ALREADY_REVIEWED_CODE = 'already_reviewed';
-
-/** Refugi proper amb nom semblant que el backend retorna al 409 `possible_duplicates` */
-export interface PossibleDuplicate {
-  id: string;
-  name: string;
-  distance_m: number;
 }
 
 /** Error 409 `possible_duplicates`: porta la llista de refugis semblants (per distància) */

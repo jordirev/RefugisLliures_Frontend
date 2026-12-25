@@ -3,7 +3,7 @@
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 
 ## Què fa
-Registre, login (email i Google), verificació d'email, reset i canvi de contrasenya, canvi d'email, esborrat de compte i emissió d'**ID tokens** que s'envien al backend com a `Authorization: Bearer`.
+Registre, login (email i Google), verificació d'email, reset i canvi de contrasenya, creació de contrasenya per a comptes de Google (`linkWithCredential`), canvi d'email, esborrat de compte i emissió d'**ID tokens** que s'envien al backend com a `Authorization: Bearer`.
 
 ## Fitxers
 | Fitxer | Rol |

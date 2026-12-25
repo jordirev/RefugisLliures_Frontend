@@ -53,7 +53,7 @@ The Pyrenees are full of small huts with no warden and no booking: you walk in, 
   </tr>
 </table>
 
-The app is available in Catalan, Spanish, French and English. The next version adds dark mode, Basque, and up to 20 huts downloaded to read without a connection:
+The app is available in Catalan, Spanish, French, English and Basque. It has a dark mode, and you can download up to 20 huts to read without a connection:
 
 <p align="center">
   <img src="docs/images/dark-mode.webp" alt="Map, hut page and work day in dark mode" width="100%">
@@ -173,7 +173,7 @@ All of them run on every pull request to `develop` and `main`.
 ## Project status
 
 - Android comes first. There is no iOS build yet.
-- Dark mode, Basque and downloaded huts are finished and being tested on a phone before they are merged.
+- Avalanche danger, on the map and on each hut, is ready in the app but stays hidden until the server provides the data.
 - Offline maps are implemented but have not been tested on a phone in the mountains.
 - Known issues are tracked in [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
 

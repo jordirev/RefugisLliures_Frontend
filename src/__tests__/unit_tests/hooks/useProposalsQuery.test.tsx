@@ -113,13 +113,16 @@ describe('useProposalsQuery', () => {
 
   describe('useProposals', () => {
     it('hauria de carregar les proposals correctament', async () => {
-      (RefugeProposalsService.listProposals as jest.Mock).mockResolvedValue(mockProposals);
+      // La resposta arriba quan ho diu el test: si no, amb l'ordinador ocupat ja hi era abans de mirar-ho
+      let answer!: (value: typeof mockProposals) => void;
+      (RefugeProposalsService.listProposals as jest.Mock).mockReturnValue(new Promise((resolve) => { answer = resolve; }));
 
       const { result } = await renderHook(() => useProposals(), {
         wrapper: createWrapper(queryClient),
       });
 
       expect(result.current.isLoading).toBe(true);
+      answer(mockProposals);
 
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);

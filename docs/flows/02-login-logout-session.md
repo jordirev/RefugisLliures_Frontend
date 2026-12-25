@@ -4,6 +4,7 @@
 - **Pantalles** (`src/features/entry`): `LoginScreen`, `ResetPasswordScreen`, `VerifyEmailScreen`, `AgeGateScreen`.
 - **Hooks**: `useEmailVerification`.
 - `RootNavigator` tria l'etapa (entrada, edat o app) segons la sessió. Els textos d'error surten al camp o sota el botó.
+- Tancar el selector de comptes de Google no ensenya cap missatge: `LOGIN_CANCELLED` no és un error (`authErrorText` torna `null`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
@@ -89,6 +90,10 @@ sequenceDiagram
 - **Mode offline**: `enterOfflineMode`/`exitOfflineMode` (`AuthContext.tsx:221-239`) deixen entrar a `AppNavigator` sense usuari.
 
 ## Gotchas i bugs
+- **Qui pot entrar**: `hasVerifiedEmail` (`src/utils/verifiedSession.ts`), a `AuthContext`, `LoginScreen` i `useEmailVerification`. Firebase desmarca `emailVerified` quan s'afegeix una contrasenya a un compte de Google, i tornar a entrar amb Google no ho recupera; per això també val que el correu sigui el mateix del proveïdor `google.com` **[FET]**, vist en un mòbil. El backend no mira `email_verified` **[FET]**.
+- **Tornar a entrar el mateix usuari** no fa saltar `onAuthStateChanged` (Firebase només avisa si canvia l'`uid`): `login` i `loginWithGoogle` rellegeixen la sessió en acabar **[FET]**.
+- **Google**: abans de cada entrada s'oblida el compte recordat, perquè sempre surti el selector **[FET]**.
+- **Pantalla d'entrada**: la capçalera (`EntryHero fill`) ocupa el que sobra; només es desplaça si no hi cap tot (teclat obert, lletra molt gran) **[FET]**.
 - **Sessió persistent (resolt)**: `firebase.ts` fa `initializeAuth(app, { persistence: getReactNativePersistence(secureAuthStorage) })`. `secureAuthStorage` (`src/services/secureAuthStorage.ts`) desa l'estat d'Auth (ID token + refresh token, mai la contrasenya) a Android Keystore / iOS Keychain amb `expo-secure-store` (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), en blocs de 1800 caràcters. En reobrir l'app `onAuthStateChanged` restaura l'usuari i no cal fer login.
 - **Caducitat de tokens**: l'ID token dura 1 h; Firebase el renova sol amb el refresh token (`getIdToken()`), i `apiClient` força un refresc en 401. Si el refresh token ja no és vàlid (`auth/user-token-expired`, `user-disabled`, `user-not-found`), `AuthService.getAuthToken` tanca la sessió i l'usuari torna al login. Sense xarxa la sessió es manté.
 - **Reautenticació per a accions sensibles**: canviar contrasenya/correu demanen la contrasenya actual; `deleteAccount(password?)` reautentica **abans** d'esborrar res (contrasenya per a comptes email, selector de Google per als de Google). `SettingsScreen` mostra un modal de contrasenya.

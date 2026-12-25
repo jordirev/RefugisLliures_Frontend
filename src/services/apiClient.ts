@@ -1,5 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
+import { rejectedSession } from './rejectedSession';
 import i18n from '../i18n';
 
 /**
@@ -10,6 +11,7 @@ import i18n from '../i18n';
  * 1. Refresca automàticament el token amb Firebase
  * 2. Reintenta la petició original amb el nou token
  * 3. Retorna la resposta exitosa o l'error si el refresc falla
+ * 4. Si el token nou també es rebutja, ho recorda i no hi torna fins que canviï
  * 
  * Això millora l'experiència d'usuari evitant que hagin de tornar a fer login
  * quan el seu token expira durant l'ús de l'aplicació.
@@ -41,8 +43,9 @@ export async function apiClient(
   const { skipAuth = false, skipRetry = false, ...fetchOptions } = options;
 
   // Afegir token d'autenticació si no s'ha de saltar
+  let token: string | null = null;
   if (!skipAuth) {
-    const token = await AuthService.getAuthToken();
+    token = await AuthService.getAuthToken();
     if (token) {
       fetchOptions.headers = {
         ...fetchOptions.headers,
@@ -58,7 +61,9 @@ export async function apiClient(
   let response = await fetchWithLog(input, fetchOptions);
 
   // Si la resposta és 401 i no s'ha de saltar el retry, intentar refrescar el token
-  if (response.status === 401 && !skipRetry) {
+  if (response.status !== 401) {
+    if (token) rejectedSession.clear();
+  } else if (!skipRetry && !rejectedSession.isRejected(token)) {
     try {
       // Refrescar el token
       const newToken = await AuthService.getAuthToken(true); // forceRefresh = true
@@ -72,6 +77,8 @@ export async function apiClient(
         
         // Reintentar la petició amb el nou token
         response = await fetchWithLog(input, fetchOptions);
+        if (response.status === 401) rejectedSession.mark(newToken);
+        else rejectedSession.clear();
       }
     } catch (error) {
       console.error('[apiClient] Error refrescant token:', error);

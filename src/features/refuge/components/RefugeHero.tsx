@@ -1,18 +1,19 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, breakpoints, colors, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, type IconName } from '../../../design-system';
+import { Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, Photo, breakpoints, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata, Location } from '../../../models';
 import { formatAge } from '../../../utils/dates';
 import { formatAltitude } from '../../../utils/numbers';
-import { conditionOf, coverOf, isVideo, kindOf, placeOf } from '../../shared/refugeView';
+import { conditionOf, isVideo, kindOf, placeOf } from '../../shared/refugeView';
+import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
 const HERO_HEIGHT = 340;
 
 function Fact({ icon, value, label, flex, first }: { icon: React.ReactNode; value: string; label: string; flex: number; first?: boolean }) {
+  const styles = useThemed(sheet);
   const { width } = useWindowDimensions();
   return (
     <Column gap={5} style={[styles.fact, { flex }, first ? null : styles.divided]} accessible accessibilityLabel={`${label}: ${value}`}>
@@ -26,6 +27,8 @@ function Fact({ icon, value, label, flex, first }: { icon: React.ReactNode; valu
 }
 
 function LastTime({ icon, value, label, divided }: { icon: IconName; value: string; label: string; divided?: boolean }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   return (
     <Row gap={spacing.s10} style={[styles.last, divided ? styles.divided : null]}>
       <Icon name={icon} size={20} color={colors.accentText} />
@@ -41,6 +44,8 @@ interface RefugeHeroProps { refuge: Location; photos: readonly ImageMetadata[]; 
 
 /** Foto, nom i les dades que decideixen si hi vas: altitud, places i estat. */
 export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastExperience, onOpenPhotos }: RefugeHeroProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const goBack = useGoBack();
@@ -48,6 +53,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
   const { top } = useScreenInsets();
   const { show } = useSnackbar();
   const { saved, toggle } = useSavedRefuge(refuge.id);
+  const image = useCover(refuge);
   const condition = conditionOf(refuge);
   const kind = kindOf(refuge.type);
   const lastTimes: { icon: IconName; value: string; label: string }[] = [
@@ -64,7 +70,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
     <View>
       <View style={[styles.hero, { height: width >= 700 ? 420 : HERO_HEIGHT }]}>
         <Press feedback="none" accessibilityLabel={t('refugePage.openPhotos')} disabled={!cover} onPress={() => cover && navigation.navigate('PhotoViewer', { refugeId: refuge.id, photoKey: cover.key })} style={styles.fill}>
-          <Image source={coverOf(refuge)} style={styles.fill} contentFit="cover" contentPosition="center" />
+          <Photo source={image} style={styles.fill} />
         </Press>
         <Row gap={spacing.s8} style={[styles.heroTop, { top }]}>
           <IconButton testID="header-back" icon="arrowLeft" label={t('ds.back')} look="raised" onPress={goBack} />
@@ -102,7 +108,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%' },
   hero: { backgroundColor: colors.brandDark, overflow: 'hidden' },
@@ -117,4 +123,4 @@ const styles = StyleSheet.create({
   divided: { borderLeftWidth: 1, borderLeftColor: colors.line },
   lastRow: { borderTopWidth: 1, borderTopColor: colors.line },
   last: { flex: 1, paddingTop: 11, paddingBottom: spacing.s12, paddingLeft: spacing.s14 },
-});
+}));

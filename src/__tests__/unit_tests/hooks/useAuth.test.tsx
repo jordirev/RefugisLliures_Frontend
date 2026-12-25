@@ -15,19 +15,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth, AuthProvider } from '../../../contexts/AuthContext';
 import { AuthService } from '../../../services/AuthService';
 import { UsersService } from '../../../services/UsersService';
-import { changeLanguage } from '../../../i18n';
+import { applyAccountLanguage } from '../../../i18n';
 
 // Mocks
 jest.mock('../../../services/AuthService');
 jest.mock('../../../services/UsersService');
 jest.mock('../../../i18n', () => ({
-  changeLanguage: jest.fn(),
-  LANGUAGES: {
-    ca: { name: 'Català', nativeName: 'Català' },
-    es: { name: 'Español', nativeName: 'Español' },
-    en: { name: 'English', nativeName: 'English' },
-    fr: { name: 'Français', nativeName: 'Français' },
-  },
+  applyAccountLanguage: jest.fn(async () => null),
+  keepLanguageChoice: jest.fn(async () => undefined),
+  forgetLanguageChoice: jest.fn(async () => undefined),
 }));
 
 const mockFirebaseUser = {
@@ -74,6 +70,31 @@ describe('useAuth Hook', () => {
 
   // Note: Testing error when used outside provider is difficult with renderHook
   // as it wraps in a test component. This is better tested in integration tests.
+
+  describe('Correu comprovat', () => {
+    const session = (extra: object) => ({ uid: 'u1', email: 'Ona@example.com', emailVerified: false, providerData: [{ providerId: 'password', email: 'ona@example.com' }], getIdToken: jest.fn().mockResolvedValue('t'), ...extra });
+    const startWith = async (user: object) => {
+      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { callback(user); return jest.fn(); });
+      const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.firebaseUser).toBeTruthy());
+      return result;
+    };
+
+    it('un compte de Google hi entra encara que Firebase el desmarqui en afegir-hi una contrasenya', async () => {
+      const google = { providerId: 'google.com', email: 'ona@example.com' };
+      expect((await startWith(session({ providerData: [google, { providerId: 'password', email: 'ona@example.com' }] }))).current.isAuthenticated).toBe(true);
+      expect((await startWith(session({ providerData: [{ ...google, email: 'altre@example.com' }] }))).current.isAuthenticated).toBe(false);
+    });
+
+    it('en tornar a entrar el mateix usuari després de verificar el correu, l\'app obre', async () => {
+      const result = await startWith(session({}));
+      expect(result.current.isAuthenticated).toBe(false);
+      (AuthService.login as jest.Mock).mockResolvedValue(undefined);
+      (AuthService.getCurrentUser as jest.Mock).mockReturnValue(session({ emailVerified: true }));
+      await act(async () => { await result.current.login('ona@example.com', 'x'); });
+      expect(result.current.isAuthenticated).toBe(true);
+    });
+  });
 
   describe('Estat inicial', () => {
     it('hauria de tenir l\'estat inicial correcte', async () => {
@@ -153,7 +174,7 @@ describe('useAuth Hook', () => {
       await renderHook(() => useAuth(), { wrapper: createWrapper() });
 
       await waitFor(() => {
-        expect(changeLanguage).toHaveBeenCalledWith('ca');
+        expect(applyAccountLanguage).toHaveBeenCalledWith('ca');
       });
     });
 

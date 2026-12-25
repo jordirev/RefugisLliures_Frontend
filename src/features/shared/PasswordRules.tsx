@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Column, Icon, Row, Text, colors, spacing } from '../../design-system';
+import { Column, Icon, Row, Text, spacing, themed, useColors, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import { PASSWORD_RULES, passwordRulePasses } from '../../utils/accountRules';
 
@@ -8,6 +8,8 @@ const KEYS = { length: 'ruleLength', case: 'ruleCase', number: 'ruleNumber', spe
 
 /** Condicions de la contrasenya, que es marquen mentre s'escriu. */
 export function PasswordRules({ password }: { password: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   return (
     <Column gap={spacing.s6}>
@@ -25,7 +27,7 @@ export function PasswordRules({ password }: { password: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   pending: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
-});
+}));

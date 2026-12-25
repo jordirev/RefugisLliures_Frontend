@@ -10,21 +10,23 @@ import { LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, refugeRepository, typ
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
+import { discard, queuedRefuge } from '../../shared/outbox';
 import { distanceKm } from '../../shared/refugeView';
+import { sendOrQueue } from '../../shared/sendOrQueue';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { KindPicker } from '../components/KindPicker';
+import { PlacesStepper } from '../components/PlacesStepper';
 import { PlaceStep } from '../components/PlaceStep';
-import { draftErrors, EMPTY_DRAFT, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
+import { draftErrors, EMPTY_DRAFT, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft, type RefugeForm } from '../refugeDraft';
 
 const STEPS = ['where', 'data', 'kind', 'inside', 'review'] as const;
 const FIELDS_BY_STEP: readonly (readonly DraftField[])[] = [['latitude', 'longitude'], ['name', 'altitude', 'places'], [], [], ['links']];
 /** Més lluny d'això el municipi del refugi veí ja no diu res d'aquest. */
 const NEIGHBOUR_KM = 5;
 
-interface Saved { draft: RefugeDraft; comment: string; approximate: boolean; approximateAltitude: boolean; dismissedId: string | null }
-const NOTHING: Saved = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedId: null };
+const NOTHING: RefugeForm = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedIds: [] };
 // Sortir a mig fer no ha de costar tornar a escriure-ho: es guarda fins que s'envia o es tanca l'app
-let saved: Saved = NOTHING;
+let saved: RefugeForm = NOTHING;
 
 function SummaryRow({ label, value, onPress, testID }: { label: string; value: string; onPress: () => void; testID: string }) {
   const { t } = useTranslation();
@@ -45,19 +47,27 @@ export function RefugeFormScreen() {
   const { show } = useSnackbar();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
-  const [form, setForm] = useState(saved);
-  const [step, setStep] = useState(() => (parseCoordinates(saved.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
+  // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
+  const [queued] = useState(() => queuedRefuge(params?.queued));
+  const [form, setForm] = useState(queued?.form ?? saved);
+  const [step, setStep] = useState(() => (parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
+  const [previous, setPrevious] = useState<number>();
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
   const leaving = useRef(false);
   const sending = useRef(false);
-  const { draft, comment, approximate, approximateAltitude, dismissedId } = form;
+  const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
-  const update = (next: Partial<Saved>) => setForm((current) => (saved = { ...current, ...next }));
-  const set = (change: Partial<RefugeDraft>) => setForm((current) => (saved = { ...current, draft: { ...current.draft, ...change } }));
+  const keep = (next: RefugeForm) => {
+    if (!queued) saved = next;
+    return next;
+  };
+  const update = (next: Partial<RefugeForm>) => setForm((current) => keep({ ...current, ...next }));
+  const set = (change: Partial<RefugeDraft>) => setForm((current) => keep({ ...current, draft: { ...current.draft, ...change } }));
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
+    setPrevious(step);
     setStep(next);
     navigation.setParams({ step: String(next + 1) } as never);
   };
@@ -74,14 +84,13 @@ export function RefugeFormScreen() {
     if (hasErrors(found, FIELDS_BY_STEP[step])) setErrors(found);
     else goTo(step + 1);
   };
-  const placed = (nearId: string | null) => {
+  const placed = () => {
     const point = parseCoordinates(draft)!;
     const from = { latitude: point.lat, longitude: point.long };
     const [neighbour] = all.map((refuge) => ({ refuge, km: distanceKm(from, refuge.coord) })).filter(({ km, refuge }) => km < NEIGHBOUR_KM && (refuge.region || refuge.departement)).sort((a, b) => a.km - b.km);
     // Només s'omple el que ningú no ha escrit
     const fill = approximate || (!draft.region && !draft.departement);
     update({
-      dismissedId: nearId ?? dismissedId,
       approximate: fill && !!neighbour,
       draft: fill ? { ...draft, region: neighbour?.refuge.region ?? '', departement: neighbour?.refuge.departement ?? '' } : draft,
     });
@@ -95,7 +104,7 @@ export function RefugeFormScreen() {
     if (metres === null) return;
     setForm((current) => {
       const untouched = current.draft.altitude === draft.altitude && current.draft.latitude === draft.latitude && current.draft.longitude === draft.longitude;
-      return untouched ? (saved = { ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
+      return untouched ? keep({ ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
     });
   };
   const validate = () => {
@@ -110,7 +119,10 @@ export function RefugeFormScreen() {
     sending.current = true;
     setDuplicates([]);
     try {
-      return await propose({ payload: refugeOfDraft(draft), comment: comment.trim() || undefined });
+      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined };
+      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form }, () => propose(proposal));
+      if (queued) await discard(queued.id);
+      return state;
     } finally {
       sending.current = false;
     }
@@ -127,37 +139,35 @@ export function RefugeFormScreen() {
   if (step === 0) {
     return (
       <Screen testID="refuge-form">
-        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedId={dismissedId} onNext={placed} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
+        <PlaceStep draft={draft} onChange={set} steps={steps} previousStep={previous} dismissedIds={dismissedIds} onOther={(id) => update({ dismissedIds: [...dismissedIds, id] })} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
       </Screen>
     );
   }
 
   const back = <View style={styles.back}><Button testID="refuge-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(step - 1)} /></View>;
   const inside = draft.amenities.map((key, index) => (index ? t(`amenities.${key}`).toLowerCase() : t(`amenities.${key}`)));
-  const data = [draft.name.trim(), draft.departement.trim() || draft.region.trim(), draft.altitude.trim() ? formatAltitude(Number(draft.altitude), i18n.language) : null, draft.places.trim() ? t('newRefuge.placesShort', { count: Number(draft.places) }) : null].filter(Boolean).join(', ');
+  const data = [draft.name.trim(), draft.region.trim() || draft.departement.trim(), draft.altitude.trim() ? formatAltitude(Number(draft.altitude), i18n.language) : null, draft.places.trim() ? t('newRefuge.placesShort', { count: Number(draft.places) }) : null].filter(Boolean).join(', ');
   return (
     <Screen testID="refuge-form">
       <Header title={t('newRefuge.title')} subtitle={t('newRefuge.step', { step: step + 1, total: STEPS.length })} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
-      <Steps steps={steps} current={step} />
+      <Steps steps={steps} current={step} from={previous} />
       <Body aboveFooter key={step} gap={step === 3 ? spacing.s16 : step === 2 ? spacing.s24 : spacing.s20} padding={styles.body}>
         {step === 1 ? (
           <>
             {approximate || approximateAltitude ? <Note kind="warning" text={t(approximate && approximateAltitude ? 'newRefuge.autofillAll' : approximate ? 'newRefuge.autofill' : 'newRefuge.autofillAltitude')} /> : null}
             <Field label={t('newRefuge.name')} maxLength={LIMITS.name} {...text('name')} />
             <Row gap={spacing.s12} align="flex-start">
-              <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
-              <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
+              <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
+              <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
             </Row>
-            <Row gap={spacing.s12} align="flex-start">
-              <View style={styles.half}><Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} /></View>
-              <View style={styles.half}><Field label={t('newRefuge.sleeps')} inputMode="numeric" maxLength={4} {...text('places')} /></View>
-            </Row>
+            <Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} />
+            <PlacesStepper value={draft.places} onChange={(places) => set({ places })} />
           </>
         ) : null}
         {step === 2 ? (
           <>
             <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.kind')}</Text><KindPicker value={draft.kind} onChange={(kind) => set({ kind })} /></Column>
-            <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.condition')}</Text><ConditionPicker value={draft.condition} onChange={(condition) => set({ condition })} /></Column>
+            <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.condition')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><ConditionPicker value={draft.condition} onChange={(condition) => set({ condition })} /></Column>
           </>
         ) : null}
         {step === 3 ? (
@@ -193,7 +203,7 @@ export function RefugeFormScreen() {
         {back}
         <View style={styles.flex}>
           {step < 4 ? <Button testID="refuge-next" label={t('newRefuge.next')} onPress={goNext} /> : (
-            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={() => { saved = NOTHING; leaving.current = true; show(t('propose.sent')); navigation.popTo('MyProposals'); }} />
+            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={(state) => { keep(NOTHING); leaving.current = true; show(t(state === 'queued' ? 'state.queued' : 'propose.sent')); navigation.popTo('MyProposals'); }} />
           )}
         </View>
       </Footer>

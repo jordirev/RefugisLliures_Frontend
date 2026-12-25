@@ -286,7 +286,7 @@
     "amenities": {
       "manque_un_mur": "One wall missing",
       "cheminee": "Fireplace",
-      "poele": "Crockery",
+      "poele": "Stove",
       "couvertures": "Blankets",
       "latrines": "Latrines",
       "bois": "Firewood near",
@@ -366,6 +366,39 @@
       "poor": "Poor"
     }
   },
+  "avalanche": {
+    "title": "Avalanches",
+    "badge": "Avalanches",
+    "danger": "Avalanche danger {{level}}, {{name}}",
+    "see": "Avalanche danger: check the bulletin",
+    "byAltitude": "{{above}} above {{limit}}, {{below}} below",
+    "download": "Download the bulletin as a PDF ({{provider}})",
+    "open": "Open the official bulletin ({{provider}})",
+    "zoneNote": "This is the general danger for the {{zone}} area, not for this exact spot. Read the bulletin before you set out.",
+    "outside": "No avalanche bulletin covers this refuge",
+    "outsideText": "That does not mean there is no danger.",
+    "failed": "Could not load the avalanche danger",
+    "failedText": "Tap to try again.",
+    "layer": "Avalanche danger",
+    "layerText": "Colours each area with today’s level",
+    "layerNote": "The colour applies to the whole area. It does not tell you which slopes are safe.",
+    "unknown": "Areas with no colour have a bulletin, but the level can only be seen on the official website.",
+    "sources": "Data: {{providers}}",
+    "level": {
+      "1": "low",
+      "2": "moderate",
+      "3": "considerable",
+      "4": "high",
+      "5": "very high"
+    },
+    "problem": {
+      "new_snow": "New snow",
+      "wind_slab": "Wind slab",
+      "persistent_weak_layers": "Persistent weak layers",
+      "wet_snow": "Wet snow",
+      "gliding_snow": "Gliding snow"
+    }
+  },
   "layers": {
     "title": "Map and layers",
     "representation": {
@@ -391,8 +424,6 @@
     "legend": "What each marker means",
     "group": "A group of {{count}}",
     "offline": "Offline",
-    "whole": "The whole Pyrenees",
-    "wholeText": "Detailed map and every hut",
     "download": "Download",
     "resume": "Resume",
     "stop": "Stop",
@@ -403,8 +434,19 @@
     "ready": "Downloaded on {{date}}, {{size}} MB",
     "partial": "Partly downloaded, {{percent}}%",
     "failed": "The download stopped. Check your connection and resume it.",
-    "note": "It takes between 80 and 200 MB. You can keep using the app while it downloads.",
-    "notHere": "Maps can’t be downloaded here. Do it from your phone."
+    "notHere": "Maps can’t be downloaded here. Do it from your phone.",
+    "zones": "Download the map by area",
+    "zonesText": "Choose which part you want offline",
+    "zonesReady_one": "{{count}} area downloaded, {{size}} MB",
+    "zonesReady_other": "{{count}} areas downloaded, {{size}} MB",
+    "downloading": "Downloading {{name}}, {{percent}}%",
+    "pickZone": "Tap the area of the map you want to download.",
+    "zoneRefuges_one": "{{count}} hut",
+    "zoneRefuges_other": "{{count}} huts",
+    "size": "Takes up about {{size}} MB",
+    "waiting": "Waiting its turn",
+    "previousZone": "Previous area",
+    "nextZone": "Next area"
   },
   "alerts": {
     "navigation": "Navigating to {{name}}",
@@ -544,6 +586,7 @@
       "networkError": "Connection error. Check your internet connection",
       "generic": "An error occurred. Please try again",
       "googleLoginFailed": "Error during Google authentication",
+      "otherGoogleAccount": "You chose a different Google account. Choose the one you signed in with.",
       "googleSigninNotAvailable": "Google Sign In is not available in Expo Go. Use a native build to enable this feature.",
       "deleteFailed": "The account could not be deleted. Please try again.",
       "deleteUnauthorized": "Your session could not be verified. Please sign in again and retry."
@@ -816,100 +859,6 @@
       "description": "This app has been the result of my Final Degree Project at the Polytechnic University of Catalonia (UPC), where I was able to combine my two passions: the mountains and software. Since I was very young, the mountains have occupied a very important place in my life and, especially, free shelters. In them I have lived great experiences and shared many moments with people passionate about the mountains and that is why I decided to make this app and contribute my grain of sand to this world of the mountains. I hope it can be useful to you and accompany you on your next outings!"
     }
   },
-  "termsAndConditions": {
-    "title": "Terms and Conditions of Use",
-    "updateDate": "Last updated: January 4, 2026",
-    "acceptButton": "Accept and Close",
-    "acceptance": {
-      "title": "1. Acceptance of Terms",
-      "content": "By downloading, installing, or using the RefugisLliures application, you agree to be bound by these terms. If you do not agree with any part of these terms, you will not be able to access the service."
-    },
-    "description": {
-      "title": "2. Service Description",
-      "content": "RefugisLliures is a platform for viewing and managing data about free shelters. The service uses real-time data and map functionalities to enhance the user experience in mountain environments."
-    },
-    "permissions": {
-      "title": "3. Use of Permissions and Device",
-      "intro": "For the proper functioning of the application, the following permissions are required:",
-      "location": {
-        "title": "Location:",
-        "content": "To show your position on the map relative to the shelters."
-      },
-      "media": {
-        "title": "Media/Camera:",
-        "content": "To allow uploading photos of the shelters."
-      },
-      "network": {
-        "title": "Network status:",
-        "content": "To manage data synchronization with Firebase and Cloudflare."
-      }
-    },
-    "responsibility": {
-      "title": "4. User Responsibility",
-      "content": "The user agrees to use the app lawfully. Given that the information concerns mountain shelters, RefugisLliures is not responsible for the exact accuracy of the coordinates or the physical condition of the shelters. The use of the app does not replace professional navigation tools or common sense in risky activities."
-    },
-    "privacy": {
-      "title": "Privacy Policy (GDPR Compliant)",
-      "dataController": {
-        "title": "1. Data Controller",
-        "content": "The data controller is the holder of the RefugisLliures project (Jordi Revilla)."
-      },
-      "dataCollection": {
-        "title": "2. Data We Collect",
-        "intro": "We collect only the data strictly necessary for the operation of the app:",
-        "identification": {
-          "title": "Identification Data:",
-          "content": "Name and email address through Firebase Authentication."
-        },
-        "location": {
-          "title": "Location Data:",
-          "content": "Only if the user gives explicit consent."
-        },
-        "userContent": {
-          "title": "User Content:",
-          "content": "Photographs submitted by the user (stored on Cloudflare)."
-        },
-        "usage": {
-          "title": "Usage Data:",
-          "content": "Anonymous statistics through Google Analytics."
-        }
-      },
-      "dataPurpose": {
-        "title": "3. Purpose of Processing",
-        "intro": "The data is used exclusively for:",
-        "point1": "Managing your user profile and authentication.",
-        "point2": "Allowing you to interact with shelters (add photos, comments, etc.).",
-        "point3": "Improving the application through statistical analysis."
-      },
-      "thirdParties": {
-        "title": "4. Third Parties and Data Transfer",
-        "intro": "We do not share your data with third parties for commercial purposes. However, we use the following service providers (subprocessors) that comply with the GDPR framework:",
-        "firebase": {
-          "title": "Firebase (Google):",
-          "content": "For database and authentication."
-        },
-        "cloudflare": {
-          "title": "Cloudflare:",
-          "content": "For optimization and storage of multimedia content."
-        },
-        "analytics": {
-          "title": "Google Analytics:",
-          "content": "For error tracking and usage metrics."
-        }
-      },
-      "rights": {
-        "title": "5. ARCO Rights (Access, Rectification, Cancellation and Opposition)",
-        "intro": "As a user, you have the right to:",
-        "point1": "Know what data we have about you.",
-        "point2": "Request the rectification or deletion of your data (including your Firebase account).",
-        "point3": "Limit the processing of your data."
-      },
-      "security": {
-        "title": "6. Security",
-        "content": "All data is transmitted securely using HTTPS protocols and stored in infrastructures with high security standards (Firebase/Cloudflare)."
-      }
-    }
-  },
   "media": {
     "errors": {
       "invalidType": "Only photos (JPEG, PNG, WebP, HEIC) and videos (MP4, MOV, WebM) can be uploaded",
@@ -1075,6 +1024,7 @@
     "refugeNotFound": "The refuge no longer exists"
   },
   "ds": {
+    "letters": "Jump to a letter",
     "retry": "Try again",
     "back": "Back",
     "save": "Save",
@@ -1111,8 +1061,7 @@
     "0": "Poor",
     "1": "Fair",
     "2": "Good",
-    "3": "Excellent",
-    "unrated": "Condition not rated"
+    "3": "Excellent"
   },
   "proposal": {
     "status": {
@@ -1213,30 +1162,132 @@
   },
   "legal": {
     "title": "Terms and privacy",
-    "updated": "Updated on 4 January 2026",
     "terms": "Terms",
     "privacy": "Privacy",
-    "acceptance": "What you accept by using the app",
-    "description": "What it offers and what it doesn’t",
-    "permissions": "Location, photos and network",
-    "responsibility": "Information may have changed",
-    "collected": "Name, email, location and photos",
-    "usage": "Account, content and improvements",
-    "thirdParty": "Firebase, Cloudflare and Google Analytics",
-    "rights": "Access, correct and delete",
-    "security": "How we protect the data",
-    "controller": "Who is responsible for the data",
-    "name": {
-      "acceptance": "Accepting the terms",
-      "description": "What the service is",
-      "permissions": "Device permissions",
-      "responsibility": "Your responsibility",
-      "controller": "Who handles the data",
-      "collected": "Data we collect",
-      "usage": "What we use it for",
-      "thirdParty": "Third-party services",
-      "rights": "Your rights",
-      "security": "Security"
+    "updated": "Updated on 25 December 2026",
+    "acceptance": {
+      "name": "Who can use it",
+      "summary": "Acceptance and minimum age",
+      "p1": "By creating an account or using Refugis Lliures you accept these terms and the privacy policy. If you don’t agree, don’t use the app.",
+      "p2": "You must be {{age}} or older. We ask you when you sign up."
+    },
+    "service": {
+      "name": "What the app is",
+      "summary": "What it offers and what it doesn’t",
+      "p1": "It is a free app for finding open huts in the Pyrenees and sharing information about them: photos, experiences, questions, repairs and who plans to go.",
+      "p2": "It is not a booking service. Saying you’ll go only lets others know.",
+      "p3": "It may be interrupted. Offline, you’ll only find what you’ve downloaded to your phone."
+    },
+    "permissions": {
+      "name": "Phone permissions",
+      "summary": "Location, photos and videos",
+      "p1": "Location: we only ask for it when you tap “My location” or open the emergency screen. It places you on the map and tells you how far each hut is.",
+      "p2": "Photos and videos: the app only receives the ones you choose. It doesn’t ask for access to your gallery, camera or microphone."
+    },
+    "content": {
+      "name": "What you post",
+      "summary": "Who owns it and what isn’t allowed",
+      "p1": "What you post is yours. You let us store it, resize it and show it inside the app, free of charge and only to provide the service. This permission ends when you delete it.",
+      "p2": "Approved corrections and new huts become part of the hut’s page and stay there.",
+      "p3": "Only upload content that is yours or that you’re allowed to use, with the consent of the people in it.",
+      "p4": "Sexual, violent, hateful or illegal content isn’t allowed, nor is advertising or false information about a hut."
+    },
+    "reports": {
+      "name": "Reports and blocked accounts",
+      "summary": "What happens if someone breaks the rules",
+      "p1": "You can report any photo, video or text that breaks the rules. A person reviews it.",
+      "p2": "If we remove something of yours, you’ll see in your profile what happened and why, and you can appeal by email.",
+      "p3": "After three confirmed violations, the account is blocked. If there is child abuse, it is blocked at once."
+    },
+    "mountain": {
+      "name": "Your responsibility",
+      "summary": "Information may have changed",
+      "p1": "Information about huts comes from other users and public sources, and may have changed. Check it before you set out.",
+      "p2": "Coordinates, maps, altitude and avalanche danger are for guidance only. The app doesn’t replace the official bulletin, a map or your own judgement.",
+      "p3": "None of this limits your rights as a consumer."
+    },
+    "license": {
+      "name": "Licence and sources",
+      "summary": "Who owns the app, the maps and the data",
+      "p1": "The app is published under the Creative Commons BY-NC-SA 4.0 licence.",
+      "p2": "The maps are from OpenStreetMap and OpenTopoMap, and much of the hut data is from refuges.info and pyrenees-refuges.com. Each source keeps its own licence."
+    },
+    "changes": {
+      "name": "Changes and applicable law",
+      "summary": "How these terms are updated",
+      "p1": "If we change these texts, the date at the top will change too.",
+      "p2": "Spanish law applies. If you are a consumer, you keep the protection of the law of the country where you live."
+    },
+    "controller": {
+      "name": "Who handles your data",
+      "summary": "Controller and contact",
+      "p1": "The controller of your data is Jordi Reverter. For any question, write to {{email}}."
+    },
+    "collected": {
+      "name": "Data we collect",
+      "summary": "Account, activity and photos",
+      "p1": "Account: username, email, language and, if you add one, a profile photo. Firebase stores your password and we never see it.",
+      "p2": "Age: we store that you confirmed you are {{age}} or older, not your date of birth.",
+      "p3": "Activity: the huts you save and visit, when you plan to go, and the experiences, questions, repairs, proposals and reports you make.",
+      "p4": "Photos and videos you upload. For photos we also store the day they were taken. We remove the location and phone details from every file.",
+      "p5": "A log of actions, such as uploading or deleting a photo, for security.",
+      "p6": "There is no advertising, analytics or tracking."
+    },
+    "location": {
+      "name": "Your location",
+      "summary": "It doesn’t leave your phone",
+      "p1": "Your position stays on your phone: we don’t send it to our server or store it.",
+      "p2": "To show the map, your phone requests images from OpenStreetMap or OpenTopoMap. These services see your IP address and which area you’re looking at.",
+      "p3": "If you propose a hut or correct where it is, we send the coordinates you chose."
+    },
+    "phone": {
+      "name": "What stays on your phone",
+      "summary": "Downloads, searches and settings",
+      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings and new huts waiting for a connection to be sent.",
+      "p2": "You can delete it from the app or by uninstalling it."
+    },
+    "usage": {
+      "name": "What we use it for",
+      "summary": "The service and security",
+      "p1": "To provide the service: your account, what you post and how many people will be at each hut. We do this because you ask us to when you sign up.",
+      "p2": "For security and to review reports. We do this out of legitimate interest and legal obligation.",
+      "p3": "We don’t sell your data or use it for advertising or to train artificial intelligence."
+    },
+    "visible": {
+      "name": "Who sees what",
+      "summary": "What other users see",
+      "p1": "Other users see your name, your profile photo and what you post. They don’t see your email."
+    },
+    "providers": {
+      "name": "Third-party services",
+      "summary": "Google, Neon, Cloudflare and Render",
+      "p1": "Google (Firebase): signing in and managing your account.",
+      "p2": "Neon: the database, in Frankfurt.",
+      "p3": "Cloudflare: photos and videos.",
+      "p4": "Render: the app’s server.",
+      "p5": "Open-Elevation and, if it doesn’t answer, Open-Meteo: the altitude of a new point. Our server asks for it, sends only the coordinates and doesn’t say who wants it. Open-Meteo may keep them for 90 days.",
+      "p6": "Some are companies based in the United States. They may handle data outside the European Union with the safeguards the GDPR requires."
+    },
+    "retention": {
+      "name": "How long we keep it",
+      "summary": "And what happens if you delete your account",
+      "p1": "Your account and what you post, until you delete it.",
+      "p2": "When you delete your account, we delete your profile, photos, videos, experiences, questions and the repairs you organise. Proposals stay without your name.",
+      "p3": "The log of actions and the days you said you’d be at a hut, 12 months. Reports, 2 years.",
+      "p4": "Evidence of serious illegal content, up to 5 years."
+    },
+    "rights": {
+      "name": "Your rights",
+      "summary": "Access, correct and delete",
+      "p1": "You can ask for a copy of your data, correct it, delete it, limit its use or object to it. Write to {{email}} and we’ll reply within a month.",
+      "p2": "You can also delete your account yourself, from the settings.",
+      "p3": "If you think we haven’t handled it properly, you can complain to the Spanish Data Protection Agency (aepd.es) or, in France, to the CNIL (cnil.fr)."
+    },
+    "security": {
+      "name": "Security",
+      "summary": "How we protect your data",
+      "p1": "All data travels encrypted. Photos are in private storage, reached through links that expire after an hour.",
+      "p2": "Your session is stored encrypted on your phone."
     }
   },
   "explore": {
@@ -1251,12 +1302,27 @@
     "sort": {
       "distance": "Nearest",
       "name": "Name",
-      "altitude": "Highest"
+      "altitude": "Highest",
+      "altitudeReversed": "Lowest",
+      "condition": "Best condition",
+      "conditionReversed": "Worst condition",
+      "places": "Most places",
+      "placesReversed": "Fewest places"
     },
     "sortLabel": "Sort by",
+    "sortReverse": "Change the order: {{order}}",
+    "group": {
+      "all": "All together",
+      "town": "By area",
+      "unknown": "No area",
+      "more": "See all ({{count}})",
+      "less": "See fewer"
+    },
     "distance": "{{km}} km away",
     "layersButton": "Layers and offline maps",
     "locate": "My location",
+    "emergency": "Emergency: 112 and where you are",
+    "hideLocation": "Hide my location",
     "locateDenied": "We don’t have your location. Turn on the permission in your phone’s settings.",
     "propose": "Suggest a new hut",
     "viewRefuge": "See the hut",
@@ -1268,6 +1334,7 @@
       "places": "Towns",
       "refuges": "Huts",
       "recent": "Recent searches",
+      "removeRecent": "Remove “{{query}}” from recent searches",
       "placeCount_one": "{{count}} hut, {{region}}",
       "placeCount_other": "{{count}} huts, {{region}}",
       "none": "No results for “{{query}}”",
@@ -1277,7 +1344,7 @@
     "filter": {
       "clear": "Clear them",
       "kind": "Type",
-      "minCondition": "Minimum condition",
+      "condition": "Condition",
       "any": "Any",
       "altitude": "Altitude",
       "places": "Places",
@@ -1294,7 +1361,7 @@
       "show_one": "Show {{count}} hut",
       "show_other": "Show {{count}} huts",
       "pillKinds": "{{count}} types",
-      "pillCondition": "{{name}} or better",
+      "pillConditions": "{{count}} conditions",
       "pillUpTo": "Up to {{value}}",
       "pillFrom": "From {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1302,7 +1369,7 @@
   },
   "amenities": {
     "cheminee": "Fireplace",
-    "poele": "Cookware",
+    "poele": "Stove",
     "eau": "Water nearby",
     "bois": "Wood nearby",
     "matelas": "Mattresses",
@@ -1326,6 +1393,7 @@
     "errorProposals": "We couldn’t load the proposals",
     "errorReports": "We couldn’t load the reports",
     "errorVisits": "We couldn’t load who’s going",
+    "reloadFailed": "Couldn’t refresh. Showing what we already had.",
     "errorGeneric": "We couldn’t load this screen",
     "errorText": "The server isn’t responding. It’s not you. Wait a moment and try again.",
     "loadingRefuges": "Loading huts",
@@ -1336,6 +1404,19 @@
     "noResultsNone": "Try fewer filters.",
     "removeOne": "Remove “{{name}}”",
     "clearAll": "Clear all filters"
+  },
+  "visitReport": {
+    "title": "You’ve been here",
+    "intro": "Only the day is needed. The rest is optional, and helps whoever goes next.",
+    "asListed": "Is it as described?",
+    "check": "Open it if it has changed",
+    "changed": "You’ve changed this",
+    "reviewed": "An administrator will review the changes before they appear on the page.",
+    "seenOn": "Seen on the visit of {{date}}.",
+    "save": "Save the visit",
+    "done": "Visit saved",
+    "doneWithChanges": "Thank you! We’ll review the changes to the page.",
+    "partly": "Your review is published, but the changes to the page couldn’t be sent. Try again."
   },
   "refugePage": {
     "sections": {
@@ -1375,14 +1456,15 @@
     },
     "inside": "What you’ll find",
     "insideNone": "We don’t know what’s inside. If you’ve been, suggest it.",
+    "insidePropose": "Suggest what’s inside",
     "brokenWall": "A wall is missing: it won’t keep the wind out.",
     "description": "Description",
     "arrive": "Getting there",
     "openMap": "View the hut on the map",
     "coordinates": "Coordinates",
     "copied": "Coordinates copied",
-    "more": "Routes, weather and downloads",
-    "moreText": "Wikiloc, Windy, GPX and KML",
+    "more": "Download the refuge",
+    "moreText": "PDF, GPX and KML",
     "routes": "Routes nearby",
     "opensAt": "Opens on {{site}}",
     "weather": "Weather forecast",
@@ -1406,7 +1488,7 @@
     "been": "I’ve been",
     "saved": "Saved to your huts",
     "unsaved": "Removed from your huts",
-    "condition": "condition"
+    "condition": "Condition"
   },
   "visits": {
     "title": "Who’s going",
@@ -1495,6 +1577,10 @@
   "photo": {
     "add": "Add photos or videos",
     "addShort": "Add",
+    "position": "Photo {{index}} of {{total}}",
+    "moveBefore": "Move earlier",
+    "moveAfter": "Move later",
+    "orderHint": "Press and hold a photo and move it to reorder them. The first one is shown first.",
     "remove": "Remove the photo",
     "alt": "Photo by {{name}}",
     "altVideo": "Video by {{name}}",
@@ -1508,7 +1594,8 @@
     "emptyText": "One photo inside and one outside help a lot if you’ve never been.",
     "upload": {
       "title": "Add photos",
-      "confirmTitle": "By publishing you confirm that",
+      "rulesTitle": "Conditions for publishing",
+      "rulesText": "By publishing you confirm that you meet them.",
       "rule1": "They’re yours or you have the author’s permission.",
       "rule2": "The people in them agree. For minors, their guardians do.",
       "rule3": "They show nothing illegal, sexual or violent, nor other people’s data.",
@@ -1519,7 +1606,6 @@
       "done_one": "Photo published",
       "done_other": "{{count}} photos published",
       "partial": "{{uploaded}} published, {{failed}} not: {{reason}}",
-      "denied": "The app can’t access your photos. Allow it in your phone settings.",
       "preparing": "Preparing files"
     },
     "rejected": {
@@ -1551,6 +1637,12 @@
     "useMine": "Use my location",
     "useRefuge": "Use the hut’s location",
     "noLocation": "We couldn’t find your location. Read out the hut’s if you’re near it.",
+    "locating": "Finding your position…",
+    "searchAgain": "Find my position again",
+    "noLocationAlone": "We couldn’t find your position. Call anyway and say where you came from, where you were heading and what you can see around you.",
+    "accuracy": "Accurate to about {{meters}} m",
+    "oldMinutes": "This position is {{minutes}} min old. If you have moved, say so.",
+    "oldHours": "This position is {{hours}} h old. If you have moved, say so.",
     "radioTitle": "No signal?",
     "radioText": "This hut has a red emergency intercom on the wall.",
     "offline": "This screen works offline."
@@ -1605,6 +1697,34 @@
       "privacy_personal_data": "It contains someone’s personal details",
       "intellectual_property": "It’s copied without permission"
     }
+  },
+  "downloads": {
+    "refresh": "Update {{name}}",
+    "refreshAll": "Update all",
+    "refreshed": "{{name}} is up to date",
+    "allRefreshed": "All downloaded huts are up to date",
+    "someFailed_one": "One hut couldn’t be updated",
+    "someFailed_other": "{{count}} huts couldn’t be updated",
+    "offlineRefresh": "You need a connection to update",
+    "count": "{{used}} of {{max}} huts",
+    "full": "You already have {{max}} huts downloaded, the maximum",
+    "fullText": "Remove one from Saved to download this one.",
+    "title": "Downloaded",
+    "save": "Download it to view offline",
+    "saveText": "Its details, experiences, questions and the 10 newest photos",
+    "saving": "Downloading…",
+    "saved": "Downloaded to your phone",
+    "savedText": "Downloaded on {{date}}",
+    "updating": "Updating it…",
+    "done": "{{name}} is now available offline",
+    "failed": "The hut couldn’t be downloaded",
+    "offline": "You need a connection to download the hut",
+    "remove": "Remove {{name}} from your phone",
+    "removed": "You removed {{name}} from your phone",
+    "note": "You’re offline. This information is from {{date}}.",
+    "formats": "Offline, PDF, GPX and KML",
+    "emptyTitle": "You haven’t downloaded any huts yet",
+    "emptyText": "Open a hut and tap “Download the refuge”. You’ll be able to view it even without coverage."
   },
   "saved": {
     "title": "Saved",
@@ -1662,7 +1782,7 @@
     "you": "You",
     "youOrganiser": "You, the organiser",
     "signedUp": "Signed up",
-    "seeAll": "See all {{count}} people",
+    "seePeople": "See who’s going and remove people",
     "leave": "I can’t make it",
     "left": "You’re no longer signed up",
     "edit": "Edit the repair",
@@ -1702,6 +1822,8 @@
     }
   },
   "profilePage": {
+    "openPhoto": "Enlarge the profile photo",
+    "photoOf": "Profile photo of {{name}}",
     "since": "On the app since {{date}}",
     "sinceVowel": "On the app since {{date}}",
     "settings": "Settings",
@@ -1724,7 +1846,6 @@
     "notices": "Moderation notices",
     "noticesNew_one": "{{count}} new notice",
     "noticesNew_other": "{{count}} new notices",
-    "noticesNone": "No notices",
     "noticesOld_one": "{{count}} notice",
     "noticesOld_other": "{{count}} notices",
     "lastRefuges": "Latest huts",
@@ -1752,14 +1873,15 @@
     "account": "Account",
     "editProfile": "Edit profile",
     "editProfileText": "Name and photo",
-    "email": "Email",
-    "password": "Password",
     "language": "Language",
+    "appearance": "Appearance",
     "admin": "Administration",
     "adminProposals": "Suggestions to review",
     "adminReports": "Reports",
     "info": "Information",
     "help": "Help",
+    "suggest": "Suggest a change to the app",
+    "suggestSubject": "Improvement suggestion",
     "about": "About the app",
     "terms": "Terms and privacy",
     "signOut": "Sign out",
@@ -1797,6 +1919,12 @@
     "submit": "Save the password",
     "saved": "Password changed"
   },
+  "newPass": {
+    "title": "Create a password",
+    "text": "You currently sign in with Google. With a password you’ll also be able to sign in with {{email}}.",
+    "saved": "Password created",
+    "forEmail": "It’s the one on your Google account. To change it, create a password first."
+  },
   "removeAccount": {
     "title": "Delete account",
     "beforeTitle": "Want to find everything as you left it?",
@@ -1833,7 +1961,7 @@
     "q2": "Why is my suggestion pending?",
     "a2": "An admin reads them one by one. You’ll see the result in Profile, under “My suggestions”.",
     "q3": "How do offline maps work?",
-    "a3": "On the map, tap the layers button and download the Pyrenees map. Then you can open it without signal.",
+    "a3": "On the map, tap the layers button and “Download the map by area”. Choose where you’re going and you can open it with no signal.",
     "q4": "Is signing up a booking?",
     "a4": "No. Unguarded huts are open to everyone and can’t be booked. Signing up only lets others know you’ll be there.",
     "emergency": "Mountain emergency",
@@ -1845,12 +1973,24 @@
     "mailFailed": "Couldn’t open your mail app. Write to {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altitudes when Open-Elevation doesn’t answer, from the Copernicus DEM. CC BY 4.0 licence",
+    "license": "Licence",
+    "licenseText": "You can share and adapt it if you credit the author, don’t make money from it and share it under the same licence.",
     "text": "A place to find and look after the open huts and orris of the Pyrenees. It began as a degree project at UPC by Jordi Reverter.",
     "sources": "Where the data comes from",
     "warning": "Information may have changed. Check it before you go."
   },
   "propose": {
     "mine": "My suggestions",
+    "queue": {
+      "waiting": "Waiting to send",
+      "waitingText": "It’s only on your phone. It’ll be sent automatically when you’re online.",
+      "failed": "Couldn’t be sent",
+      "failedText": "It’s still saved on your phone. Check it and send it again.",
+      "review": "Check it",
+      "discard": "Discard",
+      "discarded": "Refuge discarded"
+    },
     "manage": "Suggestions",
     "admin": "Administration",
     "filter": {
@@ -1888,8 +2028,8 @@
       "places": "Places",
       "type": "Type",
       "condition": "Condition",
-      "region": "Region",
-      "departement": "Town",
+      "region": "Town",
+      "departement": "Region",
       "description": "Description",
       "links": "Links",
       "amenities": "What’s inside",
@@ -1970,7 +2110,9 @@
     "altitude": "Altitude, in metres",
     "altitudeError": "A number between 0 and 8800",
     "sleeps": "Sleeping places",
-    "sleepsError": "A whole number",
+    "sleepsUnknown": "Not known",
+    "sleepsLess": "One place fewer",
+    "sleepsMore": "One place more",
     "kind": "What type is it?",
     "condition": "What condition is it in?",
     "inside": "What’s inside?",
@@ -2000,6 +2142,8 @@
     "autofillAltitude": "We filled in the altitude from the point on the map. It’s approximate: check it."
   },
   "editRefugePage": {
+    "pickOnMap": "Choose on the map",
+    "pointTitle": "Where is the refuge?",
     "title": "Correct",
     "intro_zero": "Tap whatever is wrong.",
     "intro_one": "Tap whatever is wrong. You’ve changed {{count}} thing.",
@@ -2082,5 +2226,22 @@
       "kept": "Photo kept",
       "removed": "Photo removed"
     }
+  },
+  "appearance": {
+    "auto": "Same as phone",
+    "light": "Light",
+    "dark": "Dark",
+    "note": "“Same as phone” changes on its own when your phone switches between light and dark."
+  },
+  "pdf": {
+    "save": "Download the sheet as PDF",
+    "saveText": "All the information, to print or send",
+    "making": "Preparing the PDF…",
+    "failed": "Couldn’t make the PDF. Try again with a connection.",
+    "without": "Not there: {{list}}.",
+    "insideUnknown": "Nobody has said what’s inside yet.",
+    "degrees": "in degrees, minutes and seconds",
+    "newest": "The {{shown}} newest of {{total}}.",
+    "asOf": "Data from {{date}}."
   }
 }

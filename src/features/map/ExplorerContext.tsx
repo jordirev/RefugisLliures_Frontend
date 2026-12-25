@@ -1,24 +1,27 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
-import { locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
+import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
 import { distanceKm } from '../shared/refugeView';
 import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
+import { canReverse as canReverseSort, createSorter, rankNames, type SortBy } from './sorting';
+
+export type { SortBy };
 
 export type MapLayer = 'osm' | 'topo';
 export type Representation = 'cluster' | 'heatmap';
-export type SortBy = 'distance' | 'name' | 'altitude';
 /** On ha d'anar el mapa. `id` canvia a cada petició: demanar dues vegades el mateix lloc també el mou. */
 export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
 const PREFERENCES_KEY = '@refugis_map_preferences';
 const MAX_RECENT = 5;
-interface Preferences { layer: MapLayer; representation: Representation; recent: string[] }
-const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [] };
+interface Preferences { layer: MapLayer; representation: Representation; recent: string[]; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean; /** Zones d'allaus pintades al mapa. */ showAvalanches: boolean }
+const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [], showMe: true, showAvalanches: false };
 
 interface ExplorerValue extends Preferences {
   isOffline: boolean;
@@ -27,10 +30,17 @@ interface ExplorerValue extends Preferences {
   isLoading: boolean;
   isError: boolean;
   retry: () => void;
+  /** La llista classificada per municipis. No canvia l'ordre, ni el mapa. */
+  byTown: boolean;
+  setByTown: (byTown: boolean) => void;
   filters: RefugeFilters;
   setFilters: (filters: RefugeFilters) => void;
   sortBy: SortBy;
   setSortBy: (sort: SortBy) => void;
+  /** Si l'ordre triat es pot girar, i si ho està. */
+  canReverse: boolean;
+  isReversed: boolean;
+  reverseSort: () => void;
   selected: Location | null;
   select: (id: string | null) => void;
   focus: MapFocus | null;
@@ -40,13 +50,27 @@ interface ExplorerValue extends Preferences {
   userLocation: UserCoordinates | null;
   /** Fals si no hi ha permís o el GPS no respon. */
   locate: () => Promise<UserCoordinates | null>;
+  /** L'usuari ha demanat veure's al mapa. */
+  isLocated: boolean;
+  hideLocation: () => void;
   setLayer: (layer: MapLayer) => void;
   setRepresentation: (representation: Representation) => void;
+  setShowAvalanches: (show: boolean) => void;
   addRecent: (query: string) => void;
+  removeRecent: (query: string) => void;
 }
 
 const ExplorerContext = createContext<ExplorerValue | null>(null);
+/** Si l'última posició coneguda queda més lluny que això de la bona, el mapa es torna a centrar. */
+const FAR_KM = 0.05;
 const NO_REFUGES: readonly Location[] = [];
+/** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
+async function listOffline() {
+  const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
+  const whole = copies.map((copy) => copy.refuge);
+  const ids = new Set(whole.map((refuge) => refuge.id));
+  return [...whole, ...onMap.filter((refuge) => !ids.has(refuge.id))];
+}
 
 /** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
@@ -54,23 +78,50 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
-  const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: () => offlineMapRepository.listRefuges(), enabled: isOffline && !data, networkMode: 'always' });
+  const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [chosenSort, setSortBy] = useState<SortBy | null>(null);
+  const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
+  const [byTown, setByTown] = useState(false);
   const [selectedId, select] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
+  const [isLocated, setIsLocated] = useState(false);
+  const request = useRef(0);
   const [preferences, setPreferences] = useState(DEFAULTS);
 
   useEffect(() => {
-    AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => saved && setPreferences({ ...DEFAULTS, ...JSON.parse(saved) })).catch(() => undefined);
-    // Sense demanar permís: el permís només es demana quan algú toca «La meva ubicació»
-    locationRepository.getLastKnown().then((position) => {
+    AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => {
+      const stored: Preferences = saved ? { ...DEFAULTS, ...JSON.parse(saved) } : DEFAULTS;
+      if (saved) setPreferences(stored);
+      return stored.showMe;
+    }, () => DEFAULTS.showMe).then((showMe) => {
+      // Sense demanar permís: el permís només es demana quan algú toca «La meva ubicació»
+      return showMe ? locationRepository.getLastKnown() : null;
+    }).then((position) => {
       if (!position) return;
       setUserLocation(position);
       setFocus((current) => current ?? { id: 1, lat: position.latitude, lng: position.longitude, zoom: 10 });
     }).catch(() => undefined);
   }, []);
+
+  const { showMe } = preferences;
+  useEffect(() => {
+    // Si s'apaga la ubicació del mòbil, el punt ja no diu res de cert: es treu, i torna en encendre-la
+    const check = async () => {
+      if (!(await locationRepository.isAvailable())) {
+        setUserLocation(null);
+        setIsLocated(false);
+      } else if (showMe) {
+        const position = await locationRepository.getLastKnown();
+        setUserLocation((current) => current ?? position);
+      }
+    };
+    const run = () => void check().catch(() => undefined);
+    const listeners = [AppState.addEventListener('change', (state) => state === 'active' && run())];
+    // A Android, baixar la barra de dalt i tocar-hi l'interruptor no fa sortir de l'app: només li treu el focus
+    if (Platform.OS === 'android') listeners.push(AppState.addEventListener('focus', run));
+    return () => listeners.forEach((listener) => listener.remove());
+  }, [showMe]);
 
   const update = useCallback((change: Partial<Preferences>) => {
     setPreferences((current) => {
@@ -91,32 +142,55 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     moveTo(average((refuge) => refuge.coord.lat), average((refuge) => refuge.coord.long), refuges.length > 1 ? 11 : 13);
   }, [moveTo]);
   const locate = useCallback(async () => {
-    const position = await locationRepository.getCurrent();
-    if (!position) return null;
-    setUserLocation(position);
-    moveTo(position.latitude, position.longitude, 12);
-    return position;
-  }, [moveTo]);
+    request.current += 1;
+    const id = request.current;
+    const place = (position: UserCoordinates) => {
+      setUserLocation(position);
+      moveTo(position.latitude, position.longitude, 12);
+      setIsLocated(true);
+      update({ showMe: true });
+      return position;
+    };
+    // El GPS pot trigar uns quants segons: mentrestant, s'ensenya l'última posició que se'n sap
+    const last = await locationRepository.getLastKnown().catch(() => null);
+    if (!last) {
+      const position = await locationRepository.getCurrent();
+      return position && id === request.current ? place(position) : position;
+    }
+    void locationRepository.getCurrent().then((position) => {
+      if (!position || id !== request.current) return;
+      setUserLocation(position);
+      if (distanceKm(last, { lat: position.latitude, long: position.longitude }) > FAR_KM) moveTo(position.latitude, position.longitude, 12);
+    }).catch(() => undefined);
+    return place(last);
+  }, [moveTo, update]);
+  const hideLocation = useCallback(() => {
+    request.current += 1;
+    setUserLocation(null);
+    setIsLocated(false);
+    update({ showMe: false });
+  }, [update]);
 
   const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
-  const sortBy = chosenSort ?? (userLocation ? 'distance' : 'name');
-  const results = useMemo(() => {
-    const found = filterRefuges(all, filters);
-    if (sortBy === 'distance' && userLocation) {
-      const distance = new Map(found.map((refuge) => [refuge.id, distanceKm(userLocation, refuge.coord)]));
-      return found.sort((a, b) => distance.get(a.id)! - distance.get(b.id)!);
-    }
-    if (sortBy === 'altitude') return found.sort((a, b) => (b.altitude ?? 0) - (a.altitude ?? 0));
-    return found.sort((a, b) => a.name.localeCompare(b.name));
-  }, [all, filters, sortBy, userLocation]);
+  const byDefault = userLocation ? 'distance' : 'name';
+  const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
+  const canReverse = canReverseSort(sortBy);
+  const isReversed = canReverse && !!chosen?.reversed;
+  const setSortBy = useCallback((sort: SortBy) => setChosen({ sort, reversed: false }), []);
+  const reverseSort = useCallback(() => setChosen((current) => current && { ...current, reversed: !current.reversed }), []);
+  const names = useMemo(() => rankNames(all), [all]);
+  const sorter = useMemo(() => createSorter(filterRefuges(all, filters), names), [all, filters, names]);
+  const results = useMemo(() => sorter(sortBy, isReversed, userLocation), [sorter, sortBy, isReversed, userLocation]);
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, selected, select, focus, showOnMap, showArea, userLocation, locate,
+    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
+    setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
-  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, update]);
+    removeRecent: (query) => update({ recent: preferences.recent.filter((item) => item !== query) }),
+  }), [preferences, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

@@ -1,22 +1,28 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeOut, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList } from '../../shell/navigation/types';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, EmptyState, LargeHeader, Row, Screen, SegmentedControl, SkeletonCards, Text, colors, duration, layout, spacing, useSnackbar } from '../../design-system';
+import { Body, Button, Card, Column, EmptyState, IconButton, LargeHeader, Row, Screen, SkeletonCards, SwipeTabs, Text, TextAction, duration, spacing, useSnackbar, themed, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
-import { formatDay } from '../../utils/dates';
+import { downloadRepository, type RefugeCopy } from '../../repositories';
+import { formatDay, localDay } from '../../utils/dates';
 import { formatAltitude } from '../../utils/numbers';
+import { useIsOffline } from '../shared/useConnectivity';
+import { useDownload, useDownloads, useRefreshDownloads } from '../shared/useDownloads';
+import { useReload } from '../shared/useReload';
 import { ErrorState } from '../shared/ErrorState';
 import { RefugeListItem } from '../shared/RefugeListItem';
 import { kindOf } from '../shared/refugeView';
 import { useRestoreSaved } from '../shared/useSavedRefuge';
 import { useSavedLists } from './useSavedLists';
 
-type SavedList = 'favourites' | 'visited';
+type SavedList = 'favourites' | 'visited' | 'downloaded';
+const LISTS: readonly SavedList[] = downloadRepository.isAvailable ? ['favourites', 'visited', 'downloaded'] : ['favourites', 'visited'];
 const leave = FadeOut.duration(duration.fold).reduceMotion(ReduceMotion.System);
+const FILL = { flex: 1 };
 const settle = LinearTransition.duration(duration.fold).reduceMotion(ReduceMotion.System);
 
 function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; visit?: string; onOpen: (id: string) => void; onRestore: (id: string) => void }) {
@@ -35,7 +41,41 @@ function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; vis
   );
 }
 
+/** Una còpia: es pot tornar a baixar, per si ha canviat, o treure del telèfon. */
+function DownloadedCard({ copy: { refuge, savedAt }, busy, onOpen, onRemove }: { copy: RefugeCopy; busy: boolean; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
+  const { t, i18n } = useTranslation();
+  const { refresh, isDownloading } = useDownload(refuge);
+  return (
+    <RefugeListItem
+      refuge={refuge}
+      extra={t('downloads.savedText', { date: formatDay(localDay(savedAt), i18n.language) })}
+      onPress={onOpen}
+      right={
+        <Column>
+          <IconButton testID={`refresh-download-${refuge.id}`} icon="refresh" label={t('downloads.refresh', { name: refuge.name })} busy={isDownloading} disabled={busy} onPress={refresh} />
+          <IconButton testID={`remove-download-${refuge.id}`} icon="trash" label={t('downloads.remove', { name: refuge.name })} onPress={() => onRemove(refuge)} />
+        </Column>
+      }
+    />
+  );
+}
+
+function DownloadedList({ copies, limit, onOpen, onRemove }: { copies: readonly RefugeCopy[]; limit: number; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
+  const { t } = useTranslation();
+  const { isRefreshing, refresh } = useRefreshDownloads(copies);
+  return (
+    <>
+      <Row gap={spacing.s8}>
+        <Text variant="small" tone="soft" numeric style={FILL}>{t('downloads.count', { used: copies.length, max: limit })}</Text>
+        <TextAction testID="refresh-downloads" icon="refresh" label={t(isRefreshing ? 'downloads.updating' : 'downloads.refreshAll')} onPress={refresh} />
+      </Row>
+      {copies.map((copy) => <Animated.View key={copy.refuge.id} exiting={leave} layout={settle}><DownloadedCard copy={copy} busy={isRefreshing} onOpen={onOpen} onRemove={onRemove} /></Animated.View>)}
+    </>
+  );
+}
+
 function VisitedSummary({ count, highest }: { count: number; highest: number | null }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   return (
     <Card>
@@ -48,28 +88,47 @@ function VisitedSummary({ count, highest }: { count: number; highest: number | n
 }
 
 export function SavedScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
-  const list: SavedList = params?.list ?? 'favourites';
+  const downloads = useDownloads();
+  // Sense connexió només es poden obrir els baixats: són els primers que es veuen
+  const offline = useIsOffline();
+  const [hadCopies, setHadCopies] = React.useState(false);
+  if (downloads.copies.length && !hadCopies) setHadCopies(true); // En treure l'últim no s'ha de saltar a una altra llista
+  const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');
   const { favourites, visited, nextVisit } = useSavedLists();
+  const reload = useReload(['users'], ['refugeVisits', 'user'], ['downloads']);
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
   const restore = useRestoreSaved();
-  const query = list === 'favourites' ? favourites : visited;
-  const isEmpty = list === 'favourites' ? !favourites.items.length : !visited.count;
+  const choose = (next: SavedList) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } });
 
-  const content = () => {
+  const content = (kind: SavedList) => {
+    if (kind === 'downloaded') {
+      if (downloads.isLoading) return <SkeletonCards count={4} />;
+      if (downloads.copies.length) {
+        return <DownloadedList copies={downloads.copies} limit={downloads.limit} onOpen={open} onRemove={downloads.remove} />;
+      }
+      return (
+        <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
+          <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
+        </EmptyState>
+      );
+    }
+    const isFavourites = kind === 'favourites';
+    const query = isFavourites ? favourites : visited;
     if (query.isError && !query.data) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
     if (query.isLoading) return <SkeletonCards count={4} />;
-    if (isEmpty) {
+    if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
-        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(list === 'favourites' ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(list === 'favourites' ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
+        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
           <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
         </EmptyState>
       );
     }
-    if (list === 'favourites') {
+    if (isFavourites) {
       return favourites.items.map((refuge) => (
         <Animated.View key={refuge.id} exiting={leave} layout={settle}><Favourite refuge={refuge} visit={nextVisit.get(refuge.id)} onOpen={open} onRestore={restore} /></Animated.View>
       ));
@@ -91,18 +150,16 @@ export function SavedScreen() {
   return (
     <Screen testID="saved-screen">
       <LargeHeader title={t('saved.title')} />
-      <View style={styles.segments}>
-        <SegmentedControl testID="saved-list" value={list} onChange={(next) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } })} options={[{ value: 'favourites', label: t('saved.favourites') }, { value: 'visited', label: t('saved.visited') }]} />
-      </View>
-      <Body gap={spacing.s8} padding={styles.body} tabBar>{content()}</Body>
+      <SwipeTabs testID="saved-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(value === 'downloaded' ? 'downloads.title' : `saved.${value}`) }))}>
+        {LISTS.map((kind) => <Body key={kind} testID="saved-scroll" reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
+      </SwipeTabs>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  segments: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s4 },
   stat: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
   divided: { borderLeftWidth: 1, borderLeftColor: colors.line },
   year: { marginTop: spacing.s14, marginBottom: spacing.s2 },
-});
+}));

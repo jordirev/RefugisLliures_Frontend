@@ -78,3 +78,19 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 ## Gotchas
 - El backend és a Render (pla amb *spin-down* **[INFERÈNCIA]**): la primera petició pot trigar segons; el listener d'auth només reintenta 3 × 1 s (`src/contexts/AuthContext.tsx:65-74`).
 - `queryClient` té `staleTime` de 9 min justificat per "URLs presignades de 10 min" (`src/config/queryClient.ts:23`); el backend les genera amb 3600 s **[FET a ambdós repos]** — la justificació no quadra però el valor és segur.
+
+## Butlletins d'allaus (pendent al backend)
+`GET /api/avalanches/` (Bearer) → `{ "zones": [...] }`, buit fora de temporada. Cada zona (`AvalancheZoneDTO`):
+
+| Camp | Què és |
+|---|---|
+| `id`, `name` | Codi EAWS (`ES-CT-PA`) i nom |
+| `provider` | `{ name, url }` del servei oficial |
+| `level` | 1–5, el més alt del dia; `null` si el servei no en permet la reproducció |
+| `level_above`, `level_below`, `altitude_limit` | Opcionals: nivell a sobre i a sota de tants metres |
+| `problems` | `new_snow`, `wind_slab`, `persistent_weak_layers`, `wet_snow`, `gliding_snow` |
+| `valid_to` | ISO amb zona horària |
+| `bulletin_url` | PDF del dia, o `null` |
+| `geometry` | GeoJSON `Polygon` o `MultiPolygon` en `[lng, lat]`, simplificat |
+
+Fonts: `static.avalanche.report/eaws_bulletins` (nivells) i `eaws/eaws-regions` (límits, CC0). L'avís legal d'Aludes Aragón prohibeix reproduir-ne el contingut sense permís escrit: mentre no n'hi hagi, `level` ha de ser `null`. El 25/12/2026 aquest servei no tenia dades de l'Aran (`ES-CT-L-01` a `03`, https://www.lauegi.report) ni de Navarra (`ES-NA`, AEMET): les zones hi han de ser igualment, amb `level` `null` i l'enllaç al servei, perquè la fitxa hi pugui portar.

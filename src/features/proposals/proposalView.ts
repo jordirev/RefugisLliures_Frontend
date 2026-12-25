@@ -25,8 +25,8 @@ const FIELDS: readonly { key: keyof Location; icon: IconName; long?: boolean }[]
   { key: 'condition', icon: 'check' },
   { key: 'altitude', icon: 'chevronUp' },
   { key: 'places', icon: 'bed' },
-  { key: 'departement', icon: 'pin' },
-  { key: 'region', icon: 'map' },
+  { key: 'region', icon: 'pin' },
+  { key: 'departement', icon: 'map' },
   { key: 'coord', icon: 'locate', long: true },
   { key: 'description', icon: 'list', long: true },
   { key: 'links', icon: 'external', long: true },
@@ -69,7 +69,7 @@ export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate
   if (proposal.action === 'delete') return proposal.comment ?? '';
   if (proposal.action === 'create') {
     const { altitude, departement, region, type } = proposal.payload ?? {};
-    const place = departement ?? region;
+    const place = region ?? departement;
     if (typeof altitude === 'number' && place) return t('propose.at', { altitude: formatAltitude(altitude, locale), place });
     return place ?? t(`kinds.${kindOf(type)}`);
   }

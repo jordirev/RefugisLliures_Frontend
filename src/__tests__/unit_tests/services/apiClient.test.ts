@@ -14,6 +14,7 @@
 
 import { apiClient, getDefaultHeaders, apiGet, apiPost, apiPatch, apiPut, apiDelete } from '../../../services/apiClient';
 import { AuthService } from '../../../services/AuthService';
+import { rejectedSession } from '../../../services/rejectedSession';
 import { fetchWithLog } from '../../../services/fetchWithLog';
 
 // Mock de les dependències
@@ -28,6 +29,7 @@ const mockedAuthService = AuthService as jest.Mocked<typeof AuthService>;
 describe('apiClient', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    rejectedSession.clear();
     console.log = jest.fn();
     console.error = jest.fn();
   });
@@ -184,6 +186,21 @@ describe('apiClient', () => {
       // Assert
       expect(response.status).toBe(401);
       // Console.log removed for security - no retry status logging
+    });
+
+    it('si el token renovat també es rebutja, no hi insisteix fins que canvia', async () => {
+      const answer = (status: number) => Promise.resolve(new Response('{}', { status }));
+      let token = 'vell';
+      mockedAuthService.getAuthToken = jest.fn(async (refresh?: boolean) => { if (refresh) token = 'nou'; return token; });
+      mockedFetchWithLog.mockImplementation(() => answer(401));
+      await apiClient('https://api.test.com/a');
+      expect(mockedFetchWithLog).toHaveBeenCalledTimes(2);
+      await apiClient('https://api.test.com/b');
+      expect(mockedFetchWithLog).toHaveBeenCalledTimes(3);
+      token = 'un altre compte';
+      mockedFetchWithLog.mockImplementation(() => answer(200));
+      expect((await apiClient('https://api.test.com/c')).status).toBe(200);
+      expect(rejectedSession.any()).toBe(false);
     });
 
     it('ha de retornar 401 original si no pot obtenir un nou token', async () => {

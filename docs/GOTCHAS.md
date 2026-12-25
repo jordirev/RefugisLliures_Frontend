@@ -9,6 +9,8 @@
 - **NO posis `animationName` dins de `StyleSheet.create`**: Reanimated avisa per consola i l'animació no va. Va a un `const motion` a part.
 - **NO facis esperar el servidor amb un `Button`**: `SubmitButton` és qui bloqueja la pantalla i posa el límit de 15 segons.
 - **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
+- **Posa `collapsable={false}` a una `View` que canvia d'opacitat o d'accessibilitat i té fills**, si la pantalla es pot tancar en aquell moment. Android la crea o la treu segons aquests estils i mou els fills de pare; si `react-native-screens` ja els està animant, l'app peta amb «child already has a parent». Va passar en publicar fotos, al botó de confirmar.
+- **NO esperis `getCurrentPositionAsync` per ensenyar la ubicació**: el GPS pot trigar uns quants segons. `locate()` ensenya l'última posició coneguda i després l'afina.
 - **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
 
 ## Serveis i xarxa
@@ -19,6 +21,8 @@
 4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
 5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
+
+6b. Si el servidor rebutja un token acabat de refrescar, `rejectedSession.ts` ho recorda i `apiClient` no torna a refrescar ni React Query a reintentar (`queryClient.ts`). Un compte d'un altre projecte de Firebase feia desenes de peticions **[FET]**.
 
 ## React Query
 7. **NO cridis serveis de mutació directament des de la UI**: passa per un hook amb invalidacions. Fotos/vídeos/avatar: `useMediaUpload`; esborrat: `useDeleteRefugeMedia`; invalidacions comunes a `src/hooks/mediaInvalidation.ts`. Queda pendent l'esborrat d'avatar (`AvatarPopup`) **[FET]**.
@@ -52,7 +56,7 @@
 26. **NO filtris errors per text** per decidir si és èxit: `RefugeForm.tsx:515-541` mostra èxit si el missatge conté "coord" **[FET]**.
 
 ## Mapa
-27. Les tiles offline es descarreguen però **no s'usen**; Leaflet ja és local (`src/vendor/leaflet`). No prometis funcionalitat offline del mapa **[FET]**.
+27. El mapa sense connexió es baixa per zones (`config/mapZones.ts`) i funciona al web amb dades de prova, però **no s'ha provat en un telèfon** **[NO VERIFICAT]**.
 28. L'efecte que injecta marcadors ignora llistes buides (`LeafletWebMap.tsx:54`) **[FET]**.
 
 ## Mitjans (feature `images`)
@@ -80,3 +84,14 @@
 41. RNTL 14: `render`, `renderHook`, `fireEvent.*`, `rerender`, `unmount` i `act` són **asíncrons**: sempre `await` (`await render(<X/>)`, `await fireEvent.press(el)`, `await act(() => ...)`) i el test/callback ha de ser `async`. Un `await` oblidat no falla: l'assert s'executa abans de l'actualització. No usis `forEach(async ...)` per prémer elements: usa `for...of` **[FET]**.
 42. RNTL 14 només veu elements **host** (View, Text...): `UNSAFE_root`, `UNSAFE_getBy*`, `findAllByType` i `update` han desaparegut. Usa `container`/`root` i, per cercar per component, l'ajudant `src/__tests__/testHelpers/findByType.ts` (`findAllByType(container, TouchableOpacity)`), que retorna l'host més extern; les seves `props` són les de l'host, no les del component **[FET]**.
 43. `GET /refuges/` **sense filtres només dona `id`, `name`, `coord` i `geohash`**; amb qualsevol filtre dona el refugi sencer, però un filtre d'altitud o places exclou els que no en tenen. Per a la llista completa fes servir `RefugisService.getAllRefugis()` (`src/services/allRefuges.ts`), que ajunta les dues respostes **[FET]**.
+44. expo-image: el `blurhash` va a `placeholder`, mai dins de `source`. A `source`, descodifica la foto a 16 × 16 píxels i es veu pixelada **[FET]**.
+45. Un `StyleSheet.create` amb colors al nivell del mòdul no canvia de mode: ha d'anar dins de `themed((colors) => ...)` i llegir-se amb `useThemed` **[FET]**.
+46. Amb l'app de vora a vora, Android no aparta la finestra del teclat: `Screen` ho fa amb `KeyboardAvoidingView` (`padding`). No hi afegeixis cap altre marge **[FET]**.
+47. `expo prebuild` posa una clau de proves pròpia a `android/app/debug.keystore`, que no és la de l'ordinador: l'APK no s'instal·la sobre l'anterior (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) i Google Sign-In falla, perquè el seu SHA-1 no és a Firebase. Després de cada prebuild: `cp ~/.android/debug.keystore android/app/debug.keystore` **[FET]**.
+48. Una `View` que només fa de contenidor desapareix a Android (s'aplana), i el `zIndex` dels seus fills passa a competir amb els germans del pare. A `createKeptTabs`, la pestanya activa (`zIndex: 1`) tapava la barra de navegació; al web no es veu. Si a dins hi ha `zIndex`, el contenidor porta `collapsable={false}` i `zIndex: 0` **[FET]**.
+49. Una transició de Reanimated s'atura mentre React pinta, i `left`, `right` o `width` fan recalcular la mida a cada fotograma: una peça que es mou just quan canvia la pantalla va a batzegades. Es mou amb `transform` i l'`Animated` natiu (`SlidingPiece`) **[INFERÈNCIA]**.
+50. A Android, el `marginBottom` del `contentContainerStyle` d'un `ScrollView` o `FlatList` no allarga el que es pot desplaçar: el final queda sota la barra del sistema, i al web no es veu. El lloc de més va sempre com a `paddingBottom` (`Body` ja ho fa) **[FET]**.
+51. Els noms dels camps de lloc enganyen: a `Location`, **`region` és el municipi** (Benasque, Laruns) i **`departement`, la zona gran** (Ariège, Aragón, Andorra). Per ensenyar-ho, `placeOf` (de més concret a menys) **[FET]**.
+52. En un HTML per a `expo-print`, tot el text de la gent passa per `esc()` i les imatges van a dins en base64 (iOS no llegeix fitxers locals). No hi facis servir `linear-gradient` amb transparència: hi ha lectors de PDF que no el pinten i el títol queda il·legible; vegeu `shade()` a `refugeSheetHtml.ts` **[FET]**.
+53. Un `FlatList` només sap on són les files que ja ha pintat: `scrollToIndex` lluny es queda curt. Cal `getItemLayout`, amb `RowHeights` si les files tenen alçades diferents **[FET]**.
+54. La barra de tres botons d'Android és mig transparent: el que es desplaça s'hi veu passar per darrere. Un `ScrollView` o `FlatList` que no sigui un `Body` i arribi fins a baix porta `marginBottom: systemBar` (de fora) i `scrollEnd` o `tabScrollEnd` al `paddingBottom` (de dins), tots de `useScreenInsets()`. Amb un `Footer` a sota no cal res **[FET]**, al codi.
