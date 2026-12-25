@@ -231,6 +231,13 @@ describe('Llista', () => {
     expect(lines()).toEqual(['refuge-c', 'refuge-d', 'refuge-b', 'refuge-a']);
   });
 
+  it('també des de la llista es pot afegir un refugi', async () => {
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await screen.findByTestId('results-count', {}, WAIT);
+    await press('propose-refuge-list');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugeForm');
+  });
+
   // La llista només pinta les primeres files: cada cas té una sola zona
   it.each([['abcdefg', 'abcde'], ['vwxyz', 'vwxyz']])('una zona amb «%s» n’ensenya «%s»', async (all, first) => {
     const [base] = await refugeRepository.list();

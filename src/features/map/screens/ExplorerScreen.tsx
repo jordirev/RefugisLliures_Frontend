@@ -3,7 +3,7 @@ import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native
 import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { TabParamList } from '../../../shell/navigation/types';
-import { Screen, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
+import { IconButton, Screen, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAvalanches } from '../../shared/avalanches';
 import { ErrorState } from '../../shared/ErrorState';
@@ -91,6 +91,7 @@ export function ExplorerScreen() {
       {isList && focused ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
       {!isList ? <View style={styles.top} pointerEvents="box-none"><ExplorerTop /></View> : null}
       {isList && results.length > 0 ? <View style={[styles.toMap, { bottom: cardBottom - 2 }]} pointerEvents="box-none"><ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /></View> : null}
+      {isList && results.length > 0 ? <View style={[styles.controls, { bottom: cardBottom - 2 }]}><IconButton testID="propose-refuge-list" icon="plus" look="solid" size={48} label={t('explore.propose')} onPress={() => navigation.navigate('RefugeForm')} /></View> : null}
     </Screen>
   );
 }
