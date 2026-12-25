@@ -1413,6 +1413,7 @@
     "reloadFailed": "Impossible d’actualiser. On garde ce qu’on avait déjà.",
     "errorGeneric": "Impossible de charger cet écran",
     "errorText": "Le serveur ne répond pas. Ce n’est pas de ta faute. Attends un instant et réessaie.",
+    "errorOffline": "Tu n’as pas de connexion pour l’instant. Réessaie quand tu en auras une.",
     "loadingRefuges": "Chargement des refuges",
     "noResults_one": "Aucun refuge ne correspond au filtre",
     "noResults_other": "Aucun refuge ne correspond aux {{count}} filtres",

@@ -1414,6 +1414,7 @@
     "reloadFailed": "No s’ha pogut actualitzar. Et deixem el que ja teníem.",
     "errorGeneric": "No hem pogut carregar la pantalla",
     "errorText": "El servidor no respon. No és cosa teva. Espera un moment i prova-ho altra vegada.",
+    "errorOffline": "Ara no tens connexió. Torna-ho a provar quan en tinguis.",
     "loadingRefuges": "Carregant els refugis",
     "noResults_one": "Cap refugi compleix el filtre",
     "noResults_other": "Cap refugi compleix els {{count}} filtres",

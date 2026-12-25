@@ -1410,6 +1410,7 @@
     "reloadFailed": "No se ha podido actualizar. Te dejamos lo que ya teníamos.",
     "errorGeneric": "No hemos podido cargar la pantalla",
     "errorText": "El servidor no responde. No es cosa tuya. Espera un momento y vuelve a intentarlo.",
+    "errorOffline": "Ahora no tienes conexión. Vuelve a intentarlo cuando tengas.",
     "loadingRefuges": "Cargando los refugios",
     "noResults_one": "Ningún refugio cumple el filtro",
     "noResults_other": "Ningún refugio cumple los {{count}} filtros",

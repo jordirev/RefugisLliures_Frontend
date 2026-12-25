@@ -443,6 +443,14 @@ describe('Desats', () => {
     await press('saved-open-map');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Map' });
   });
+
+  it('sense connexió, l\'error no culpa el servidor', async () => {
+    jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
+    jest.spyOn(userRepository, 'listFavourites').mockRejectedValue(new Error('network'));
+    await renderScreen(SavedScreen);
+    expect(await seeText(t('state.errorOffline'))).toBeTruthy();
+    expect(screen.queryByText(t('state.errorText'))).toBeNull();
+  });
 });
 
 describe('Allaus', () => {

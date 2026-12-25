@@ -1400,6 +1400,7 @@
     "reloadFailed": "Couldn’t refresh. Showing what we already had.",
     "errorGeneric": "We couldn’t load this screen",
     "errorText": "The server isn’t responding. It’s not you. Wait a moment and try again.",
+    "errorOffline": "You’re offline right now. Try again when you have a connection.",
     "loadingRefuges": "Loading huts",
     "noResults_one": "No hut matches the filter",
     "noResults_other": "No hut matches the {{count}} filters",

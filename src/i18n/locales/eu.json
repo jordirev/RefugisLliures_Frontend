@@ -1414,6 +1414,7 @@
     "reloadFailed": "Ezin izan da eguneratu. Lehen genuena erakusten dizugu.",
     "errorGeneric": "Ezin izan dugu pantaila kargatu",
     "errorText": "Zerbitzariak ez du erantzuten. Ez da zure errua. Itxaron pixka bat eta saiatu berriro.",
+    "errorOffline": "Orain ez duzu konexiorik. Saiatu berriro duzunean.",
     "loadingRefuges": "Aterpeak kargatzen",
     "noResults_one": "Ez dago iragazkia betetzen duen aterperik",
     "noResults_other": "Ez dago {{count}} iragazkiak betetzen dituen aterperik",
