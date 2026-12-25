@@ -2,10 +2,11 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Button, Column, ConditionLabel, HeartButton, KindTag, Places, Press, Row, Text, Photo, duration, easeOut, radius, shadows, spacing, themed, useThemed } from '../../../design-system';
+import { Altitude, Button, Column, ConditionLabel, DangerMark, HeartButton, KindTag, Places, Press, Row, Text, Photo, duration, easeOut, radius, shadows, spacing, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatAltitude } from '../../../utils/numbers';
+import { useAvalancheRisk } from '../../shared/avalanches';
 import { conditionOf, kindOf, placeOf } from '../../shared/refugeView';
 import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
@@ -18,6 +19,7 @@ export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout
   const reduced = useReducedMotion();
   const { saved, toggle } = useSavedRefuge(refuge.id);
   const cover = useCover(refuge);
+  const danger = useAvalancheRisk(refuge).zone?.level;
   const open = () => navigation.navigate('Refuge', { id: refuge.id });
   return (
     <Animated.View key={refuge.id} testID="selection-card" onLayout={(event) => onLayout(event.nativeEvent.layout.height)} style={[styles.card, reduced ? null : enterMotion]}>
@@ -33,6 +35,7 @@ export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout
           <Row gap={spacing.s8} wrap style={styles.tags}>
             <KindTag kind={kindOf(refuge.type)} />
             <ConditionLabel level={conditionOf(refuge)} />
+            {danger ? <Row gap={spacing.s6}><DangerMark level={danger} size={22} /><Text variant="small" weight="medium">{t('avalanche.badge')}</Text></Row> : null}
           </Row>
         </Column>
       </Press>

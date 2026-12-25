@@ -380,6 +380,40 @@
       "poor": "Txarra"
     }
   },
+  "avalanche": {
+    "title": "Elur-jausiak",
+    "badge": "Elur-jausiak",
+    "danger": "Elur-jausi arriskua {{level}}, {{name}}",
+    "see": "Elur-jausi arriskua: begiratu buletina",
+    "byAltitude": "{{above}} {{limit}} baino gorago, {{below}} beherago",
+    "download": "Deskargatu buletina PDFan ({{provider}})",
+    "open": "Ireki buletin ofiziala ({{provider}})",
+    "zoneNote": "{{zone}} eremuko arrisku orokorra da, ez puntu zehatz honetakoa. Irakurri buletina irten aurretik.",
+    "outside": "Ez dago babesleku hau hartzen duen elur-jausi buletinik",
+    "outsideText": "Horrek ez du esan nahi arriskurik ez dagoenik.",
+    "failed": "Ezin izan da elur-jausi arriskua kargatu",
+    "failedText": "Ukitu berriro saiatzeko.",
+    "layer": "Elur-jausi arriskua",
+    "layerText": "Eremu bakoitza gaurko mailarekin margotzen du",
+    "layerNote": "Kolorea eremu osoarena da. Ez du esaten zein hegal diren seguruak.",
+    "legend": "Elur-jausi arriskuaren koloreak, 1etik 5era. Geruzak irekitzen ditu",
+    "unknown": "Kolorerik gabeko eremuek buletina dute, baina maila webgune ofizialean bakarrik ikus daiteke.",
+    "sources": "Datuak: {{providers}}",
+    "level": {
+      "1": "ahula",
+      "2": "mugatua",
+      "3": "nabarmena",
+      "4": "handia",
+      "5": "oso handia"
+    },
+    "problem": {
+      "new_snow": "Elur berria",
+      "wind_slab": "Haizeak metatutako elurra",
+      "persistent_weak_layers": "Geruza ahul iraunkorrak",
+      "wet_snow": "Elur hezea",
+      "gliding_snow": "Elur-irristatzeak"
+    }
+  },
   "layers": {
     "title": "Mapa eta geruzak",
     "representation": {

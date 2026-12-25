@@ -18,3 +18,5 @@ export * from './Photo';
 export * from './SlidingPiece';
 export * from './SwipePages';
 export * from './PullToReload';
+export * from './SwitchRow';
+export * from './DangerMark';

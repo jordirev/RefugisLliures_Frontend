@@ -3,6 +3,7 @@ import { alpha, hsv, night, palette, type Hsv } from './palette';
 export type Scheme = 'light' | 'dark';
 export type RefugeKind = 'open' | 'shepherd' | 'emergency' | 'closed' | 'orri';
 export type ConditionLevel = 0 | 1 | 2 | 3;
+export type DangerLevel = 1 | 2 | 3 | 4 | 5;
 
 const tone = (ground: Hsv, text: Hsv) => ({ ground: hsv(ground), text: hsv(text) });
 const CONDITION_HUES: readonly { hue: number; day: [number, number]; night: [number, number] }[] = [
@@ -74,6 +75,14 @@ const light = {
   } as Record<RefugeKind, { ground: string; text: string }>,
   /** Estat del refugi, de vermell a verd: 0 pobre, 1 correcte, 2 bé, 3 excel·lent. */
   condition: CONDITION_HUES.map(({ hue, day: [s, v] }) => ({ solid: hsv([hue, s, v]), ground: hsv([hue, 9, 95]), text: hsv([hue, Math.min(s + 8, 100), 38]) })),
+  /** Perill d'allaus: els colors oficials de l'escala europea, iguals de dia i de nit perquè tothom els reconegui. */
+  avalanche: {
+    1: tone([80, 60, 100], [160, 35, 12]),
+    2: tone([60, 100, 100], [160, 35, 12]),
+    3: tone([36, 100, 100], [160, 35, 12]),
+    4: tone([0, 100, 90], [0, 0, 100]),
+    5: tone([0, 100, 42], [0, 0, 100]),
+  } as Record<DangerLevel, { ground: string; text: string }>,
   avatar: AVATAR_HSV.map(hsv),
   transparent: 'transparent',
 };

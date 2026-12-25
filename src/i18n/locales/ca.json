@@ -380,6 +380,40 @@
       "poor": "Pobre"
     }
   },
+  "avalanche": {
+    "title": "Allaus",
+    "badge": "Allaus",
+    "danger": "Perill d’allaus {{level}}, {{name}}",
+    "see": "Perill d’allaus: mira el butlletí",
+    "byAltitude": "{{above}} per sobre de {{limit}}, {{below}} per sota",
+    "download": "Baixa el butlletí en PDF ({{provider}})",
+    "open": "Obre el butlletí oficial ({{provider}})",
+    "zoneNote": "És el perill general de la zona {{zone}}, no el d’aquest punt exacte. Llegeix el butlletí abans de sortir.",
+    "outside": "Cap butlletí d’allaus cobreix aquest refugi",
+    "outsideText": "No vol dir que no hi hagi perill.",
+    "failed": "No s’ha pogut carregar el perill d’allaus",
+    "failedText": "Toca per tornar-ho a provar.",
+    "layer": "Perill d’allaus",
+    "layerText": "Pinta cada zona amb el nivell d’avui",
+    "layerNote": "El color és el de tota la zona. No diu quins vessants són segurs.",
+    "legend": "Colors del perill d’allaus, de l’1 al 5. Obre les capes",
+    "unknown": "Les zones sense color tenen butlletí, però el nivell només es pot veure al web oficial.",
+    "sources": "Dades: {{providers}}",
+    "level": {
+      "1": "feble",
+      "2": "moderat",
+      "3": "marcat",
+      "4": "fort",
+      "5": "molt fort"
+    },
+    "problem": {
+      "new_snow": "Neu recent",
+      "wind_slab": "Neu ventada",
+      "persistent_weak_layers": "Capes febles persistents",
+      "wet_snow": "Neu humida",
+      "gliding_snow": "Lliscaments basals"
+    }
+  },
   "layers": {
     "title": "Mapa i capes",
     "representation": {

@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Body, Card, Column, Grid, Header, Icon, KindMarker, Note, Press, Row, Screen, SegmentedControl, Text, TextAction, breakpoints, radius, spacing, themed, useColors, useThemed, type RefugeKind } from '../../../design-system';
+import { Body, Card, Column, DangerMark, Grid, Header, Icon, KindMarker, Note, Press, Row, Screen, SegmentedControl, SwitchRow, Text, TextAction, breakpoints, radius, spacing, themed, useColors, useThemed, type RefugeKind } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatDay } from '../../../utils/dates';
+import { useAvalanches } from '../../shared/avalanches';
 import { useExplorer, type MapLayer } from '../ExplorerContext';
 import { useOfflineMap } from '../offlineMap';
 
@@ -69,6 +70,34 @@ function OfflineCard() {
   );
 }
 
+/** Només surt quan hi ha butlletins vigents: a l'estiu no hi ha res per encendre. */
+function AvalancheLayer() {
+  const { t } = useTranslation();
+  const { showAvalanches, setShowAvalanches } = useExplorer();
+  const { zones, inSeason, isError } = useAvalanches();
+  if (!inSeason && !(isError && showAvalanches)) return null;
+  const providers = [...new Set(zones.map((zone) => zone.provider.name))].join(', ');
+  return (
+    <Column gap={spacing.s10}>
+      <Text variant="card">{t('avalanche.title')}</Text>
+      <Card>
+        <SwitchRow testID="toggle-avalanches" icon="mountain" title={t('avalanche.layer')} subtitle={t('avalanche.layerText')} on={showAvalanches} onToggle={() => setShowAvalanches(!showAvalanches)} />
+      </Card>
+      {isError ? <Note kind="warning" text={t('avalanche.failed')} /> : null}
+      {showAvalanches && inSeason ? (
+        <>
+          <Row gap={spacing.s12} wrap>
+            {([1, 2, 3, 4, 5] as const).map((level) => <Row key={level} gap={spacing.s6}><DangerMark level={level} size={24} /><Text variant="small" weight="medium">{t(`avalanche.level.${level}`)}</Text></Row>)}
+          </Row>
+          {zones.some((zone) => !zone.level) ? <Text variant="small" tone="soft">{t('avalanche.unknown')}</Text> : null}
+          <Text variant="small" tone="soft">{t('avalanche.layerNote')}</Text>
+          <Text variant="small" tone="soft">{t('avalanche.sources', { providers })}</Text>
+        </>
+      ) : null}
+    </Column>
+  );
+}
+
 export function MapLayersScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -88,6 +117,7 @@ export function MapLayersScreen() {
           <Text variant="card">{t('layers.display')}</Text>
           <SegmentedControl testID="representation" value={representation} onChange={setRepresentation} options={[{ value: 'cluster', label: t('layers.cluster') }, { value: 'heatmap', label: t('layers.heatmap') }]} />
         </Column>
+        <AvalancheLayer />
         <Column gap={spacing.s10}>
           <Text variant="card">{t('layers.legend')}</Text>
           <Card>

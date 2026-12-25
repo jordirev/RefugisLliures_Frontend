@@ -3,7 +3,8 @@
  * Les dates són relatives a avui: així sempre hi ha una setmana amb gent apuntada.
  */
 import { Image } from 'react-native';
-import type { Doubt, Experience, ImageMetadata, InfoComp, Location, MediaReport, ModerationNotice, RefugeProposal, RefugeVisit, Renovation, TextReport, User } from '../../models';
+import type { AvalancheLevel, AvalancheZone, Doubt, Experience, ImageMetadata, InfoComp, Location, MediaReport, ModerationNotice, RefugeProposal, RefugeVisit, Renovation, TextReport, User } from '../../models';
+import zones from './avalancheZones.json';
 import { addDays, addMonths, toISODate, weekOf } from '../../utils/dates';
 
 export const ME = 'marta';
@@ -162,3 +163,12 @@ export const textReports: (TextReport & { mine?: boolean })[] = [
 export const notices: ModerationNotice[] = [
   { id: 'n1', type: 'media_removed', media_key: 'mock/fac', refuge_id: 'turguilla', action: 'remove_and_strike', reason: 'misleading_irrelevant', statement: 'No mostra aquest refugi. És el Refuge de Armeña.', strikes: 1, created_at: daysAgo(5) },
 ];
+
+/** Zones reals (EAWS, CC0) simplificades, amb el butlletí del 25/12/2026. D'Aragó no en podem ensenyar el nivell. */
+export const avalancheZones: AvalancheZone[] = zones.map(({ id, name, provider, level, high, low, pdf, polys }) => ({
+  id, name, provider: { name: provider[0], url: provider[1] }, level: level as AvalancheLevel | null, bulletin_url: pdf,
+  byAltitude: high && low && high !== low ? { limit: 2000, above: high as AvalancheLevel, below: low as AvalancheLevel } : null,
+  problems: level && level > 1 ? ['wind_slab', 'persistent_weak_layers'] : [],
+  valid_to: new Date(Date.now() + 12 * 3_600_000).toISOString(),
+  geometry: { type: 'MultiPolygon', coordinates: polys },
+}));

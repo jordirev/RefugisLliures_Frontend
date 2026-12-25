@@ -4,10 +4,14 @@
  */
 import { fontFamily, markerPaths, shadows, themes, type RefugeKind, type Scheme } from '../../design-system';
 import { LEAFLET_CSS, LEAFLET_HEAT_JS, LEAFLET_JS, MARKERCLUSTER_CSS, MARKERCLUSTER_JS } from '../../vendor/leaflet/leafletAssets';
+import type { AvalancheZone } from '../../models';
 import type { MapLayer, Representation } from './ExplorerContext';
 
 export interface MapPoint { id: string; lat: number; lng: number; kind: RefugeKind; name: string }
+/** Zona d'allaus amb el color del seu nivell. Sense color: se'n sap el límit però no el perill. */
+export interface MapZone { color: string | null; geometry: AvalancheZone['geometry'] }
 export type MapCommand =
+  | { type: 'zones'; zones: MapZone[] }
   | { type: 'points'; points: MapPoint[]; representation: Representation }
   | { type: 'select'; id: string | null }
   | { type: 'layer'; layer: MapLayer | 'offline' }
@@ -39,7 +43,7 @@ export function mapTheme(scheme: Scheme): MapTheme {
   const colors = themes[scheme];
   return {
     scheme,
-    vars: { ground: colors.surfaceAccent, accent: colors.accent, ring: colors.thumb, cluster: colors.cluster, onAccent: colors.textOnBrand },
+    vars: { ground: colors.surfaceAccent, accent: colors.accent, ring: colors.thumb, cluster: colors.cluster, onAccent: colors.textOnBrand, zoneLine: colors.text },
     heat: { 0: colors.heatLow, 0.4: colors.heatHigh, 0.7: colors.accent, 1: scheme === 'dark' ? colors.accentText : colors.brandDark },
   };
 }
@@ -71,6 +75,7 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
   var glyphs=${JSON.stringify(glyphs)},gradient=${JSON.stringify(theme.heat)},root=document.documentElement;
   function send(event){var text=JSON.stringify(event);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(text);else window.parent.postMessage({source:'refugis-map',text:text},window.origin);}
   var map=L.map('map',{attributionControl:false,zoomControl:false,minZoom:6,trackResize:false}).setView([${view.lat},${view.lng}],${view.zoom});
+  map.createPane('zones').style.zIndex=350;map.getPane('zones').style.pointerEvents='none';
   var waiting={};
   var Offline=L.GridLayer.extend({createTile:function(c,done){
     var img=document.createElement('img');img.alt='';var key=c.z+'_'+c.x+'_'+c.y;
@@ -88,7 +93,7 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
   function groupIcon(cluster){var n=cluster.getChildCount();var s=groupSize(n);return L.divIcon({className:'',iconSize:[s,s],html:'<div class="group" style="font-size:'+Math.round(16+(s-44)/8)+'px">'+n+'</div>'})}
   // Més refugis, bola més gran. S'atura a 86 perquè no tapi les del costat, i a 44 perquè es pugui tocar
   function groupSize(n){return Math.min(86,Math.max(44,Math.round(36+2.7*Math.sqrt(n))))}
-  var points=[],byId={},shown=null,mode='cluster',chosen=null,me=null;
+  var points=[],byId={},shown=null,mode='cluster',chosen=null,me=null,danger=null;
   // El mapa de calor ensenya els refugis, ja separats, un zoom abans que els grups: a l'11 les taques quasi no es veuen
   var HEAT_END=11,GROUPS_END=12;
   function plain(){
@@ -111,6 +116,10 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
     theme:function(c){root.dataset.scheme=c.theme.scheme;for(var name in c.theme.vars)root.style.setProperty('--'+name,c.theme.vars[name]);gradient=c.theme.heat;if(mode==='heatmap'&&map.getZoom()<HEAT_END)draw()},
     layer:function(c){root.dataset.layer=c.layer;map.removeLayer(base);base=layers[c.layer]().addTo(map)},
     user:function(c){if(me)map.removeLayer(me);me=null;if(c.at)me=L.marker([c.at.lat,c.at.lng],{icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="me"></div>'}),interactive:false,keyboard:false}).addTo(map);seen()},
+    // Van sota els refugis i no es poden tocar: el toc ha d'arribar al mapa
+    zones:function(c){if(danger)map.removeLayer(danger);danger=null;if(!c.zones.length)return;danger=L.layerGroup(c.zones.map(function(z){
+      var line=getComputedStyle(root).getPropertyValue('--zoneLine');
+      return L.geoJSON({type:'Feature',properties:{},geometry:z.geometry},{pane:'zones',interactive:false,style:{color:line,weight:1.2,opacity:.75,fillColor:z.color||line,fillOpacity:z.color?.42:.12,dashArray:z.color?null:'5 5'}})})).addTo(map)},
     view:function(c){map.setView([c.lat,c.lng],c.zoom)},
     tile:function(c){if(waiting[c.key])waiting[c.key](c.uri)}
   };

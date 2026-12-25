@@ -1,13 +1,14 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { TabParamList } from '../../../shell/navigation/types';
-import { Screen, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
+import { Screen, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { useAvalanches } from '../../shared/avalanches';
 import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
-import { Attribution, MapControls, ModeButton } from '../components/MapOverlay';
+import { Attribution, AvalancheLegend, MapControls, ModeButton } from '../components/MapOverlay';
 import { RefugeMap } from '../components/RefugeMap';
 import { RefugeResults } from '../components/RefugeResults';
 import { SelectionCard } from '../components/SelectionCard';
@@ -24,7 +25,10 @@ export function ExplorerScreen() {
   const { width } = useWindowDimensions();
   const { tabBarBottom } = useScreenInsets();
   const { show } = useSnackbar();
-  const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation } = useExplorer();
+  const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
+  const colors = useColors();
+  const { zones } = useAvalanches();
+  const painted = useMemo(() => (showAvalanches ? zones.map(({ level, geometry }) => ({ color: level ? colors.avalanche[level].ground : null, geometry })) : undefined), [showAvalanches, zones, colors]);
   const { status } = useOfflineMap();
   const focused = useIsFocused();
   const [locating, setLocating] = useState(false);
@@ -69,7 +73,7 @@ export function ExplorerScreen() {
     <Screen testID="explorer-screen">
       {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
       <View collapsable={false} style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
-        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} onUserSeen={setUserSeen} />
+        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} zones={painted} onUserSeen={setUserSeen} />
         <View style={[styles.controls, { bottom: controlsBottom }]}><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
         {selected ? (
           <>
@@ -78,6 +82,7 @@ export function ExplorerScreen() {
           </>
         ) : (
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
+            {painted?.length ? <AvalancheLegend /> : null}
             <Attribution layer={layer} />
             <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
           </View>

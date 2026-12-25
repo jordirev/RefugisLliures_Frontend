@@ -26,7 +26,7 @@ jest.mock('../../../features/map/components/MapFrame', () => {
 import { ExplorerScreen, FiltersScreen, MapLayersScreen, SearchScreen } from '../../../features/map';
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
-import { locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
+import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 
 isolateTests();
 beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () => { throw new Error('El mapa encara no s\'ha pintat'); }; });
@@ -330,5 +330,32 @@ describe('Desats', () => {
     await press('error-retry');
     await press('saved-open-map');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Map' });
+  });
+});
+
+describe('Allaus', () => {
+  it('l’interruptor pinta les zones sota els refugis i les torna a treure', async () => {
+    await renderScreen(LayersAndMap);
+    await emit({ type: 'ready' } as MapEvent);
+    await screen.findByTestId('toggle-avalanches', {}, WAIT);
+    expect(sent('zones')).toHaveLength(0);
+    await press('toggle-avalanches');
+    expect(screen.getByTestId('toggle-avalanches').props.accessibilityState.checked).toBe(true);
+    const { zones } = sent('zones').at(-1);
+    expect(zones).toHaveLength(40);
+    // D'Aragó no se'n pot ensenyar el nivell: hi ha la zona, sense color
+    expect(zones.filter((zone: any) => zone.color === null)).toHaveLength(20);
+    expect(screen.getByTestId('avalanche-legend')).toBeTruthy();
+    await press('toggle-avalanches');
+    expect(sent('zones').at(-1).zones).toEqual([]);
+    expect(screen.queryByTestId('avalanche-legend')).toBeNull();
+  });
+
+  it('fora de temporada no hi ha res per encendre', async () => {
+    const list = jest.spyOn(avalancheRepository, 'listZones').mockResolvedValue([]);
+    await renderScreen(MapLayersScreen);
+    await waitFor(() => expect(list).toHaveBeenCalled(), WAIT);
+    await screen.findByTestId('representation', {}, WAIT);
+    expect(screen.queryByTestId('toggle-avalanches')).toBeNull();
   });
 });

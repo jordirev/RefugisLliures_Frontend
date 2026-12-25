@@ -9,7 +9,7 @@
  *
  * O des de l'adreça: ?sessio=no (sense entrar), ?sessio=edat (falta confirmar l'edat),
  * ?dades=error (el servidor falla), ?dades=buit (compte acabat d'estrenar),
- * ?dades=lent (els refugis triguen 20 s).
+ * ?dades=lent (els refugis triguen 20 s), ?neu=no (fora de la temporada d'allaus).
  */
 import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
@@ -361,6 +361,8 @@ const remote: Omit<Repositories, 'downloads'> = {
     readTile: async () => null,
     listRefuges: () => Promise.resolve(clone(db.refuges)),
   },
+
+  avalanches: { listZones: () => respond(() => (startsWith('neu=no') ? [] : seed.avalancheZones)) },
 };
 
 export const mockRepositories: Repositories = withDownloads(remote, memoryCopies);

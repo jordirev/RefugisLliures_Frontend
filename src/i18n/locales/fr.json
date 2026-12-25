@@ -379,6 +379,40 @@
       "poor": "Pauvre"
     }
   },
+  "avalanche": {
+    "title": "Avalanches",
+    "badge": "Avalanches",
+    "danger": "Danger d’avalanche {{level}}, {{name}}",
+    "see": "Danger d’avalanche : consulte le bulletin",
+    "byAltitude": "{{above}} au-dessus de {{limit}}, {{below}} en dessous",
+    "download": "Télécharger le bulletin en PDF ({{provider}})",
+    "open": "Ouvrir le bulletin officiel ({{provider}})",
+    "zoneNote": "C’est le danger général de la zone {{zone}}, pas celui de ce point précis. Lis le bulletin avant de partir.",
+    "outside": "Aucun bulletin d’avalanche ne couvre ce refuge",
+    "outsideText": "Cela ne veut pas dire qu’il n’y a pas de danger.",
+    "failed": "Impossible de charger le danger d’avalanche",
+    "failedText": "Touche pour réessayer.",
+    "layer": "Danger d’avalanche",
+    "layerText": "Colore chaque zone selon le niveau du jour",
+    "layerNote": "La couleur vaut pour toute la zone. Elle ne dit pas quelles pentes sont sûres.",
+    "legend": "Couleurs du danger d’avalanche, de 1 à 5. Ouvre les couches",
+    "unknown": "Les zones sans couleur ont un bulletin, mais le niveau n’est visible que sur le site officiel.",
+    "sources": "Données : {{providers}}",
+    "level": {
+      "1": "faible",
+      "2": "limité",
+      "3": "marqué",
+      "4": "fort",
+      "5": "très fort"
+    },
+    "problem": {
+      "new_snow": "Neige fraîche",
+      "wind_slab": "Neige ventée",
+      "persistent_weak_layers": "Couches fragiles persistantes",
+      "wet_snow": "Neige humide",
+      "gliding_snow": "Glissements de fond"
+    }
+  },
   "layers": {
     "title": "Carte et calques",
     "representation": {

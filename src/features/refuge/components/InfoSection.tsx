@@ -13,6 +13,7 @@ import { exportPoint, type PointFormat } from '../../shared/exportPoint';
 import { useIsOffline } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
+import { AvalancheCard } from './AvalancheCard';
 import { StaticMap } from './StaticMap';
 
 const siteOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
@@ -129,6 +130,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   return (
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
+      <AvalancheCard refuge={refuge} />
       {/* Qui hi va canvia cada dia: sense connexió no se sap, i dir que no hi va ningú seria mentida */}
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />

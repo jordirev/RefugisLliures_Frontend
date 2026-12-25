@@ -14,6 +14,8 @@ import { RefugeMediaService } from '../../services/RefugeMediaService';
 import { MediaUploadService } from '../../services/MediaUploadService';
 import { MediaModerationService } from '../../services/MediaModerationService';
 import { TextModerationService } from '../../services/TextModerationService';
+import { AvalancheService } from '../../services/AvalancheService';
+import { mapAvalancheZoneFromDTO } from '../../services/mappers/AvalancheMapper';
 import { ApiError } from '../../services/apiErrors';
 import { mapExperienceFromDTO } from '../../services/mappers/ExperienceMapper';
 import { mapAnswerFromDTO, mapDoubtFromDTO } from '../../services/mappers/DoubtMapper';
@@ -155,6 +157,7 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   location: deviceLocation,
   offlineMap: deviceOfflineMap,
+  avalanches: { listZones: async () => (await AvalancheService.getZones()).map(mapAvalancheZoneFromDTO) },
 };
 
 export const httpRepositories: Repositories = withDownloads(remote, deviceCopies);

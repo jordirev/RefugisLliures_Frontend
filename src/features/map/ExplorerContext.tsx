@@ -18,8 +18,8 @@ export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
 const PREFERENCES_KEY = '@refugis_map_preferences';
 const MAX_RECENT = 5;
-interface Preferences { layer: MapLayer; representation: Representation; recent: string[]; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean }
-const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [], showMe: true };
+interface Preferences { layer: MapLayer; representation: Representation; recent: string[]; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean; /** Zones d'allaus pintades al mapa. */ showAvalanches: boolean }
+const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [], showMe: true, showAvalanches: false };
 
 interface ExplorerValue extends Preferences {
   isOffline: boolean;
@@ -46,6 +46,7 @@ interface ExplorerValue extends Preferences {
   hideLocation: () => void;
   setLayer: (layer: MapLayer) => void;
   setRepresentation: (representation: Representation) => void;
+  setShowAvalanches: (show: boolean) => void;
   addRecent: (query: string) => void;
 }
 
@@ -180,6 +181,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
+    setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
   }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;

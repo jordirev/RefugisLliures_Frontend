@@ -94,3 +94,10 @@ sequenceDiagram
 - El HTML de la WebView es regenera quan arriba l'estat de la cache (`LeafletWebMap.tsx:546`) → recàrrega del mapa **[INFERÈNCIA]**.
 - Strings en català fixos a `OfflineMapManager.tsx` i `MapViewComponent.tsx` **[FET]**.
 - Els màxims de filtre (30 places, 3250 m) s'envien com a límit superior quan es toca el filtre i exclouen refugis per sobre **[INFERÈNCIA]**.
+
+## Perill d'allaus
+- **Dades**: `useAvalanches` (`features/shared/avalanches.ts`) → `useAvalancheZones` → `avalancheRepository.listZones` → `AvalancheService` → `GET /api/avalanches/`. **[NO VERIFICAT]** El backend encara no té l'endpoint: mentre respongui 404, la llista és buida i la funció no es veu enlloc.
+- **Quan surt**: només si hi ha alguna zona amb `valid_to` futur. A l'estiu, ni l'interruptor ni la fila de la fitxa.
+- **Mapa**: interruptor a `MapLayersScreen` (`showAvalanches`, desat amb les preferències, apagat per defecte). Les zones van en un `pane` propi sota els refugis i no reben tocs. Una zona sense nivell es pinta amb la vora discontínua, sense color.
+- **Fitxa**: `AvalancheCard` busca la zona amb `zoneAt` (punt dins de polígon) i obre el PDF oficial, o el web del servei si no hi ha PDF. Si la petició falla, o si cap zona cobreix el refugi, ho diu: callar semblaria «no hi ha perill».
+- El nivell és de tota la zona, no d'un vessant. Els textos ho han de dir sempre.

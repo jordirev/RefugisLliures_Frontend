@@ -376,6 +376,40 @@
       "poor": "Pobre"
     }
   },
+  "avalanche": {
+    "title": "Aludes",
+    "badge": "Aludes",
+    "danger": "Peligro de aludes {{level}}, {{name}}",
+    "see": "Peligro de aludes: consulta el boletín",
+    "byAltitude": "{{above}} por encima de {{limit}}, {{below}} por debajo",
+    "download": "Descarga el boletín en PDF ({{provider}})",
+    "open": "Abre el boletín oficial ({{provider}})",
+    "zoneNote": "Es el peligro general de la zona {{zone}}, no el de este punto exacto. Lee el boletín antes de salir.",
+    "outside": "Ningún boletín de aludes cubre este refugio",
+    "outsideText": "No significa que no haya peligro.",
+    "failed": "No se ha podido cargar el peligro de aludes",
+    "failedText": "Toca para volver a intentarlo.",
+    "layer": "Peligro de aludes",
+    "layerText": "Pinta cada zona con el nivel de hoy",
+    "layerNote": "El color es el de toda la zona. No dice qué laderas son seguras.",
+    "legend": "Colores del peligro de aludes, del 1 al 5. Abre las capas",
+    "unknown": "Las zonas sin color tienen boletín, pero el nivel solo se puede ver en la web oficial.",
+    "sources": "Datos: {{providers}}",
+    "level": {
+      "1": "débil",
+      "2": "limitado",
+      "3": "notable",
+      "4": "fuerte",
+      "5": "muy fuerte"
+    },
+    "problem": {
+      "new_snow": "Nieve reciente",
+      "wind_slab": "Nieve venteada",
+      "persistent_weak_layers": "Capas débiles persistentes",
+      "wet_snow": "Nieve húmeda",
+      "gliding_snow": "Deslizamientos basales"
+    }
+  },
   "layers": {
     "title": "Mapa y capas",
     "representation": {

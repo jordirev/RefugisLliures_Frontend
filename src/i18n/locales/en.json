@@ -366,6 +366,40 @@
       "poor": "Poor"
     }
   },
+  "avalanche": {
+    "title": "Avalanches",
+    "badge": "Avalanches",
+    "danger": "Avalanche danger {{level}}, {{name}}",
+    "see": "Avalanche danger: check the bulletin",
+    "byAltitude": "{{above}} above {{limit}}, {{below}} below",
+    "download": "Download the bulletin as a PDF ({{provider}})",
+    "open": "Open the official bulletin ({{provider}})",
+    "zoneNote": "This is the general danger for the {{zone}} area, not for this exact spot. Read the bulletin before you set out.",
+    "outside": "No avalanche bulletin covers this refuge",
+    "outsideText": "That does not mean there is no danger.",
+    "failed": "Could not load the avalanche danger",
+    "failedText": "Tap to try again.",
+    "layer": "Avalanche danger",
+    "layerText": "Colours each area with today’s level",
+    "layerNote": "The colour applies to the whole area. It does not tell you which slopes are safe.",
+    "legend": "Avalanche danger colours, from 1 to 5. Opens the layers",
+    "unknown": "Areas with no colour have a bulletin, but the level can only be seen on the official website.",
+    "sources": "Data: {{providers}}",
+    "level": {
+      "1": "low",
+      "2": "moderate",
+      "3": "considerable",
+      "4": "high",
+      "5": "very high"
+    },
+    "problem": {
+      "new_snow": "New snow",
+      "wind_slab": "Wind slab",
+      "persistent_weak_layers": "Persistent weak layers",
+      "wet_snow": "Wet snow",
+      "gliding_snow": "Gliding snow"
+    }
+  },
   "layers": {
     "title": "Map and layers",
     "representation": {

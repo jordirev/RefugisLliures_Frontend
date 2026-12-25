@@ -5,7 +5,7 @@
  * D'on surten les dades (API, memòria) es decideix a `index.ts`.
  */
 import type {
-  Answer, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
+  Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
   RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
 } from '../models';
 import type { LoginData, SignUpData } from '../services/AuthService';
@@ -169,6 +169,11 @@ export interface DownloadRepository {
   remove(refugeId: string): Promise<void>;
 }
 
+export interface AvalancheRepository {
+  /** Zones amb butlletí d'allaus. Buit fora de temporada. */
+  listZones(): Promise<AvalancheZone[]>;
+}
+
 /** Què sap fer l'origen de dades. La interfície amaga el que encara no existeix al backend. */
 export interface Capabilities {
   reportText: boolean;
@@ -190,4 +195,5 @@ export interface Repositories {
   location: LocationRepository;
   offlineMap: OfflineMapRepository;
   downloads: DownloadRepository;
+  avalanches: AvalancheRepository;
 }

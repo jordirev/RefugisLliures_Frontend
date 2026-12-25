@@ -71,6 +71,9 @@ export const queryKeys = {
   refugeMedia: (refugeId: string) => ['refugeMedia', refugeId] as const,
   refugeExperiences: (refugeId: string) => ['experiences', 'refuge', refugeId] as const,
 
+  // Butlletins d'allaus
+  avalanches: ['avalanches'] as const,
+
   // Moderació
   mediaReports: (status?: string) =>
     status ? ['mediaReports', status] : ['mediaReports'] as const,
