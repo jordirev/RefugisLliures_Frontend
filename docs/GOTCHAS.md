@@ -87,3 +87,4 @@
 44. expo-image: el `blurhash` va a `placeholder`, mai dins de `source`. A `source`, descodifica la foto a 16 × 16 píxels i es veu pixelada **[FET]**.
 45. Un `StyleSheet.create` amb colors al nivell del mòdul no canvia de mode: ha d'anar dins de `themed((colors) => ...)` i llegir-se amb `useThemed` **[FET]**.
 46. Amb l'app de vora a vora, Android no aparta la finestra del teclat: `Screen` ho fa amb `KeyboardAvoidingView` (`padding`). No hi afegeixis cap altre marge **[FET]**.
+47. `expo prebuild` posa una clau de proves pròpia a `android/app/debug.keystore`, que no és la de l'ordinador: l'APK no s'instal·la sobre l'anterior (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) i Google Sign-In falla, perquè el seu SHA-1 no és a Firebase. Després de cada prebuild: `cp ~/.android/debug.keystore android/app/debug.keystore` **[FET]**.
