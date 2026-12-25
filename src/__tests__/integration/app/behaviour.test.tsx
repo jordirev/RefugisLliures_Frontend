@@ -1,6 +1,7 @@
 /** El que fa l'app quan es toca: bloquejar en confirmar, desfer, avisar dels errors i omplir sol el que pot. */
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
+import { ready } from '../../testHelpers/actions';
 import React, { useEffect } from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { SUBMIT_TIMEOUT_MS } from '../../../design-system/tokens';
@@ -29,6 +30,7 @@ describe('Confirmar contra el servidor', () => {
     let answer: (value: boolean) => void = () => undefined;
     const create = jest.spyOn(visitRepository, 'create').mockImplementation(() => new Promise((resolve) => { answer = resolve as any; }));
     await renderScreen(RefugeVisitsScreen, { id: 'armena' });
+    await ready('visit-join');
     await press('visit-join');
     expect(await screen.findByTestId('visit-join-spinner')).toBeTruthy();
     await press('visit-join');
@@ -57,7 +59,7 @@ describe('Confirmar contra el servidor', () => {
     await AsyncStorage.removeItem('@refugis_outbox');
     jest.spyOn(visitRepository, 'create').mockImplementation(() => new Promise(() => undefined));
     await renderScreen(RefugeVisitsScreen, { id: 'armena' });
-    await screen.findByTestId('visit-join', {}, { timeout: 4000 });
+    await ready('visit-join');
     jest.useFakeTimers();
     await act(async () => { fireEvent.press(screen.getByTestId('visit-join')); });
     await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS - 1000); });
