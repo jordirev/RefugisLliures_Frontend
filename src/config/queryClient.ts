@@ -27,6 +27,8 @@ export const queryClient = new QueryClient({
       retry: (failures) => failures < 2 && !rejectedSession.any(),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
+      // Al web, sense connexió es quedaria en pausa i una llista sense carregar semblaria buida. Al telèfon ja falla
+      networkMode: 'always',
     },
     mutations: {
       retry: 0,

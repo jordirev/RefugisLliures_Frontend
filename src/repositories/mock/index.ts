@@ -289,6 +289,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     remove: (refugeId, key) =>
       respond(() => {
         const refuge = refugeOf(refugeId);
+        if (refuge.images_metadata?.find((item) => item.key === key)?.creator_uid === seed.ME) userOf(seed.ME).uploaded_photos_keys?.pop();
         refuge.images_metadata = (refuge.images_metadata ?? []).filter((item) => item.key !== key);
         return true;
       }),
@@ -304,6 +305,7 @@ const remote: Omit<Repositories, 'downloads'> = {
       respond(() => {
         onProgress?.(1);
         const uploaded = files.map((file): ImageMetadata => ({ key: nextId('mock/photo'), url: file.uri, uploaded_at: now(), creator_uid: seed.ME, experience_id: experienceId ?? null, media_type: file.mediaType }));
+        if (target !== 'avatar') userOf(seed.ME).uploaded_photos_keys?.push(...uploaded.map(({ key }) => key));
         if (target === 'avatar') userOf(seed.ME).avatar_metadata = uploaded[0];
         else if (refugeId) refugeOf(refugeId).images_metadata = [...uploaded, ...(refugeOf(refugeId).images_metadata ?? [])];
         const experience = db.experiences.find((item) => item.id === experienceId);
