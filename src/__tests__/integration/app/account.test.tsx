@@ -149,7 +149,7 @@ describe('Configuració, idioma i ajuda', () => {
     expect(openURL).toHaveBeenCalledWith('tel:112');
     openURL.mockRejectedValue(new Error('x'));
     await press('help-mail');
-    expect(openURL).toHaveBeenLastCalledWith(expect.stringMatching(/^mailto:/));
+    expect(openURL).toHaveBeenLastCalledWith(expect.stringMatching(/^mailto:refugislliuresapp@gmail\.com\?subject=/));
     expect(await seeText(/@/)).toBeTruthy();
   });
 
