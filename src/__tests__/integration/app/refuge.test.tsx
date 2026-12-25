@@ -371,7 +371,7 @@ describe('Emergència', () => {
     await renderScreen(EmergencyScreen, { refugeId: 'armena' });
     await press('emergency-location');
     expect(await seeText(t('emergency.noLocation'))).toBeTruthy();
-    expect(screen.getByText(t('emergency.say'))).toBeTruthy();
+    expect(await seeText(t('emergency.say'))).toBeTruthy();
   });
 
   it('des del mapa busca on soc sense que calgui tocar res, i ja es pot trucar', async () => {
