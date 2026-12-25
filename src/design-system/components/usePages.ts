@@ -10,8 +10,8 @@ const SETTLE = { duration: 340, dampingRatio: 1 } as const;
 export const usePagePosition = (index: number) => useSharedValue(index);
 
 interface PageSwipe { index: number; last: number; width: number; position: SharedValue<number>; onChange: (index: number) => void }
-/** Amb tan poc que queda per arribar (uns 4 punts), la pàgina ja es dona per quieta. */
-const ARRIVED = 0.01;
+/** Amb tan poc que queda per arribar (un punt), la pàgina ja es dona per quieta. */
+const ARRIVED = 0.003;
 
 /**
  * Passar pàgines lliscant: la posició segueix el dit i, en deixar-lo anar, compta l'embranzida.
