@@ -1243,7 +1243,7 @@
     "phone": {
       "name": "What stays on your phone",
       "summary": "Downloads, searches and settings",
-      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings and new huts waiting for a connection to be sent.",
+      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings, your profile and anything you wrote offline that is still waiting to be sent.",
       "p2": "You can delete it from the app or by uninstalling it."
     },
     "usage": {
@@ -1849,6 +1849,7 @@
     "proposalsPending_other": "{{count}} pending",
     "proposalsRejected_one": "{{count}} rejected",
     "proposalsRejected_other": "{{count}} rejected",
+    "offline": "You’re offline. This is from the last time you were connected.",
     "proposalsNone": "New huts and corrections",
     "notices": "Moderation notices",
     "noticesNew_one": "{{count}} new notice",

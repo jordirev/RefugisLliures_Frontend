@@ -1256,7 +1256,7 @@
     "phone": {
       "name": "Ce qui reste sur le téléphone",
       "summary": "Téléchargements, recherches et réglages",
-      "p1": "Le téléphone garde les refuges et les cartes téléchargés, les recherches récentes, les réglages et les nouveaux refuges qui attendent une connexion pour être envoyés.",
+      "p1": "Le téléphone garde les refuges et les cartes téléchargés, les recherches récentes, les réglages, ton profil et ce que tu as écrit hors connexion et qui reste à envoyer.",
       "p2": "Tu peux l’effacer depuis l’app ou en la désinstallant."
     },
     "usage": {
@@ -1862,6 +1862,7 @@
     "proposalsPending_other": "{{count}} en attente",
     "proposalsRejected_one": "{{count}} refusée",
     "proposalsRejected_other": "{{count}} refusées",
+    "offline": "Pas de connexion. Ce sont les données de la dernière fois que tu en avais une.",
     "proposalsNone": "Nouveaux refuges et corrections",
     "notices": "Avis de modération",
     "noticesNew_one": "{{count}} nouvel avis",

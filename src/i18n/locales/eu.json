@@ -1257,7 +1257,7 @@
     "phone": {
       "name": "Telefonoan geratzen dena",
       "summary": "Deskargak, bilaketak eta ezarpenak",
-      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak eta bidaltzeko konexioaren zain dauden aterpe berriak.",
+      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak, zure profila eta konexiorik gabe idatzi eta oraindik bidali gabe duzuna.",
       "p2": "Aplikaziotik ezaba dezakezu, edo aplikazioa desinstalatuz."
     },
     "usage": {
@@ -1863,6 +1863,7 @@
     "proposalsPending_other": "{{count}} zain",
     "proposalsRejected_one": "{{count}} baztertuta",
     "proposalsRejected_other": "{{count}} baztertuta",
+    "offline": "Konexiorik gabe. Azkeneko aldiz konektatu zinenekoak dira datuak.",
     "proposalsNone": "Aterpe berriak eta zuzenketak",
     "notices": "Moderazio-oharrak",
     "noticesNew_one": "Ohar berri {{count}}",

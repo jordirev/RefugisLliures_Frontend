@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Press, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Note, Press, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
@@ -16,11 +16,11 @@ export function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
-  const { user, stats, proposals, lastRefuges } = useProfileSummary();
+  const { user, stats, proposals, lastRefuges, offline } = useProfileSummary();
   const { notices, unseen } = useNotices();
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
-  const proposalText = [proposals.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
+  const proposalText = [proposals?.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals?.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
   const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : t('profilePage.noticesOld', { count: notices.length });
   return (
     <Screen testID="profile-screen">
@@ -52,6 +52,7 @@ export function ProfileScreen() {
               </Row>
             ))}
           </Card>
+          {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
           <Card>
             <Rows>
               <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />

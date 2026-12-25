@@ -1253,7 +1253,7 @@
     "phone": {
       "name": "Lo que se queda en el teléfono",
       "summary": "Descargas, búsquedas y configuración",
-      "p1": "En el teléfono están los refugios y los mapas descargados, las búsquedas recientes, la configuración y los refugios nuevos que esperan conexión para enviarse.",
+      "p1": "En el teléfono están los refugios y los mapas descargados, las búsquedas recientes, la configuración, tu perfil y lo que has escrito sin conexión y aún se tiene que enviar.",
       "p2": "Puedes borrarlo desde la app o desinstalándola."
     },
     "usage": {
@@ -1859,6 +1859,7 @@
     "proposalsPending_other": "{{count}} pendientes",
     "proposalsRejected_one": "{{count}} rechazada",
     "proposalsRejected_other": "{{count}} rechazadas",
+    "offline": "Sin conexión. Son los datos de la última vez que tuviste.",
     "proposalsNone": "Refugios nuevos y correcciones",
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso nuevo",

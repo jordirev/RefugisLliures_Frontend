@@ -26,8 +26,9 @@ function Splash() {
 }
 
 function useSessionStage() {
-  const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode } = useAuth();
+  const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode, refreshUserData } = useAuth();
   useReconnect(isOfflineMode, exitOfflineMode);
+  useReconnect(isAuthenticated, refreshUserData);
   if (isLoading) return 'loading';
   if (isOfflineMode) return 'app';
   if (!isAuthenticated) return 'entry';

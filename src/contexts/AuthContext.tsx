@@ -5,6 +5,7 @@ import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, Languag
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
 import { resetSessionRights } from '../services/mediaSession';
+import { forgetProfile, keepUser, readUser } from '../services/profileCopy';
 import { hasVerifiedEmail } from '../utils/verifiedSession';
 
 interface AuthContextType {
@@ -58,60 +59,70 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [favouriteRefugeIds, setFavouriteRefugeIds] = useState<string[]>([]);
   const [visitedRefugeIds, setVisitedRefugeIds] = useState<string[]>([]);
 
+  const showUser = (user: User | null) => {
+    setBackendUser(user);
+    setFavouriteRefugeIds(user?.favourite_refuges || []);
+    setVisitedRefugeIds(user?.visited_refuges || []);
+  };
+
+  useEffect(() => {
+    if (backendUser && backendUser.uid === firebaseUser?.uid) void keepUser({ ...backendUser, favourite_refuges: favouriteRefugeIds, visited_refuges: visitedRefugeIds });
+  }, [backendUser, favouriteRefugeIds, firebaseUser, visitedRefugeIds]);
+
   // Subscriure's als canvis d'autenticació de Firebase
   useEffect(() => {
+    // El que arriba quan ja s'ha tancat la sessió, o n'hi ha una altra, no compta
+    let current: SessionUser | null = null;
+    const load = async (user: SessionUser, copy: User | null) => {
+      try {
+        const token = await user.getIdToken();
+        if (current !== user) return;
+        setAuthToken(token);
+        let userData = await userRepository.getById(user.uid, token);
+        // Un compte acabat de crear pot trigar uns segons a ser al servidor
+        for (let retries = 0; !userData && !copy && retries < 3; retries += 1) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          if (current !== user) return;
+          userData = await userRepository.getById(user.uid, token);
+        }
+        if (current !== user) return;
+        if (userData) {
+          showUser(userData);
+          await syncLanguage(user.uid, userData.language);
+        } else if (!copy) {
+          showUser(null);
+        }
+      } catch (error) {
+        console.error('Error carregant dades d\'usuari:', error);
+        if (current === user && !copy) setBackendUser(null);
+      }
+    };
     const unsubscribe = sessionRepository.onChange(async (user) => {
+      current = user;
       setFirebaseUser(user);
-      
       if (user) {
-        try {
-          // Obtenir token
-          const token = await user.getIdToken();
-          setAuthToken(token);
-          
-          // Carregar dades de l'usuari des del backend amb retry
-          // per gestionar el cas on l'usuari s'acaba de crear i el backend encara està processant
-          let userData = await userRepository.getById(user.uid, token);
-          let retries = 0;
-          const maxRetries = 3;
-          
-          while (!userData && retries < maxRetries) {
-            retries++;
-            console.log(`Intent ${retries} de ${maxRetries} per carregar dades d'usuari...`);
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Esperar 1 segon
-            userData = await userRepository.getById(user.uid, token);
-          }
-          
-          // Validar que s'hagin obtingut dades de l'usuari
-          if (userData) {
-            setBackendUser(userData);
-            
-            // Actualitzar els arrays d'IDs de refugis
-            setFavouriteRefugeIds(userData.favourite_refuges || []);
-            setVisitedRefugeIds(userData.visited_refuges || []);
-            
-            await syncLanguage(user.uid, userData.language);
-          } else {
-            console.log('No s\'han pogut carregar les dades d\'usuari del backend després de ' + maxRetries + ' intents.');
-            setBackendUser(null);
-            setFavouriteRefugeIds([]);
-            setVisitedRefugeIds([]);
-          }
-        } catch (error) {
-          console.error('Error carregant dades d\'usuari:', error);
-          setBackendUser(null);
+        // Amb la còpia del telèfon no cal esperar el servidor, i sense connexió és l'únic que hi ha
+        const copy = await readUser(user.uid);
+        if (current !== user) return;
+        if (copy) {
+          showUser(copy);
+          void load(user, copy);
+        } else {
+          await load(user, null);
+          if (current !== user) return;
         }
       } else {
         setAuthToken(null);
-        setBackendUser(null);
-        setFavouriteRefugeIds([]);
-        setVisitedRefugeIds([]);
+        showUser(null);
+        void forgetProfile();
       }
-      
       setIsLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      current = null;
+      unsubscribe();
+    };
   }, []);
 
   // Firebase només avisa quan canvia d'usuari: si torna a entrar el mateix (acaba de verificar el correu), cal rellegir-lo
@@ -166,12 +177,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const userData = await userRepository.getById(firebaseUser.uid, token);
       
       if (userData) {
-        setBackendUser(userData);
-        
-        // Actualitzar els arrays d'IDs de refugis
-        setFavouriteRefugeIds(userData.favourite_refuges || []);
-        setVisitedRefugeIds(userData.visited_refuges || []);
-        
+        showUser(userData);
         await syncLanguage(firebaseUser.uid, userData.language);
       }
     }
@@ -180,15 +186,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Recarrega només les dades de l'usuari (sense refugis favorits/visitats)
   // Usada per a actualitzacions rápides de perfil sense fer múltiples crides API
   const refreshUserData = async () => {
-    if (firebaseUser && authToken) {
+    if (firebaseUser) {
       try {
-        const userData = await userRepository.getById(firebaseUser.uid, authToken);
+        const userData = await userRepository.getById(firebaseUser.uid, authToken ?? undefined);
         if (userData) {
-          setBackendUser(userData);
-          
-          // Actualitzar els arrays d'IDs de refugis
-          setFavouriteRefugeIds(userData.favourite_refuges || []);
-          setVisitedRefugeIds(userData.visited_refuges || []);
+          showUser(userData);
         }
       } catch (error) {
         console.error('Error refreshing user data:', error);

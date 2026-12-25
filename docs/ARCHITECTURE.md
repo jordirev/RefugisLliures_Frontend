@@ -73,7 +73,7 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 ## 5. Estat
 | Tipus | On | Notes |
 |---|---|---|
-| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged` amb 3 reintents de `GET /users/{uid}/` (L53-110) |
+| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged`. Si hi ha còpia del perfil al telèfon (`services/profileCopy.ts`), surt a l'instant i `GET /users/{uid}/` l'actualitza després; si no, s'espera el servidor, amb 3 reintents |
 | Dades del servidor | React Query | `staleTime` 9 min, `gcTime` 15 min, `retry` 2, mutacions `retry` 0 (`queryClient.ts:20-33`) |
 | Preferències | AsyncStorage | idioma `@refugis_app_language`, cache de mapes |
 | UI | estat local de components | |

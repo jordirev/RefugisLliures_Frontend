@@ -1257,7 +1257,7 @@
     "phone": {
       "name": "El que es queda al telèfon",
       "summary": "Baixades, cerques i configuració",
-      "p1": "Al telèfon hi ha els refugis i els mapes baixats, les cerques recents, la configuració i els refugis nous que esperen connexió per enviar-se.",
+      "p1": "Al telèfon hi ha els refugis i els mapes baixats, les cerques recents, la configuració, el teu perfil i el que has escrit sense connexió i encara s’ha d’enviar.",
       "p2": "Ho pots esborrar des de l’app o desinstal·lant-la."
     },
     "usage": {
@@ -1863,6 +1863,7 @@
     "proposalsPending_other": "{{count}} pendents",
     "proposalsRejected_one": "{{count}} rebutjada",
     "proposalsRejected_other": "{{count}} rebutjades",
+    "offline": "Sense connexió. Són les dades de l’última vegada que en vas tenir.",
     "proposalsNone": "Refugis nous i correccions",
     "notices": "Avisos de moderació",
     "noticesNew_one": "{{count}} avís nou",
