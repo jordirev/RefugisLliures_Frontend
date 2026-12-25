@@ -458,6 +458,7 @@ jest.mock('react-native-gesture-handler', () => {
   const gesture = () => new Proxy({}, { get: (_target, key) => (typeof key === 'symbol' ? undefined : () => gesture()) });
   return { __esModule: true, GestureHandlerRootView: View, GestureDetector: ({ children }) => children, Gesture: new Proxy({}, { get: () => () => gesture() }) };
 });
+jest.mock('expo-navigation-bar', () => ({ NavigationBar: () => null }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(() => Promise.resolve()), ImpactFeedbackStyle: { Medium: 'medium' }, selectionAsync: jest.fn(() => Promise.resolve()), notificationAsync: jest.fn(() => Promise.resolve()), NotificationFeedbackType: { Success: 'success' } }));
 jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },

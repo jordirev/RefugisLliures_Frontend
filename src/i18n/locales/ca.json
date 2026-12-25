@@ -2285,7 +2285,7 @@
     "notice_other": "{{count}} coses no s’han pogut enviar. Són a Perfil, «Per enviar».",
     "visitText_one": "Nit del {{date}}, {{count}} persona",
     "visitText_other": "Nit del {{date}}, {{count}} persones",
-    "emptyTitle": "Tot enviat",
+    "emptyTitle": "Res per enviar",
     "emptyText": "El que escriguis sense connexió sortirà aquí fins que s’enviï.",
     "kind": {
       "doubt": "Dubte",

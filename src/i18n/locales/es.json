@@ -2281,7 +2281,7 @@
     "notice_other": "{{count}} cosas no se han podido enviar. Están en Perfil, «Por enviar».",
     "visitText_one": "Noche del {{date}}, {{count}} persona",
     "visitText_other": "Noche del {{date}}, {{count}} personas",
-    "emptyTitle": "Todo enviado",
+    "emptyTitle": "Nada por enviar",
     "emptyText": "Lo que escribas sin conexión saldrá aquí hasta que se envíe.",
     "kind": {
       "doubt": "Duda",

@@ -154,9 +154,9 @@ ${facts ? `<div class="facts">${facts}</div>` : ''}
 ${section(t('refugePage.inside'), inside, true)}
 ${refuge.description?.trim() ? section(t('refugePage.description'), paragraphs(refuge.description, 'p')) : ''}
 ${section(t('refugePage.arrive'), `<div class="card">${map}${coordinates}</div>`, true)}
+<section class="whole"><p class="small">${esc(t('refugePage.disclaimer'))} ${esc(t('pdf.asOf', { date: day }))}</p></section>
 ${photos.length ? section(capitalize(t('refugePage.sections.photos')), gallery) : ''}
 ${told ? section(t('refugePage.sections.experiences'), `<div>${told}</div>`) : ''}
 ${asked ? section(t('refugePage.sections.doubts'), `<div>${asked}</div>`) : ''}
-<section class="whole"><p class="small">${esc(t('refugePage.disclaimer'))} ${esc(t('pdf.asOf', { date: day }))}</p></section>
 </body></html>`;
 }

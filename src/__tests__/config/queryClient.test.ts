@@ -6,6 +6,7 @@
  * - Generació de query keys
  */
 
+import { onlineManager } from '@tanstack/react-query';
 import { rejectedSession } from '../../services/rejectedSession';
 import { queryClient, queryKeys } from '../../config/queryClient';
 
@@ -37,6 +38,9 @@ describe('queryClient', () => {
       rejectedSession.mark('caducat');
       expect(retry(0, new Error())).toBe(false);
       rejectedSession.clear();
+      onlineManager.setOnline(false);
+      expect(retry(0, new Error())).toBe(false);
+      onlineManager.setOnline(true);
     });
 
     it('should have refetchOnWindowFocus disabled', () => {

@@ -2285,7 +2285,7 @@
     "notice_other": "{{count}} gauza ezin izan dira bidali. Profilean daude, «Bidaltzeko» atalean.",
     "visitText_one": "Gaua: {{date}}, pertsona {{count}}",
     "visitText_other": "Gaua: {{date}}, {{count}} pertsona",
-    "emptyTitle": "Dena bidalita",
+    "emptyTitle": "Ez dago bidaltzeko ezer",
     "emptyText": "Konexiorik gabe idazten duzuna hemen agertuko da bidali arte.",
     "kind": {
       "doubt": "Zalantza",

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { NavigationBar } from 'expo-navigation-bar';
 import { useFonts } from 'expo-font';
 import { HankenGrotesk_400Regular } from '@expo-google-fonts/hanken-grotesk/400Regular';
 import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium';
@@ -52,6 +53,8 @@ function Main() {
             <SnackbarProvider>
               <ExplorerProvider>
                 <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+                {/* Amb el mòbil en fosc i l'app en clar, Android la pintava grisa */}
+                <NavigationBar style={scheme === 'dark' ? 'light' : 'dark'} />
                 <RootNavigator />
               </ExplorerProvider>
             </SnackbarProvider>

@@ -2284,7 +2284,7 @@
     "notice_other": "{{count}} éléments n’ont pas pu être envoyés. Ils sont dans Profil, « À envoyer ».",
     "visitText_one": "Nuit du {{date}}, {{count}} personne",
     "visitText_other": "Nuit du {{date}}, {{count}} personnes",
-    "emptyTitle": "Tout est envoyé",
+    "emptyTitle": "Rien à envoyer",
     "emptyText": "Ce que tu écris sans réseau apparaîtra ici jusqu’à l’envoi.",
     "kind": {
       "doubt": "Question",

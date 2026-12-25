@@ -2271,7 +2271,7 @@
     "notice_other": "{{count}} items couldn’t be sent. Find them in Profile, “Waiting to send”.",
     "visitText_one": "Night of {{date}}, {{count}} person",
     "visitText_other": "Night of {{date}}, {{count}} people",
-    "emptyTitle": "Everything’s been sent",
+    "emptyTitle": "Nothing waiting to send",
     "emptyText": "What you write offline will show here until it’s sent.",
     "kind": {
       "doubt": "Question",
