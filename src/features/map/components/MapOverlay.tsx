@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BusyIcon, DangerMark, Press, Text, radius, shadows, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
+import { BusyIcon, Icon, DangerMark, Press, Text, radius, shadows, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MapLayer } from '../ExplorerContext';
 
@@ -13,6 +13,20 @@ export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconN
     <Press testID={testID} accessibilityLabel={label} onPress={onPress} style={styles.mode}>
       <BusyIcon busy={busy} name={icon} size={20} color={colors.textOnBrand} />
       <Text weight="semibold" tone="onBrand" numeric numberOfLines={1}>{label}</Text>
+    </Press>
+  );
+}
+
+/** Drecera al 112 amb les coordenades d'on ets. No truca: obre la pantalla on es llegeixen. */
+export function EmergencyButton() {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  const { t } = useTranslation();
+  const navigation = useAppNavigation();
+  return (
+    <Press testID="open-emergency" accessibilityLabel={t('explore.emergency')} onPress={() => navigation.navigate('Emergency')} style={styles.emergency}>
+      <Icon name="phone" size={18} color={colors.textOnBrand} />
+      <Text variant="caption" weight="semibold" tone="onBrand" numeric maxFontSizeMultiplier={1.2}>112</Text>
     </Press>
   );
 }
@@ -69,6 +83,7 @@ export function Attribution({ layer }: { layer: MapLayer }) {
 
 const sheet = themed((colors) => StyleSheet.create({
   mode: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.s8, paddingHorizontal: spacing.s20, borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high },
+  emergency: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.dangerFill, boxShadow: shadows.high },
   controls: { borderRadius: 26, backgroundColor: colors.material, boxShadow: shadows.high },
   control: { width: 52, height: 50, alignItems: 'center', justifyContent: 'center' },
   controlOn: { backgroundColor: colors.surfaceAccent },

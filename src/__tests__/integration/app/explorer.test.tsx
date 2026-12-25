@@ -79,6 +79,12 @@ describe('Mapa', () => {
     await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255, lng: 0.3705 }), WAIT);
   });
 
+  it('des del mapa s’obre l’emergència amb la posició pròpia, no la d’un refugi', async () => {
+    await renderScreen(ExplorerScreen);
+    await press('open-emergency');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Emergency');
+  });
+
   it('sense permís o sense GPS ho diu', async () => {
     jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);
     jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));

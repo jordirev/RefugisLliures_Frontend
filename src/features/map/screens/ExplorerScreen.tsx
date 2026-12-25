@@ -8,7 +8,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { useAvalanches } from '../../shared/avalanches';
 import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
-import { Attribution, AvalancheLegend, MapControls, ModeButton } from '../components/MapOverlay';
+import { Attribution, AvalancheLegend, EmergencyButton, MapControls, ModeButton } from '../components/MapOverlay';
 import { RefugeMap } from '../components/RefugeMap';
 import { RefugeResults } from '../components/RefugeResults';
 import { SelectionCard } from '../components/SelectionCard';
@@ -74,7 +74,7 @@ export function ExplorerScreen() {
       {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
       <View collapsable={false} style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
         <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} zones={painted} onUserSeen={setUserSeen} />
-        <View style={[styles.controls, { bottom: controlsBottom }]}><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
+        <View style={[styles.controls, { bottom: controlsBottom }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
         {selected ? (
           <>
             {!wide ? <View style={[styles.credit, { bottom: controlsBottom }]}><Attribution layer={layer} /></View> : null}
@@ -99,7 +99,7 @@ const sheet = themed((colors) => StyleSheet.create({
   fill: { ...StyleSheet.absoluteFill },
   list: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
-  controls: { position: 'absolute', right: layout.gutter },
+  controls: { position: 'absolute', right: layout.gutter, gap: spacing.s10 },
   credit: { position: 'absolute', left: spacing.s10, right: 80, flexDirection: 'row' },
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
   bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },

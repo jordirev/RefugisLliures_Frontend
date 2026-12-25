@@ -2,6 +2,7 @@
 
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `RefugeScreen` amb quatre seccions (Informació, Experiències, Dubtes, Fotos) i `EmergencyScreen`.
+- **Emergència** (`Emergency`, `refugeId` opcional): des de la fitxa comença amb les coordenades del refugi; des del botó 112 del mapa (`EmergencyButton`) busca les de la persona en obrir-se. La posició ve de `locationRepository.getExact()`: GPS precís, 15 s d'espera com a màxim i, si no respon, l'última coneguda. La pantalla en diu el marge d'error o, si té 2 minuts o més, quant fa. El botó de trucar hi és sempre, també mentre es busca **[FET]**. No s'ha provat amb el GPS d'un telèfon **[NO VERIFICAT]**.
 - **Hooks**: `useRefugeSheet`.
 - És una sola ruta (`Refuge`, amb `id` i `section`). Sense valoracions l'estat és «Sense valorar»: ja no es calcula a partir dels equipaments.
 - **Informació** (`InfoLayer`) no es desmunta en canviar de secció: les altres s'hi posen al damunt amb una fosa, i en tornar-hi és al mateix punt.

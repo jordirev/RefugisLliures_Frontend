@@ -316,11 +316,43 @@ describe('Emergència', () => {
   });
 
   it('si el GPS falla ho diu i conserva les del refugi', async () => {
-    jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));
+    jest.spyOn(locationRepository, 'getExact').mockRejectedValue(new Error('gps'));
     await renderScreen(EmergencyScreen, { refugeId: 'armena' });
     await press('emergency-location');
     expect(await seeText(t('emergency.noLocation'))).toBeTruthy();
     expect(screen.getByText(t('emergency.say'))).toBeTruthy();
+  });
+
+  it('des del mapa busca on soc sense que calgui tocar res, i ja es pot trucar', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    let answer: (position: any) => void = () => undefined;
+    jest.spyOn(locationRepository, 'getExact').mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    await renderScreen(EmergencyScreen);
+    expect(await screen.findByTestId('emergency-locating', {}, WAIT)).toBeTruthy();
+    await press('call-112');
+    expect(openURL).toHaveBeenCalledWith('tel:112');
+    await act(async () => answer({ latitude: 42.6312, longitude: 0.6574, accuracy: 8.4, minutesOld: 0 }));
+    expect(await seeText(t('emergency.sayMine'))).toBeTruthy();
+    expect(screen.getByText('42.63120')).toBeTruthy();
+    expect(screen.getByText(t('emergency.accuracy', { meters: 8 }))).toBeTruthy();
+    expect(screen.queryByTestId('emergency-locating')).toBeNull();
+  });
+
+  it('avisa si la posició és antiga, en lloc de dir que és la d’ara', async () => {
+    const exact = jest.spyOn(locationRepository, 'getExact').mockResolvedValue({ latitude: 42.6, longitude: 0.6, accuracy: 10, minutesOld: 14 });
+    await renderScreen(EmergencyScreen);
+    expect(await seeText(t('emergency.oldMinutes', { minutes: 14 }))).toBeTruthy();
+    expect(screen.queryByText(t('emergency.accuracy', { meters: 10 }))).toBeNull();
+    exact.mockResolvedValue({ latitude: 42.6, longitude: 0.6, accuracy: 10, minutesOld: 180 });
+    await press('emergency-location');
+    expect(await seeText(t('emergency.oldHours', { hours: 3 }))).toBeTruthy();
+  });
+
+  it('sense posició ni refugi, diu què s’ha d’explicar', async () => {
+    jest.spyOn(locationRepository, 'getExact').mockResolvedValue(null);
+    await renderScreen(EmergencyScreen);
+    expect(await seeText(t('emergency.noLocationAlone'))).toBeTruthy();
+    expect(screen.getByTestId('call-112')).toBeTruthy();
   });
 });
 

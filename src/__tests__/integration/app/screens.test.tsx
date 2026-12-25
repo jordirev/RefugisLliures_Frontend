@@ -30,6 +30,7 @@ const CASES: Case[] = [
   ['pujar fotos', Refuge.UploadPhotosScreen, { refugeId: 'armena' }, 'upload-screen'],
   ['visor', Refuge.PhotoViewerScreen, { refugeId: 'armena', photoKey: 'mock/ext' }, 'photo-viewer'],
   ['emergència', Refuge.EmergencyScreen, { refugeId: 'armena' }, 'emergency-screen'],
+  ['emergència des del mapa', Refuge.EmergencyScreen, undefined, 'emergency-screen'],
   ['desats', Saved.SavedScreen, undefined, 'saved-screen'],
   ['reformes', Renovations.RenovationsScreen, undefined, 'renovations-screen'],
   ['reforma sense apuntar-s\'hi', Renovations.RenovationScreen, { id: 'r1' }, 'renovation-visitor'],

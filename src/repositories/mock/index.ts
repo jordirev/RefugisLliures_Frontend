@@ -338,6 +338,7 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   location: {
     getCurrent: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
+    getExact: async () => ({ latitude: 42.5255, longitude: 0.3705, accuracy: 12, minutesOld: 0 }),
     getLastKnown: async () => ({ latitude: 42.5255, longitude: 0.3705 }),
     isAvailable: async () => true,
   },

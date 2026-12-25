@@ -132,9 +132,13 @@ export interface ModerationRepository {
 }
 
 export interface UserCoordinates { latitude: number; longitude: number }
+/** Una posició per dir a emergències: amb el marge d'error i quant fa que es va prendre. */
+export interface ExactPosition extends UserCoordinates { /** Metres. `null` si el mòbil no ho diu. */ accuracy: number | null; minutesOld: number }
 export interface LocationRepository {
   /** Demana permís si cal. `null` si l'usuari no el dona o el GPS no respon. */
   getCurrent(): Promise<UserCoordinates | null>;
+  /** Com `getCurrent` però tan precisa com pugui el GPS. Si no respon a temps, l'última que se'n sap. */
+  getExact(): Promise<ExactPosition | null>;
   /** Última posició coneguda sense demanar cap permís. `null` si la ubicació del mòbil és apagada. */
   getLastKnown(): Promise<UserCoordinates | null>;
   /** Si la ubicació del mòbil és encesa i l'app hi té permís. No demana res. */

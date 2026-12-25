@@ -24,7 +24,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       UploadPhotos: 'refugi/:refugeId/pujar-fotos',
       PhotoViewer: 'refugi/:refugeId/foto',
       Report: 'denunciar',
-      Emergency: 'refugi/:refugeId/emergencia',
+      Emergency: { path: 'emergencia/:refugeId?', alias: ['refugi/:refugeId/emergencia'] },
       Renovation: 'reforma/:id',
       RenovationForm: 'organitzar-reforma',
       Notices: 'avisos',

@@ -32,7 +32,8 @@ export type RootStackParamList = {
   UploadPhotos: { refugeId: string };
   PhotoViewer: { refugeId: string; photoKey: string };
   Report: { target: ReportTarget; id: string; refugeId: string };
-  Emergency: { refugeId: string };
+  /** Sense refugi, diu on ets tu. */
+  Emergency: { refugeId?: string } | undefined;
   // Reformes
   Renovation: { id: string };
   RenovationForm: { id?: string; refugeId?: string } | undefined;
