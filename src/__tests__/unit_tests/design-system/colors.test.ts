@@ -12,7 +12,7 @@ const contrast = (a: string, b: string) => {
 const pairs = (c: Colors): [string, string, string][] => [
   ...[c.background, c.surface, c.surfaceAccent].flatMap((ground): [string, string, string][] => [['text', c.text, ground], ['text suau', c.textSoft, ground], ['verd', c.accentText, ground]]),
   ['perill', c.danger, c.surface], ['perill suau', c.danger, c.dangerSoft], ['avís', c.warning, c.warningSoft],
-  ['botó', c.textOnBrand, c.accent], ['botó vermell', c.textOnBrand, c.dangerFill], ['portada', c.textOnBrand, c.brandDark], ['portada suau', c.textOnBrandSoft, c.brandDark], ['grup del mapa', c.textOnBrand, c.cluster],
+  ['botó', c.textOnBrand, c.accent], ['botó gris', c.text, c.segment], ['botó vermell', c.textOnBrand, c.dangerFill], ['portada', c.textOnBrand, c.brandDark], ['portada suau', c.textOnBrandSoft, c.brandDark], ['grup del mapa', c.textOnBrand, c.cluster],
   ['marca', c.brandText, c.surfaceAccent], ['pocs dies', c.brandText, c.heatLow], ['molts dies', c.brandText, c.heatHigh],
   ['segment', c.text, c.segmentActive], ['segment fluix', c.textSoft, c.segment],
   ...Object.entries(c.kind).map(([name, { text, ground }]): [string, string, string] => [name, text, ground]),

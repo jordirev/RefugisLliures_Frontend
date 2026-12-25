@@ -7,7 +7,7 @@ import { duration, layout, radius, shadows, spacing } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
 import { Icon, Press, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
 
-export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'plain' | 'plainDanger';
+export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'neutral' | 'plain';
 
 interface Skin {
   background: string;
@@ -28,8 +28,9 @@ const skinsOf = themed((colors): Record<ButtonKind, Skin> => ({
     pending: { background: colors.pending.dangerSoft, text: colors.danger, border: colors.pending.dangerBorder },
   },
   surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: colors.pending.plain, text: colors.accentText } },
+  /** Gris: el que es pot fer però no s'anima a fer. */
+  neutral: { background: colors.segment, text: colors.text, pending: { background: colors.pending.plain, text: colors.accentText } },
   plain: { background: colors.transparent, text: colors.accentText, pending: { background: colors.pending.plain, text: colors.accentText } },
-  plainDanger: { background: colors.transparent, text: colors.danger, pending: { background: colors.pending.danger, text: colors.danger } },
 }));
 
 /** Loader dels botons. Amb el moviment reduït fa un pols en lloc de girar. */

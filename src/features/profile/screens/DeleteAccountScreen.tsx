@@ -38,7 +38,7 @@ function Before() {
       </Body>
       <Footer vertical>
         <SubmitButton testID="delete-sign-out" label={t('removeAccount.signOut')} action={logout} />
-        <Button testID="delete-continue" kind="plainDanger" label={t('removeAccount.continue')} onPress={() => navigation.push('DeleteAccount', { confirm: true })} />
+        <Button testID="delete-continue" kind="neutral" label={t('removeAccount.continue')} onPress={() => navigation.push('DeleteAccount', { confirm: true })} />
       </Footer>
     </Screen>
   );

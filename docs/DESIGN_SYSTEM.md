@@ -36,6 +36,7 @@ function Card() {
 ```
 - Segueix el mòbil, o el mode triat a Configuració › Aparença (`src/contexts/AppearanceContext.tsx`, desat al telèfon). Canvia amb l'app oberta sense perdre el que s'escriu.
 - `brandDark` és un **fons** fosc amb text blanc; si el verd de marca és el text, `brandText`. Igual amb `dangerFill` (fons) i `danger` (text).
+- Botó gris (`kind="neutral"`): el que es pot fer però no s'anima a fer, com continuar cap a eliminar el compte. El vermell es queda per a l'acció que ja no es pot desfer.
 - `src/__tests__/unit_tests/design-system/colors.test.ts` falla si un text queda per sota de 4,5:1 en qualsevol dels dos modes.
 - El mapa rep els colors amb `mapTheme`; vegeu [mapa](integrations/maps-leaflet-tiles.md).
 
