@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef, ReactNode } from 'react';
 import { sessionRepository, userRepository, type SessionUser } from '../repositories';
 import { User, Location } from '../models';
 import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, LanguageCode } from '../i18n';
@@ -58,6 +58,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [favouriteRefugeIds, setFavouriteRefugeIds] = useState<string[]>([]);
   const [visitedRefugeIds, setVisitedRefugeIds] = useState<string[]>([]);
+  /** De qui és la sessió ara mateix: una resposta lenta d'un altre compte s'ha de descartar. */
+  const sessionUid = useRef<string | null>(null);
 
   const showUser = (user: User | null) => {
     setBackendUser(user);
@@ -98,7 +100,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     };
     const unsubscribe = sessionRepository.onChange(async (user) => {
+      const previous = sessionUid.current;
+      sessionUid.current = user?.uid ?? null;
       current = user;
+      // Les dades d'un compte no les ha de veure el següent. Es fa aquí i no al logout perquè una
+      // sessió invàlida també es tanca sola
+      if (previous && previous !== sessionUid.current) {
+        queryClient.clear();
+        showUser(null);
+      }
       setFirebaseUser(user);
       if (user) {
         // Amb la còpia del telèfon no cal esperar el servidor, i sense connexió és l'únic que hi ha
@@ -173,8 +183,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await sessionRepository.reload();
     if (firebaseUser) {
       const token = await firebaseUser.getIdToken(true);
-      setAuthToken(token);
       const userData = await userRepository.getById(firebaseUser.uid, token);
+      if (sessionUid.current !== firebaseUser.uid) return;
+      setAuthToken(token);
       
       if (userData) {
         showUser(userData);
@@ -189,7 +200,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (firebaseUser) {
       try {
         const userData = await userRepository.getById(firebaseUser.uid, authToken ?? undefined);
-        if (userData) {
+        if (userData && sessionUid.current === firebaseUser.uid) {
           showUser(userData);
         }
       } catch (error) {

@@ -66,7 +66,7 @@ describe('ExperienceService', () => {
         json: jest.fn().mockResolvedValue({ error: 'El refuge_id és requerit' }),
       });
 
-      await expect(ExperienceService.getExperiencesByRefuge('')).rejects.toThrow(
+      await expect(ExperienceService.getExperiencesByRefuge('r1')).rejects.toThrow(
         'El refuge_id és requerit'
       );
     });

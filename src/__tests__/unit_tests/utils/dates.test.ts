@@ -1,10 +1,18 @@
-import { addDays, addMonths, daysBetween, formatAge, formatDay, formatLongDate, formatMonthOf, formatMonthYear, formatRelative, mondayIndex, weekOf } from '../../../utils/dates';
+import { addDays, addMonths, daysBetween, formatAge, formatDay, formatLongDate, formatMonthOf, formatMonthYear, formatRelative, isDay, mondayIndex, weekOf } from '../../../utils/dates';
 import { t } from '../../testHelpers/realCatalan';
 
 describe('Dates', () => {
   it('el canvi d\'hora no menja cap dia', () => {
     expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
     expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
+  });
+  it('una data que no ho és no fa petar res', () => {
+    for (const bad of ['', 'demà', '2026-13-40', undefined as any]) {
+      expect([formatDay(bad, 'ca'), formatLongDate(bad, 'ca'), formatRelative(bad, 'ca', t), formatAge(bad, t)]).toEqual(['', '', '', '']);
+      expect(addDays(bad, 1)).toBe(bad);
+      expect(isDay(bad)).toBe(false);
+    }
+    expect([isDay('2026-02-28'), isDay('2026-02-30'), isDay('2026-02-28T10:00')]).toEqual([true, false, false]);
   });
   it('canvia d\'any', () => expect([addMonths('2026-12', 1), addMonths('2026-01', -1)]).toEqual(['2027-01', '2025-12']));
   it('la setmana comença en dilluns', () => {

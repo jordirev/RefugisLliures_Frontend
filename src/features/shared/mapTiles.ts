@@ -1,6 +1,7 @@
 /** Peces de mapa al voltant d'un punt, per dibuixar un mapa quiet sense cap WebView. */
 export const TILE_SIZE = 256;
 const ZOOM = 14;
+const MAX_LATITUDE = 85;
 
 const project = (lat: number, lng: number) => {
   const scale = TILE_SIZE * 2 ** ZOOM;
@@ -16,7 +17,8 @@ export function tilesAround(lat: number, lng: number, width: number, height: num
   const left = centre.x - width / 2;
   const top = centre.y - height / 2;
   const tiles: PlacedTile[] = [];
-  if (!width) return tiles;
+  // Més enllà d'aquí no hi ha mapa, i unes coordenades absurdes farien un bucle sense fi
+  if (!width || !(Math.abs(lat) <= MAX_LATITUDE && Math.abs(lng) <= 180)) return tiles;
   for (let x = Math.floor(left / TILE_SIZE); x * TILE_SIZE < left + width; x += 1) {
     for (let y = Math.floor(top / TILE_SIZE); y * TILE_SIZE < top + height; y += 1) {
       tiles.push({ id: `${x}-${y}`, url: `https://a.tile.opentopomap.org/${ZOOM}/${x}/${y}.png`, left: Math.round(x * TILE_SIZE - left), top: Math.round(y * TILE_SIZE - top) });

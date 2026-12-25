@@ -47,9 +47,7 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockRefuge = {
   id: 'refuge-1',
   name: 'Test Refuge',
-  coord: '42.0,2.0',
-  latitude: 42.0,
-  longitude: 2.0,
+  coord: { lat: 42.0, long: 2.0 },
   altitude: 1500,
   region: 'Catalunya',
 };
@@ -59,9 +57,7 @@ const mockRefugesList = [
   {
     id: 'refuge-2',
     name: 'Test Refuge 2',
-    coord: '42.5,2.5',
-    latitude: 42.5,
-    longitude: 2.5,
+    coord: { lat: 42.5, long: 2.5 },
     altitude: 2000,
     region: 'Aragon',
   },

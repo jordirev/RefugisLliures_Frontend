@@ -6,9 +6,10 @@ import {
   mapRefugeProposalFromDTO,
   mapRefugeProposalsFromDTO,
 } from '../../../services/mappers/RefugeProposalMapper';
+import { RefugeProposalDTO } from '../../../services/dto/RefugeProposalDTO';
 
 describe('RefugeProposalMapper', () => {
-  const validProposalDTO = {
+  const validProposalDTO: RefugeProposalDTO = {
     id: 'proposal-1',
     refuge_id: 'refuge-1',
     refuge_snapshot: {
@@ -17,7 +18,7 @@ describe('RefugeProposalMapper', () => {
       coord: { long: 1.5, lat: 42.5 },
       altitude: 2000,
     },
-    action: 'edit',
+    action: 'update',
     payload: {
       name: 'Updated Refuge Name',
       description: 'Updated description',
@@ -37,7 +38,7 @@ describe('RefugeProposalMapper', () => {
 
       expect(result.id).toBe('proposal-1');
       expect(result.refuge_id).toBe('refuge-1');
-      expect(result.action).toBe('edit');
+      expect(result.action).toBe('update');
       expect(result.status).toBe('pending');
       expect(result.creator_uid).toBe('user-123');
       expect(result.payload).toEqual({
@@ -47,7 +48,7 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle proposal with null refuge_snapshot', () => {
-      const dtoWithNullSnapshot = {
+      const dtoWithNullSnapshot: RefugeProposalDTO = {
         ...validProposalDTO,
         refuge_snapshot: null,
       };
@@ -88,7 +89,7 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle delete action proposal', () => {
-      const deleteProposalDTO = {
+      const deleteProposalDTO: RefugeProposalDTO = {
         ...validProposalDTO,
         action: 'delete',
         payload: null,
@@ -101,7 +102,7 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle approved proposal with reviewer info', () => {
-      const approvedProposalDTO = {
+      const approvedProposalDTO: RefugeProposalDTO = {
         ...validProposalDTO,
         status: 'approved',
         reviewer_uid: 'admin-123',
@@ -116,7 +117,7 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle rejected proposal with rejection reason', () => {
-      const rejectedProposalDTO = {
+      const rejectedProposalDTO: RefugeProposalDTO = {
         ...validProposalDTO,
         status: 'rejected',
         reviewer_uid: 'admin-123',
@@ -198,7 +199,7 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should preserve payload as raw object for deleted vs missing fields', () => {
-      const dtoWithPayload = {
+      const dtoWithPayload: RefugeProposalDTO = {
         ...validProposalDTO,
         payload: {
           name: 'New Name',
@@ -220,7 +221,7 @@ describe('RefugeProposalMapper', () => {
         id: 'proposal-1',
         refuge_id: 'refuge-1',
         refuge_snapshot: null,
-        action: 'edit',
+        action: 'update',
         payload: {},
         comment: undefined,
         status: 'pending',
@@ -265,7 +266,7 @@ describe('RefugeProposalMapper', () => {
 
   describe('mapRefugeProposalsFromDTO', () => {
     it('should convert array of proposal DTOs', () => {
-      const proposals = [
+      const proposals: RefugeProposalDTO[] = [
         validProposalDTO,
         {
           ...validProposalDTO,
@@ -293,9 +294,9 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle array with multiple actions', () => {
-      const proposals = [
+      const proposals: RefugeProposalDTO[] = [
         { ...validProposalDTO, id: 'p1', action: 'create' },
-        { ...validProposalDTO, id: 'p2', action: 'edit' },
+        { ...validProposalDTO, id: 'p2', action: 'update' },
         { ...validProposalDTO, id: 'p3', action: 'delete' },
       ];
 
@@ -303,12 +304,12 @@ describe('RefugeProposalMapper', () => {
 
       expect(result).toHaveLength(3);
       expect(result[0].action).toBe('create');
-      expect(result[1].action).toBe('edit');
+      expect(result[1].action).toBe('update');
       expect(result[2].action).toBe('delete');
     });
 
     it('should handle array with different statuses', () => {
-      const proposals = [
+      const proposals: RefugeProposalDTO[] = [
         { ...validProposalDTO, id: 'p1', status: 'pending' },
         { ...validProposalDTO, id: 'p2', status: 'approved' },
         { ...validProposalDTO, id: 'p3', status: 'rejected' },

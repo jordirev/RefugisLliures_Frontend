@@ -220,6 +220,8 @@ async function flushAll(client: QueryClient): Promise<number> {
     // El que va escriure un altre compte espera que aquest compte torni, i el que ha fallat, que algú el revisi
     const entry = uid ? (await locked(read)).find((item) => (item.uid === uid || !item.uid) && !item.failed && !passed.has(item.id)) : undefined;
     if (!entry) break;
+    // La sessió pot haver canviat mentre es llegia: el que és d'un compte no s'envia amb un altre
+    if (signedIn() !== uid) continue;
     sendingId = entry.id;
     if (entry.job.kind === 'media') tellChanged();
     let step: Step | undefined;

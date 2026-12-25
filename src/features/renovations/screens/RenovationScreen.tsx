@@ -6,6 +6,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { isWebLink, siteOf } from '../../../utils/links';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { DateBlock } from '../components/DateBlock';
@@ -54,7 +55,8 @@ export function RenovationScreen() {
       // Tancar el full de compartir també arriba aquí: no cal dir res
     }
   };
-  const app = renovation.group_link ? groupAppOf(renovation.group_link) : null;
+  const group = isWebLink(renovation.group_link) ? renovation.group_link : null;
+  const app = group ? groupAppOf(group) : null;
   const when = (subtitle: string) => (
     <Row gap={spacing.s14}>
       <DateBlock renovation={renovation} />
@@ -96,7 +98,12 @@ export function RenovationScreen() {
                 <CheckBadge />
                 <Column flex={1} gap={1}><Text variant="card">{t('reform.joinedTitle')}</Text><Text variant="small" tone="soft">{dates}</Text></Column>
               </Row>
-              {renovation.group_link ? <Button testID="open-group" icon="chat" label={app ? t('reform.openGroup', { app }) : t('reform.openGroupPlain')} onPress={() => Linking.openURL(renovation.group_link!).catch(() => show(t('refugePage.linkFailed'), undefined, 'warning'))} /> : null}
+              {group ? (
+                <Column gap={spacing.s6}>
+                  <Button testID="open-group" icon="chat" label={app ? t('reform.openGroup', { app }) : t('reform.openGroupPlain')} onPress={() => Linking.openURL(group).catch(() => show(t('refugePage.linkFailed'), undefined, 'warning'))} />
+                  <Text variant="small" tone="soft" align="center">{t('refugePage.opensAt', { site: siteOf(group) })}</Text>
+                </Column>
+              ) : null}
             </Column>
           </Card>
           {place}

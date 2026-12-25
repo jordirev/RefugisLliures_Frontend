@@ -1,4 +1,5 @@
 export function logApi(method: string, url: string, extra?: any) {
+  if (!__DEV__) return;
   const now = new Date();
   const time = now.toISOString();
   let extraStr = '';
@@ -22,6 +23,9 @@ export async function fetchWithLog(input: RequestInfo, init?: RequestInit) {
   // Use the original fetch implementation captured at module load time to avoid
   // recursive calls if global.fetch is replaced with this function.
   const originalFetch: any = (global as any)?.__originalFetch || (global as any)?.fetch;
+
+  // L'app publicada no escriu res: les adreces porten ids d'usuari, i les respostes, dades personals
+  if (!__DEV__) return (originalFetch && originalFetch !== fetchWithLog ? originalFetch : fetch)(input as any, init as any);
 
   const start = Date.now();
 

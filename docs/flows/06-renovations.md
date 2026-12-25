@@ -6,7 +6,7 @@
 - «Totes» i «Les meves» es canvien amb els botons de dalt o lliscant (`SwipePages`), igual que a Desats.
 - **Qui hi va**: fins a 5 cares solapades (`AvatarStack`); si són més, 4 i un número. Només qui organitza pot tocar-les per veure la llista i treure gent. És visual: el permís el comprova el backend.
 - En triar el refugi al formulari, en surt la targeta; en tocar-la s'obre la fitxa i enrere torna al formulari.
-- El material és un sol text: cada línia surt com una fila. L'enllaç del grup s'accepta de qualsevol aplicació i avisa si no porta cap invitació (`renovationView.ts`). Compartir una reforma és una funció nova.
+- El material és un sol text: cada línia surt com una fila. L'enllaç del grup s'accepta de qualsevol aplicació i avisa si no porta cap invitació (`renovationView.ts`). El nom de l'aplicació surt del lloc exacte on porta l'enllaç, que també s'ensenya sota el botó (`src/utils/links.ts`). Compartir una reforma és una funció nova.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

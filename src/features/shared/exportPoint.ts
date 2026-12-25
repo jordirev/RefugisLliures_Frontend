@@ -4,6 +4,9 @@ import { fileNameOf, saveFile } from './saveFile';
 
 const cdata = (text: string) => `<![CDATA[${text.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 
+/** Google Earth pinta la descripció com una pàgina web, també dins d'un CDATA. */
+const plain = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
 export function buildGpx({ name, description, coord, altitude }: Location): string {
   const elevation = typeof altitude === 'number' ? `\n    <ele>${altitude}</ele>` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -21,7 +24,7 @@ export function buildKml({ name, description, coord, altitude }: Location): stri
   <Document>
     <Placemark>
       <name>${cdata(name)}</name>
-      <description>${cdata(description ?? '')}</description>
+      <description>${cdata(plain(description ?? ''))}</description>
       <Point><coordinates>${coord.long},${coord.lat},${altitude ?? 0}</coordinates></Point>
     </Placemark>
   </Document>

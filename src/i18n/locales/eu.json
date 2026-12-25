@@ -2040,6 +2040,7 @@
     "at": "{{altitude}}, {{place}}",
     "field": {
       "name": "Izena",
+      "surname": "Beste izena",
       "coord": "Koordenatuak",
       "altitude": "Altitudea",
       "places": "Lekuak",
@@ -2083,6 +2084,8 @@
     "rejected": "Proposamena baztertu da",
     "alreadyReviewed": "Norbaitek berrikusi du dagoeneko",
     "gone": "Ez dugu proposamen hau aurkitu",
+    "unreadable": "Proposamen honek aplikazioak erakusten ez dakien datuak ditu: {{fields}}. Egiaztatu onartu aurretik.",
+    "outdated": "Aterpea aldatu egin da proposamena bidali zenetik. Onartzen baduzu, hau ere berriro aldatuko da: {{fields}}.",
     "rejectTitle": "Baztertu proposamena",
     "rejectReasons": {
       "unverified": "Ezin da egiaztatu",
@@ -2229,6 +2232,7 @@
         "answer": "Haren mendeko erantzunak ere ezabatuko dira."
       },
       "edited": "Egileak geroago aldatu du. Orain hau dio:",
+      "older": "Beste salaketa batean hau zioen:",
       "deleted": "Testu hau ez da jada existitzen.",
       "unavailable": "Testua ez dago jada erabilgarri."
     },

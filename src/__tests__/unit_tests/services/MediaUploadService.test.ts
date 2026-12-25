@@ -133,11 +133,9 @@ describe('MediaUploadService', () => {
       );
     });
 
-    it('la data en què es va fer la foto sobreviu a la compressió, també si s’ha de pujar l’original', async () => {
+    it('la data en què es va fer la foto sobreviu a la compressió', async () => {
       const asset = { uri: 'file:///a.jpg', mimeType: 'image/jpeg', width: 800, height: 600, fileSize: 1000, takenAt: '2024-07-14T18:03:11' };
       expect(await MediaUploadService.prepareAsset(asset)).toEqual(expect.objectContaining({ contentType: 'image/webp', takenAt: '2024-07-14T18:03:11' }));
-      jest.mocked(ImageManipulator.ImageManipulator.manipulate).mockImplementationOnce(() => { throw new Error('format no suportat'); });
-      expect(await MediaUploadService.prepareAsset(asset)).toEqual(expect.objectContaining({ contentType: 'image/jpeg', takenAt: '2024-07-14T18:03:11' }));
     });
 
     it('redimensiona per alçada si la foto és vertical', async () => {
@@ -190,6 +188,17 @@ describe('MediaUploadService', () => {
       await expect(
         MediaUploadService.prepareAsset({ uri: 'file:///big.mp4', mimeType: 'video/mp4', duration: 10000 })
       ).rejects.toMatchObject({ code: 'too_large' });
+    });
+
+    it('si no es pot comprimir no puja l\'original, que pot dur la ubicació', async () => {
+      (ImageManipulator.ImageManipulator.manipulate as jest.Mock).mockImplementationOnce(() => { throw new Error('format'); });
+      await expect(
+        MediaUploadService.prepareAsset({ uri: 'file:///x.jpg', mimeType: 'image/jpeg', width: 100, height: 100 })
+      ).rejects.toMatchObject({ code: 'compression_failed' });
+      compressor.Video.compress.mockRejectedValueOnce(new Error('còdec'));
+      await expect(
+        MediaUploadService.prepareAsset({ uri: 'file:///clip.mov', mimeType: 'video/quicktime', duration: 10000 })
+      ).rejects.toMatchObject({ code: 'compression_failed' });
     });
 
     it('rebutja tipus no permesos sense comprimir ni enviar res', async () => {
