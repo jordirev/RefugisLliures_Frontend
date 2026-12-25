@@ -81,7 +81,7 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a refuges, users, renovations, proposals; la resta (experiences, doubts, refugeVisits, refugeMedia) i molts hooks usen arrays literals **[FET]**.
 
 ## 6. Autenticació i autorització (resum)
-- Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts:36-79`).
+- Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts`). També posa `Idempotency-Key` a cada `POST`.
 - Admin a la UI: `useIsAdmin()` decideix si es veuen les opcions d'administració. **L'autorització real és al backend.**
 - Propietat (editar/eliminar experiències, dubtes, fotos, renovations) només es comprova **visualment** comparant `uid`s.
 - Detall: [flows/02](flows/02-login-logout-session.md), [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md).

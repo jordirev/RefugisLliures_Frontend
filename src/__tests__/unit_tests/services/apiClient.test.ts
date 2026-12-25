@@ -328,7 +328,8 @@ describe('apiClient', () => {
           credentials: 'include',
           mode: 'cors',
           headers: {
-            'Authorization': `Bearer ${mockToken}`
+            'Authorization': `Bearer ${mockToken}`,
+            'Idempotency-Key': expect.any(String)
           }
         })
       );
@@ -458,7 +459,8 @@ describe('apiClient', () => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${mockToken}`
+            'Authorization': `Bearer ${mockToken}`,
+            'Idempotency-Key': expect.any(String)
           },
           body: JSON.stringify(body)
         })
@@ -488,7 +490,8 @@ describe('apiClient', () => {
           headers: {
             'Content-Type': 'application/json',
             'X-Custom': 'value',
-            'Authorization': `Bearer ${mockToken}`
+            'Authorization': `Bearer ${mockToken}`,
+            'Idempotency-Key': expect.any(String)
           }
         })
       );

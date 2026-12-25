@@ -14,6 +14,11 @@
 | `apiPost`, `apiPatch`, `apiPut` | `Content-Type: application/json` + `JSON.stringify(body)` (L115-155) |
 | `getDefaultHeaders` | helper de capçaleres |
 
+**Enviaments repetits** (`src/services/idempotencyKeys.ts`): `apiClient` posa a cada `POST` la capçalera `Idempotency-Key`. Els serveis i la bústia de sortida no n'han de fer res **[FET]**.
+- La clau es desa al telèfon abans d'enviar. Si no arriba resposta, o arriba un 408 o un 5xx, tornar a enviar el mateix (URL i cos) porta la mateixa clau durant 7 dies, també en reobrir l'app. Amb qualsevol altra resposta s'oblida.
+- `PATCH`, `PUT` i `DELETE` no en porten: repetir-los deixa el mateix resultat.
+- **El backend encara no la llegeix**: fins que ho faci, els repetits es continuen creant. Ha de guardar la clau per usuari i ruta almenys 7 dies i, si es repeteix, tornar la primera resposta en lloc de crear res. Per a la versió web, també ha d'admetre la capçalera a CORS.
+
 Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefirmada (secció [Mitjans](#mitjans-moderació-i-edat-feature-images)). El PUT a R2 **no** passa per `apiClient` (no ha de portar `Authorization`). Els errors amb codi es normalitzen amb `src/services/apiErrors.ts` (`ApiError`, `extractApiErrorCode`).
 
 `fetchWithLog` (`src/services/fetchWithLog.ts`) fa log de mètode, URL, status i temps; `index.js:4-17` substitueix `global.fetch` per aquest wrapper **també en producció** i el wrapper llegeix el cos de **totes** les respostes (`fetchWithLog.ts:33-45`) **[FET]**. Des d'SDK 56 (vigent a SDK 57) `expo/fetch` és el `fetch` global: `fetchWithLog` el captura via `__originalFetch` i `response.clone()` hi funciona; no s'ha fet opt-out **[INFERÈNCIA]**.
