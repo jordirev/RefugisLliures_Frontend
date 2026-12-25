@@ -36,6 +36,8 @@ jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown
 import { ZoomablePhoto } from '../../../features/shared/ZoomablePhoto';
 import { RangeSlider } from '../../../design-system/components/RangeSlider';
 import { SwipePages } from '../../../design-system/components/SwipePages';
+import { SwipeTabs } from '../../../design-system/components/SwipeTabs';
+import { follow } from '../../../design-system/components/pageFollow';
 
 beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; });
 const last = (kind: string, back = 1) => mockGestures[kind].at(-back)!;
@@ -60,6 +62,18 @@ describe('Passar de llista lliscant', () => {
     ['més enllà de la primera no hi ha res', 0, 300, 500, []],
     ['més enllà de l\'última tampoc', 1, -300, -500, []],
   ])('%s', async (_title, index, distance, speed, expected) => expect(await swipe(index, distance, speed)).toEqual(expected));
+
+  it('les pastilles de dalt van amb el dit: a mig camí, la peça també hi és', async () => {
+    await render(<SwipeTabs testID="llista" value="a" onChange={jest.fn()} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}><Text>Preferits</Text><Text>Visitats</Text></SwipeTabs>);
+    await fireEvent(screen.getByTestId('llista-pages'), 'layout', { nativeEvent: { layout: { width: 400 } } });
+    last('pan').onStart();
+    last('pan').onUpdate({ translationX: -200 });
+    const [position] = mockValues;
+    expect(position.get()).toBe(0.5);
+    // S'allarga a mig camí i arriba amb la mida de sempre
+    expect([follow(0, 1), follow(0.5, 1).center, follow(1, 1)]).toEqual([{ center: 0, stretch: 1 }, 0.5, { center: 1, stretch: 1 }]);
+    expect(follow(0.5, 1).stretch).toBeCloseTo(1.3);
+  });
 
   it('la llista que no es veu no la llegeix el lector de pantalla', async () => {
     await render(pages(0, jest.fn()));

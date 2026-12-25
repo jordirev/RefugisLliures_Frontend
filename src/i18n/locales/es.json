@@ -392,7 +392,6 @@
     "layer": "Peligro de aludes",
     "layerText": "Pinta cada zona con el nivel de hoy",
     "layerNote": "El color es el de toda la zona. No dice qué laderas son seguras.",
-    "legend": "Colores del peligro de aludes, del 1 al 5. Abre las capas",
     "unknown": "Las zonas sin color tienen boletín, pero el nivel solo se puede ver en la web oficial.",
     "sources": "Datos: {{providers}}",
     "level": {
@@ -1119,6 +1118,7 @@
     "refugeNotFound": "El refugio ya no existe"
   },
   "ds": {
+    "letters": "Saltar a una letra",
     "retry": "Volver a intentarlo",
     "back": "Atrás",
     "save": "Guardar",
@@ -1449,6 +1449,7 @@
     },
     "inside": "Qué encontrarás",
     "insideNone": "No sabemos qué hay dentro. Si has estado, propónlo.",
+    "insidePropose": "Propón qué hay",
     "brokenWall": "Falta una pared: no protege del viento.",
     "description": "Descripción",
     "arrive": "Cómo llegar",
@@ -1690,6 +1691,13 @@
     }
   },
   "downloads": {
+    "refresh": "Actualizar {{name}}",
+    "refreshAll": "Actualizar todo",
+    "refreshed": "{{name}} ya está al día",
+    "allRefreshed": "Todos los refugios descargados están al día",
+    "someFailed_one": "No se ha podido actualizar un refugio",
+    "someFailed_other": "No se han podido actualizar {{count}} refugios",
+    "offlineRefresh": "Hace falta conexión para actualizar",
     "count": "{{used}} de {{max}} refugios",
     "full": "Ya tienes {{max}} refugios descargados, el máximo",
     "fullText": "Quita alguno de Guardados para poder descargar este.",
@@ -1766,7 +1774,7 @@
     "you": "Tú",
     "youOrganiser": "Tú, que la organizas",
     "signedUp": "Se ha apuntado",
-    "seeAll": "Ver las {{count}} personas",
+    "seePeople": "Ver quién va y quitar gente",
     "leave": "No podré ir",
     "left": "Ya no estás apuntado",
     "edit": "Editar la reforma",

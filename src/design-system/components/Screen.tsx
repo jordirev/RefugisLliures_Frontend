@@ -10,6 +10,7 @@ import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type Icon
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
 import { RevealProvider, useRevealing } from './reveal';
+import { Accordion } from './Fold';
 import { usePullToReload, type Reload } from './PullToReload';
 
 const KeyboardContext = createContext(false);
@@ -152,7 +153,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
       // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
       contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
-      <RevealProvider value={reveal}>{children}</RevealProvider>
+      <RevealProvider value={reveal}><Accordion>{children}</Accordion></RevealProvider>
     </ScrollView>
   );
 }

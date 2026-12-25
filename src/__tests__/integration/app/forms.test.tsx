@@ -86,6 +86,13 @@ describe('Proposar un refugi', () => {
     // De «no se sap» a zero, i dues places més
     await press('stepper-plus'); await press('stepper-plus'); await press('stepper-plus');
     await press('refuge-next');
+    // «No guardat» ja ve triat; l'estat és opcional, i tornar-lo a tocar el treu
+    const checked = (id: string) => screen.getByTestId(id).props.accessibilityState.checked;
+    expect([checked('kind-open'), checked('condition-2')]).toEqual([true, false]);
+    await press('condition-2');
+    expect(checked('condition-2')).toBe(true);
+    await press('condition-2');
+    expect(checked('condition-2')).toBe(false);
     await press('kind-orri');
     await press('condition-2');
     await press('refuge-next');
@@ -292,6 +299,9 @@ describe('Reformes', () => {
     expect(await seeText(t('reform.form.whereNone'))).toBeTruthy();
     await type('renovation-refuge', 'turguilla');
     await press('pick-turguilla');
+    // La targeta obre la fitxa per sobre: el formulari es queda com era
+    await press('refuge-turguilla');
+    expect(mockNavigation.push).toHaveBeenCalledWith('Refuge', { id: 'turguilla' });
     await press('calendar-next');
     const [first] = screen.getAllByTestId(/^day-.*-10$/);
     const from: string = first.props.testID.slice(4);
@@ -337,11 +347,31 @@ describe('Reformes', () => {
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'all' } }), WAIT);
   });
 
+  it('de la gent se\'n veuen les cares: fins a cinc, totes; si en són més, quatre i quants en falten', async () => {
+    const others = (count: number) => ['pau', 'nuria', 'julia', 'quim', 'toni', 'laia'].slice(0, count);
+    const list = await renovationRepository.list();
+    const base = list.find((item) => item.id === 'r3')!;
+    const get = jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, participants_uids: others(4) });
+    await renderScreen(RenovationScreen, { id: 'r3' });
+    await waitFor(() => expect(screen.getByTestId('people-faces').props.accessibilityLabel).toBe(t('reform.people', { count: 5 })), WAIT);
+    expect(screen.queryByText(/^\+\d/)).toBeNull();
+    await screen.unmount();
+    get.mockResolvedValue({ ...base, participants_uids: others(6) });
+    await renderScreen(RenovationScreen, { id: 'r3' });
+    expect(await seeText('+3')).toBeTruthy();
+    // Només qui l'organitza pot obrir la llista
+    expect(screen.queryByTestId('see-people')).toBeNull();
+    get.mockRestore();
+  });
+
   it('qui l\'organitza pot treure algú i anul·lar-la, amb una confirmació', async () => {
     const remove = jest.spyOn(renovationRepository, 'remove');
     await renderScreen(RenovationScreen, { id: 'r4' });
     await press('edit-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm', { id: 'r4' });
+    // Els noms no es veuen fins que toca les cares
+    expect(screen.queryAllByTestId(/^kick-/)).toHaveLength(0);
+    await press('see-people');
     const [kick] = await screen.findAllByTestId(/^kick-/, {}, WAIT);
     const kicked = jest.spyOn(renovationRepository, 'removeParticipant');
     jest.useFakeTimers();
@@ -364,7 +394,7 @@ describe('Reformes', () => {
     await press('create-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm');
     // Les dues llistes són de costat: es passa de l'una a l'altra amb els botons o lliscant
-    expect(screen.getByTestId('renovation-pages')).toBeTruthy();
+    expect(screen.getByTestId('renovation-list-pages')).toBeTruthy();
     await press('renovation-list-mine');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
     await screen.unmount();

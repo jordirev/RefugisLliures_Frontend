@@ -1,17 +1,17 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeOut, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList } from '../../shell/navigation/types';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, EmptyState, IconButton, LargeHeader, Row, Screen, SegmentedControl, SkeletonCards, SwipePages, Text, duration, layout, spacing, useSnackbar, themed, useThemed } from '../../design-system';
+import { Body, Button, Card, Column, EmptyState, IconButton, LargeHeader, Row, Screen, SkeletonCards, SwipeTabs, Text, TextAction, duration, spacing, useSnackbar, themed, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
 import { formatDay, localDay } from '../../utils/dates';
 import { formatAltitude } from '../../utils/numbers';
 import { useIsOffline } from '../shared/useConnectivity';
-import { useDownloads } from '../shared/useDownloads';
+import { useDownload, useDownloads, useRefreshDownloads } from '../shared/useDownloads';
 import { useReload } from '../shared/useReload';
 import { ErrorState } from '../shared/ErrorState';
 import { RefugeListItem } from '../shared/RefugeListItem';
@@ -22,6 +22,7 @@ import { useSavedLists } from './useSavedLists';
 type SavedList = 'favourites' | 'visited' | 'downloaded';
 const LISTS: readonly SavedList[] = downloadRepository.isAvailable ? ['favourites', 'visited', 'downloaded'] : ['favourites', 'visited'];
 const leave = FadeOut.duration(duration.fold).reduceMotion(ReduceMotion.System);
+const FILL = { flex: 1 };
 const settle = LinearTransition.duration(duration.fold).reduceMotion(ReduceMotion.System);
 
 function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; visit?: string; onOpen: (id: string) => void; onRestore: (id: string) => void }) {
@@ -40,20 +41,37 @@ function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; vis
   );
 }
 
-const REMOVE = { marginLeft: -12, marginRight: 4 };
-
-function DownloadedList({ copies, onOpen, onRemove }: { copies: readonly RefugeCopy[]; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
+/** Una còpia: es pot tornar a baixar, per si ha canviat, o treure del telèfon. */
+function DownloadedCard({ copy: { refuge, savedAt }, busy, onOpen, onRemove }: { copy: RefugeCopy; busy: boolean; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
   const { t, i18n } = useTranslation();
-  return copies.map(({ refuge, savedAt }) => (
-    <Animated.View key={refuge.id} exiting={leave} layout={settle}>
-      <RefugeListItem
-        refuge={refuge}
-        extra={t('downloads.savedText', { date: formatDay(localDay(savedAt), i18n.language) })}
-        onPress={onOpen}
-        right={<IconButton testID={`remove-download-${refuge.id}`} icon="trash" label={t('downloads.remove', { name: refuge.name })} onPress={() => onRemove(refuge)} style={REMOVE} />}
-      />
-    </Animated.View>
-  ));
+  const { refresh, isDownloading } = useDownload(refuge);
+  return (
+    <RefugeListItem
+      refuge={refuge}
+      extra={t('downloads.savedText', { date: formatDay(localDay(savedAt), i18n.language) })}
+      onPress={onOpen}
+      right={
+        <Column>
+          <IconButton testID={`refresh-download-${refuge.id}`} icon="refresh" label={t('downloads.refresh', { name: refuge.name })} busy={isDownloading} disabled={busy} onPress={refresh} />
+          <IconButton testID={`remove-download-${refuge.id}`} icon="trash" label={t('downloads.remove', { name: refuge.name })} onPress={() => onRemove(refuge)} />
+        </Column>
+      }
+    />
+  );
+}
+
+function DownloadedList({ copies, limit, onOpen, onRemove }: { copies: readonly RefugeCopy[]; limit: number; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
+  const { t } = useTranslation();
+  const { isRefreshing, refresh } = useRefreshDownloads(copies);
+  return (
+    <>
+      <Row gap={spacing.s8}>
+        <Text variant="small" tone="soft" numeric style={FILL}>{t('downloads.count', { used: copies.length, max: limit })}</Text>
+        <TextAction testID="refresh-downloads" icon="refresh" label={t(isRefreshing ? 'downloads.updating' : 'downloads.refreshAll')} onPress={refresh} />
+      </Row>
+      {copies.map((copy) => <Animated.View key={copy.refuge.id} exiting={leave} layout={settle}><DownloadedCard copy={copy} busy={isRefreshing} onOpen={onOpen} onRemove={onRemove} /></Animated.View>)}
+    </>
+  );
 }
 
 function VisitedSummary({ count, highest }: { count: number; highest: number | null }) {
@@ -91,12 +109,7 @@ export function SavedScreen() {
     if (kind === 'downloaded') {
       if (downloads.isLoading) return <SkeletonCards count={4} />;
       if (downloads.copies.length) {
-        return (
-          <>
-            <Text variant="small" tone="soft" numeric>{t('downloads.count', { used: downloads.copies.length, max: downloads.limit })}</Text>
-            <DownloadedList copies={downloads.copies} onOpen={open} onRemove={downloads.remove} />
-          </>
-        );
+        return <DownloadedList copies={downloads.copies} limit={downloads.limit} onOpen={open} onRemove={downloads.remove} />;
       }
       return (
         <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
@@ -137,18 +150,14 @@ export function SavedScreen() {
   return (
     <Screen testID="saved-screen">
       <LargeHeader title={t('saved.title')} />
-      <View style={styles.segments}>
-        <SegmentedControl testID="saved-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(value === 'downloaded' ? 'downloads.title' : `saved.${value}`) }))} />
-      </View>
-      <SwipePages index={LISTS.indexOf(list)} onChange={(index) => choose(LISTS[index])}>
+      <SwipeTabs testID="saved-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(value === 'downloaded' ? 'downloads.title' : `saved.${value}`) }))}>
         {LISTS.map((kind) => <Body key={kind} testID="saved-scroll" reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
-      </SwipePages>
+      </SwipeTabs>
     </Screen>
   );
 }
 
 const sheet = themed((colors) => StyleSheet.create({
-  segments: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   body: { paddingTop: spacing.s4 },
   stat: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
   divided: { borderLeftWidth: 1, borderLeftColor: colors.line },

@@ -9,16 +9,12 @@ import { downloadRepository, locationRepository, offlineMapRepository, type User
 import { useIsOffline } from '../shared/useConnectivity';
 import { distanceKm } from '../shared/refugeView';
 import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
+import { canReverse as canReverseSort, createSorter, rankNames, type SortBy } from './sorting';
+
+export type { SortBy };
 
 export type MapLayer = 'osm' | 'topo';
 export type Representation = 'cluster' | 'heatmap';
-export type SortBy = 'distance' | 'name' | 'altitude' | 'condition' | 'places';
-/** Els ordres que van de més a menys i es poden girar. Qui no té la dada va sempre al final. */
-const MEASURES: Partial<Record<SortBy, (refuge: Location) => number | null | undefined>> = {
-  altitude: (refuge) => refuge.altitude,
-  condition: (refuge) => refuge.condition,
-  places: (refuge) => refuge.places,
-};
 /** On ha d'anar el mapa. `id` canvia a cada petició: demanar dues vegades el mateix lloc també el mou. */
 export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
@@ -68,9 +64,6 @@ const ExplorerContext = createContext<ExplorerValue | null>(null);
 /** Si l'última posició coneguda queda més lluny que això de la bona, el mapa es torna a centrar. */
 const FAR_KM = 0.05;
 const NO_REFUGES: readonly Location[] = [];
-/** Un sol comparador: crear-ne un per parella, com fa `localeCompare`, és lent amb 1.500 refugis. */
-const byName = new Intl.Collator();
-
 /** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
   const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
@@ -181,24 +174,13 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
   const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
-  const canReverse = !!MEASURES[sortBy];
+  const canReverse = canReverseSort(sortBy);
   const isReversed = canReverse && !!chosen?.reversed;
   const setSortBy = useCallback((sort: SortBy) => setChosen({ sort, reversed: false }), []);
   const reverseSort = useCallback(() => setChosen((current) => current && { ...current, reversed: !current.reversed }), []);
-  const results = useMemo(() => {
-    const found = filterRefuges(all, filters);
-    if (sortBy === 'distance' && userLocation) {
-      const distance = new Map(found.map((refuge) => [refuge.id, distanceKm(userLocation, refuge.coord)]));
-      return found.sort((a, b) => distance.get(a.id)! - distance.get(b.id)!);
-    }
-    const measure = MEASURES[sortBy];
-    return found.sort((a, b) => {
-      const [first, second] = [measure?.(a) ?? null, measure?.(b) ?? null];
-      if (first === second) return byName.compare(a.name, b.name);
-      if (first === null || second === null) return first === null ? 1 : -1;
-      return isReversed ? first - second : second - first;
-    });
-  }, [all, filters, sortBy, isReversed, userLocation]);
+  const names = useMemo(() => rankNames(all), [all]);
+  const sorter = useMemo(() => createSorter(filterRefuges(all, filters), names), [all, filters, names]);
+  const results = useMemo(() => sorter(sortBy, isReversed, userLocation), [sorter, sortBy, isReversed, userLocation]);
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
   const value = useMemo<ExplorerValue>(() => ({

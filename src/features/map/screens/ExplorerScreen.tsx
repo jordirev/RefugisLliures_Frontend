@@ -8,7 +8,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { useAvalanches } from '../../shared/avalanches';
 import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
-import { Attribution, AvalancheLegend, EmergencyButton, MapControls, ModeButton } from '../components/MapOverlay';
+import { Attribution, EmergencyButton, MapControls, ModeButton } from '../components/MapOverlay';
 import { RefugeMap } from '../components/RefugeMap';
 import { RefugeResults } from '../components/RefugeResults';
 import { SelectionCard } from '../components/SelectionCard';
@@ -82,7 +82,6 @@ export function ExplorerScreen() {
           </>
         ) : (
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
-            {painted?.length ? <AvalancheLegend /> : null}
             <Attribution layer={layer} />
             <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
           </View>

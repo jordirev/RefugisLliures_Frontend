@@ -1,52 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Image, type ImageSource } from 'expo-image';
 import { useTranslation } from '../../hooks/useTranslation';
-import { breakpoints, duration, easeInOut, layout, radius, shadows, spacing, type ConditionLevel } from '../tokens';
+import { breakpoints, duration, EASE_IN_OUT_POINTS, layout, radius, shadows, spacing, type ConditionLevel } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Press, Row, Text, type IconName } from '../primitives';
-import { SlidingPiece } from './SlidingPiece';
 import { ConditionMark } from './Labels';
 import { CheckBadge } from './Feedback';
-
-const SEGMENT_INSET = 3;
-export function SegmentedControl<T extends string>({ options, value, onChange, testID }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; testID?: string }) {
-  const styles = useThemed(sheet);
-  return (
-    <View style={styles.segment} accessibilityRole="tablist" testID={testID}>
-      <SlidingPiece index={options.findIndex((option) => option.value === value)} count={options.length} gap={spacing.s2} inset={SEGMENT_INSET} style={styles.segmentActive} />
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <Press key={option.value} testID={testID ? `${testID}-${option.value}` : undefined} feedback="none" accessibilityRole="tab" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => onChange(option.value)} style={styles.segmentItem}>
-            <Text variant="small" weight="semibold" tone={active ? 'default' : 'soft'} align="center" numberOfLines={1}>{option.label}</Text>
-          </Press>
-        );
-      })}
-    </View>
-  );
-}
-
-/** Seccions d'una fitxa, amb la línia a sota de l'activa. Canvien a l'instant. */
-export function SectionTabs<T extends string>({ tabs, value, onChange }: { tabs: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
-  const styles = useThemed(sheet);
-  return (
-    <View style={styles.tabs} accessibilityRole="tablist">
-      <View style={styles.tabsRow}>
-        {tabs.map((tab) => {
-          const active = tab.value === value;
-          return (
-            <Press key={tab.value} testID={`section-${tab.value}`} feedback="none" accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} onPress={() => onChange(tab.value)} style={styles.tab}>
-              <Text weight={active ? 'bold' : 'medium'} tone={active ? 'accent' : 'soft'} numberOfLines={1} maxFontSizeMultiplier={1.15}>{tab.label}</Text>
-              {active ? <View style={styles.tabLine} /> : null}
-            </Press>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
 
 export function Chip({ label, selected = false, icon, onPress, testID }: { label: string; selected?: boolean; icon?: IconName; onPress?: () => void; testID?: string }) {
   const colors = useColors();
@@ -122,7 +83,12 @@ export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: {
 }
 
 /** Els quatre estats d'un refugi, amb dibuix, color i nom. Amb una llista se'n poden marcar uns quants. */
-export function ConditionPicker({ value, onChange }: { value: ConditionLevel | null | readonly ConditionLevel[]; onChange: (value: ConditionLevel) => void }) {
+type ConditionPickerProps =
+  /** Una de sola: tornar a tocar la triada la treu. */
+  | { value: ConditionLevel | null; onChange: (value: ConditionLevel | null) => void }
+  | { value: readonly ConditionLevel[]; onChange: (toggled: ConditionLevel) => void };
+
+export function ConditionPicker({ value, onChange }: ConditionPickerProps) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
@@ -131,7 +97,7 @@ export function ConditionPicker({ value, onChange }: { value: ConditionLevel | n
       {([0, 1, 2, 3] as const).map((level) => {
         const selected = Array.isArray(value) ? value.includes(level) : value === level;
         return (
-          <Press key={level} testID={`condition-${level}`} accessibilityRole={Array.isArray(value) ? 'checkbox' : 'radio'} accessibilityLabel={t(`conditions.${level}`)} accessibilityState={{ checked: selected }} onPress={() => onChange(level)} style={[styles.condition, selected ? styles.selected : styles.unselected]}>
+          <Press key={level} testID={`condition-${level}`} accessibilityRole={Array.isArray(value) ? 'checkbox' : 'radio'} accessibilityLabel={t(`conditions.${level}`)} accessibilityState={{ checked: selected }} onPress={() => (onChange as (next: ConditionLevel | null) => void)(value === level ? null : level)} style={[styles.condition, selected ? styles.selected : styles.unselected]}>
             <ConditionMark level={level} size={30} />
             <Text variant={width < breakpoints.compact ? 'caption' : 'small'} weight="semibold" tone={selected ? 'brand' : 'default'} align="center" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{t(`conditions.${level}`)}</Text>
           </Press>
@@ -212,12 +178,23 @@ export function Stepper({ value, min = 1, max, onChange, decreaseLabel, increase
 
 export interface StepItem { label: string; onPress?: () => void }
 
+function StepFill({ filled, index }: { filled: SharedValue<number>; index: number }) {
+  const styles = useThemed(sheet);
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: `${(Math.min(1, Math.max(0, filled.value - index)) - 1) * 101}%` }] }));
+  return <Animated.View style={[styles.stepFill, moving]} />;
+}
+
 /** Passos d'un procés: un tram per pas. L'actual s'omple d'esquerra a dreta i els fets es tornen a obrir. */
-export function Steps({ steps, current, style }: { steps: readonly StepItem[]; current: number; style?: StyleProp<ViewStyle> }) {
+export function Steps({ steps, current, from = current - 1, style }: { steps: readonly StepItem[]; current: number; /** Pas d'on es ve, si la pantalla d'abans era una altra. */ from?: number; style?: StyleProp<ViewStyle> }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
+  // Un sol valor per a tota la barra: endavant s'omple, enrere es buida, i no hi ha res que torni a començar
+  const filled = useSharedValue((reduced ? current : from) + 1);
+  useEffect(() => {
+    filled.value = withTiming(current + 1, { duration: reduced ? 0 : duration.step, easing: Easing.bezier(...EASE_IN_OUT_POINTS) });
+  }, [current, reduced, filled]);
   return (
     <View style={[styles.steps, style]} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: steps.length, now: current + 1, text: steps[current]?.label }}>
       {steps.map((step, index) => {
@@ -226,7 +203,7 @@ export function Steps({ steps, current, style }: { steps: readonly StepItem[]; c
         const content = (
           <>
             <View style={styles.stepTrack}>
-              {index <= current ? <Animated.View key={isCurrent ? `current-${current}` : 'done'} style={[styles.stepFill, isCurrent && !reduced ? motion.stepMotion : null]} /> : null}
+              <StepFill filled={filled} index={index} />
             </View>
             <Text variant="caption" weight={isCurrent ? 'bold' : 'medium'} tone={isCurrent ? 'default' : isDone ? 'accent' : 'soft'} align="center" numberOfLines={1} maxFontSizeMultiplier={1.15} style={width < breakpoints.compact ? styles.stepCompact : null}>{step.label}</Text>
           </>
@@ -241,20 +218,8 @@ export function Steps({ steps, current, style }: { steps: readonly StepItem[]; c
   );
 }
 
-// Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
-const motion = {
-  stepMotion: { animationName: { from: { transform: [{ translateX: '-101%' }] } }, animationDuration: duration.step, animationDelay: duration.stepDelay, animationTimingFunction: easeInOut, animationFillMode: 'backwards' },
-} as any;
-
 const sheet = themed((colors) => StyleSheet.create({
   stepCompact: { fontSize: 11 },
-  segment: { flexDirection: 'row', gap: spacing.s2, padding: SEGMENT_INSET, borderRadius: radius.pill, backgroundColor: colors.segment },
-  segmentItem: { flex: 1, minHeight: layout.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, paddingHorizontal: spacing.s8 },
-  segmentActive: { borderRadius: radius.pill, backgroundColor: colors.segmentActive, boxShadow: shadows.low },
-  tabs: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  tabsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: layout.gutter, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', gap: spacing.s4 },
-  tab: { minHeight: 48, justifyContent: 'center', flexShrink: 1 },
-  tabLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: colors.accent },
   chip: { minHeight: layout.touch, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   imageChip: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 4, paddingLeft: 5, paddingRight: 15, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },

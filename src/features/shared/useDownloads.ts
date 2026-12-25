@@ -8,6 +8,8 @@ import { useIsOffline } from './useConnectivity';
 import { useUndoableRemoval } from './useUndoableRemoval';
 
 const KEY = ['downloads'] as const;
+/** Fora de `KEY`: que es refresquin totes no vol dir que se n'estigui baixant una de concreta. */
+const ALL = ['downloads-refresh'] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NONE: readonly RefugeCopy[] = [];
 const removalId = (id: string) => `download:${id}`;
@@ -26,6 +28,33 @@ export function useDownloads() {
   }, [client, remove, t]);
   const copies = (query.data ?? NONE).filter((copy) => !hidden.has(removalId(copy.refuge.id)));
   return { ...query, isAvailable: downloadRepository.isAvailable, copies, limit: downloadRepository.limit, isFull: copies.length >= downloadRepository.limit, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
+}
+
+/** Tornar a baixar totes les còpies, d'una en una, per si res ha canviat. */
+export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
+  const { t } = useTranslation();
+  const { show } = useSnackbar();
+  const client = useQueryClient();
+  const offline = useIsOffline();
+  const isRefreshing = useIsMutating({ mutationKey: ALL }) > 0;
+  const { mutate } = useMutation({
+    mutationKey: ALL,
+    mutationFn: async () => {
+      let failed = 0;
+      for (const { refuge } of copies) {
+        await downloadRepository.save(refuge.id).catch(() => { failed += 1; });
+        await client.invalidateQueries({ queryKey: KEY });
+      }
+      return failed;
+    },
+    onSuccess: (failed) => (failed ? show(t('downloads.someFailed', { count: failed }), undefined, 'warning') : show(t('downloads.allRefreshed'))),
+  });
+  const refresh = () => {
+    if (isRefreshing) return;
+    if (offline) show(t('downloads.offlineRefresh'), undefined, 'warning');
+    else mutate();
+  };
+  return { isRefreshing, refresh };
 }
 
 /** Baixar un refugi i treure'l. La baixada continua encara que se surti de la pantalla. */
@@ -59,5 +88,9 @@ export function useDownload(refuge: Location) {
     if (isLeaving(id)) return restore(id);
     mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
   };
-  return { isAvailable, copy, limit, isFull, isDownloading, offline, download, remove: () => remove(refuge) };
+  const refresh = () => {
+    if (offline) show(t('downloads.offlineRefresh'), undefined, 'warning');
+    else mutateAsync().then(() => show(t('downloads.refreshed', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
+  };
+  return { refresh, isAvailable, copy, limit, isFull, isDownloading, offline, download, remove: () => remove(refuge) };
 }

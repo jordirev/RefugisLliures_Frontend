@@ -434,10 +434,8 @@ describe('Allaus', () => {
     expect(zones).toHaveLength(40);
     // D'Aragó no se'n pot ensenyar el nivell: hi ha la zona, sense color
     expect(zones.filter((zone: any) => zone.color === null)).toHaveLength(20);
-    expect(screen.getByTestId('avalanche-legend')).toBeTruthy();
     await press('toggle-avalanches');
     expect(sent('zones').at(-1).zones).toEqual([]);
-    expect(screen.queryByTestId('avalanche-legend')).toBeNull();
   });
 
   it('fora de temporada no hi ha res per encendre', async () => {

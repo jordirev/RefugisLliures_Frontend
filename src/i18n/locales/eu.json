@@ -396,7 +396,6 @@
     "layer": "Elur-jausi arriskua",
     "layerText": "Eremu bakoitza gaurko mailarekin margotzen du",
     "layerNote": "Kolorea eremu osoarena da. Ez du esaten zein hegal diren seguruak.",
-    "legend": "Elur-jausi arriskuaren koloreak, 1etik 5era. Geruzak irekitzen ditu",
     "unknown": "Kolorerik gabeko eremuek buletina dute, baina maila webgune ofizialean bakarrik ikus daiteke.",
     "sources": "Datuak: {{providers}}",
     "level": {
@@ -1123,6 +1122,7 @@
     "refugeNotFound": "Aterpea ez da jada existitzen"
   },
   "ds": {
+    "letters": "Joan letra batera",
     "retry": "Saiatu berriro",
     "back": "Atzera",
     "save": "Gorde",
@@ -1453,6 +1453,7 @@
     },
     "inside": "Zer aurkituko duzun",
     "insideNone": "Ez dakigu barruan zer dagoen. Bertan izan bazara, proposatu.",
+    "insidePropose": "Proposatu zer dagoen",
     "brokenWall": "Horma bat falta da: ez du haizetik babesten.",
     "description": "Deskribapena",
     "arrive": "Nola iritsi",
@@ -1694,6 +1695,13 @@
     }
   },
   "downloads": {
+    "refresh": "Eguneratu {{name}}",
+    "refreshAll": "Eguneratu dena",
+    "refreshed": "{{name}} eguneratuta dago",
+    "allRefreshed": "Deskargatutako aterpe guztiak eguneratuta daude",
+    "someFailed_one": "Aterpe bat ezin izan da eguneratu",
+    "someFailed_other": "{{count}} aterpe ezin izan dira eguneratu",
+    "offlineRefresh": "Konexioa behar da eguneratzeko",
     "count": "{{used}} aterpe {{max}}tik",
     "full": "{{max}} aterpe dituzu deskargatuta, gehienekoa",
     "fullText": "Kendu bat gordetakoetatik hau deskargatzeko.",
@@ -1770,7 +1778,7 @@
     "you": "Zu",
     "youOrganiser": "Zu, antolatzailea",
     "signedUp": "Izena eman duzu",
-    "seeAll": "Ikusi {{count}} pertsonak",
+    "seePeople": "Ikusi nor doan eta jendea kendu",
     "leave": "Ezin izango naiz joan",
     "left": "Ez zaude jada apuntatuta",
     "edit": "Editatu auzolana",

@@ -83,6 +83,8 @@ const light = {
     4: tone([0, 100, 90], [0, 0, 100]),
     5: tone([0, 100, 42], [0, 0, 100]),
   } as Record<DangerLevel, { ground: string; text: string }>,
+  /** La neu dels dibuixos: blanca també de nit. */
+  snow: palette.white as string,
   avatar: AVATAR_HSV.map(hsv),
   transparent: 'transparent',
 };

@@ -49,6 +49,7 @@ export const iconPaths = {
   more: [["path", {"d": "M5.5 12h0.01M12 12h0.01M18.5 12h0.01"}]],
   play: [["path", {"d": "M8 5v14l11-7z"}]],
   shield: [["path", {"d": "M12 3 5 6v5.5c0 4.5 3 7.5 7 9.5 4-2 7-5 7-9.5V6l-7-3z"}]],
+  refresh: [["path", {"d": "M20 5v5h-5M4 19v-5h5M19.4 10A8 8 0 0 0 5.6 7.6L4.5 9M4.6 14a8 8 0 0 0 13.8 2.4l1.1-1.4"}]],
   undo: [["path", {"d": "M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"}]],
   warning: [["path", {"d": "M12 4 3 19.5h18L12 4zM12 10v4.5M12 17h0.01"}]],
   arrowUp: [["path", {"d": "M12 19V5M6 11l6-6 6 6"}]],

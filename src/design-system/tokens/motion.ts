@@ -28,11 +28,12 @@ export const duration = {
   card: 340,
   heart: 420,
   ring: 500,
-  step: 850,
-  stepDelay: 120,
+  step: 520,
   spinner: 800,
   /** Espera mínima abans d'ensenyar un loader: si la resposta és ràpida, el botó no parpelleja. */
   spinnerDelay: 300,
+  /** Quan una pantalla ja està quieta, es pinta el que encara no es veu. */
+  idle: 350,
   skeleton: 1100,
 } as const;
 

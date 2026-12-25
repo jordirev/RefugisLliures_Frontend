@@ -51,6 +51,7 @@ export function RefugeFormScreen() {
   const [queued] = useState(() => queuedRefuge(params?.queued));
   const [form, setForm] = useState(queued?.form ?? saved);
   const [step, setStep] = useState(() => (parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
+  const [previous, setPrevious] = useState<number>();
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
   const leaving = useRef(false);
@@ -66,6 +67,7 @@ export function RefugeFormScreen() {
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
+    setPrevious(step);
     setStep(next);
     navigation.setParams({ step: String(next + 1) } as never);
   };
@@ -137,7 +139,7 @@ export function RefugeFormScreen() {
   if (step === 0) {
     return (
       <Screen testID="refuge-form">
-        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedIds={dismissedIds} onOther={(id) => update({ dismissedIds: [...dismissedIds, id] })} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
+        <PlaceStep draft={draft} onChange={set} steps={steps} previousStep={previous} dismissedIds={dismissedIds} onOther={(id) => update({ dismissedIds: [...dismissedIds, id] })} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
       </Screen>
     );
   }
@@ -148,7 +150,7 @@ export function RefugeFormScreen() {
   return (
     <Screen testID="refuge-form">
       <Header title={t('newRefuge.title')} subtitle={t('newRefuge.step', { step: step + 1, total: STEPS.length })} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
-      <Steps steps={steps} current={step} />
+      <Steps steps={steps} current={step} from={previous} />
       <Body aboveFooter key={step} gap={step === 3 ? spacing.s16 : step === 2 ? spacing.s24 : spacing.s20} padding={styles.body}>
         {step === 1 ? (
           <>
@@ -165,7 +167,7 @@ export function RefugeFormScreen() {
         {step === 2 ? (
           <>
             <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.kind')}</Text><KindPicker value={draft.kind} onChange={(kind) => set({ kind })} /></Column>
-            <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.condition')}</Text><ConditionPicker value={draft.condition} onChange={(condition) => set({ condition })} /></Column>
+            <Column gap={spacing.s10}><Text variant="card">{t('newRefuge.condition')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><ConditionPicker value={draft.condition} onChange={(condition) => set({ condition })} /></Column>
           </>
         ) : null}
         {step === 3 ? (

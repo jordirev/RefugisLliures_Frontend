@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BusyIcon, Icon, DangerMark, Press, Text, radius, shadows, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
+import { BusyIcon, Icon, Press, Text, radius, shadows, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MapLayer } from '../ExplorerContext';
 
@@ -55,19 +55,6 @@ export function MapControls({ onLocate, locating, located, canHide }: { onLocate
   );
 }
 
-/** Què vol dir cada color de les zones d'allaus. En tocar-la s'obren les capes, on es poden apagar. */
-export function AvalancheLegend() {
-  const styles = useThemed(sheet);
-  const { t } = useTranslation();
-  const navigation = useAppNavigation();
-  return (
-    <Press testID="avalanche-legend" accessibilityLabel={t('avalanche.legend')} onPress={() => navigation.navigate('MapLayers')} style={styles.legend}>
-      <Text variant="small" weight="semibold">{t('avalanche.badge')}</Text>
-      {([1, 2, 3, 4, 5] as const).map((level) => <DangerMark key={level} level={level} size={22} />)}
-    </Press>
-  );
-}
-
 const CREDITS: Record<MapLayer, { text: string; url: string }> = {
   osm: { text: '© OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' },
   topo: { text: '© OpenStreetMap, OpenTopoMap', url: 'https://opentopomap.org/about' },
@@ -88,6 +75,5 @@ const sheet = themed((colors) => StyleSheet.create({
   control: { width: 52, height: 50, alignItems: 'center', justifyContent: 'center' },
   controlOn: { backgroundColor: colors.surfaceAccent },
   separator: { height: 1, marginHorizontal: spacing.s10, backgroundColor: colors.line },
-  legend: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.s6, paddingHorizontal: spacing.s14, borderRadius: radius.pill, backgroundColor: colors.material, boxShadow: shadows.high },
   credit: { flexShrink: 1, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.attribution },
 }));

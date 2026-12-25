@@ -1,33 +1,61 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Reanimated, { useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { duration, EASE_GLIDE_POINTS } from '../tokens';
+import { follow } from './pageFollow';
 
 const glide = Easing.bezier(...EASE_GLIDE_POINTS);
 /** Més allargada, les puntes rodones es veurien aixafades. */
 const MAX_STRETCH = 0.35;
 
+interface SlidingPieceProps {
+  index: number;
+  count: number;
+  gap: number;
+  inset: number;
+  /** Posició de les pàgines que es passen lliscant: la peça va amb el dit. */
+  position?: SharedValue<number>;
+  style: StyleProp<ViewStyle>;
+}
+
 /**
  * Peça que marca l'opció triada d'una fila d'opcions iguals. En canviar, la vora de davant
  * surt primer i la del darrere l'atrapa: la peça s'allarga cap a l'opció nova i es torna a encongir.
  * Va de primer fill de la fila; `inset` i `gap` són el marge i la separació de la fila.
- *
+ */
+export function SlidingPiece({ index, count, gap, inset, position, style }: SlidingPieceProps) {
+  const [width, setWidth] = useState(0);
+  const item = (width - gap * (count - 1)) / count;
+  return (
+    <View pointerEvents="none" style={[styles.track, { top: inset, bottom: inset, left: inset, right: inset }]} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      {width <= 0 || index < 0 ? null
+        : position ? <Following position={position} last={count - 1} width={item} step={item + gap} style={style} />
+          : <Tapped x={index * (item + gap)} width={item} style={style} />}
+    </View>
+  );
+}
+
+/** Va amb les pàgines, tant si les mou el dit com si s'ha tocat una opció. */
+function Following({ position, last, width, step, style }: { position: SharedValue<number>; last: number; width: number; step: number; style: StyleProp<ViewStyle> }) {
+  const moving = useAnimatedStyle(() => {
+    const { center, stretch } = follow(position.value, last);
+    return { transform: [{ translateX: center * step }, { scaleX: stretch }] as const };
+  });
+  return <Reanimated.View style={[styles.piece, style, { width }, moving]} />;
+}
+
+/**
  * Només es mou amb `transform` i amb l'`Animated` natiu: Reanimated atura els seus canvis mentre React
  * pinta, i en canviar de pestanya la peça anava a batzegades.
  */
-export function SlidingPiece({ index, count, gap, inset, style }: { index: number; count: number; gap: number; inset: number; style: StyleProp<ViewStyle> }) {
+function Tapped({ x, width, style }: { x: number; width: number; style: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();
-  const [width, setWidth] = useState(0);
-  const [{ lead, tail }] = useState(() => ({ lead: new Animated.Value(0), tail: new Animated.Value(0) }));
-  const placedAt = useRef(0);
-  const item = (width - gap * (count - 1)) / count;
-  const x = index * (item + gap);
-  const shown = width > 0 && index >= 0;
-
+  const [{ lead, tail }] = useState(() => ({ lead: new Animated.Value(x), tail: new Animated.Value(x) }));
+  const placedAt = useRef(width);
   useLayoutEffect(() => {
+    // En canviar de mida no s'ha triat res: la peça es posa a lloc i prou
     const still = reduced || placedAt.current !== width;
-    placedAt.current = shown ? width : 0;
-    if (!shown) return;
+    placedAt.current = width;
     if (still) {
       lead.setValue(x);
       tail.setValue(x);
@@ -35,19 +63,14 @@ export function SlidingPiece({ index, count, gap, inset, style }: { index: numbe
     }
     const to = (edge: Animated.Value, time: number) => Animated.timing(edge, { toValue: x, duration: time, easing: glide, useNativeDriver: Platform.OS !== 'web' });
     Animated.parallel([to(lead, duration.stretchLead), to(tail, duration.stretchTail)]).start();
-  }, [shown, x, width, reduced, lead, tail]);
-
+  }, [x, width, reduced, lead, tail]);
   return (
-    <View pointerEvents="none" style={[styles.track, { top: inset, bottom: inset, left: inset, right: inset }]} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      {shown ? (
-        <Animated.View
-          style={[styles.piece, style, { width: item, transform: [
-            { translateX: Animated.multiply(Animated.add(lead, tail), 0.5) },
-            { scaleX: Animated.subtract(lead, tail).interpolate({ inputRange: [-item * MAX_STRETCH, 0, item * MAX_STRETCH], outputRange: [1 + MAX_STRETCH, 1, 1 + MAX_STRETCH], extrapolate: 'clamp' }) },
-          ] }]}
-        />
-      ) : null}
-    </View>
+    <Animated.View
+      style={[styles.piece, style, { width, transform: [
+        { translateX: Animated.multiply(Animated.add(lead, tail), 0.5) },
+        { scaleX: Animated.subtract(lead, tail).interpolate({ inputRange: [-width * MAX_STRETCH, 0, width * MAX_STRETCH], outputRange: [1 + MAX_STRETCH, 1, 1 + MAX_STRETCH], extrapolate: 'clamp' }) },
+      ] }]}
+    />
   );
 }
 

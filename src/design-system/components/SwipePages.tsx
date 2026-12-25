@@ -1,53 +1,35 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { usePagePosition, usePageSwipe, usePaintedPages } from './usePages';
 
-const SETTLE = { duration: 340, dampingRatio: 1 } as const;
+interface SwipePagesProps {
+  index: number;
+  onChange: (index: number) => void;
+  children: React.ReactElement[];
+  position?: SharedValue<number>;
+  /** Què es veu d'una pàgina que encara no s'ha pintat. Si hi és, d'entrada només es pinta la que es veu. */
+  placeholder?: React.ReactNode;
+  testID?: string;
+}
 
-/** Pàgines de costat que es passen lliscant. Segueixen el dit, i en deixar-lo anar compta l'embranzida que porta. */
-export function SwipePages({ index, onChange, children, testID }: { index: number; onChange: (index: number) => void; children: React.ReactElement[]; testID?: string }) {
+/** Pàgines de costat que es passen lliscant. */
+export function SwipePages({ index, onChange, children, position: shared, placeholder, testID }: SwipePagesProps) {
   const [width, setWidth] = useState(useWindowDimensions().width);
   const last = children.length - 1;
-  const target = useSharedValue(-index * width);
-  const x = useSharedValue(-index * width);
-  const from = useSharedValue(0);
-  useEffect(() => {
-    // Quan ve del dit, la pàgina ja hi va: tornar a començar li trauria l'embranzida
-    if (target.value === -index * width) return;
-    target.value = -index * width;
-    x.value = withSpring(-index * width, SETTLE);
-  }, [index, target, width, x]);
-
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-16, 16])
-    .failOffsetY([-14, 14])
-    .onStart(() => {
-      from.value = x.value;
-    })
-    .onUpdate((event) => {
-      const next = from.value + event.translationX;
-      const least = -last * width;
-      // Passada l'última pàgina, cada cop costa més
-      x.value = next > 0 ? next / 4 : next < least ? least + (next - least) / 4 : next;
-    })
-    .onEnd((event) => {
-      const thrown = event.translationX + event.velocityX * 0.2;
-      const step = thrown < -width * 0.35 ? 1 : thrown > width * 0.35 ? -1 : 0;
-      const next = Math.min(last, Math.max(0, index + step));
-      target.value = -next * width;
-      x.value = withSpring(-next * width, { ...SETTLE, velocity: event.velocityX });
-      if (next !== index) scheduleOnRN(onChange, next);
-    });
-  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const own = usePagePosition(index);
+  const position = shared ?? own;
+  const swipe = usePageSwipe({ index, last, width, position, onChange });
+  const painted = usePaintedPages(index, last);
+  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: -position.value * width }] }));
 
   return (
-    <GestureDetector gesture={swipe}>
+    <GestureDetector gesture={swipe()}>
       <View collapsable={false} style={styles.window} testID={testID} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <Animated.View style={[styles.row, { width: width * children.length }, moving]}>
-          {children.map((page, position) => (
-            <View key={page.key ?? position} style={{ width }} accessibilityElementsHidden={position !== index} importantForAccessibility={position === index ? 'auto' : 'no-hide-descendants'}>{page}</View>
+          {children.map((page, at) => (
+            <View key={page.key ?? at} style={{ width }} accessibilityElementsHidden={at !== index} importantForAccessibility={at === index ? 'auto' : 'no-hide-descendants'}>{placeholder === undefined || painted.has(at) ? page : placeholder}</View>
           ))}
         </Animated.View>
       </View>

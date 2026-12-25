@@ -1,16 +1,16 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BottomFade, Body, Button, Column, EmptyState, IconButton, Menu, Row, SegmentedControl, SkeletonCards, Text, TextAction, layout, spacing, useColors, usePullToReload, useScreenInsets, type IconName } from '../../../design-system';
+import { BottomFade, Body, Button, Column, EmptyState, IconButton, LetterIndex, Menu, Row, SkeletonCards, SwipeTabs, Text, TextAction, layout, spacing, useColors, useScreenInsets, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatNumber } from '../../../utils/numbers';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { distanceKm, kindImage, placeOf } from '../../shared/refugeView';
-import { useReload } from '../../shared/useReload';
 import { useExplorer, type SortBy } from '../ExplorerContext';
 import { groupByTown } from '../areas';
 import { activeFilters, NO_FILTERS, suggestRemoval } from '../filters';
+import { letterStarts } from '../letters';
 import { useFilterLabels } from '../useFilterLabels';
 
 function NoResults() {
@@ -41,24 +41,21 @@ const SORT_ICONS: Record<SortBy, IconName> = { distance: 'locate', name: 'list',
 function ResultsHeader() {
   const { t, i18n } = useTranslation();
   const colors = useColors();
-  const { results, sortBy, setSortBy, canReverse, isReversed, reverseSort, userLocation, byTown, setByTown } = useExplorer();
+  const { results, sortBy, setSortBy, canReverse, isReversed, reverseSort, userLocation } = useExplorer();
   const opposite = t(`explore.sort.${sortBy}${isReversed ? '' : 'Reversed'}`);
   const [open, setOpen] = useState(false);
   const options = SORTS.filter((sort) => sort !== 'distance' || userLocation);
   return (
-    <View style={styles.header}>
-      <Row gap={spacing.s8} style={styles.headerRow}>
-        <Text weight="bold" numeric style={styles.flex} testID="results-count">{t('explore.count', { count: results.length, formatted: formatNumber(results.length, i18n.language) })}</Text>
-        <TextAction testID="sort" label={t(`explore.sort.${sortBy}${isReversed ? 'Reversed' : ''}`)} icon="chevronDown" onPress={() => setOpen(!open)} />
-        {canReverse ? <IconButton testID="sort-reverse" icon={isReversed ? 'arrowUp' : 'arrowDown'} iconSize={20} color={colors.accentText} style={styles.reverse} label={t('explore.sortReverse', { order: opposite })} onPress={reverseSort} /> : null}
-      </Row>
-      <SegmentedControl testID="group" value={byTown ? 'town' : 'all'} onChange={(value) => setByTown(value === 'town')} options={[{ value: 'all', label: t('explore.group.all') }, { value: 'town', label: t('explore.group.town') }]} />
+    <Row gap={spacing.s8} style={styles.header}>
+      <Text weight="bold" numeric style={styles.flex} testID="results-count">{t('explore.count', { count: results.length, formatted: formatNumber(results.length, i18n.language) })}</Text>
+      <TextAction testID="sort" label={t(`explore.sort.${sortBy}${isReversed ? 'Reversed' : ''}`)} icon="chevronDown" onPress={() => setOpen(!open)} />
+      {canReverse ? <IconButton testID="sort-reverse" icon={isReversed ? 'arrowDown' : 'arrowUp'} iconSize={20} color={colors.accentText} style={styles.reverse} label={t('explore.sortReverse', { order: opposite })} onPress={reverseSort} /> : null}
       {open ? (
         <View style={styles.menu}>
           <Menu items={options.map((sort) => ({ icon: sort === sortBy ? 'check' : SORT_ICONS[sort], label: t(`explore.sort.${sort}`), testID: `sort-${sort}`, onPress: () => { setSortBy(sort); setOpen(false); } }))} />
         </View>
       ) : null}
-    </View>
+    </Row>
   );
 }
 
@@ -72,6 +69,8 @@ const isMore = (line: Line): line is AreaMore => 'more' in line;
 const keyOf = (line: Line) => (isTitle(line) ? `area-${line.area}` : isMore(line) ? `more-${line.more}` : line.id);
 /** Refugis que s'ensenyen de cada zona abans de demanar-los tots. */
 const PER_AREA = 5;
+/** Amb menys lletres no cal cap barra: la llista és curta. */
+const MIN_LETTERS = 4;
 const NONE_OPEN: ReadonlySet<string> = new Set();
 
 function AreaHeader({ area, count }: AreaTitle) {
@@ -85,14 +84,16 @@ function AreaHeader({ area, count }: AreaTitle) {
 
 const Gap = () => <View style={styles.gap} />;
 
-/** Els mateixos refugis del mapa, en llista. */
-export function RefugeResults() {
+/** Tots els refugis seguits, o classificats per zones. */
+function ResultList({ byTown }: { byTown: boolean }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
-  const { results, isLoading, userLocation, byTown, sortBy } = useExplorer();
-  const refreshControl = usePullToReload(useReload(['refuges', 'list']));
+  const { results, userLocation, sortBy } = useExplorer();
   const { tabScrollEnd } = useScreenInsets();
   const open = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
+  const list = useRef<FlatListInstance>(null);
+  // Un altre ordre es comença a llegir pel principi
+  useEffect(() => list.current?.scrollToOffset({ offset: 0, animated: false }), [results]);
   const [openAreas, setOpenAreas] = useState(NONE_OPEN);
   const toggleArea = useCallback((area: string) => setOpenAreas((current) => {
     const next = new Set(current);
@@ -119,13 +120,44 @@ export function RefugeResults() {
     return <RefugeListItem refuge={item} place={place} onPress={open} withHeart />;
   }, [open, t, toggleArea, userLocation]);
 
+  // Per ordre alfabètic, unes lletres al costat per saltar-hi. Per zones, és la lletra de la zona
+  const alphabetical = byTown ? sortBy !== 'distance' : sortBy === 'name';
+  const starts = useMemo(() => {
+    const found = alphabetical ? letterStarts(lines.map((line) => (isTitle(line) ? line.area : byTown || isMore(line) ? null : line.name))) : [];
+    return found.length >= MIN_LETTERS ? found : [];
+  }, [alphabetical, byTown, lines]);
+  const letters = useMemo(() => starts.map(({ letter }) => letter), [starts]);
+  // Les targetes no fan totes la mateixa alçada: si encara no s'han pintat, s'hi va a ull i s'afina quan ja hi són
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settle = () => clearTimeout(pending.current);
+  useEffect(() => settle, []);
+  const jump = (index: number, tries = 4) => {
+    settle();
+    list.current?.scrollToIndex({ index, animated: false });
+    if (tries > 0) pending.current = setTimeout(() => jump(index, tries - 1), 70);
+  };
+  const approach = ({ index, averageItemLength }: { index: number; averageItemLength: number }) => list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+  const end = layout.tabBarSpace + 72 + tabScrollEnd;
+  return (
+    <View style={styles.flex}>
+      <FlatList ref={list} data={lines} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollToIndexFailed={approach} onScrollBeginDrag={settle} overScrollMode="always" contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      {letters.length ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end }]}><LetterIndex testID="letters" letters={letters} onPick={(index) => jump(starts[index].line)} /></View> : null}
+    </View>
+  );
+}
+
+const GROUPS = ['all', 'town'] as const;
+
+/** Els mateixos refugis del mapa, en llista. */
+export function RefugeResults() {
+  const { t } = useTranslation();
+  const { results, isLoading, byTown, setByTown } = useExplorer();
+  const skeleton = <View style={styles.loading}><SkeletonCards /></View>;
   if (isLoading) {
     return (
       <View style={styles.flex}>
-        <Column gap={spacing.s8} style={styles.loading}>
-          <Row style={styles.headerRow}><Text tone="soft">{t('state.loadingRefuges')}</Text></Row>
-          <SkeletonCards />
-        </Column>
+        <Row style={styles.header}><Text tone="soft">{t('state.loadingRefuges')}</Text></Row>
+        {skeleton}
         <BottomFade />
       </View>
     );
@@ -133,7 +165,10 @@ export function RefugeResults() {
   if (results.length === 0) return <NoResults />;
   return (
     <View style={styles.flex}>
-      <FlatList refreshControl={refreshControl} data={lines} keyExtractor={keyOf} renderItem={renderItem} ListHeaderComponent={ResultsHeader} ListHeaderComponentStyle={styles.above} ItemSeparatorComponent={Gap} contentContainerStyle={[styles.list, { paddingBottom: layout.tabBarSpace + 72 + tabScrollEnd }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      <ResultsHeader />
+      <SwipeTabs testID="group" value={byTown ? 'town' : 'all'} onChange={(group) => setByTown(group === 'town')} options={GROUPS.map((value) => ({ value, label: t(`explore.group.${value}`) }))} placeholder={skeleton}>
+        {GROUPS.map((group) => <ResultList key={group} byTown={group === 'town'} />)}
+      </SwipeTabs>
       <BottomFade />
     </View>
   );
@@ -142,14 +177,14 @@ export function RefugeResults() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   empty: { paddingTop: spacing.s10 },
-  header: { marginBottom: spacing.s8 },
-  headerRow: { minHeight: layout.touch },
-  above: { zIndex: 2 },
+  header: { minHeight: layout.touch, zIndex: 2, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
   area: { paddingTop: spacing.s12, paddingHorizontal: spacing.s4 },
   more: { justifyContent: 'center' },
   reverse: { marginLeft: -spacing.s8, marginRight: -spacing.s12 },
-  menu: { position: 'absolute', right: 0, top: layout.touch, zIndex: 2 },
+  menu: { position: 'absolute', right: layout.gutter, top: layout.touch, zIndex: 2 },
   gap: { height: spacing.s8 },
   loading: { flex: 1, overflow: 'hidden', width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
+  letters: { position: 'absolute', top: 0, right: 0, width: 128 },
+  besideLetters: { paddingRight: 30 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
 });

@@ -382,7 +382,6 @@
     "layer": "Avalanche danger",
     "layerText": "Colours each area with today’s level",
     "layerNote": "The colour applies to the whole area. It does not tell you which slopes are safe.",
-    "legend": "Avalanche danger colours, from 1 to 5. Opens the layers",
     "unknown": "Areas with no colour have a bulletin, but the level can only be seen on the official website.",
     "sources": "Data: {{providers}}",
     "level": {
@@ -1109,6 +1108,7 @@
     "refugeNotFound": "The refuge no longer exists"
   },
   "ds": {
+    "letters": "Jump to a letter",
     "retry": "Try again",
     "back": "Back",
     "save": "Save",
@@ -1439,6 +1439,7 @@
     },
     "inside": "What you’ll find",
     "insideNone": "We don’t know what’s inside. If you’ve been, suggest it.",
+    "insidePropose": "Suggest what’s inside",
     "brokenWall": "A wall is missing: it won’t keep the wind out.",
     "description": "Description",
     "arrive": "Getting there",
@@ -1680,6 +1681,13 @@
     }
   },
   "downloads": {
+    "refresh": "Update {{name}}",
+    "refreshAll": "Update all",
+    "refreshed": "{{name}} is up to date",
+    "allRefreshed": "All downloaded refuges are up to date",
+    "someFailed_one": "One refuge couldn’t be updated",
+    "someFailed_other": "{{count}} refuges couldn’t be updated",
+    "offlineRefresh": "You need a connection to update",
     "count": "{{used}} of {{max}} huts",
     "full": "You already have {{max}} huts downloaded, the maximum",
     "fullText": "Remove one from Saved to download this one.",
@@ -1756,7 +1764,7 @@
     "you": "You",
     "youOrganiser": "You, the organiser",
     "signedUp": "Signed up",
-    "seeAll": "See all {{count}} people",
+    "seePeople": "See who’s going and remove people",
     "leave": "I can’t make it",
     "left": "You’re no longer signed up",
     "edit": "Edit the repair",

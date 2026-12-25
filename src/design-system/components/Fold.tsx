@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, View, type ViewInstance } from 'react-native';
+import React, { createContext, useContext, useId, useMemo, useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { duration, easeFoldAway, easeOut, spacing } from '../tokens';
 import { useColors } from '../theme';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
-import { useReveal } from './reveal';
+import { useRevealOnOpen } from './reveal';
 
 /**
  * Obre i tanca el contingut cap avall. Tancat, no es pot tocar ni el llegeix el lector de pantalla.
@@ -41,32 +41,22 @@ export function Caret({ open, size = 18, color }: { open: boolean; size?: number
 
 const AccordionContext = createContext<{ openId: string | null; setOpenId: (id: string | null) => void } | null>(null);
 
-/** Els `DisclosureRow` de dins s'obren d'un en un: en obrir-ne un es tanca el que hi havia. */
+/** Els `DisclosureRow` de dins s'obren d'un en un: en obrir-ne un es tanca el que hi havia. El porta cada `Body`. */
 export function Accordion({ children }: { children: React.ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const value = useMemo(() => ({ openId, setOpenId }), [openId]);
   return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
 }
 
-interface DisclosureRowProps { title: string; subtitle?: string; /** «Més opcions»: en verd i amb la fletxa davant. */ more?: boolean; icon?: IconName; initiallyOpen?: boolean; children: React.ReactNode; testID?: string }
+interface DisclosureRowProps { title: string; subtitle?: string; /** «Més opcions»: en verd i amb la fletxa davant. */ more?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
 
-export function DisclosureRow({ title, subtitle, icon, more, initiallyOpen = false, children, testID }: DisclosureRowProps) {
+export function DisclosureRow({ title, subtitle, icon, more, children, testID }: DisclosureRowProps) {
   const colors = useColors();
   const id = useId();
   const accordion = useContext(AccordionContext);
-  const [openAlone, setOpenAlone] = useState(initiallyOpen);
+  const [openAlone, setOpenAlone] = useState(false);
   const open = accordion ? accordion.openId === id : openAlone;
-  const row = useRef<ViewInstance>(null);
-  const reveal = useReveal();
-  const wasOpen = useRef(open);
-  useEffect(() => {
-    if (wasOpen.current === open) return undefined;
-    wasOpen.current = open;
-    if (!open) return undefined;
-    // Quan ja s'ha desplegat, i si n'hi havia un altre d'obert, quan ja s'ha plegat
-    const timer = setTimeout(() => reveal?.(row.current), duration.foldAway);
-    return () => clearTimeout(timer);
-  }, [open, reveal]);
+  const row = useRevealOnOpen(open);
   const toggle = () => (accordion ? accordion.setOpenId(open ? null : id) : setOpenAlone(!open));
   return (
     <View ref={row} collapsable={false}>

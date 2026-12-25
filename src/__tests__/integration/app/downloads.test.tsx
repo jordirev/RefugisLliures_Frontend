@@ -53,6 +53,23 @@ it('sense connexió, Desats obre els baixats i se\'n pot treure un, o desfer-ho'
   expect(await downloadRepository.list()).toHaveLength(1);
 });
 
+it('una còpia es pot tornar a baixar, sola o amb totes les altres, i diu quantes han fallat', async () => {
+  await downloadRepository.save('armena');
+  await downloadRepository.save('aula');
+  const save = jest.spyOn(downloadRepository, 'save');
+  await renderScreen(SavedScreen, { list: 'downloaded' });
+  await press('refresh-download-armena');
+  expect(await seeText(t('downloads.refreshed', { name: 'Refuge de Armeña' }))).toBeTruthy();
+  expect(save.mock.calls).toEqual([['armena']]);
+  save.mockRejectedValueOnce(new Error('500'));
+  await press('refresh-downloads');
+  expect(await seeText(t('downloads.someFailed', { count: 1 }))).toBeTruthy();
+  expect(save.mock.calls.slice(1).flat().sort()).toEqual(['armena', 'aula']);
+  // La que ha fallat no es perd
+  expect(await downloadRepository.list()).toHaveLength(2);
+  save.mockRestore();
+});
+
 it('amb el màxim de baixats no en baixa cap més, i porta a treure\'n algun', async () => {
   await downloadRepository.save('armena');
   const limit = downloadRepository.limit;

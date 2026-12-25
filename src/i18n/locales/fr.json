@@ -395,7 +395,6 @@
     "layer": "Danger d’avalanche",
     "layerText": "Colore chaque zone selon le niveau du jour",
     "layerNote": "La couleur vaut pour toute la zone. Elle ne dit pas quelles pentes sont sûres.",
-    "legend": "Couleurs du danger d’avalanche, de 1 à 5. Ouvre les couches",
     "unknown": "Les zones sans couleur ont un bulletin, mais le niveau n’est visible que sur le site officiel.",
     "sources": "Données : {{providers}}",
     "level": {
@@ -1122,6 +1121,7 @@
     "refugeNotFound": "Le refuge n'existe plus"
   },
   "ds": {
+    "letters": "Aller à une lettre",
     "retry": "Réessayer",
     "back": "Retour",
     "save": "Enregistrer",
@@ -1452,6 +1452,7 @@
     },
     "inside": "Ce que tu y trouveras",
     "insideNone": "Nous ne savons pas ce qu’il y a dedans. Si tu y es allé, propose-le.",
+    "insidePropose": "Proposer ce qu’il y a",
     "brokenWall": "Il manque un mur : il n’abrite pas du vent.",
     "description": "Description",
     "arrive": "Comment y aller",
@@ -1693,6 +1694,13 @@
     }
   },
   "downloads": {
+    "refresh": "Mettre à jour {{name}}",
+    "refreshAll": "Tout mettre à jour",
+    "refreshed": "{{name}} est à jour",
+    "allRefreshed": "Tous les refuges téléchargés sont à jour",
+    "someFailed_one": "Un refuge n’a pas pu être mis à jour",
+    "someFailed_other": "{{count}} refuges n’ont pas pu être mis à jour",
+    "offlineRefresh": "Il faut une connexion pour mettre à jour",
     "count": "{{used}} refuges sur {{max}}",
     "full": "Tu as déjà {{max}} refuges téléchargés, le maximum",
     "fullText": "Retires-en un dans « Favoris » pour télécharger celui-ci.",
@@ -1769,7 +1777,7 @@
     "you": "Toi",
     "youOrganiser": "Toi, qui organises",
     "signedUp": "Inscrit",
-    "seeAll": "Voir les {{count}} personnes",
+    "seePeople": "Voir qui vient et retirer des personnes",
     "leave": "Je ne pourrai pas venir",
     "left": "Tu n’es plus inscrit",
     "edit": "Modifier les travaux",

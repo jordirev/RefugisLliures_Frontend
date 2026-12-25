@@ -15,6 +15,8 @@ interface PlaceStepProps {
   draft: RefugeDraft;
   onChange: (change: Partial<RefugeDraft>) => void;
   steps: readonly StepItem[];
+  /** Pas d'on es torna, si s'ha tirat enrere. */
+  previousStep?: number;
   /** Refugis propers que ja s'ha dit que no són el mateix: no es torna a preguntar per ells. */
   dismissedIds: readonly string[];
   /** No és el refugi proper. Es continua al mapa. */
@@ -26,7 +28,7 @@ interface PlaceStepProps {
 }
 
 /** Pas 1: on és. Si ja hi ha un refugi a prop, es pregunta si és el mateix. Només «És aquí» passa al pas següent. */
-export function PlaceStep({ draft, onChange, steps, dismissedIds, onOther, onNext, onSame, onOpen }: PlaceStepProps) {
+export function PlaceStep({ draft, onChange, steps, previousStep, dismissedIds, onOther, onNext, onSame, onOpen }: PlaceStepProps) {
   const colors = useColors();
   const { t } = useTranslation();
   const { all } = useExplorer();
@@ -49,11 +51,11 @@ export function PlaceStep({ draft, onChange, steps, dismissedIds, onOther, onNex
       subtitle={t('newRefuge.step', { step: 1, total: steps.length })}
       closeIcon="close"
       closeLabel={t('newRefuge.close')}
-      progress={<Steps steps={steps} current={0} style={styles.steps} />}
+      progress={<Steps steps={steps} current={0} from={previousStep} style={styles.steps} />}
       notice={near ? (
         <Column gap={spacing.s10}>
           <Row gap={spacing.s10}><Icon name="warning" size={22} color={colors.warning} /><Text variant="card" style={styles.flex}>{t('newRefuge.nearTitle', { distance: Math.max(10, Math.round(near.km * 100) * 10) })}</Text></Row>
-          <RefugeListItem refuge={near.refuge} onPress={onOpen} right={<Icon name="chevronRight" size={20} color={colors.textSoft} />} />
+          <RefugeListItem refuge={near.refuge} onPress={onOpen} withArrow />
         </Column>
       ) : null}
     >

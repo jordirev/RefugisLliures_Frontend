@@ -4,7 +4,7 @@ import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, VerifyEmailScreen } from '../../../features/entry';
+import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
@@ -281,6 +281,28 @@ describe('Verificar el correu, recuperar la contrasenya i l\'edat', () => {
     await press('agegate-submit');
     await waitFor(() => expect(confirm).toHaveBeenCalled(), WAIT);
     expect(await seeText(t('entry.errors.underage', { age: MIN_AGE }))).toBeTruthy();
+  });
+});
+
+describe('Una sola opció oberta', () => {
+  it('a termes i privacitat, obrir-ne una tanca la d\'abans, encara que sigui d\'una altra targeta', async () => {
+    await renderScreen(TermsScreen);
+    const rows = () => screen.getAllByTestId(/^legal-/).map((row) => row.props.accessibilityState.expanded);
+    const ids = screen.getAllByTestId(/^legal-/).map((row) => row.props.testID);
+    await press(ids[0]);
+    await press(ids.at(-1)!);
+    expect(rows().filter(Boolean)).toHaveLength(1);
+    expect(rows().at(-1)).toBe(true);
+  });
+});
+
+describe('Recompte de fotos', () => {
+  it('és el del servidor, no el de quan es va entrar', async () => {
+    const me = (await userRepository.getById('marta'))!;
+    const get = jest.spyOn(userRepository, 'getById').mockResolvedValue({ ...me, uploaded_photos_keys: ['una'] } as any);
+    await renderScreen(DeleteAccountScreen);
+    expect(await seeText(t('removeAccount.photos', { count: 1 }))).toBeTruthy();
+    get.mockRestore();
   });
 });
 

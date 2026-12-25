@@ -118,6 +118,7 @@ export function RenovationScreen() {
         {place}
         {what}
         <Materials items={materialsOf(renovation)} />
+        <People people={people} creatorUid={renovation.creator_uid} />
         <SubmitError />
       </Body>
       <Footer vertical><SubmitButton testID="join-renovation" label={t('reform.join')} action={join} errorText={errorText} /></Footer>

@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Column, EmptyState, IconButton, LargeHeader, Screen, SegmentedControl, Skeleton, SwipePages, Text, layout, radius, spacing } from '../../../design-system';
+import { Body, Column, EmptyState, IconButton, LargeHeader, Screen, Skeleton, SwipeTabs, Text, radius, spacing } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useRenovations } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -61,21 +61,15 @@ export function RenovationsScreen() {
     <Screen testID="renovations-screen">
       <LargeHeader title={t('reform.title')} right={<IconButton testID="create-renovation" icon="plus" look="solid" label={t('reform.create')} onPress={() => navigation.navigate('RenovationForm')} />} />
       {isError && !data ? <ErrorState title={t('state.errorRenovations')} onRetry={refetch} /> : (
-        <>
-          <View style={styles.segments}>
-            <SegmentedControl testID="renovation-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(`reform.${value}`) }))} />
-          </View>
-          <SwipePages testID="renovation-pages" index={LISTS.indexOf(list)} onChange={(index) => choose(LISTS[index])}>
-            {LISTS.map((kind) => <Body key={kind} reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
-          </SwipePages>
-        </>
+        <SwipeTabs testID="renovation-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(`reform.${value}`) }))}>
+          {LISTS.map((kind) => <Body key={kind} reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
+        </SwipeTabs>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  segments: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   body: { paddingTop: spacing.s4 },
   firstTitle: { marginBottom: spacing.s2 },
   title: { marginTop: spacing.s14, marginBottom: spacing.s2 },

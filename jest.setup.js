@@ -435,6 +435,8 @@ jest.mock('react-native-reanimated', () => {
     cubicBezier: (...points) => ({ points }),
     useAnimatedStyle: (style) => style(),
     useReducedMotion: () => true,
+    useAnimatedRef: () => require('react').useRef(null),
+    useScrollOffset: () => ({ value: 0 }),
     useSharedValue: (initial) => require('react').useRef({ value: initial, get() { return this.value; }, set(next) { this.value = typeof next === 'function' ? next(this.value) : next; } }).current,
     withTiming: (value) => value,
     withSpring: (value) => value,

@@ -117,7 +117,28 @@ export const Avatar = memo(function Avatar({ name, uri, cacheKey, size = 40 }: {
   );
 });
 
+/** Cares solapades, cada una amb una vora del color del fons perquè no es confonguin. `more` afegeix una rodona amb «+N». */
+export function AvatarStack({ children, more = 0, size = 40 }: { children: React.ReactElement[]; more?: number; size?: number }) {
+  const colors = useColors();
+  const ring = { padding: RING, borderRadius: size / 2 + RING, backgroundColor: colors.surface };
+  const place = (index: number) => [ring, index ? { marginLeft: -size * 0.3 - RING } : { marginLeft: -RING }];
+  return (
+    <View style={styles.stack}>
+      {children.map((face, index) => <View key={face.key ?? index} style={place(index)}>{face}</View>)}
+      {more > 0 ? (
+        <View style={place(children.length)}>
+          <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAccent }]}>
+            <Text allowFontScaling={false} variant="small" weight="bold" tone="brand" numeric>{`+${more}`}</Text>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const RING = 3;
 const styles = StyleSheet.create({
+  stack: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   tag: { minHeight: 26, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: spacing.s10, borderRadius: radius.pill, alignSelf: 'flex-start', flexShrink: 0 },
   avatar: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });

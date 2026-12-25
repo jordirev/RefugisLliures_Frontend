@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, DisclosureRow, FeatureGrid, IconButton, ListRow, Note, Row, Rows, Text, TextAction, WeekStrip, spacing, useSnackbar, themed, useThemed, type WeekDay } from '../../../design-system';
+import { Button, Card, Column, DisclosureRow, FeatureGrid, IconButton, ListRow, Note, Row, Rows, Text, TextAction, WeekStrip, spacing, useSnackbar, themed, useThemed, type WeekDay } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { downloadRepository } from '../../../repositories';
@@ -41,11 +41,17 @@ function WeekSection({ refuge, week, today }: { refuge: Location; week: readonly
 
 function InsideSection({ refuge }: { refuge: Location }) {
   const { t } = useTranslation();
+  const navigation = useAppNavigation();
   const items = AMENITIES.filter(({ key }) => refuge.info_comp?.[key]).map(({ key, icon }) => ({ icon, label: t(`amenities.${key}`) }));
   return (
     <Column gap={spacing.s12}>
       <Text variant="section">{t('refugePage.inside')}</Text>
-      {items.length ? <FeatureGrid items={items} /> : <Text tone="soft">{t('refugePage.insideNone')}</Text>}
+      {items.length ? <FeatureGrid items={items} /> : (
+        <>
+          <Text tone="soft">{t('refugePage.insideNone')}</Text>
+          <Button testID="propose-inside" kind="secondary" icon="edit" label={t('refugePage.insidePropose')} onPress={() => navigation.navigate('EditRefuge', { id: refuge.id, section: 'amenities' })} />
+        </>
+      )}
       {refuge.info_comp?.manque_un_mur ? <Note kind="warning" text={t('refugePage.brokenWall')} /> : null}
     </Column>
   );

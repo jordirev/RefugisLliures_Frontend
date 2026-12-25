@@ -1,13 +1,29 @@
-import { createContext, useCallback, useContext, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, ViewInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { spacing } from '../tokens';
+import { duration, spacing } from '../tokens';
 
 type Reveal = (node: ViewInstance | null) => void;
 const RevealContext = createContext<Reveal | null>(null);
 export const RevealProvider = RevealContext.Provider;
 /** Demana a la pantalla que ensenyi sencer el que s'acaba d'obrir. Fora d'un `Body` no n'hi ha. */
 export const useReveal = () => useContext(RevealContext);
+
+/** Quan el que es plega i es desplega s'obre, la pantalla l'ensenya sencer. Torna la referència que ha de portar. */
+export function useRevealOnOpen(open: boolean) {
+  const row = useRef<ViewInstance>(null);
+  const reveal = useReveal();
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current === open) return undefined;
+    wasOpen.current = open;
+    if (!open) return undefined;
+    // Quan ja s'ha desplegat, i si n'hi havia un altre d'obert, quan ja s'ha plegat
+    const timer = setTimeout(() => reveal?.(row.current), duration.foldAway);
+    return () => clearTimeout(timer);
+  }, [open, reveal]);
+  return row;
+}
 
 /**
  * El que s'obre al final d'una pantalla creix cap avall, i quedaria sota la barra del sistema.

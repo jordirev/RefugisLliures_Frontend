@@ -46,6 +46,8 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
     setErrors((current) => ({ ...current, latitude: undefined, longitude: undefined }));
     setOpen('coord');
   }, [picked]);
+  // S'obre un cop pintada la pantalla: així es desplaça fins a l'apartat
+  useEffect(() => { if (picked.section) setOpen(picked.section); }, [picked.section]);
   const pickOnMap = () => {
     const { latitude, longitude } = parseCoordinates(draft) ? draft : original;
     navigation.navigate('RefugePoint', { id: refuge.id, latitude, longitude });

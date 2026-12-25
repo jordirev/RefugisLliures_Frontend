@@ -1,6 +1,6 @@
 import React from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import { Caret, Column, Fold, Icon, Press, Text, spacing, themed, useColors, useThemed } from '../../../design-system';
+import { Caret, Column, Fold, Icon, Press, Text, spacing, themed, useColors, useRevealOnOpen, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
 interface CorrectionRowProps {
@@ -20,9 +20,10 @@ export function CorrectionRow({ testID, label, value, before, open, onToggle, on
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
+  const row = useRevealOnOpen(open);
   const changed = before !== null;
   return (
-    <View style={changed ? styles.changed : null}>
+    <View ref={row} collapsable={false} style={changed ? styles.changed : null}>
       <View style={styles.row}>
         <Press testID={testID} feedback="fade" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ expanded: open }} onPress={() => { Keyboard.dismiss(); onToggle(); }} style={styles.main}>
           <Column flex={1} gap={1}>
