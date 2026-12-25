@@ -5,8 +5,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Photo } from '../../../design-system';
 
 const source = { uri: 'https://x/thumb', cacheKey: 'a#thumb', blurhash: 'LKO2', large: { uri: 'https://x/full', cacheKey: 'a' } };
-const image = () => screen.getByTestId('foto');
-const layout = (width: number, height: number) => act(async () => { fireEvent(image(), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } }); });
+const image = () => screen.getByTestId('foto-image');
+const large = () => screen.queryByTestId('foto-large');
+const layout = (width: number, height: number) => act(async () => { fireEvent(screen.getByTestId('foto'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } }); });
 beforeEach(() => { jest.spyOn(PixelRatio, 'get').mockReturnValue(2.8); });
 afterEach(() => jest.restoreAllMocks());
 
@@ -25,11 +26,12 @@ it('en una targeta n\'hi ha prou amb la miniatura; a tot l\'ample carrega la com
   await layout(384, 330);
   expect(image().props.source.uri).toBe('https://x/thumb');
   await loaded();
-  expect(image().props.source).toEqual({ uri: 'https://x/full', cacheKey: 'a' });
-  expect(image().props.placeholder).toEqual({ uri: 'https://x/thumb', cacheKey: 'a#thumb' });
+  // La miniatura es queda a sota: si es canviés per la completa, Android ensenyaria el fons un instant
+  expect(large()!.props.source).toEqual({ uri: 'https://x/full', cacheKey: 'a' });
+  expect(image().props.source.uri).toBe('https://x/thumb');
   // Encara queda la completa: fins que no hi és, continua carregant
   expect(onLoading).not.toHaveBeenCalledWith(false);
-  await loaded();
+  await act(async () => { large()!.props.onLoadEnd(); });
   expect(onLoading).toHaveBeenLastCalledWith(false);
 });
 
@@ -37,6 +39,7 @@ it('sense foto completa (un vídeo) o amb una il·lustració, ensenya el que hi 
   await render(<Photo testID="foto" source={{ uri: 'https://x/poster' }} />);
   await layout(384, 330);
   expect(image().props.source.uri).toBe('https://x/poster');
+  expect(large()).toBeNull();
   await screen.rerender(<Photo testID="foto" source={7} />);
   expect(image().props.source).toBe(7);
 });

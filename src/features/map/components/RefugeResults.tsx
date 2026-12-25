@@ -88,6 +88,8 @@ function AreaHeader({ area, count }: AreaTitle) {
 
 /** Si una targeta de més amunt fa una altra alçada que l'estimada, el que es llegeix no es mou. */
 const KEEP_PLACE = { minIndexForVisible: 0 };
+/** El que pot trigar la llista a pintar les targetes d'on s'ha deixat la barra. */
+const SETTLE_MS = 1000;
 const Gap = () => <View style={styles.gap} />;
 
 /** Tots els refugis seguits, o classificats per zones. */
@@ -145,6 +147,9 @@ function ResultList({ byTown }: { byTown: boolean }) {
   /** Fins on es pot desplaçar la llista. */
   const size = useRef({ content: 0, window: 0 });
   const [grabs, setGrabs] = useState(0);
+  const [isHeld, setIsHeld] = useState(false);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(settle.current), []);
   const reach = () => Math.max(1, size.current.content - size.current.window);
   const track = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!dragging.current) progress.value = Math.min(1, Math.max(0, event.nativeEvent.contentOffset.y / reach()));
@@ -154,6 +159,8 @@ function ResultList({ byTown }: { byTown: boolean }) {
     dragging.current = true;
     heights.estimate();
     setGrabs((count) => count + 1);
+    clearTimeout(settle.current);
+    setIsHeld(true);
   };
   // El dit envia més posicions que fotogrames hi ha: només es va a l'última, que si no la llista fa tard
   const target = useRef(0);
@@ -166,11 +173,16 @@ function ResultList({ byTown }: { byTown: boolean }) {
       list.current?.scrollToOffset({ offset: target.current * reach(), animated: false });
     });
   };
-  const release = () => { dragging.current = false; };
+  const release = () => {
+    dragging.current = false;
+    settle.current = setTimeout(() => setIsHeld(false), SETTLE_MS);
+  };
   const letterAt = (fraction: number) => letterOfLine(starts, heights.rowAt(fraction));
   const end = layout.tabBarSpace + 72 + tabScrollEnd;
   return (
     <View style={styles.flex}>
+      {/* Amb la barra es va més de pressa que no es pinten les targetes: a sota hi ha l'esquelet, i no un buit */}
+      {isHeld ? <View testID="list-skeleton" pointerEvents="none" style={[styles.beneath, styles.list, styles.besideLetters]}><SkeletonCards /></View> : null}
       {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
       <FlatList key={orderKey} ref={list} data={lines} extraData={grabs} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScroll={hasLetters ? track : undefined} scrollEventThrottle={16} onLayout={({ nativeEvent }) => { size.current.window = nativeEvent.layout.height; }} onContentSizeChange={(_width, height) => { size.current.content = height; }} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, hasLetters ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
       {hasLetters ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end + systemBar }]}><LetterScroller key={orderKey} testID="letters" progress={progress} letterAt={letterAt} onGrab={grab} onDrag={drag} onRelease={release} /></View> : null}
@@ -217,6 +229,7 @@ const styles = StyleSheet.create({
   gap: { height: spacing.s8 },
   loading: { flex: 1, overflow: 'hidden', width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
   letters: { position: 'absolute', top: 0, right: 0, width: 160 },
+  beneath: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   besideLetters: { paddingRight: 30 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
 });

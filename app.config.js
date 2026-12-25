@@ -45,6 +45,8 @@ export default {
     },
     
     android: {
+      // Es veu un instant entre el logo i l'app: el mateix color que el fons del logo
+      backgroundColor: "#1C3D32",
       adaptiveIcon: {
         foregroundImage: "./assets/logo.png",
         monochromeImage: "./assets/logo.png",
