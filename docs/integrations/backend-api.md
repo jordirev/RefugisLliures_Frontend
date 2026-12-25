@@ -19,7 +19,8 @@
 - `PATCH`, `PUT` i `DELETE` no en porten: repetir-los deixa el mateix resultat.
 - El backend la llegeix a `refuges-proposals/`, `doubts/` (també a respostes i rèpliques), `experiences/`, `renovations/`, `media/reports/` i `text-reports/`: si es repeteix, torna la primera resposta 2xx sense crear res. A la resta l'ignora: un preferit, una visita o apuntar-se a una reforma ja no es poden duplicar.
 - Errors del backend: 422 `idempotency_key_reused` (mateixa clau amb una altra ruta o un altre cos) i 400 `idempotency_key_invalid`. L'app no els hauria de provocar mai.
-- **Encara no és al servidor publicat**: el codi és a `migration` del backend ([PR 123](https://github.com/jordirev/RefugisLliures_Backend/pull/123)), sense desplegar. Fins llavors s'ignora la capçalera i els repetits es creen; a la versió web, a més, el navegador bloqueja els `POST` (CORS). Contracte: `docs/flows/13-idempotency.md` del backend.
+- És al servidor publicat des del 25 de desembre de 2026. Falta provar un reenviament real amb mala connexió **[NO VERIFICAT]**. Contracte: `docs/flows/13-idempotency.md` del backend.
+- El servidor publicat no torna cap capçalera CORS a `http://localhost:8096` (comprovat el mateix dia): des d'un navegador, la versió web només funciona amb `EXPO_PUBLIC_USE_MOCKS=1`. A Android no hi afecta **[FET]**.
 
 Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefirmada (secció [Mitjans](#mitjans-moderació-i-edat-feature-images)). El PUT a R2 **no** passa per `apiClient` (no ha de portar `Authorization`). Els errors amb codi es normalitzen amb `src/services/apiErrors.ts` (`ApiError`, `extractApiErrorCode`).
 
