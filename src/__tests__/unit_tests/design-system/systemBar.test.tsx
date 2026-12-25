@@ -11,22 +11,24 @@ const room = async (props: Partial<React.ComponentProps<typeof Body>>) => {
   const view = await render(<Body {...props} testID="body"><Text>Última línia</Text></Body>);
   const style = StyleSheet.flatten(view.getByTestId('body').props.contentContainerStyle);
   expect(style.marginBottom).toBeUndefined();
+  const outside = StyleSheet.flatten(view.getByTestId('body').props.style).marginBottom ?? 0;
   await view.unmount();
-  return style.paddingBottom;
+  return { outside, room: outside + style.paddingBottom };
 };
 
 afterEach(() => jest.restoreAllMocks());
 
 it.each([
-  ['amb barra de tres botons', 48, 48, 38],
-  ['amb gestos', 24, 24, 6],
-  ['sense barra', 0, 0, 0],
-])('%s, el contingut acaba per sobre', async (_name, bottom, plain, withTabs) => {
+  // Els tres botons són mig transparents: el que es desplaça s'atura abans d'arribar-hi
+  ['amb barra de tres botons', 48, 48, 38, 48],
+  ['amb gestos', 24, 24, 6, 0],
+  ['sense barra', 0, 0, 0, 0],
+])('%s, el contingut acaba per sobre', async (_name, bottom, plain, withTabs, outside) => {
   jest.spyOn(SafeArea, 'useSafeAreaInsets').mockReturnValue({ top: 0, left: 0, right: 0, bottom });
-  expect(await room({})).toBe(28 + plain);
-  expect(await room({ padding: { paddingBottom: 24 } })).toBe(24 + plain);
-  expect(await room({ tabBar: true })).toBe(102 + withTabs);
-  expect(await room({ aboveFooter: true })).toBe(28);
+  expect(await room({})).toEqual({ outside, room: 28 + plain });
+  expect(await room({ padding: { paddingBottom: 24 } })).toEqual({ outside, room: 24 + plain });
+  expect(await room({ tabBar: true })).toEqual({ outside, room: 102 + withTabs });
+  expect(await room({ aboveFooter: true })).toEqual({ outside: 0, room: 28 });
 });
 
 it.each([

@@ -69,7 +69,7 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 `PackedRow` mesura cada targeta i les reparteix en el mínim de línies, amb el buit que sobri a l'última. L'ordre surt de l'amplada real: depèn de l'idioma, la mida de lletra i la pantalla. És per a poques opcions (fins a 12); amb més, es queda l'ordre original.
 
 ## Marge de baix
-Els botons del peu fan servir `useScreenInsets().above(extra, mínim)`: suma el que ocupa la barra del telèfon i, si no n'hi ha, deixa només el mínim. No hi posis un marge fix.
+Els botons del peu fan servir `useScreenInsets().above(extra, mínim)`: suma el que ocupa la barra del telèfon i, si no n'hi ha, deixa només el mínim. No hi posis un marge fix. El que es desplaça s'atura a sobre de la barra de botons d'Android, perquè no s'hi vegi a través (`systemBar`); `Body` ja ho fa.
 
 ## Mides de pantalla
 El contingut es queda en una columna de 600 px com a màxim. Per sota de 350 px (`breakpoints.compact`) les graelles perden una columna i les etiquetes s'encongeixen. Provat a 320, 360, 390 i 820 px d'ample, al navegador; **no** en un telèfon real.

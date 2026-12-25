@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
-import { printToFileAsync } from 'expo-print';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from '../../../design-system';
 import { queryKeys } from '../../../config/queryClient';
@@ -68,6 +67,8 @@ export function useRefugePdf(refuge: Location) {
     }, t, i18n.language);
     // El web només és per provar l'app: hi surt el full en HTML, que el navegador ja sap imprimir
     if (Platform.OS === 'web') return saveFile(fileNameOf(refuge.name, 'html'), 'text/html', html);
+    // Es carrega aquí i no a dalt: una app compilada abans d'afegir-hi `expo-print` petaria en obrir-se
+    const { printToFileAsync } = require('expo-print') as typeof import('expo-print');
     const { uri } = await printToFileAsync({ html, ...PAGE });
     const file = new File(uri);
     try {

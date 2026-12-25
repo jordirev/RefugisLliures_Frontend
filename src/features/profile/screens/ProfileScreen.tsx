@@ -15,7 +15,7 @@ export function ProfileScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const { top, tabScrollEnd } = useScreenInsets();
+  const { top, systemBar, tabScrollEnd } = useScreenInsets();
   const { user, stats, proposals, lastRefuges } = useProfileSummary();
   const { notices, unseen } = useNotices();
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
@@ -25,7 +25,7 @@ export function ProfileScreen() {
   return (
     <Screen testID="profile-screen">
       <LightStatusBar />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: layout.tabBarSpace + spacing.s12 + tabScrollEnd }]}>
+      <ScrollView showsVerticalScrollIndicator={false} style={{ marginBottom: systemBar }} contentContainerStyle={[styles.scroll, { paddingBottom: layout.tabBarSpace + spacing.s12 + tabScrollEnd }]}>
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>

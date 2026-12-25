@@ -94,7 +94,7 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { results, userLocation, sortBy } = useExplorer();
-  const { tabScrollEnd } = useScreenInsets();
+  const { systemBar, tabScrollEnd } = useScreenInsets();
   const open = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const list = useRef<FlatListInstance>(null);
   const order = useRef({ results, key: 0 });
@@ -157,8 +157,8 @@ function ResultList({ byTown }: { byTown: boolean }) {
   return (
     <View style={styles.flex}>
       {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
-      <FlatList key={orderKey} ref={list} data={lines} extraData={jumps} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollBeginDrag={settle} overScrollMode="always" contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
-      {letters.length ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end }]}><LetterIndex testID="letters" letters={letters} onPick={(index) => jump(starts[index].line)} /></View> : null}
+      <FlatList key={orderKey} ref={list} data={lines} extraData={jumps} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollBeginDrag={settle} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      {letters.length ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end + systemBar }]}><LetterIndex testID="letters" letters={letters} onPick={(index) => jump(starts[index].line)} /></View> : null}
     </View>
   );
 }

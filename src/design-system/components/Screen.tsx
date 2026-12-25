@@ -39,14 +39,20 @@ export function useScreenInsets() {
   const typing = useContext(KeyboardContext);
   const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
   const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
+  const systemBar = !typing && insets.bottom >= layout.buttonBar ? insets.bottom : 0;
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
     // El teclat ja tapa la barra del sistema: no cal deixar-li lloc
     bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
-    /** Lloc de més al final del que es desplaça, perquè la barra del sistema no en tapi l'últim tros. */
-    scrollEnd: insets.bottom,
-    tabScrollEnd: tabBarBottom - layout.tabBarBottom,
+    /**
+     * Marge de fora del que es desplaça. La barra de botons d'Android és mig transparent i el text s'hi
+     * veuria passar per darrere: s'atura just a sobre. Amb gestos és 0 i arriba fins a baix.
+     */
+    systemBar,
+    /** Lloc de més al final del que es desplaça, a més de `systemBar`, perquè no en quedi tapat l'últim tros. */
+    scrollEnd: insets.bottom - systemBar,
+    tabScrollEnd: tabBarBottom - layout.tabBarBottom - systemBar,
   };
 }
 
@@ -135,7 +141,7 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onS
 
 export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
   const styles = useThemed(sheet);
-  const { scrollEnd, tabScrollEnd } = useScreenInsets();
+  const { systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
   const end = aboveFooter ? 0 : tabBar ? tabScrollEnd : scrollEnd;
   const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
   const refreshControl = usePullToReload(reload);
@@ -149,7 +155,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
       ref={scroll}
       onScroll={track}
       scrollEventThrottle={32}
-      style={styles.flex}
+      style={[styles.flex, aboveFooter ? null : { marginBottom: systemBar }]}
       // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
       contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
