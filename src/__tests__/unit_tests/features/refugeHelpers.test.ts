@@ -1,5 +1,6 @@
 import { groupPhotos, photoRows } from '../../../features/refuge/photoGroups';
-import { buildGpx, buildKml, fileNameOf } from '../../../features/shared/exportPoint';
+import { buildGpx, buildKml } from '../../../features/shared/exportPoint';
+import { fileNameOf } from '../../../features/shared/saveFile';
 import { conditionOf, coverOf, distanceKm, kindOf, mediaSource, TYPE_BY_KIND } from '../../../features/shared/refugeView';
 import type { ImageMetadata, Location } from '../../../models';
 

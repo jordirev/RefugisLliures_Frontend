@@ -1473,7 +1473,7 @@
     "coordinates": "Coordenadas",
     "copied": "Coordenadas copiadas",
     "more": "Descargar el refugio",
-    "moreText": "GPX y KML",
+    "moreText": "PDF, GPX y KML",
     "routes": "Rutas que pasan cerca",
     "opensAt": "Se abre en {{site}}",
     "weather": "Previsión del tiempo",
@@ -1497,7 +1497,7 @@
     "been": "Ya he estado",
     "saved": "Guardado en tus refugios",
     "unsaved": "Quitado de tus refugios",
-    "condition": "estado"
+    "condition": "Estado"
   },
   "visits": {
     "title": "Quién va",
@@ -1730,7 +1730,7 @@
     "remove": "Quitar {{name}} del móvil",
     "removed": "Has quitado {{name}} del móvil",
     "note": "No tienes conexión. Esta información es del {{date}}.",
-    "formats": "Sin conexión, GPX y KML",
+    "formats": "Sin conexión, PDF, GPX y KML",
     "emptyTitle": "Aún no has descargado ningún refugio",
     "emptyText": "Abre un refugio y toca «Descargar el refugio». Lo podrás ver aunque no tengas cobertura."
   },
@@ -2240,5 +2240,16 @@
     "light": "Clara",
     "dark": "Oscura",
     "note": "«Como el móvil» cambia sola cuando el teléfono pasa de claro a oscuro."
+  },
+  "pdf": {
+    "save": "Descargar la ficha en PDF",
+    "saveText": "Toda la información, para imprimirla o enviarla",
+    "making": "Preparando el PDF…",
+    "failed": "No se ha podido hacer el PDF. Inténtalo de nuevo con conexión.",
+    "without": "No hay: {{list}}.",
+    "insideUnknown": "Todavía no se sabe qué hay dentro.",
+    "degrees": "en grados, minutos y segundos",
+    "newest": "Las {{shown}} más nuevas de {{total}}.",
+    "asOf": "Datos del {{date}}."
   }
 }

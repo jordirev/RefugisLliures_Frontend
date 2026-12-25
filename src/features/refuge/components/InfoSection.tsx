@@ -10,6 +10,7 @@ import { capitalize, formatDay, formatLongDate, formatWeekday, localDay } from '
 import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
+import { useRefugePdf } from '../pdf/useRefugePdf';
 import { useIsOffline } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
@@ -71,6 +72,13 @@ function OfflineRow({ refuge }: { refuge: Location }) {
   return <ListRow testID="save-offline" icon="download" title={t('downloads.save')} subtitle={t(isDownloading ? 'downloads.saving' : 'downloads.saveText')} right={null} onPress={isDownloading ? undefined : download} />;
 }
 
+/** El full del refugi per imprimir-lo o enviar-lo a qui no té l'app. */
+function PdfRow({ refuge }: { refuge: Location }) {
+  const { t } = useTranslation();
+  const { isMaking, make } = useRefugePdf(refuge);
+  return <ListRow testID="save-pdf" icon="list" title={t('pdf.save')} subtitle={t(isMaking ? 'pdf.making' : 'pdf.saveText')} right={null} onPress={isMaking ? undefined : make} />;
+}
+
 /** Sense connexió es veu la còpia: cal dir de quin dia és, perquè pot haver canviat. */
 function CopyNote({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
@@ -115,6 +123,7 @@ function ArriveSection({ refuge }: { refuge: Location }) {
             <View style={styles.foldLine} />
             <Rows>
               {downloadRepository.isAvailable ? <OfflineRow refuge={refuge} /> : null}
+              <PdfRow refuge={refuge} />
               <ListRow testID="save-gpx" icon="download" title={t('refugePage.gpx')} subtitle={t('refugePage.gpxText')} right={null} onPress={() => save('gpx')} />
               <ListRow testID="save-kml" icon="download" title={t('refugePage.kml')} subtitle={t('refugePage.kmlText')} right={null} onPress={() => save('kml')} />
             </Rows>

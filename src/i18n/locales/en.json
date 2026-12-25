@@ -1463,7 +1463,7 @@
     "coordinates": "Coordinates",
     "copied": "Coordinates copied",
     "more": "Download the refuge",
-    "moreText": "GPX and KML",
+    "moreText": "PDF, GPX and KML",
     "routes": "Routes nearby",
     "opensAt": "Opens on {{site}}",
     "weather": "Weather forecast",
@@ -1487,7 +1487,7 @@
     "been": "I’ve been",
     "saved": "Saved to your huts",
     "unsaved": "Removed from your huts",
-    "condition": "condition"
+    "condition": "Condition"
   },
   "visits": {
     "title": "Who’s going",
@@ -1720,7 +1720,7 @@
     "remove": "Remove {{name}} from your phone",
     "removed": "You removed {{name}} from your phone",
     "note": "You’re offline. This information is from {{date}}.",
-    "formats": "Offline, GPX and KML",
+    "formats": "Offline, PDF, GPX and KML",
     "emptyTitle": "You haven’t downloaded any huts yet",
     "emptyText": "Open a hut and tap “Download the refuge”. You’ll be able to view it even without coverage."
   },
@@ -2230,5 +2230,16 @@
     "light": "Light",
     "dark": "Dark",
     "note": "“Same as phone” changes on its own when your phone switches between light and dark."
+  },
+  "pdf": {
+    "save": "Download the sheet as PDF",
+    "saveText": "All the information, to print or send",
+    "making": "Preparing the PDF…",
+    "failed": "Couldn’t make the PDF. Try again with a connection.",
+    "without": "Not there: {{list}}.",
+    "insideUnknown": "Nobody has said what’s inside yet.",
+    "degrees": "in degrees, minutes and seconds",
+    "newest": "The {{shown}} newest of {{total}}.",
+    "asOf": "Data from {{date}}."
   }
 }

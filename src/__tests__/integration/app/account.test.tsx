@@ -204,7 +204,7 @@ describe('Configuració, idioma i ajuda', () => {
   });
 
   it('proposar un canvi obre un correu amb l\'assumpte propi', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderScreen(SettingsScreen);
     await press('suggest-change');
     expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}`);

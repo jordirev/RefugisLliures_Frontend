@@ -1476,7 +1476,7 @@
     "coordinates": "Coordonnées",
     "copied": "Coordonnées copiées",
     "more": "Télécharger le refuge",
-    "moreText": "GPX et KML",
+    "moreText": "PDF, GPX et KML",
     "routes": "Itinéraires à proximité",
     "opensAt": "S’ouvre sur {{site}}",
     "weather": "Prévisions météo",
@@ -1500,7 +1500,7 @@
     "been": "J’y suis allé",
     "saved": "Ajouté à tes refuges",
     "unsaved": "Retiré de tes refuges",
-    "condition": "état"
+    "condition": "État"
   },
   "visits": {
     "title": "Qui y va",
@@ -1733,7 +1733,7 @@
     "remove": "Retirer {{name}} du téléphone",
     "removed": "Tu as retiré {{name}} du téléphone",
     "note": "Tu es hors connexion. Ces informations datent du {{date}}.",
-    "formats": "Hors connexion, GPX et KML",
+    "formats": "Hors connexion, PDF, GPX et KML",
     "emptyTitle": "Tu n’as encore téléchargé aucun refuge",
     "emptyText": "Ouvre un refuge et touche « Télécharger le refuge ». Tu pourras le voir même sans réseau."
   },
@@ -2243,5 +2243,16 @@
     "light": "Claire",
     "dark": "Sombre",
     "note": "« Comme le téléphone » change toute seule quand le téléphone passe du clair au sombre."
+  },
+  "pdf": {
+    "save": "Télécharger la fiche en PDF",
+    "saveText": "Toutes les informations, à imprimer ou à envoyer",
+    "making": "Préparation du PDF…",
+    "failed": "Impossible de créer le PDF. Réessaie avec une connexion.",
+    "without": "Il n’y a pas : {{list}}.",
+    "insideUnknown": "On ne sait pas encore ce qu’il y a dedans.",
+    "degrees": "en degrés, minutes et secondes",
+    "newest": "Les {{shown}} plus récentes sur {{total}}.",
+    "asOf": "Données du {{date}}."
   }
 }

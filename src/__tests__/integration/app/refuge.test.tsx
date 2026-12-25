@@ -4,6 +4,7 @@ import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import { printToFileAsync } from 'expo-print';
 import { Linking } from 'react-native';
 import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
@@ -275,6 +276,26 @@ describe('Informació del refugi', () => {
     await press('save-gpx');
     expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
     await press('save-kml');
+  });
+
+  it('fa el full en PDF amb el que ha explicat la gent; si no ho pot saber, no en fa cap a mitges', async () => {
+    const print = jest.mocked(printToFileAsync);
+    await open();
+    await press('refuge-more');
+    await press('save-pdf');
+    expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
+    const { html, width, height } = print.mock.calls[0][0]!;
+    expect([width, height]).toEqual([595, 842]);
+    const [first] = await experienceRepository.listByRefuge('armena');
+    for (const text of ['Refuge de Armeña', first.comment.slice(0, 20), 'data:image/jpeg;base64,Zm90bw==']) expect(html).toContain(text);
+    print.mockClear();
+    await screen.unmount();
+    jest.spyOn(experienceRepository, 'listByRefuge').mockRejectedValue(new Error('x'));
+    await open();
+    await press('refuge-more');
+    await press('save-pdf');
+    expect(await seeText(t('pdf.failed'))).toBeTruthy();
+    expect(print).not.toHaveBeenCalled();
   });
 
   it('obre els webs de fora amb l\'adreça bona, i ho diu si no pot', async () => {

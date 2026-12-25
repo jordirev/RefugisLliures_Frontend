@@ -3,7 +3,10 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/map`): `ExplorerScreen` (mapa i llista), `SearchScreen`, `FiltersScreen`, `MapLayersScreen`.
 - **Hooks**: `useExplorer` (`ExplorerContext`), `useOfflineMap`.
-- Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). El mapa descarregat es fa servir quan no hi ha connexió.
+- Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). Sense connexió es fan servir les zones descarregades: vegeu «Mapa sense connexió».
+- **Mapa sense connexió** (`OfflineZonesScreen`, ruta `/mapa-sense-connexio`): el Pirineu es divideix en 22 zones (`config/mapZones.ts`), que surten com a requadres. Es baixa, s'actualitza o s'esborra cada una per separat; qui tenia el mapa sencer d'abans el conserva (`adoptWholeMap`) **[FET]**.
+- **Amb un refugi triat** desapareixen els botons del mapa i el crèdit d'OpenStreetMap (`map-tools`); en tancar-lo, la targeta baixa i s'esvaeix en 240 ms i els botons tornen.
+- **Barra de lletres** (`LetterIndex`): surt si la llista va per nom o per zones. `rowHeights.ts` calcula on és cada fila amb les alçades ja vistes i, per a la resta, la mitjana de les del mateix tipus; el salt es torna a afinar quan es pinten les files del voltant **[FET]**, al web.
 - **Filtres**: res marcat vol dir «tots». Es poden triar diversos tipus i diversos estats; un refugi sense estat informat no surt si se'n tria algun. «Xemeneia» i «Estufa» (`poele`) són filtres separats. La pantalla es prepara abans que es toqui el botó.
 - **Ordre de la llista** (`ExplorerContext`): distància, nom, altitud, estat i places. Els tres últims són una sola línia cadascun al menú i es giren amb el botó de la fletxa (`sort-reverse`); `MEASURES` diu quins es poden girar. Els refugis sense la dada van sempre al final, i els empats, per nom **[FET]**.
 - **Afegir un refugi**: el botó «+» és a baix a la dreta, tant al mapa com a la llista **[FET]**.

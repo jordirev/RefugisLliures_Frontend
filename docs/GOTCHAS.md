@@ -56,7 +56,7 @@
 26. **NO filtris errors per text** per decidir si és èxit: `RefugeForm.tsx:515-541` mostra èxit si el missatge conté "coord" **[FET]**.
 
 ## Mapa
-27. Les tiles offline es descarreguen però **no s'usen**; Leaflet ja és local (`src/vendor/leaflet`). No prometis funcionalitat offline del mapa **[FET]**.
+27. El mapa sense connexió es baixa per zones (`config/mapZones.ts`) i funciona al web amb dades de prova, però **no s'ha provat en un telèfon** **[NO VERIFICAT]**.
 28. L'efecte que injecta marcadors ignora llistes buides (`LeafletWebMap.tsx:54`) **[FET]**.
 
 ## Mitjans (feature `images`)
@@ -92,3 +92,5 @@
 49. Una transició de Reanimated s'atura mentre React pinta, i `left`, `right` o `width` fan recalcular la mida a cada fotograma: una peça que es mou just quan canvia la pantalla va a batzegades. Es mou amb `transform` i l'`Animated` natiu (`SlidingPiece`) **[INFERÈNCIA]**.
 50. A Android, el `marginBottom` del `contentContainerStyle` d'un `ScrollView` o `FlatList` no allarga el que es pot desplaçar: el final queda sota la barra del sistema, i al web no es veu. El lloc de més va sempre com a `paddingBottom` (`Body` ja ho fa) **[FET]**.
 51. Els noms dels camps de lloc enganyen: a `Location`, **`region` és el municipi** (Benasque, Laruns) i **`departement`, la zona gran** (Ariège, Aragón, Andorra). Per ensenyar-ho, `placeOf` (de més concret a menys) **[FET]**.
+52. En un HTML per a `expo-print`, tot el text de la gent passa per `esc()` i les imatges van a dins en base64 (iOS no llegeix fitxers locals). No hi facis servir `linear-gradient` amb transparència: hi ha lectors de PDF que no el pinten i el títol queda il·legible; vegeu `shade()` a `refugeSheetHtml.ts` **[FET]**.
+53. Un `FlatList` només sap on són les files que ja ha pintat: `scrollToIndex` lluny es queda curt. Cal `getItemLayout`, amb `RowHeights` si les files tenen alçades diferents **[FET]**.

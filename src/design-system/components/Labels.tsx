@@ -5,6 +5,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { useTranslation } from '../../hooks/useTranslation';
 import { fontFamily, radius, spacing, type ConditionLevel, type RefugeKind } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
+import { conditionHut, conditionMarks } from '../icons/conditionPaths';
 import { Icon, Row, Text } from '../primitives';
 
 export function Tag({ label, background, color, leading }: { label: string; background?: string; color?: string; leading?: React.ReactNode }) {
@@ -35,23 +36,15 @@ export function StatusTag({ status }: { status: ProposalStatusTone }) {
   return <Tag label={t(`proposal.status.${status}`)} {...skins[status]} />;
 }
 
-const HUT = 'M10.75 2.7a2 2 0 0 1 2.5 0l7.3 5.9c.5.4.75 1 .75 1.55V19a2.3 2.3 0 0 1-2.3 2.3H5A2.3 2.3 0 0 1 2.7 19v-8.85c0-.55.25-1.15.75-1.55z';
-const MARKS = [
-  'M12 9.2v4.6M12 17.4h.01',
-  'M8 14h8',
-  'm7.8 13.9 2.9 2.9 5.5-5.7',
-  'm12 8.6 1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.75-3.1 1.75.7-3.5L7 12.2l3.5-.4z',
-];
-
 /** Estat del refugi: una cabana amb la marca a dins. Es llegeix pel dibuix, pel color i pel nom. */
 export const ConditionMark = memo(function ConditionMark({ level, size = 20 }: { level: ConditionLevel; size?: number }) {
   const colors = useColors();
   const star = level === 3;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d={HUT} fill={colors.condition[level].solid} />
+      <Path d={conditionHut} fill={colors.condition[level].solid} />
       <G fill={star ? colors.surface : 'none'} stroke={colors.surface} strokeWidth={star ? 0.8 : 2.2} strokeLinecap="round" strokeLinejoin="round">
-        <Path d={MARKS[level]} />
+        <Path d={conditionMarks[level]} />
       </G>
     </Svg>
   );

@@ -7,7 +7,8 @@
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
-- Preferits i Visitats es canvien amb els botons de dalt o lliscant (`SwipePages`). Estirar avall recarrega.
+- Preferits, Visitats i Baixats es canvien amb els botons de dalt o lliscant (`SwipeTabs`): la peça dels botons segueix el dit.
+- **Baixats**: cada còpia es pot actualitzar, i n'hi ha un botó per actualitzar-les totes.
 - La foto de la targeta surt de la memòria del refugi si hi és (`useCover`): en esborrar-ne una, també canvia aquí.
 
 ## Peces

@@ -2,7 +2,8 @@
 import { Platform } from 'react-native';
 import { Directory } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { buildGpx, buildKml, exportPoint, fileNameOf } from '../../../features/shared/exportPoint';
+import { buildGpx, buildKml, exportPoint } from '../../../features/shared/exportPoint';
+import { fileNameOf } from '../../../features/shared/saveFile';
 import type { Location } from '../../../models';
 
 const refuge = { id: 'x', name: 'Cabana: d\'en ]]> Pau/2', description: 'Sota el <coll>', altitude: 1860, coord: { lat: 42.5, long: 0.3 } } as Location;

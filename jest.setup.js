@@ -163,9 +163,11 @@ jest.mock('expo-file-system', () => {
       this.contentUri = `content://${this.uri}`;
       this.create = jest.fn();
       this.write = jest.fn().mockResolvedValue(undefined);
+      this.bytes = jest.fn().mockResolvedValue(new Uint8Array([1]));
       this.delete = jest.fn();
     }
   }
+  File.prototype.base64 = async () => 'AQ==';
   File.downloadFileAsync = jest.fn().mockResolvedValue(undefined);
   class Directory {
     constructor(...parts) {
@@ -195,6 +197,12 @@ jest.mock('expo-file-system/legacy', () => ({
     }),
   })),
 }));
+
+// Mock expo-asset: carrega un mòdul natiu en importar-se
+jest.mock('expo-asset', () => ({ Asset: { fromModule: jest.fn((id) => ({ uri: `asset://${id}`, downloadAsync: jest.fn().mockResolvedValue({ localUri: 'file://cache/asset' }) })) } }));
+
+// Mock expo-print: el PDF el fa el telèfon
+jest.mock('expo-print', () => ({ printToFileAsync: jest.fn().mockResolvedValue({ uri: 'file://cache/full.pdf', numberOfPages: 1 }) }));
 
 // Mock expo-sharing
 jest.mock('expo-sharing', () => ({
@@ -357,6 +365,7 @@ jest.mock('expo-image', () => {
   const React = require('react');
   const Image = (props) => React.createElement('ExpoImage', props);
   Image.prefetch = jest.fn(() => Promise.resolve(true));
+  Image.loadAsync = jest.fn(() => Promise.resolve({ width: 100, height: 100 }));
   Image.clearMemoryCache = jest.fn(() => Promise.resolve(true));
   Image.clearDiskCache = jest.fn(() => Promise.resolve(true));
   return { Image };
@@ -371,7 +380,7 @@ jest.mock('expo-image-manipulator', () => ({
         resize: jest.fn(() => context),
         renderAsync: jest.fn(() =>
           Promise.resolve({
-            saveAsync: jest.fn(() => Promise.resolve({ uri: `${uri}.webp`, width: 2048, height: 1536 })),
+            saveAsync: jest.fn((options) => Promise.resolve({ uri: `${uri}.webp`, width: 2048, height: 1536, ...(options?.base64 ? { base64: 'Zm90bw==' } : {}) })),
           })
         ),
       };

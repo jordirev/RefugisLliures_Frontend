@@ -16,8 +16,8 @@ Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, 
 - De nit, les imatges d'OSM es giren de color amb un filtre CSS i les d'OpenTopoMap només s'enfosqueixen. No es demana cap imatge diferent.
 
 ## Cache offline (`src/services/MapCacheService.ts`)
-- Tiles a `documentDirectory/map_cache/{z}_{x}_{y}.png` (`expo-file-system`, API `File`/`Directory`/`Paths`); metadades a AsyncStorage `map_cache_metadata`; llista de refugis a `map_cache_refuges` (L39-41).
-- `downloadTilesForArea` amb lots de 5 i 100 ms d'espera (L167-192); refugis via `fetch` directe a `GET /api/refuges/` (L326-327).
+- El Pirineu es divideix en 22 zones (`src/config/mapZones.ts`). Cada una pesa uns 20-60 MB **[INFERÈNCIA]** (unes 45 KB per tile); el mapa sencer n'ocuparia uns 2 GB. Les tiles van a `documentDirectory/map_cache/{z}_{x}_{y}.png`, i les compartides entre dues zones només es baixen una vegada.
+- `downloadZone` baixa per lots amb una pausa entremig, es pot parar i continua per on anava. Una zona és completa quan té totes les tiles i la llista de refugis. `adoptWholeMap` reconeix el mapa sencer de les versions anteriors.
 - Sense connexió, i si hi ha zona descarregada, la capa `offline` demana cada tile a l'app (`MapEvent` → `MapCommand 'tile'`), que la llegeix del telèfon (`src/features/map/offlineMap.ts`) **[FET]**; **[NO VERIFICAT]** en un telèfon real.
 
 ## Gotchas

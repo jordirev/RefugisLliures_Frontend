@@ -24,7 +24,8 @@ L'app només demana la **ubicació**, i només quan algú toca «La meva ubicaci
 | Galeria (fotos/vídeos) | `expo-image-picker` | `src/features/shared/useMediaPicker.ts` |
 | Avatar | `expo-image-picker`, sense retall previ | `src/features/profile/screens/EditProfileScreen.tsx` |
 | Compressió de vídeo | `react-native-compressor` 2 (reescrit amb Nitro Modules: requereix `react-native-nitro-modules` i build nativa nova; el config plugin `"react-native-compressor"` d'`app.config.js` continua existint i és un no-op; l'API `Video.compress`/`getVideoMetaData` no ha canviat) **[FET]**; comportament natiu al dispositiu **[NO VERIFICAT]** | `src/services/MediaUploadService.ts` (`loadCompressor`) |
-| Fitxers GPX/KML | `expo-file-system` (SAF a Android) i `expo-sharing` (iOS) | `src/features/shared/exportPoint.ts` |
+| Fitxers GPX, KML i PDF | `expo-file-system` (SAF a Android) i `expo-sharing` (iOS) | `src/features/shared/saveFile.ts` |
+| Full del refugi en PDF | `expo-print` (HTML → PDF, al mateix telèfon), `expo-asset` (lletres) i `Image.loadAsync` d'`expo-image` | `src/features/refuge/pdf/` |
 | Connectivitat | `@react-native-community/netinfo` | `src/features/shared/useConnectivity.ts`, `src/features/shared/outbox.ts` |
 | Emmagatzematge local | `@react-native-async-storage/async-storage` | idioma (`src/i18n/index.ts:22,56`), cache de mapes |
 | Vídeo | `expo-video` | plugin a `app.config.js:83` |

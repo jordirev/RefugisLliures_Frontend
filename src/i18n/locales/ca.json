@@ -1477,7 +1477,7 @@
     "coordinates": "Coordenades",
     "copied": "Coordenades copiades",
     "more": "Baixar el refugi",
-    "moreText": "GPX i KML",
+    "moreText": "PDF, GPX i KML",
     "routes": "Rutes que hi passen a prop",
     "opensAt": "S’obre a {{site}}",
     "weather": "Previsió del temps",
@@ -1501,7 +1501,7 @@
     "been": "Ja hi he estat",
     "saved": "Desat als teus refugis",
     "unsaved": "Tret dels teus refugis",
-    "condition": "estat"
+    "condition": "Estat"
   },
   "visits": {
     "title": "Qui hi va",
@@ -1734,7 +1734,7 @@
     "remove": "Treure {{name}} del mòbil",
     "removed": "Has tret {{name}} del mòbil",
     "note": "No tens connexió. Aquesta informació és del {{date}}.",
-    "formats": "Sense connexió, GPX i KML",
+    "formats": "Sense connexió, PDF, GPX i KML",
     "emptyTitle": "Encara no has baixat cap refugi",
     "emptyText": "Obre un refugi i toca «Baixar el refugi». El podràs veure encara que no tinguis cobertura."
   },
@@ -2244,5 +2244,16 @@
     "light": "Clara",
     "dark": "Fosca",
     "note": "«Com el mòbil» canvia sola quan el telèfon passa de clar a fosc."
+  },
+  "pdf": {
+    "save": "Baixar el full en PDF",
+    "saveText": "Tota la informació, per imprimir-la o enviar-la",
+    "making": "Preparant el PDF…",
+    "failed": "No s’ha pogut fer el PDF. Torna-ho a provar amb connexió.",
+    "without": "No hi ha: {{list}}.",
+    "insideUnknown": "Encara no se sap què hi ha a dins.",
+    "degrees": "en graus, minuts i segons",
+    "newest": "Les {{shown}} més noves de {{total}}.",
+    "asOf": "Dades del {{date}}."
   }
 }

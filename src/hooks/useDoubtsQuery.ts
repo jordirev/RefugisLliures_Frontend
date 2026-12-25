@@ -7,12 +7,14 @@ import type { CreateDoubtRequest, CreateAnswerRequest } from '../services/Doubts
 import { doubtRepository } from '../repositories';
 import { Doubt, Answer } from '../models';
 
+export const doubtsKey = (refugeId: string) => ['doubts', 'refuge', refugeId] as const;
+
 /**
  * Hook to fetch all doubts for a refuge with their answers
  */
 export function useDoubts(refugeId: string | undefined) {
   return useQuery({
-    queryKey: refugeId ? ['doubts', 'refuge', refugeId] : ['doubts', 'refuge', 'undefined'],
+    queryKey: refugeId ? doubtsKey(refugeId) : ['doubts', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
       return await doubtRepository.listByRefuge(refugeId);

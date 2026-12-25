@@ -1477,7 +1477,7 @@
     "coordinates": "Koordenatuak",
     "copied": "Koordenatuak kopiatu dira",
     "more": "Deskargatu aterpea",
-    "moreText": "GPX eta KML",
+    "moreText": "PDF, GPX eta KML",
     "routes": "Inguruko ibilbideak",
     "opensAt": "{{site}} webgunean irekiko da",
     "weather": "Eguraldi-iragarpena",
@@ -1501,7 +1501,7 @@
     "been": "Izan naiz",
     "saved": "Zure aterpeetan gorde da",
     "unsaved": "Zure aterpeetatik kendu da",
-    "condition": "egoera"
+    "condition": "Egoera"
   },
   "visits": {
     "title": "Nor doan",
@@ -1734,7 +1734,7 @@
     "remove": "Kendu {{name}} mugikorretik",
     "removed": "{{name}} mugikorretik kendu duzu",
     "note": "Ez duzu konexiorik. Informazio honen data: {{date}}.",
-    "formats": "Konexiorik gabe, GPX eta KML",
+    "formats": "Konexiorik gabe, PDF, GPX eta KML",
     "emptyTitle": "Oraindik ez duzu aterperik deskargatu",
     "emptyText": "Ireki aterpe bat eta sakatu «Deskargatu aterpea». Estaldurarik gabe ere ikusi ahal izango duzu."
   },
@@ -2244,5 +2244,16 @@
     "light": "Argia",
     "dark": "Iluna",
     "note": "«Mugikorraren arabera» aukerak berez aldatzen du itxura, telefonoa argitik ilunera pasatzean."
+  },
+  "pdf": {
+    "save": "Deskargatu fitxa PDF formatuan",
+    "saveText": "Informazio guztia, inprimatzeko edo bidaltzeko",
+    "making": "PDFa prestatzen…",
+    "failed": "Ezin izan da PDFa egin. Saiatu berriro konexioarekin.",
+    "without": "Ez dago: {{list}}.",
+    "insideUnknown": "Oraindik ez dakigu barruan zer dagoen.",
+    "degrees": "gradu, minutu eta segundotan",
+    "newest": "{{total}} argazkitatik {{shown}} berrienak.",
+    "asOf": "Datuen eguna: {{date}}."
   }
 }

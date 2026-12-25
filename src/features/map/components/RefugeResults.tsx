@@ -11,6 +11,7 @@ import { useExplorer, type SortBy } from '../ExplorerContext';
 import { groupByTown } from '../areas';
 import { activeFilters, NO_FILTERS, suggestRemoval } from '../filters';
 import { letterStarts } from '../letters';
+import { RowHeights } from '../rowHeights';
 import { useFilterLabels } from '../useFilterLabels';
 
 function NoResults() {
@@ -67,6 +68,8 @@ type Line = Location | AreaTitle | AreaMore;
 const isTitle = (line: Line): line is AreaTitle => 'area' in line;
 const isMore = (line: Line): line is AreaMore => 'more' in line;
 const keyOf = (line: Line) => (isTitle(line) ? `area-${line.area}` : isMore(line) ? `more-${line.more}` : line.id);
+/** Un nom llarg ocupa dues línies: les targetes d'una mateixa mena fan gairebé la mateixa alçada. */
+const likeOf = (line: Line) => (isTitle(line) ? 'area' : isMore(line) ? 'more' : `${line.name.length > 21}-${line.condition}`);
 /** Refugis que s'ensenyen de cada zona abans de demanar-los tots. */
 const PER_AREA = 5;
 /** Amb menys lletres no cal cap barra: la llista és curta. */
@@ -82,6 +85,8 @@ function AreaHeader({ area, count }: AreaTitle) {
   );
 }
 
+/** Si una targeta de més amunt fa una altra alçada que l'estimada, el que es llegeix no es mou. */
+const KEEP_PLACE = { minIndexForVisible: 0 };
 const Gap = () => <View style={styles.gap} />;
 
 /** Tots els refugis seguits, o classificats per zones. */
@@ -92,8 +97,9 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const { tabScrollEnd } = useScreenInsets();
   const open = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const list = useRef<FlatListInstance>(null);
-  // Un altre ordre es comença a llegir pel principi
-  useEffect(() => list.current?.scrollToOffset({ offset: 0, animated: false }), [results]);
+  const order = useRef({ results, key: 0 });
+  if (order.current.results !== results) order.current = { results, key: order.current.key + 1 };
+  const orderKey = order.current.key;
   const [openAreas, setOpenAreas] = useState(NONE_OPEN);
   const toggleArea = useCallback((area: string) => setOpenAreas((current) => {
     const next = new Set(current);
@@ -109,7 +115,11 @@ function ResultList({ byTown }: { byTown: boolean }) {
       return [{ area, count }, ...(isOpen ? refuges : refuges.slice(0, PER_AREA)), { more: area, count, isOpen }];
     })
     : results), [byTown, results, sortBy, openAreas, t]);
-  const renderItem = useCallback(({ item }: { item: Line }) => {
+  const rows = useMemo(() => lines.map((line) => ({ key: keyOf(line), like: likeOf(line) })), [lines]);
+  const [heights] = useState(() => new RowHeights(rows, spacing.s8));
+  heights.setRows(rows);
+  const layoutOf = useCallback((_lines: unknown, index: number) => heights.at(index), [heights]);
+  const renderLine = useCallback((item: Line) => {
     if (isTitle(item)) return <AreaHeader {...item} />;
     if (isMore(item)) {
       const label = t(item.isOpen ? 'explore.group.less' : 'explore.group.more', { count: item.count, area: item.more });
@@ -119,6 +129,7 @@ function ResultList({ byTown }: { byTown: boolean }) {
     const place = km === null ? placeOf(item) : [item.region || item.departement, t('explore.distance', { km })].filter(Boolean).join(', ');
     return <RefugeListItem refuge={item} place={place} onPress={open} withHeart />;
   }, [open, t, toggleArea, userLocation]);
+  const renderItem = useCallback(({ item }: { item: Line }) => <View onLayout={({ nativeEvent }) => heights.measure(keyOf(item), nativeEvent.layout.height)}>{renderLine(item)}</View>, [heights, renderLine]);
 
   // Per ordre alfabètic, unes lletres al costat per saltar-hi. Per zones, és la lletra de la zona
   const alphabetical = byTown ? sortBy !== 'distance' : sortBy === 'name';
@@ -127,20 +138,26 @@ function ResultList({ byTown }: { byTown: boolean }) {
     return found.length >= MIN_LETTERS ? found : [];
   }, [alphabetical, byTown, lines]);
   const letters = useMemo(() => starts.map(({ letter }) => letter), [starts]);
-  // Les targetes no fan totes la mateixa alçada: si encara no s'han pintat, s'hi va a ull i s'afina quan ja hi són
+  // S'hi va amb les alçades estimades i s'afina quan les files del voltant ja s'han mesurat
+  const [jumps, setJumps] = useState(0);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
   const settle = () => clearTimeout(pending.current);
   useEffect(() => settle, []);
-  const jump = (index: number, tries = 4) => {
+  const goTo = (index: number, tries: number) => {
     settle();
     list.current?.scrollToIndex({ index, animated: false });
-    if (tries > 0) pending.current = setTimeout(() => jump(index, tries - 1), 70);
+    if (tries > 0) pending.current = setTimeout(() => goTo(index, tries - 1), 70);
   };
-  const approach = ({ index, averageItemLength }: { index: number; averageItemLength: number }) => list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+  const jump = (index: number) => {
+    heights.estimate();
+    setJumps((count) => count + 1);
+    goTo(index, 4);
+  };
   const end = layout.tabBarSpace + 72 + tabScrollEnd;
   return (
     <View style={styles.flex}>
-      <FlatList ref={list} data={lines} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollToIndexFailed={approach} onScrollBeginDrag={settle} overScrollMode="always" contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
+      <FlatList key={orderKey} ref={list} data={lines} extraData={jumps} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollBeginDrag={settle} overScrollMode="always" contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
       {letters.length ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end }]}><LetterIndex testID="letters" letters={letters} onPick={(index) => jump(starts[index].line)} /></View> : null}
     </View>
   );
