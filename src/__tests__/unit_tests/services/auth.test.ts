@@ -29,6 +29,7 @@ const mockGoogleSignin = {
   configure: jest.fn(),
   hasPlayServices: jest.fn(),
   signIn: jest.fn(),
+  signInSilently: jest.fn(),
   signOut: jest.fn().mockResolvedValue(undefined),
 };
 
@@ -281,6 +282,8 @@ describe('AuthService - Tests Unitaris', () => {
       expect(mockGoogleSignin.configure).toHaveBeenCalled();
       expect(mockGoogleSignin.hasPlayServices).toHaveBeenCalled();
       expect(mockGoogleSignin.signIn).toHaveBeenCalled();
+      // S'oblida el compte anterior abans, perquè sempre surti el selector
+      expect(mockGoogleSignin.signOut.mock.invocationCallOrder.at(-1)).toBeLessThan(mockGoogleSignin.signIn.mock.invocationCallOrder.at(-1)!);
       expect(firebase.signInWithCredential).toHaveBeenCalledWith(mockAuth, 'google-credential');
       expect(result).toBe(mockGoogleUser);
     });
@@ -797,19 +800,39 @@ describe('AuthService - Tests Unitaris', () => {
   });
 
   describe('createPassword', () => {
-    it('torna a demanar Google abans d\'afegir la contrasenya al compte', async () => {
-      const googleUser = { ...mockUser, providerData: [{ providerId: 'google.com' }] };
+    const googleUser: any = { uid: 'g', email: 'g@example.com', providerData: [{ providerId: 'google.com', email: 'g@example.com' }] };
+    const tooOld = Object.assign(new Error('vella'), { code: 'auth/requires-recent-login' });
+    const link = firebase.linkWithCredential as jest.Mock;
+    const reauthenticate = firebase.reauthenticateWithCredential as jest.Mock;
+    beforeEach(() => {
+      [link, reauthenticate, mockGoogleSignin.signIn, mockGoogleSignin.signInSilently].forEach((mock) => mock.mockReset());
       mockAuth.currentUser = googleUser;
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
-      mockGoogleSignin.signIn.mockResolvedValue({ data: { idToken: 'g-id-token' } });
-      (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue('pwd-cred');
-      (firebase.reauthenticateWithCredential as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'auth/user-mismatch' }));
-      await expect(AuthService.createPassword('NovaClau25!')).rejects.toThrow('x');
-      expect(firebase.linkWithCredential).not.toHaveBeenCalled();
-      (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
+    });
+
+    it('amb la sessió recent, afegeix la contrasenya sense demanar cap compte', async () => {
       await AuthService.createPassword('NovaClau25!');
-      expect(firebase.EmailAuthProvider.credential).toHaveBeenLastCalledWith(googleUser.email, 'NovaClau25!');
-      expect(firebase.linkWithCredential).toHaveBeenCalledWith(googleUser, 'pwd-cred');
+      expect(link).toHaveBeenCalledTimes(1);
+      expect(mockGoogleSignin.signIn).not.toHaveBeenCalled();
+      expect(mockGoogleSignin.signInSilently).not.toHaveBeenCalled();
+    });
+
+    it('amb la sessió antiga, la renova amb el compte recordat i hi torna, sense selector', async () => {
+      link.mockRejectedValueOnce(tooOld);
+      mockGoogleSignin.signInSilently.mockResolvedValue({ type: 'success', data: { idToken: 'recordat' } });
+      await AuthService.createPassword('NovaClau25!');
+      expect(reauthenticate).toHaveBeenCalledTimes(1);
+      expect(link).toHaveBeenCalledTimes(2);
+      expect(mockGoogleSignin.signIn).not.toHaveBeenCalled();
+    });
+
+    it('si el mòbil no recorda cap compte, el demana; i si se\'n tria un altre, no canvia res', async () => {
+      link.mockRejectedValueOnce(tooOld);
+      mockGoogleSignin.signInSilently.mockResolvedValue({ type: 'noSavedCredentialFound', data: null });
+      mockGoogleSignin.signIn.mockResolvedValue({ type: 'success', data: { idToken: 'altre' } });
+      reauthenticate.mockRejectedValueOnce(Object.assign(new Error('altre compte'), { code: 'auth/user-mismatch' }));
+      await expect(AuthService.createPassword('NovaClau25!')).rejects.toMatchObject({ code: 'auth/user-mismatch' });
+      expect(link).toHaveBeenCalledTimes(1);
     });
   });
 

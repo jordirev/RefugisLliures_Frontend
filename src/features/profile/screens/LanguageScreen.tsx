@@ -6,7 +6,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { useUpdateUserProfile } from '../../../hooks/useUsersQuery';
 import { changeLanguage, forgetLanguageChoice, keepLanguageChoice, LANGUAGES, type LanguageCode } from '../../../i18n';
 
-const ORDER: readonly LanguageCode[] = ['ca', 'eu', 'es', 'fr', 'en'];
+const ORDER = Object.keys(LANGUAGES) as LanguageCode[];
 
 export function LanguageScreen() {
   const { t, i18n } = useTranslation();

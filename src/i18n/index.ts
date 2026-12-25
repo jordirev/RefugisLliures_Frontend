@@ -10,13 +10,13 @@ import en from './locales/en.json';
 import fr from './locales/fr.json';
 import eu from './locales/eu.json';
 
-// Supported languages
+// Idiomes de l'app, en l'ordre en què s'ensenyen
 export const LANGUAGES = {
   ca: { name: 'Català', nativeName: 'Català' },
-  es: { name: 'Español', nativeName: 'Español' },
-  en: { name: 'English', nativeName: 'English' },
-  fr: { name: 'Français', nativeName: 'Français' },
   eu: { name: 'Euskara', nativeName: 'Euskara' },
+  es: { name: 'Español', nativeName: 'Español' },
+  fr: { name: 'Français', nativeName: 'Français' },
+  en: { name: 'English', nativeName: 'English' },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;

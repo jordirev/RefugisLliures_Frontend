@@ -163,24 +163,8 @@ export class AuthService {
     }
     
     try {
-      // 1. Configurar Google Sign In
-      GoogleSignin.configure({
-        webClientId: FIREBASE_WEB_CLIENT_ID,
-        offlineAccess: false,
-      });
-
-      // 2. Verificar disponibilitat de Google Play Services (només Android)
-      await GoogleSignin.hasPlayServices();
-
-      // 3. Fer sign in amb Google
-      const userInfo = await AuthService.chooseGoogleAccount();
-      
-      // 4. Obtenir l'ID token
-      const { idToken } = userInfo.data || {};
-      
-      if (!idToken) {
-        throw new Error('No s\'ha pogut obtenir l\'ID token de Google');
-      }
+      // 1-4. Triar el compte: sempre surt el selector, encara que n'hi hagi un de recordat
+      const idToken = await AuthService.getGoogleIdToken();
 
       // 5. Crear credencial de Firebase amb l'ID token de Google
       const googleCredential = GoogleAuthProvider.credential(idToken);
@@ -525,16 +509,39 @@ export class AuthService {
   }
 
   /**
-   * Afegeix una contrasenya a un compte que només entra amb Google. Torna a demanar el compte de Google i,
-   * a partir d'aquí, s'hi pot entrar de les dues maneres.
+   * Afegeix una contrasenya a un compte que només entra amb Google; a partir d'aquí s'hi pot entrar de les dues maneres.
+   * No es torna a triar el compte: si Firebase troba la sessió massa antiga, es renova amb el que ja s'està fent servir.
    */
   static async createPassword(newPassword: string): Promise<void> {
     const user = auth.currentUser;
     if (!user || !user.email) {
       throw new Error('No hi ha cap usuari autenticat');
     }
+    const credential = EmailAuthProvider.credential(user.email, newPassword);
+    try {
+      await linkWithCredential(user, credential);
+    } catch (error: any) {
+      if (error?.code !== 'auth/requires-recent-login') throw error;
+      await AuthService.renewGoogleSession(user);
+      await linkWithCredential(user, credential);
+    }
+  }
+
+  /** Reautentica amb el compte de Google recordat, sense preguntar res. Només si no pot, obre el selector. */
+  private static async renewGoogleSession(user: FirebaseUser): Promise<void> {
+    if (GoogleSignin) {
+      try {
+        AuthService.configureGoogle();
+        const { data } = await GoogleSignin.signInSilently();
+        if (data?.idToken) {
+          await reauthenticateWithCredential(user, GoogleAuthProvider.credential(data.idToken));
+          return;
+        }
+      } catch (error) {
+        console.warn("No s'ha pogut renovar la sessió amb el compte de Google recordat:", error);
+      }
+    }
     await AuthService.reauthenticate(user);
-    await linkWithCredential(user, EmailAuthProvider.credential(user.email, newPassword));
   }
 
   /**

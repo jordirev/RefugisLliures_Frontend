@@ -20,6 +20,7 @@ export interface SessionUser {
   uid: string;
   email: string | null;
   emailVerified: boolean;
+  providerData?: readonly { providerId: string; email: string | null }[];
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
 }
 

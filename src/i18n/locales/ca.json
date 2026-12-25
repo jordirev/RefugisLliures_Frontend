@@ -600,6 +600,7 @@
       "networkError": "Error de connexió. Comprova la teva connexió a internet",
       "generic": "S'ha produït un error. Si us plau, torna-ho a intentar",
       "googleLoginFailed": "Error durant l'autenticació amb Google",
+      "otherGoogleAccount": "Has triat un altre compte de Google. Tria el mateix amb què has entrat.",
       "googleSigninNotAvailable": "Google Sign In no està disponible en Expo Go. Utilitza un build natiu per activar aquesta funcionalitat.",
       "deleteFailed": "No s'ha pogut eliminar el compte. Torna-ho a provar.",
       "deleteUnauthorized": "No s'ha pogut verificar la teva sessió. Torna a iniciar sessió i prova-ho de nou."
@@ -1934,7 +1935,6 @@
   "newPass": {
     "title": "Crear una contrasenya",
     "text": "Ara entres amb Google. Amb una contrasenya també podràs entrar amb {{email}}.",
-    "google": "Et demanarem que tornis a entrar amb Google per confirmar-ho.",
     "saved": "Contrasenya creada",
     "forEmail": "És el del teu compte de Google. Per canviar-lo, primer crea una contrasenya."
   },

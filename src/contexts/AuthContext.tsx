@@ -5,6 +5,7 @@ import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, Languag
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
 import { resetSessionRights } from '../services/mediaSession';
+import { hasVerifiedEmail } from '../utils/verifiedSession';
 
 interface AuthContextType {
   firebaseUser: SessionUser | null;
@@ -113,14 +114,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => unsubscribe();
   }, []);
 
+  // Firebase només avisa quan canvia d'usuari: si torna a entrar el mateix (acaba de verificar el correu), cal rellegir-lo
+  const readSession = () => {
+    const user = sessionRepository.currentUser();
+    if (user) setFirebaseUser(user);
+  };
+
   const login = async (email: string, password: string) => {
     await sessionRepository.signIn({ email, password });
-    // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
+    readSession();
   };
 
   const loginWithGoogle = async () => {
     await sessionRepository.signInWithGoogle();
-    // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
+    readSession();
   };
 
   const signup = async (email: string, password: string, username: string, language: string, birthDate?: string) => {
@@ -257,7 +264,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     firebaseUser,
     backendUser,
     isLoading,
-    isAuthenticated: !!firebaseUser && firebaseUser.emailVerified,
+    isAuthenticated: hasVerifiedEmail(firebaseUser),
     isOfflineMode,
     authToken,
     favouriteRefugeIds,

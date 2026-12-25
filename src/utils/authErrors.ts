@@ -22,6 +22,8 @@ export function authErrorKey(errorCode: string): string {
       return 'auth.errors.networkError';
     case 'GOOGLE_SIGNIN_NOT_AVAILABLE':
       return 'auth.errors.googleSigninNotAvailable';
+    case 'auth/user-mismatch':
+      return 'auth.errors.otherGoogleAccount';
     case 'delete_failed':
       return 'auth.errors.deleteFailed';
     case 'delete_unauthorized':

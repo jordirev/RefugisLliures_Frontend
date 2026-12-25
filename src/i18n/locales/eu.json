@@ -600,6 +600,7 @@
       "networkError": "Konexio-errorea. Egiaztatu interneteko konexioa",
       "generic": "Errore bat gertatu da. Mesedez, saiatu berriro",
       "googleLoginFailed": "Errorea Google-rekin saioa hastean",
+      "otherGoogleAccount": "Beste Google kontu bat aukeratu duzu. Aukeratu sartzeko erabili duzun bera.",
       "googleSigninNotAvailable": "Google Sign In ez dago erabilgarri Expo Go-n. Erabili build natibo bat aukera hau aktibatzeko.",
       "deleteFailed": "Ezin izan da kontua ezabatu. Saiatu berriro.",
       "deleteUnauthorized": "Ezin izan da zure saioa egiaztatu. Hasi saioa berriro eta saiatu."
@@ -1934,7 +1935,6 @@
   "newPass": {
     "title": "Sortu pasahitz bat",
     "text": "Orain Google-rekin sartzen zara. Pasahitz batekin, {{email}} helbidearekin ere sartu ahal izango zara.",
-    "google": "Berresteko, berriro Google-rekin sartzeko eskatuko dizugu.",
     "saved": "Pasahitza sortu da",
     "forEmail": "Zure Google kontukoa da. Aldatzeko, sortu pasahitz bat lehenbizi."
   },

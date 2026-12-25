@@ -599,6 +599,7 @@
       "networkError": "Erreur de connexion. Vérifiez votre connexion Internet",
       "generic": "Une erreur s'est produite. Veuillez réessayer",
       "googleLoginFailed": "Erreur lors de l'authentification avec Google",
+      "otherGoogleAccount": "Tu as choisi un autre compte Google. Choisis celui que tu utilises ici.",
       "googleSigninNotAvailable": "Google Sign In n'est pas disponible dans Expo Go. Utilisez une version native pour activer cette fonctionnalité.",
       "deleteFailed": "Le compte n'a pas pu être supprimé. Veuillez réessayer.",
       "deleteUnauthorized": "Votre session n'a pas pu être vérifiée. Reconnectez-vous et réessayez."
@@ -1933,7 +1934,6 @@
   "newPass": {
     "title": "Créer un mot de passe",
     "text": "Tu te connectes avec Google. Avec un mot de passe, tu pourras aussi te connecter avec {{email}}.",
-    "google": "Nous te demanderons de te reconnecter avec Google pour confirmer.",
     "saved": "Mot de passe créé",
     "forEmail": "C’est celui de ton compte Google. Pour le changer, crée d’abord un mot de passe."
   },

@@ -596,6 +596,7 @@
       "networkError": "Error de conexión. Comprueba tu conexión a internet",
       "generic": "Se ha producido un error. Por favor, inténtalo de nuevo",
       "googleLoginFailed": "Error durante la autenticación con Google",
+      "otherGoogleAccount": "Has elegido otra cuenta de Google. Elige la misma con la que has entrado.",
       "googleSigninNotAvailable": "Google Sign In no está disponible en Expo Go. Utiliza un build nativo para activar esta funcionalidad.",
       "deleteFailed": "No se ha podido eliminar la cuenta. Inténtalo de nuevo.",
       "deleteUnauthorized": "No se ha podido verificar tu sesión. Vuelve a iniciar sesión e inténtalo de nuevo."
@@ -1930,7 +1931,6 @@
   "newPass": {
     "title": "Crear una contraseña",
     "text": "Ahora entras con Google. Con una contraseña también podrás entrar con {{email}}.",
-    "google": "Te pediremos que vuelvas a entrar con Google para confirmarlo.",
     "saved": "Contraseña creada",
     "forEmail": "Es el de tu cuenta de Google. Para cambiarlo, primero crea una contraseña."
   },

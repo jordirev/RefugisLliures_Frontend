@@ -30,10 +30,10 @@ export function BottomFade({ height = 210 }: { height?: number }) {
   return <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), colors.background]} locations={[0, 0.58]} style={[styles.fade, { height }]} />;
 }
 
-export function Hero({ height, children, top }: { height: number; children: React.ReactNode; top?: React.ReactNode }) {
+export function Hero({ height, fill, children, top }: { height: number; fill?: boolean; children: React.ReactNode; top?: React.ReactNode }) {
   const styles = useThemed(sheet);
   return (
-    <View style={[styles.hero, { minHeight: height }]}>
+    <View style={[styles.hero, { minHeight: height }, fill ? styles.fill : null]}>
       <LightStatusBar />
       <ContourBackground />
       {top}
@@ -128,6 +128,7 @@ const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   hero: { backgroundColor: colors.brandDark, borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, overflow: 'hidden', justifyContent: 'flex-end' },
+  fill: { flexGrow: 1 },
   heroContent: { paddingHorizontal: spacing.s24, paddingBottom: spacing.s28, paddingTop: 56, width: '100%', maxWidth: 600, alignSelf: 'center' },
   badge: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   featureRow: { flexDirection: 'row' },
