@@ -12,7 +12,7 @@ export function useAdminState(): boolean | undefined {
     // El que se sabia de l'usuari d'abans no val per al nou
     setIsAdmin(firebaseUser ? undefined : false);
     if (!firebaseUser) return undefined;
-    sessionRepository.isAdmin()
+    void sessionRepository.isAdmin()
       .catch(() => false)
       .then((admin) => {
         if (!cancelled) setIsAdmin(admin);
