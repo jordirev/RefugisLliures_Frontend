@@ -36,8 +36,8 @@ export function App() {
           <AuthProvider>
             <SnackbarProvider>
               <ExplorerProvider>
+                <StatusBar style="dark" />
                 <RootNavigator />
-                <StatusBar style="auto" />
               </ExplorerProvider>
             </SnackbarProvider>
           </AuthProvider>

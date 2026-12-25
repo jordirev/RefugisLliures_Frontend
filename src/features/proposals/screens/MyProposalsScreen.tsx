@@ -12,7 +12,7 @@ export function MyProposalsScreen() {
   return (
     <Screen testID="my-proposals">
       <Header title={t('propose.mine')} />
-      <ProposalList query={query} initialFilter="all" empty={{ title: t('propose.emptyTitle'), text: t('propose.emptyText') }} onOpen={(id) => navigation.navigate('Proposal', { id })} />
+      <ProposalList aboveFooter query={query} initialFilter="all" empty={{ title: t('propose.emptyTitle'), text: t('propose.emptyText') }} onOpen={(id) => navigation.navigate('Proposal', { id })} />
       <Footer vertical><Button testID="new-refuge" icon="plus" label={t('propose.new')} onPress={() => navigation.navigate('RefugeForm')} /></Footer>
     </Screen>
   );

@@ -26,7 +26,7 @@ function Before() {
   return (
     <Screen testID="delete-before">
       <Header title={t('removeAccount.title')} />
-      <Body gap={22} padding={styles.before}>
+      <Body aboveFooter gap={22} padding={styles.before}>
         <Column gap={spacing.s10}>
           <Text variant="title" accessibilityRole="header">{t('removeAccount.beforeTitle')}</Text>
           <Text tone="soft">{t('removeAccount.beforeText')}</Text>
@@ -58,7 +58,7 @@ function Confirm() {
   return (
     <Screen testID="delete-confirm">
       <Header title={t('removeAccount.title')} />
-      <Body padding={styles.confirm}>
+      <Body aboveFooter padding={styles.confirm}>
         <Column gap={spacing.s10}>
           <Text variant="card">{t('removeAccount.goneTitle')}</Text>
           <Card padded><Column gap={spacing.s14}>{(['profile', 'content', 'media', 'reforms'] as const).map((key) => line('close', t(`removeAccount.gone.${key}`)))}</Column></Card>

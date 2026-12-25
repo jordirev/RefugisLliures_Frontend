@@ -95,7 +95,7 @@ function RenovationForm({ renovation, initialRefuge }: { renovation?: Renovation
   return (
     <Screen testID="renovation-form">
       <Header title={t(renovation ? 'reform.form.edit' : 'reform.form.new')} />
-      <Body gap={spacing.s20} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s20} padding={styles.body}>
         <Note kind="warning" text={t('reform.form.rules')} />
         {renovation ? <Field label={t('reform.form.where')} value={refuge?.name ?? ''} readOnly ok={refuge ? placeOf(refuge) : undefined} /> : <RefugePicker refuge={refuge} onPick={(next) => { setRefuge(next); setErrors((current) => ({ ...current, refuge: null })); }} error={errors.refuge} />}
         <Column gap={spacing.s8}>

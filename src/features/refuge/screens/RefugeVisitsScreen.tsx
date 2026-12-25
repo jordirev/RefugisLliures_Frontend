@@ -54,7 +54,7 @@ export function RefugeVisitsScreen() {
   return (
     <Screen testID="visits-screen">
       <Header title={t('visits.title')} subtitle={places ? t('visits.subtitle', { name, count: places }) : name} />
-      <Body gap={spacing.s14}>
+      <Body aboveFooter gap={spacing.s14}>
         <Calendar key={picked ? 'picked' : date} selected={[date]} onSelect={select} occupancy={occupancy} places={places} minDate={today} maxDate={getMaxVisitDateString()} />
         {isError && !visits ? <Note kind="warning" text={t('state.errorVisits')} /> : null}
         <Card padded>

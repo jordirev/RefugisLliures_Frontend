@@ -7,6 +7,7 @@ import { alpha, breakpoints, colors, duration, easeOut, kindColors, palette, rad
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
 import Contours from '../../assets/images/contours.svg';
 import { Card } from './Card';
+import { LightStatusBar } from './Screen';
 
 const logo = require('../../assets/images/logo-white.png');
 
@@ -28,6 +29,7 @@ export function BottomFade({ height = 210 }: { height?: number }) {
 export function Hero({ height, children, top }: { height: number; children: React.ReactNode; top?: React.ReactNode }) {
   return (
     <View style={[styles.hero, { minHeight: height }]}>
+      <LightStatusBar />
       <ContourBackground />
       {top}
       <Column gap={spacing.s12} style={styles.heroContent}>{children}</Column>

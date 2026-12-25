@@ -22,7 +22,7 @@ export function ResetPasswordScreen() {
   return (
     <Screen testID="reset-screen">
       <Header title={t('entry.reset.title')} />
-      <Body padding={styles.body}>
+      <Body aboveFooter padding={styles.body}>
         <Text tone="soft">{t('entry.reset.text')}</Text>
         <Field testID="reset-email" label={t('entry.email')} value={email} onChangeText={setEmail} error={error} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         {sentTo ? <Note kind="success" text={t('entry.reset.sent', { email: sentTo })} /> : null}

@@ -69,7 +69,7 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   return (
     <Screen testID="experience-form">
       <Header title={t('experience.form.title')} subtitle={refugeName} />
-      <Body gap={spacing.s24} padding={styles.body}>
+      <Body aboveFooter gap={spacing.s24} padding={styles.body}>
         <Column gap={spacing.s10}>
           <Text variant="card">{t('experience.form.condition')}</Text>
           <ConditionPicker value={condition} onChange={setCondition} />

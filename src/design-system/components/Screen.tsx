@@ -1,20 +1,31 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../hooks/useTranslation';
 import { colors, layout, spacing } from '../tokens';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
 
+/** Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat. */
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
+  const tabBarBottom = Math.max(insets.bottom + spacing.s8, layout.tabBarBottom);
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
-    bottom: Math.max(insets.bottom, layout.bottomInset),
-    tabBarBottom: Math.max(insets.bottom, layout.tabBarBottom),
+    bottom: Math.max(insets.bottom + spacing.s12, layout.bottomInset),
+    tabBarBottom,
+    /** Lloc de més al final del que es desplaça, perquè la barra del sistema no en tapi l'últim tros. */
+    scrollEnd: insets.bottom,
+    tabScrollEnd: tabBarBottom - layout.tabBarBottom,
   };
+}
+
+/** Hora i icones del sistema en blanc, per a les pantalles que comencen fosques. Només mentre es veuen. */
+export function LightStatusBar() {
+  return useIsFocused() ? <StatusBar style="light" /> : null;
 }
 
 /**
@@ -80,9 +91,13 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
   padding?: StyleProp<ViewStyle>;
   /** Deixa lloc per a la barra de pestanyes flotant. */
   tabBar?: boolean;
+  /** Hi ha un `Footer` a sota, que ja deixa lloc per a la barra del sistema. */
+  aboveFooter?: boolean;
 }
 
-export function Body({ children, gap = spacing.s24, padding, tabBar, ...rest }: BodyProps) {
+export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, ...rest }: BodyProps) {
+  const { scrollEnd, tabScrollEnd } = useScreenInsets();
+  const end = tabBar ? tabScrollEnd : scrollEnd;
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -95,6 +110,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, ...rest }: 
         { gap },
         padding,
         tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null,
+        { marginBottom: aboveFooter ? 0 : end },
       ]}
     >
       {children}

@@ -61,7 +61,7 @@ export function ProposalScreen() {
   return (
     <Screen testID={isReview ? 'review-proposal' : 'proposal-screen'}>
       <Header title={t(`propose.action.${proposal.action}`)} subtitle={nameOf(proposal)} />
-      <Body gap={26} padding={styles.body}>
+      <Body aboveFooter={canReview} gap={26} padding={styles.body}>
         {isReview && proposal.status === 'pending' ? null : <StatusCard proposal={proposal} />}
         {proposal.action === 'delete' && proposal.refuge_snapshot ? (
           <Column gap={spacing.s10}><Text variant="section">{t('propose.deleteWhat')}</Text><RefugeListItem refuge={proposal.refuge_snapshot} /></Column>
