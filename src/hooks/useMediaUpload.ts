@@ -38,13 +38,17 @@ const UPLOAD_ERRORS: Record<string, string> = {
   not_owner: 'media.errors.notOwner',
   too_many_pending_uploads: 'media.errors.tooManyPendingUploads',
   not_found: 'media.errors.notFound',
+  no_space: 'media.errors.noSpace',
 };
 /** Clau i18n d'un codi d'error de pujada (client o backend). */
 export const getUploadErrorKey = (code?: string | null) => UPLOAD_ERRORS[code ?? ''] ?? 'media.errors.uploadFailed';
 
-const FAILURE_REASONS = ['missing_object', 'too_large', 'invalid_type', 'processing_error', 'moderation_blocked', 'put_failed'];
+const FAILURE_REASONS = ['missing_object', 'too_large', 'invalid_type', 'processing_error', 'moderation_blocked', 'put_failed', 'missing_file'];
 /** Clau i18n del motiu pel qual un fitxer ja enviat no s'ha publicat. */
 export const getFailureReasonKey = (reason?: string | null) => `media.failureReasons.${reason && FAILURE_REASONS.includes(reason) ? reason : 'unknown'}`;
+
+/** Clau i18n d'una cosa pendent que no s'ha pogut enviar: el motiu pot ser del fitxer o de tota la pujada. */
+export const getMediaErrorKey = (code?: string) => (code && FAILURE_REASONS.includes(code) ? getFailureReasonKey(code) : getUploadErrorKey(code));
 
 export function useMediaUpload() {
   const queryClient = useQueryClient();

@@ -98,9 +98,9 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
   const { data, isLoading, isError, refetch } = useExperiences(refuge.id);
   const reload = useReload(['experiences', 'refuge', refuge.id]);
   const { hidden } = useUndoableRemoval();
-  const pending = useUnsent((job) => job.kind === 'experience' && job.refugeId === refuge.id);
+  const pending = useUnsent((job) => (job.kind === 'experience' || (job.kind === 'media' && !!job.experienceId)) && job.refugeId === refuge.id);
   const refreshControl = usePullToReload(reload);
-  if (isError && !data) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
+  if (isError && !data && !pending.length) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
   if (isLoading) return <Column gap={spacing.s10} style={styles.list}><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={230} rounded={radius.card} /><Skeleton width="100%" height={150} rounded={radius.card} /></Column>;
   const experiences = (data ?? []).filter((item) => !hidden.has(item.id)).sort((a, b) => (b.visited_on ?? b.modified_at).localeCompare(a.visited_on ?? a.modified_at));
   return (

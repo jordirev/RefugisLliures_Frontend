@@ -886,7 +886,8 @@
       "notFound": "El refugi o l'experiència ja no existeix",
       "uploadFailed": "No s'han pogut pujar els fitxers. Torna-ho a provar",
       "notAllowedTitle": "Acció no permesa",
-      "rejectedTitle": "Alguns fitxers no s'enviaran"
+      "rejectedTitle": "Alguns fitxers no s'enviaran",
+      "noSpace": "No hi ha prou espai al mòbil per desar els fitxers. Allibera’n o tria’n menys."
     },
     "failureReasons": {
       "missing_object": "El fitxer no ha arribat al servidor",
@@ -895,7 +896,8 @@
       "processing_error": "Error processant el fitxer",
       "moderation_blocked": "Bloquejat per la moderació",
       "put_failed": "Error de xarxa pujant el fitxer",
-      "unknown": "Error desconegut"
+      "unknown": "Error desconegut",
+      "missing_file": "El fitxer ja no és al mòbil"
     },
     "permissions": {
       "title": "Permisos necessaris",
@@ -1570,7 +1572,6 @@
       "published": "Experiència publicada",
       "updated": "Experiència desada",
       "mediaFailed": "S’ha publicat, però les fotos no s’han pogut pujar. Afegeix-les des de Fotos.",
-      "offlineMedia": "Sense cobertura només s’envia el text. Les fotos les podràs afegir després.",
       "whenMissing": "Tria el dia"
     },
     "visited": {
@@ -2290,7 +2291,12 @@
       "favourite": "Afegir a preferits",
       "unfavourite": "Treure de preferits",
       "correction": "Correcció de la fitxa",
-      "refuge": "Refugi nou"
-    }
+      "refuge": "Refugi nou",
+      "media": "Fotos i vídeos"
+    },
+    "uploading": "S’està pujant",
+    "uploadingText": "Pot trigar una estona. Deixa l’app oberta.",
+    "files_one": "{{count}} fitxer",
+    "files_other": "{{count}} fitxers"
   }
 }

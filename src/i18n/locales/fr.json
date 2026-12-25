@@ -885,7 +885,8 @@
       "notFound": "Le refuge ou l'expérience n'existe plus",
       "uploadFailed": "Les fichiers n'ont pas pu être envoyés. Réessayez",
       "notAllowedTitle": "Action non autorisée",
-      "rejectedTitle": "Certains fichiers ne seront pas envoyés"
+      "rejectedTitle": "Certains fichiers ne seront pas envoyés",
+      "noSpace": "Il n’y a pas assez de place sur ton téléphone pour enregistrer les fichiers. Libère de l’espace ou choisis-en moins."
     },
     "failureReasons": {
       "missing_object": "Le fichier n'est pas arrivé au serveur",
@@ -894,7 +895,8 @@
       "processing_error": "Erreur lors du traitement du fichier",
       "moderation_blocked": "Bloqué par la modération",
       "put_failed": "Erreur réseau lors de l'envoi du fichier",
-      "unknown": "Erreur inconnue"
+      "unknown": "Erreur inconnue",
+      "missing_file": "Le fichier n’est plus sur le téléphone"
     },
     "permissions": {
       "title": "Autorisations nécessaires",
@@ -1569,7 +1571,6 @@
       "published": "Expérience publiée",
       "updated": "Expérience enregistrée",
       "mediaFailed": "C’est publié, mais les photos n’ont pas pu être envoyées. Ajoute-les depuis Photos.",
-      "offlineMedia": "Sans réseau, seul le texte est envoyé. Tu pourras ajouter les photos plus tard.",
       "whenMissing": "Choisis le jour"
     },
     "visited": {
@@ -2289,7 +2290,12 @@
       "favourite": "Ajouter aux favoris",
       "unfavourite": "Retirer des favoris",
       "correction": "Correction de la fiche",
-      "refuge": "Nouveau refuge"
-    }
+      "refuge": "Nouveau refuge",
+      "media": "Photos et vidéos"
+    },
+    "uploading": "Envoi en cours",
+    "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
+    "files_one": "{{count}} fichier",
+    "files_other": "{{count}} fichiers"
   }
 }

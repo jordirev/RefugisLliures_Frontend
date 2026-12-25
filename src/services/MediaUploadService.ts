@@ -9,6 +9,8 @@
  *   4. PUT directe a R2 (sense Bearer) amb les capçaleres retornades.
  *   5. POST /api/media/upload-intents/confirm/ → {uploaded: MediaItem[], failed}.
  *
+ * Si la connexió cau, el que no ha arribat torna a `unsent`: es pot tornar a passar tal com és i continua on era.
+ *
  * El backend torna a validar (magic bytes) i recodifica tot: la compressió del client
  * només estalvia dades i temps; la neteja de metadades és autoritativa al servidor.
  */
@@ -18,7 +20,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
 import { createUploadTask, FileSystemUploadType } from 'expo-file-system/legacy';
 import { apiPost } from './apiClient';
-import { ApiError, extractApiErrorCode, readJsonSafe } from './apiErrors';
+import { ApiError, extractApiErrorCode, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
@@ -63,6 +65,12 @@ export const IMAGE_MAX_LONG_EDGE = 2048;
 export const AVATAR_MAX_LONG_EDGE = 1024;
 export const IMAGE_WEBP_QUALITY = 0.8;
 
+/** Sense resposta en aquest temps es dona per tallat. La confirmació espera que el servidor processi els vídeos. */
+const INTENT_TIMEOUT_MS = 30_000;
+const CONFIRM_TIMEOUT_MS = 3 * 60_000;
+/** Un fitxer que no avança: amb mala cobertura la pujada es podria quedar penjada per sempre. */
+const STALL_MS = 30_000;
+
 /** Codis d'error de l'intent (403) definits al contracte */
 export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', 'not_owner'] as const;
 
@@ -77,6 +85,10 @@ export const CONFIRM_FAILURE_REASONS = [
   'processing_error',
   'moderation_blocked',
 ] as const;
+
+/** Motius que es resolen tornant-hi: el fitxer no té cap problema. */
+const RETRIABLE_REASONS = ['put_failed', 'missing_object', 'retry_later'];
+export const isRetriable = ({ reason }: { reason: string }) => RETRIABLE_REASONS.includes(reason);
 
 /* ------------------------------------------------------------------ */
 /* Tipus                                                               */
@@ -108,6 +120,8 @@ export interface PreparedMediaFile {
   width?: number;
   height?: number;
   takenAt?: string;
+  /** Ja és al servidor i només falta confirmar-lo. Confirmar-lo dues vegades no el duplica. */
+  uploadId?: string;
 }
 
 export type LocalRejectionReason = 'invalid_type' | 'too_large' | 'too_long' | 'compression_failed';
@@ -152,6 +166,10 @@ export interface MediaUploadResult {
   uploaded: ImageMetadata[];
   /** Fallades del backend (confirm) i del client (PUT fallit → `put_failed`) */
   failed: UploadFailureDTO[];
+  /** Els fitxers de `failed` que es poden tornar a enviar (`isRetriable`) */
+  unsent?: PreparedMediaFile[];
+  /** No s'ha pogut arribar al servidor */
+  isCut?: boolean;
 }
 
 export interface UploadFilesParams {
@@ -219,6 +237,34 @@ async function getFileSize(uri: string, fallback?: number | null): Promise<numbe
   }
   return typeof fallback === 'number' ? fallback : 0;
 }
+
+/** Com `apiPost`, però sense resposta a temps és un tall de connexió. */
+async function postWithin(url: string, body: unknown, ms: number): Promise<Response> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), ms);
+  try {
+    return await apiPost(url, body, { signal: abort.signal });
+  } catch (error) {
+    throw abort.signal.aborted ? new MediaUploadError('El servidor no contesta', NO_NETWORK_CODE) : error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function isGone(uri: string): boolean {
+  try {
+    return Platform.OS !== 'web' && !new File(uri).exists;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * URL de pujada que un tall ha deixat sense fer servir. Cada una compta en la quota de l'usuari durant un dia: amb mala
+ * cobertura, demanar-ne una de nova a cada intent l'esgotaria.
+ */
+const spareIntents = new Map<string, { intent: UploadIntentDTO; until: number }>();
+const spareKey = ({ target, refugeId, experienceId }: UploadFilesParams, file: PreparedMediaFile) => [target, refugeId, experienceId, file.uri].join('|');
 
 /* ------------------------------------------------------------------ */
 /* Servei                                                              */
@@ -407,7 +453,7 @@ export class MediaUploadService {
       throw new MediaUploadError('Com a màxim es poden pujar 10 fitxers alhora', 'too_many_files', 400);
     }
 
-    const response = await apiPost(`${API_BASE_URL}/media/upload-intents/`, body);
+    const response = await postWithin(`${API_BASE_URL}/media/upload-intents/`, body, INTENT_TIMEOUT_MS);
     if (!response.ok) {
       const data = await readJsonSafe(response);
       throw MediaUploadService.toUploadError(response.status, data);
@@ -424,7 +470,7 @@ export class MediaUploadService {
    * POST /api/media/upload-intents/confirm/
    */
   static async confirmUploads(uploadIds: string[]): Promise<UploadConfirmResponseDTO> {
-    const response = await apiPost(`${API_BASE_URL}/media/upload-intents/confirm/`, { upload_ids: uploadIds });
+    const response = await postWithin(`${API_BASE_URL}/media/upload-intents/confirm/`, { upload_ids: uploadIds }, CONFIRM_TIMEOUT_MS);
     if (!response.ok) {
       const data = await readJsonSafe(response);
       throw MediaUploadService.toUploadError(response.status, data);
@@ -451,6 +497,11 @@ export class MediaUploadService {
       // La pujada es manté a l'API legacy d'expo-file-system (no deprecada a SDK 55):
       // l'API nova encara no té pujada amb progrés real i `expo/fetch` podria sobreescriure
       // el Content-Type de la URL prefirmada (risc de 403 a R2).
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const watch = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => void task.cancelAsync().catch(() => undefined), STALL_MS);
+      };
       const task = createUploadTask(
         intent.put_url,
         file.uri,
@@ -460,10 +511,12 @@ export class MediaUploadService {
           headers,
         },
         (data) => {
+          watch();
           onProgress?.(data.totalBytesSent, data.totalBytesExpectedToSend || file.size);
         }
       );
-      const result = await task.uploadAsync();
+      watch();
+      const result = await task.uploadAsync().finally(() => clearTimeout(timer));
       if (!result || result.status < 200 || result.status >= 300) {
         throw new MediaUploadError(`Error ${result?.status ?? '?'} pujant el fitxer`, 'put_failed', result?.status ?? 0);
       }
@@ -480,56 +533,104 @@ export class MediaUploadService {
     onProgress?.(file.size, file.size);
   }
 
-  /**
-   * Flux complet: intents → PUT de cada fitxer → confirm.
-   * Les fallades individuals de PUT no aturen la resta; es retornen a `failed` amb `put_failed`.
-   */
-  static async uploadFiles(params: UploadFilesParams): Promise<MediaUploadResult> {
-    const { target, refugeId, experienceId, files, onProgress } = params;
+  /** Una URL de pujada per a cada fitxer que encara no és al servidor, en el mateix ordre. */
+  private static async intentsFor(params: UploadFilesParams): Promise<Array<UploadIntentDTO | undefined>> {
+    const { target, refugeId, experienceId, files } = params;
+    const spare = files.map((file) => {
+      const found = spareIntents.get(spareKey(params, file));
+      return found && found.until > Date.now() ? found.intent : undefined;
+    });
+    const missing = files.filter((file, index) => !file.uploadId && !spare[index]);
+    if (!missing.length && files.length) return spare;
 
     const body: UploadIntentRequestDTO = {
       target,
       rights_confirmed: true,
-      files: files.map((f) => ({ content_type: f.contentType, size: f.size, ...(f.takenAt && target !== 'avatar' ? { taken_at: f.takenAt } : null) })),
+      files: missing.map((f) => ({ content_type: f.contentType, size: f.size, ...(f.takenAt && target !== 'avatar' ? { taken_at: f.takenAt } : null) })),
     };
     if (refugeId && target !== 'avatar') body.refuge_id = refugeId;
     if (experienceId && target === 'experience') body.experience_id = experienceId;
+    const created = await MediaUploadService.createUploadIntents(body);
+    return files.map((file, index) => spare[index] ?? created[missing.indexOf(file)]);
+  }
 
-    const intents = await MediaUploadService.createUploadIntents(body);
+  /**
+   * Flux complet: intents → PUT de cada fitxer → confirm.
+   * Un PUT que el servidor rebutja no atura la resta; si és la connexió que cau, la resta ja no es prova.
+   * Les fallades es retornen a `failed`, i els fitxers que es poden tornar a enviar, a `unsent`.
+   */
+  static async uploadFiles(params: UploadFilesParams): Promise<MediaUploadResult> {
+    const { files, onProgress } = params;
+    const intents = await MediaUploadService.intentsFor(params);
 
     const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0) || 1;
     let doneBytes = 0;
     onProgress?.(0);
 
-    const putOk: string[] = [];
-    const clientFailures: UploadFailureDTO[] = [];
+    const arrived = new Map<string, PreparedMediaFile>();
+    const failed: UploadFailureDTO[] = [];
+    const again = new Map<PreparedMediaFile, PreparedMediaFile>();
+    let isCut = false;
+    const giveBack = (uploadId: string, file: PreparedMediaFile, reason = 'put_failed', kept: PreparedMediaFile = file) => {
+      failed.push({ upload_id: uploadId, reason });
+      again.set(file, kept);
+    };
+    const outcome = (uploaded: ImageMetadata[]): MediaUploadResult => ({
+      uploaded,
+      failed,
+      ...(again.size ? { unsent: files.flatMap((file) => again.get(file) ?? []), isCut } : null),
+    });
 
-    for (let i = 0; i < intents.length && i < files.length; i++) {
-      const intent = intents[i];
+    for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      try {
-        await MediaUploadService.putFile(intent, file, (sent) => {
-          onProgress?.(Math.min(1, (doneBytes + sent) / totalBytes));
-        });
-        putOk.push(intent.upload_id);
-      } catch (error) {
-        console.error('[MediaUploadService] PUT fallit', error);
-        clientFailures.push({ upload_id: intent.upload_id, reason: 'put_failed' });
+      const intent = intents[i];
+      if (file.uploadId) arrived.set(file.uploadId, file);
+      else if (!intent) continue;
+      else if (isCut) {
+        giveBack(intent.upload_id, file);
+        continue;
+      } else {
+        const key = spareKey(params, file);
+        spareIntents.delete(key);
+        try {
+          await MediaUploadService.putFile(intent, file, (sent) => {
+            onProgress?.(Math.min(1, (doneBytes + sent) / totalBytes));
+          });
+          arrived.set(intent.upload_id, file);
+        } catch (error: any) {
+          console.error('[MediaUploadService] PUT fallit', error);
+          if (isGone(file.uri)) failed.push({ upload_id: intent.upload_id, reason: 'missing_file' });
+          else {
+            giveBack(intent.upload_id, file);
+            // Sense codi HTTP no hi ha hagut resposta: la URL encara serveix
+            isCut = !error?.status;
+            if (isCut) spareIntents.set(key, { intent, until: Date.now() + (intent.expires_in * 1000) / 2 });
+          }
+        }
       }
       doneBytes += file.size || 0;
       onProgress?.(Math.min(1, doneBytes / totalBytes));
     }
 
-    if (putOk.length === 0) {
-      return { uploaded: [], failed: clientFailures };
-    }
+    if (!arrived.size) return outcome([]);
 
-    // El servidor les desa d'una en una i ensenya primer l'última: a l'inrevés, la primera que s'ha triat surt la primera
-    const confirm = await MediaUploadService.confirmUploads([...putOk].reverse());
-    return {
-      uploaded: confirm.uploaded.map(mapImageMetadataFromDTO).reverse(),
-      failed: [...confirm.failed, ...clientFailures],
-    };
+    let confirm: UploadConfirmResponseDTO;
+    try {
+      // El servidor les desa d'una en una i ensenya primer l'última: a l'inrevés, la primera que s'ha triat surt la primera
+      confirm = await MediaUploadService.confirmUploads([...arrived.keys()].reverse());
+    } catch (error: any) {
+      if (error?.status >= 400 && error.status < 500) throw error;
+      // No se sap si s'han publicat: es tornaran a confirmar sense tornar-los a pujar
+      arrived.forEach((file, uploadId) => giveBack(uploadId, file, 'put_failed', { ...file, uploadId }));
+      isCut = isCut || error?.code === NO_NETWORK_CODE;
+      return outcome([]);
+    }
+    for (const failure of confirm.failed) {
+      const file = arrived.get(failure.upload_id);
+      if (!file || !isRetriable(failure)) failed.push(failure);
+      else giveBack(failure.upload_id, file, failure.reason, { ...file, uploadId: failure.reason === 'retry_later' ? failure.upload_id : undefined });
+    }
+    return outcome(confirm.uploaded.map(mapImageMetadataFromDTO).reverse());
   }
 
   /**

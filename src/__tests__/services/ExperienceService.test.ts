@@ -234,20 +234,6 @@ describe('ExperienceService', () => {
       );
     });
 
-    it('should update experience with files', async () => {
-      mockedApiPatch.mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => mockUpdateResponse,
-      } as Response);
-
-      const mockFile = { uri: 'file://test.webp', contentType: 'image/webp', size: 4, mediaType: 'image' as const };
-      
-      await ExperienceService.updateExperience('exp-1', { condition: 0, files: [mockFile] });
-
-      expect(mockedApiPatch).toHaveBeenCalled();
-    });
-
     it('should throw error on invalid data', async () => {
       mockedApiPatch.mockResolvedValue({
         ok: false,

@@ -310,6 +310,10 @@ const remote: Omit<Repositories, 'downloads'> = {
         if (experience) experience.images_metadata = [...(experience.images_metadata ?? []), ...uploaded];
         return { uploaded, failed: [] };
       }),
+    keep: async (files) => [...files],
+    locate: (file) => file,
+    release: () => undefined,
+    sweep: () => undefined,
   },
 
   moderation: {

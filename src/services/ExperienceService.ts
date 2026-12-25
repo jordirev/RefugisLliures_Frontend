@@ -1,6 +1,5 @@
 import { apiGet, apiClient, apiPost, apiPatch } from './apiClient';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
-import type { PreparedMediaFile } from './MediaUploadService';
 import { 
   ExperienceDTO, 
   ExperienceListResponseDTO,
@@ -20,12 +19,6 @@ export interface CreateExperienceRequest {
   comment: string;
   /** Valoració de l'estat del refugi (0-3). Obligatori en crear (sense valor, el backend respon 400) */
   condition: number;
-  /**
-   * Fitxers ja validats i comprimits (useMediaUpload.pickMedia). NO s'envien amb
-   * l'experiència: el hook crea l'experiència (JSON) i després fa upload-intents
-   * amb target=experience.
-   */
-  files?: PreparedMediaFile[];
 }
 
 /**
@@ -37,8 +30,6 @@ export interface UpdateExperienceRequest {
   comment?: string;
   /** Valoració de l'estat del refugi (0-3). Al backend és opcional en editar, però l'app l'envia sempre */
   condition: number;
-  /** Fitxers nous (es pugen amb upload-intents, vegeu CreateExperienceRequest) */
-  files?: PreparedMediaFile[];
 }
 
 /**

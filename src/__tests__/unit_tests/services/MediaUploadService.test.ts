@@ -217,7 +217,8 @@ describe('MediaUploadService', () => {
 
       expect(mockedApiPost).toHaveBeenCalledWith(
         `${API_BASE_URL}/media/upload-intents/`,
-        body
+        body,
+        expect.anything()
       );
       expect(result).toEqual(uploads);
     });
@@ -273,7 +274,8 @@ describe('MediaUploadService', () => {
       const result = await MediaUploadService.confirmUploads(['u1', 'u2']);
       expect(mockedApiPost).toHaveBeenCalledWith(
         `${API_BASE_URL}/media/upload-intents/confirm/`,
-        { upload_ids: ['u1', 'u2'] }
+        { upload_ids: ['u1', 'u2'] },
+        expect.anything()
       );
       expect(result.failed).toEqual([{ upload_id: 'u2', reason: 'invalid_type' }]);
     });
@@ -379,6 +381,70 @@ describe('MediaUploadService', () => {
 
       expect(mockedApiPost.mock.calls[1][1]).toEqual({ upload_ids: ['u2'] });
       expect(result.failed).toEqual([{ upload_id: 'u1', reason: 'put_failed' }]);
+    });
+
+    describe('Si la connexió cau', () => {
+      const intents = (...ids: string[]) => jsonResponse(201, { uploads: ids.map((id) => ({ upload_id: id, put_url: `https://r2/${id}`, headers: {}, expires_in: 600 })) });
+      const confirmed = (...keys: string[]) => jsonResponse(200, { uploaded: keys.map((key) => ({ key })), failed: [] });
+      const noNetwork = () => Object.assign(new Error('Network request failed'), { code: 'network', status: 0 });
+      const task = FileSystemLegacy.createUploadTask as jest.Mock;
+      const upload = (id: string, list: any[]) => MediaUploadService.uploadFiles({ target: 'refuge', refugeId: id, files: list });
+
+      it('a mitja pujada: publica el que ha arribat, no prova la resta i la torna; en tornar-hi no demana una altra URL', async () => {
+        const [a, b] = files;
+        const c = { ...a, uri: 'file:///c.webp' };
+        task.mockImplementationOnce(() => ({ uploadAsync: jest.fn().mockResolvedValue({ status: 200 }) })).mockImplementationOnce(() => ({ uploadAsync: jest.fn().mockRejectedValue(new Error('timeout')) }));
+        mockedApiPost.mockResolvedValueOnce(intents('u1', 'u2', 'u3')).mockResolvedValueOnce(confirmed('k1'));
+        const first = await upload('tall', [a, b, c]);
+        expect(task).toHaveBeenCalledTimes(2);
+        expect(first).toMatchObject({ uploaded: [{ key: 'k1' }], unsent: [b, c], isCut: true });
+
+        mockedApiPost.mockClear().mockResolvedValueOnce(confirmed('k2'));
+        expect((await upload('tall', [b])).uploaded).toHaveLength(1);
+        expect(mockedApiPost.mock.calls.map(([, sent]) => sent)).toEqual([{ upload_ids: ['u2'] }]);
+      });
+
+      it('en confirmar: no se sap si s\'ha publicat, i en tornar-hi només es confirma, sense tornar a pujar res', async () => {
+        mockedApiPost.mockResolvedValueOnce(intents('u1')).mockRejectedValueOnce(noNetwork());
+        const first = await upload('confirmar', [files[0]]);
+        expect(first).toMatchObject({ uploaded: [], unsent: [{ uri: files[0].uri, uploadId: 'u1' }], isCut: true });
+        task.mockClear();
+        mockedApiPost.mockClear().mockResolvedValueOnce(confirmed('k1'));
+        const second = await upload('confirmar', first.unsent!);
+        expect(second.uploaded).toHaveLength(1);
+        expect(second.unsent).toBeUndefined();
+        expect(task).not.toHaveBeenCalled();
+        expect(mockedApiPost.mock.calls.map(([, sent]) => sent)).toEqual([{ upload_ids: ['u1'] }]);
+      });
+
+      it('si el servidor ja no troba el fitxer, s\'ha de tornar a pujar', async () => {
+        mockedApiPost.mockResolvedValueOnce(jsonResponse(200, { uploaded: [], failed: [{ upload_id: 'vell', reason: 'missing_object' }] }));
+        const { unsent, isCut } = await upload('caducat', [{ ...files[0], uploadId: 'vell' }]);
+        expect(unsent![0].uploadId).toBeUndefined();
+        expect(isCut).toBe(false);
+      });
+
+      it('una pujada que s\'encalla s\'atura sola', async () => {
+        jest.useFakeTimers();
+        let stop: (value: null) => void = () => undefined;
+        const cancelAsync = jest.fn(async () => stop(null));
+        task.mockImplementationOnce(() => ({ uploadAsync: () => new Promise((resolve) => { stop = resolve; }), cancelAsync }));
+        mockedApiPost.mockResolvedValueOnce(intents('u1'));
+        const result = upload('encallat', [files[0]]);
+        await jest.advanceTimersByTimeAsync(31_000);
+        expect(cancelAsync).toHaveBeenCalled();
+        expect(await result).toMatchObject({ unsent: [files[0]], isCut: true });
+        jest.useRealTimers();
+      });
+
+      it('un fitxer que ja no és al mòbil no es torna a provar', async () => {
+        task.mockImplementationOnce(() => ({ uploadAsync: jest.fn().mockRejectedValue(new Error('no such file')) }));
+        mockedApiPost.mockResolvedValueOnce(intents('u1'));
+        mockFileInfo = { exists: false, size: 0 };
+        const { failed, unsent } = await upload('perdut', [files[0]]);
+        expect(failed).toEqual([{ upload_id: 'u1', reason: 'missing_file' }]);
+        expect(unsent).toBeUndefined();
+      });
     });
 
     it('avatar: no envia refuge_id i usa target=avatar', async () => {

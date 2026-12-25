@@ -3,9 +3,9 @@ import NetInfo from '@react-native-community/netinfo';
 import { discard, enqueue, flush, forgetAccount, onOutboxFlushed, pendingCount, retry, startOutbox, unsent } from '../../../features/shared/outbox';
 import { sendOrQueue } from '../../../features/shared/sendOrQueue';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
-import { doubtRepository, proposalRepository, sessionRepository, userRepository, visitRepository } from '../../../repositories';
+import { doubtRepository, experienceRepository, mediaRepository, proposalRepository, sessionRepository, userRepository, visitRepository } from '../../../repositories';
 
-jest.mock('../../../repositories', () => ({ NO_NETWORK_CODE: 'network', doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: {}, proposalRepository: { proposeCreate: jest.fn() }, visitRepository: { create: jest.fn().mockResolvedValue({}), update: jest.fn().mockResolvedValue({}) }, userRepository: { addVisited: jest.fn().mockResolvedValue({}), addFavourite: jest.fn().mockResolvedValue({}), removeFavourite: jest.fn().mockResolvedValue(true) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
+jest.mock('../../../repositories', () => ({ NO_NETWORK_CODE: 'network', doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: { create: jest.fn() }, mediaRepository: { upload: jest.fn(), keep: jest.fn(async (files) => files.map((file: any) => ({ ...file, uri: file.uri.replace('cache', 'desat') }))), locate: jest.fn((file) => file), release: jest.fn(), sweep: jest.fn() }, proposalRepository: { proposeCreate: jest.fn() }, visitRepository: { create: jest.fn().mockResolvedValue({}), update: jest.fn().mockResolvedValue({}) }, userRepository: { addVisited: jest.fn().mockResolvedValue({}), addFavourite: jest.fn().mockResolvedValue({}), removeFavourite: jest.fn().mockResolvedValue(true) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
 
 const create = doubtRepository.create as jest.Mock;
 const as = (uid: string | null) => (sessionRepository.currentUser as jest.Mock).mockReturnValue(uid ? { uid } : null);
@@ -88,9 +88,8 @@ describe('Bústia de sortida', () => {
       expect(await sendOrQueue(doubt('1'), () => Promise.reject(noNetwork()))).toBe('queued');
       expect(await pendingCount()).toBe(1);
     });
-    it('un rebuig del servidor és un error i no es desa; amb fotos, un tall també', async () => {
+    it('un rebuig del servidor és un error i no es desa', async () => {
       await expect(sendOrQueue(doubt('1'), () => Promise.reject(Object.assign(new Error('x'), { status: 400 })))).rejects.toThrow('x');
-      await expect(sendOrQueue(doubt('1'), () => Promise.reject(noNetwork()), { orFail: true })).rejects.toThrow();
       expect(await pendingCount()).toBe(0);
     });
     it('si el servidor no contesta es desa, i si al final contesta es treu', async () => {
@@ -148,6 +147,80 @@ describe('Bústia de sortida', () => {
       expect(await flush(client)).toBe(1);
       expect(visitRepository.update).toHaveBeenCalledWith('a', '2026-12-30', 3);
       expect(visitRepository.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Fotos i vídeos', () => {
+    const photo = (name: string) => ({ uri: `cache/${name}`, contentType: 'image/webp', size: 1, mediaType: 'image' as const });
+    const media = (...names: string[]) => ({ kind: 'media' as const, refugeId: 'a', files: names.map(photo) });
+    const upload = mediaRepository.upload as jest.Mock;
+    const arrives = { uploaded: [{ key: 'k' }], failed: [] };
+    const sentNames = () => upload.mock.calls.map(([{ files }]) => files.map((file: any) => file.uri.split('/')[1]).join());
+    const left = async () => (await unsent()).map(({ job, failed, error }) => ({ files: (job as any).files.map((file: any) => file.uri.split('/')[1]), failed, code: error?.code }));
+    beforeEach(() => { upload.mockReset().mockResolvedValue(arrives); (mediaRepository.release as jest.Mock).mockClear(); });
+
+    it('en fa una còpia, les puja d\'una en una perquè la primera surti la primera, i n\'esborra la còpia', async () => {
+      await enqueue(media('1', '2', '3'));
+      expect((await unsent())[0].job).toMatchObject({ files: [{ uri: 'desat/1' }, { uri: 'desat/2' }, { uri: 'desat/3' }] });
+      expect(await flush(client)).toBe(1);
+      expect(sentNames()).toEqual(['3', '2', '1']);
+      expect((mediaRepository.release as jest.Mock).mock.calls.flat(2).map((file: any) => file.uri)).toEqual(['desat/3', 'desat/2', 'desat/1']);
+      expect(await pendingCount()).toBe(0);
+    });
+    it('si la connexió cau a mitges continua pel que faltava, sense repetir les que ja hi són', async () => {
+      const [half] = [{ ...photo('2'), uri: 'desat/2', uploadId: 'u2' }];
+      upload.mockResolvedValueOnce(arrives).mockResolvedValueOnce({ uploaded: [], failed: [{ reason: 'put_failed' }], unsent: [half], isCut: true });
+      await enqueue(media('1', '2', '3'));
+      expect(await flush(client)).toBe(0);
+      expect(await left()).toEqual([{ files: ['1', '2'], failed: false, code: undefined }]);
+      await flush(client);
+      expect(upload.mock.calls[2][0].files).toEqual([half]);
+      expect(sentNames()).toEqual(['3', '2', '2', '1']);
+    });
+    it('una foto rebutjada es queda marcada amb el motiu i no atura les altres', async () => {
+      upload.mockResolvedValueOnce({ uploaded: [], failed: [{ reason: 'moderation_blocked' }] });
+      await enqueue(media('1', '2'));
+      await flush(client);
+      expect(sentNames()).toEqual(['2', '1']);
+      expect(await left()).toEqual([{ files: ['2'], failed: true, code: 'moderation_blocked' }]);
+    });
+    it('mentre es puja un vídeo es pot continuar escrivint', async () => {
+      let finish: (value: unknown) => void = () => undefined;
+      upload.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+      await enqueue(media('1'));
+      const sending = flush(client);
+      while (!upload.mock.calls.length) await new Promise((resolve) => setTimeout(resolve, 0));
+      expect((await unsent())[0].sending).toBe(true);
+      await enqueue(doubt('mentrestant'));
+      expect(await pendingCount()).toBe(2);
+      finish(arrives);
+      expect(await sending).toBe(2);
+    });
+    it('una experiència amb fotos: primer el text i després les fotos, sense tornar a crear-la si es talla entremig', async () => {
+      const publish = (experienceRepository.create as jest.Mock).mockReset().mockResolvedValue({ experience: { id: 'e9' } });
+      upload.mockRejectedValueOnce(noNetwork());
+      await enqueue({ kind: 'experience', refugeId: 'a', input: { refuge_id: 'a', comment: 'Bé', condition: 3 }, files: [photo('1')] });
+      await flush(client);
+      expect(await left()).toEqual([{ files: ['1'], failed: false, code: undefined }]);
+      expect(await flush(client)).toBe(1);
+      expect(publish).toHaveBeenCalledTimes(1);
+      expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ target: 'experience', refugeId: 'a', experienceId: 'e9' }));
+    });
+    it('si l\'experiència es desa per lentitud i al final arriba, només queden pendents les fotos', async () => {
+      jest.useFakeTimers();
+      let answer: (value: unknown) => void = () => undefined;
+      const result = sendOrQueue({ kind: 'experience', refugeId: 'a', input: { refuge_id: 'a', comment: 'Bé', condition: 3 }, files: [photo('1')] }, () => new Promise((resolve) => { answer = resolve; }));
+      await jest.advanceTimersByTimeAsync(12_000);
+      expect(await result).toBe('queued');
+      answer({ experience: { id: 'e7' } });
+      await jest.advanceTimersByTimeAsync(0);
+      expect((await unsent())[0].job).toMatchObject({ kind: 'media', experienceId: 'e7', files: [{ uri: 'desat/1' }] });
+      jest.useRealTimers();
+    });
+    it('si no hi caben, no es desa res a mitges', async () => {
+      (mediaRepository.keep as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('ple'), { code: 'no_space' }));
+      await expect(enqueue(media('1'))).rejects.toMatchObject({ code: 'no_space' });
+      expect(await pendingCount()).toBe(0);
     });
   });
 

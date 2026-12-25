@@ -7,35 +7,10 @@ import type {
   CreateExperienceRequest,
   UpdateExperienceRequest,
 } from '../services/ExperienceService';
-import { experienceRepository, mediaRepository } from '../repositories';
+import { experienceRepository } from '../repositories';
 import { Experience } from '../models';
-import type { MediaUploadResult, UploadFailureDTO } from '../services/MediaUploadService';
 import { queryKeys } from '../config/queryClient';
 import { invalidateMediaQueries } from './mediaInvalidation';
-
-/**
- * Puja els fitxers d'una experiència amb upload-intents (target=experience).
- * Un error global de pujada NO desfà l'experiència: es retorna a `uploadError`.
- */
-async function uploadExperienceFiles(
-  refugeId: string,
-  experienceId: string,
-  files: UpdateExperienceRequest['files']
-): Promise<{ upload: MediaUploadResult | null; uploadError: unknown }> {
-  if (!files || files.length === 0) return { upload: null, uploadError: null };
-  try {
-    const upload = await mediaRepository.upload({
-      target: 'experience',
-      refugeId,
-      experienceId,
-      files,
-    });
-    return { upload, uploadError: null };
-  } catch (error) {
-    console.error('Error pujant els fitxers de l\'experiència:', error);
-    return { upload: null, uploadError: error };
-  }
-}
 
 /**
  * Hook per obtenir totes les experiències d'un refugi
@@ -53,8 +28,7 @@ export function useExperiences(refugeId: string | undefined) {
 
 /**
  * Hook per crear una nova experiència.
- * 1) POST /api/experiences/ (JSON) · 2) si hi ha fitxers, upload-intents amb target=experience
- * (PUT directe + confirm). Afegeix l'experiència a la cache i invalida el que depèn de les fotos.
+ * Afegeix l'experiència a la cache. Les fotos van a part, quan l'experiència ja existeix (`useSendExperience`).
  */
 export function useCreateExperience() {
   const queryClient = useQueryClient();
@@ -67,20 +41,7 @@ export function useCreateExperience() {
         condition: request.condition,
         visited_on: request.visited_on,
       });
-      const { upload, uploadError } = await uploadExperienceFiles(request.refuge_id, experience.id, request.files);
-      if (upload && upload.uploaded.length > 0) {
-        experience.images_metadata = [...(experience.images_metadata || []), ...upload.uploaded];
-      }
-      const failed: UploadFailureDTO[] = upload ? upload.failed : [];
-      return {
-        experience,
-        uploaded_files: upload ? upload.uploaded.map((m) => m.key) : [],
-        failed_files: failed,
-        uploadError,
-        message,
-        refuge_id: request.refuge_id,
-        hasFiles: !!request.files && request.files.length > 0,
-      };
+      return { experience, message, refuge_id: request.refuge_id };
     },
     onSuccess: (data, variables) => {
       // Afegir la nova experiència a la llista existent
@@ -93,20 +54,15 @@ export function useCreateExperience() {
         return [data.experience, ...oldData];
       });
 
-      if (data.hasFiles) {
-        // Fotos noves: refugi, mitjans, experiències, llista i usuari
-        invalidateMediaQueries(queryClient, { refugeId });
-      } else {
-        // Invalidar dades del user (num_shared_experiences)
-        void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
-      }
+      // Invalidar dades del user (num_shared_experiences)
+      void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
     },
   });
 }
 
 /**
  * Hook per actualitzar una experiència.
- * PATCH (JSON) del comentari i, si n'hi ha, pujada de fitxers nous amb target=experience.
+ * PATCH (JSON) del comentari i la valoració. Les fotos noves van a part (`useSendMedia`).
  */
 export function useUpdateExperience() {
   const queryClient = useQueryClient();
@@ -121,24 +77,13 @@ export function useUpdateExperience() {
       refugeId: string; 
       request: UpdateExperienceRequest 
     }) => {
-      const hasFiles = !!request.files && request.files.length > 0;
       // Sempre es fa el PATCH: porta el comentari i la valoració (condition)
       const { experience, message } = await experienceRepository.update(experienceId, {
         comment: request.comment,
         condition: request.condition,
         visited_on: request.visited_on,
       });
-      const { upload, uploadError } = await uploadExperienceFiles(refugeId, experienceId, request.files);
-      return {
-        experience,
-        uploaded_files: upload ? upload.uploaded.map((m) => m.key) : [],
-        failed_files: upload ? upload.failed : ([] as UploadFailureDTO[]),
-        uploadError,
-        message,
-        experienceId,
-        refugeId,
-        hasFiles,
-      };
+      return { experience, message, experienceId, refugeId };
     },
     onSuccess: (data) => {
       if (data.experience) {
@@ -152,11 +97,6 @@ export function useUpdateExperience() {
             exp.id === data.experienceId ? data.experience! : exp
           );
         });
-      }
-
-      // Si es pugen fotos, invalidar refugi, mitjans, experiències, llista i usuari
-      if (data.hasFiles) {
-        invalidateMediaQueries(queryClient, { refugeId: data.refugeId });
       }
     },
   });

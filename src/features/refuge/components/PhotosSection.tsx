@@ -9,7 +9,9 @@ import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
 import { isVideo, mediaSource } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
+import { UnsentCards } from '../../shared/UnsentCards';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
+import { useUnsent } from '../../shared/useUnsent';
 import { groupPhotos, photoRows, type PhotoGroup } from '../photoGroups';
 import { useRefugePhotos } from '../useRefugeSheet';
 import { SourceTag } from './SourceTag';
@@ -38,14 +40,16 @@ export function PhotosSection({ refugeId }: { refugeId: string }) {
   const { t, i18n } = useTranslation();
   const { photos: all, isLoading, isError, data, refetch } = useRefugePhotos(refugeId);
   const { hidden } = useUndoableRemoval();
+  const pending = useUnsent((job) => job.kind === 'media' && job.refugeId === refugeId && !job.experienceId);
   const reload = useReload(['refugeMedia', refugeId]);
   const photos = all.filter((photo) => !hidden.has(photo.key));
   const titleOf = (group: PhotoGroup) => (group.kind === 'month' ? formatMonthOf(group.month, i18n.language) : t(`photo.season.${group.season}`, { year: group.year }));
-  if (isError && !data) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
+  if (isError && !data && !pending.length) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
   return (
     <Body reload={reload} aboveFooter gap={20} padding={styles.body}>
       {isLoading ? <Column gap={spacing.s6}><Skeleton width="100%" height={200} rounded={radius.note} /><Row gap={spacing.s6}><View style={styles.photo}><Skeleton width="100%" height={140} rounded={radius.note} /></View><View style={styles.photo}><Skeleton width="100%" height={140} rounded={radius.note} /></View></Row></Column> : null}
-      {!isLoading && !photos.length ? <EmptyState icon={{ name: 'camera', tone: 'accent' }} title={t('photo.emptyTitle')} text={t('photo.emptyText')} /> : null}
+      <UnsentCards atRefuge items={pending} />
+      {!isLoading && !photos.length && !pending.length ? <EmptyState icon={{ name: 'camera', tone: 'accent' }} title={t('photo.emptyTitle')} text={t('photo.emptyText')} /> : null}
       {groupPhotos(photos).map((group) => {
         const rows = photoRows(group.photos);
         return (

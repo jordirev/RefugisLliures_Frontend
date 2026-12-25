@@ -872,7 +872,8 @@
       "notFound": "The refuge or experience no longer exists",
       "uploadFailed": "The files could not be uploaded. Please try again",
       "notAllowedTitle": "Action not allowed",
-      "rejectedTitle": "Some files will not be sent"
+      "rejectedTitle": "Some files will not be sent",
+      "noSpace": "There isn’t enough space on your phone to save the files. Free some up or choose fewer."
     },
     "failureReasons": {
       "missing_object": "The file did not reach the server",
@@ -881,7 +882,8 @@
       "processing_error": "Error processing the file",
       "moderation_blocked": "Blocked by moderation",
       "put_failed": "Network error uploading the file",
-      "unknown": "Unknown error"
+      "unknown": "Unknown error",
+      "missing_file": "The file is no longer on your phone"
     },
     "permissions": {
       "title": "Permissions required",
@@ -1556,7 +1558,6 @@
       "published": "Experience published",
       "updated": "Experience saved",
       "mediaFailed": "It’s published, but the photos couldn’t be uploaded. Add them from Photos.",
-      "offlineMedia": "Without signal only the text is sent. You can add photos later.",
       "whenMissing": "Choose the day"
     },
     "visited": {
@@ -2276,7 +2277,12 @@
       "favourite": "Add to favourites",
       "unfavourite": "Remove from favourites",
       "correction": "Correction",
-      "refuge": "New hut"
-    }
+      "refuge": "New hut",
+      "media": "Photos and videos"
+    },
+    "uploading": "Uploading",
+    "uploadingText": "This may take a while. Keep the app open.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files"
   }
 }

@@ -4,12 +4,13 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { Body, Card, Column, DisclosureRow, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, useColors } from '../../../design-system';
-import { useAuth } from '../../../contexts/AuthContext';
-import { getFailureReasonKey, getUploadErrorKey, MAX_FILES, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
+import { getFailureReasonKey, getUploadErrorKey, MAX_FILES, UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { MediaTiles } from '../../shared/MediaTiles';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
+import { useSendMedia } from '../../shared/useSendMedia';
+import { useQueuedText } from '../../shared/useUnsent';
 
 const RULES = ['rule1', 'rule2', 'rule3', 'rule4'] as const;
 
@@ -20,20 +21,20 @@ export function UploadPhotosScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'UploadPhotos'>>();
   const { refugeId } = params;
-  const { firebaseUser } = useAuth();
   const { refuge } = useKnownRefuge(refugeId);
   const { show } = useSnackbar();
   const picker = useMediaPicker();
-  const { upload, progress, isUploading } = useMediaUpload();
+  const { sendMedia, progress, isUploading } = useSendMedia();
+  const queuedText = useQueuedText();
 
   const publish = async () => {
-    const { uploaded, failed } = await upload({ target: 'refuge', refugeId, uid: firebaseUser?.uid, files: picker.files });
+    const { uploaded, failed, queued } = await sendMedia({ refugeId }, picker.files);
     if (!failed.length) {
-      show(t('photo.upload.done', { count: uploaded.length }));
+      show(queued ? queuedText : t('photo.upload.done', { count: uploaded.length }));
       return;
     }
     const reason = t(getFailureReasonKey(failed[0].reason)).toLowerCase();
-    if (!uploaded.length) throw Object.assign(new Error(reason), { uploadReason: reason });
+    if (!uploaded.length && !queued) throw Object.assign(new Error(reason), { uploadReason: reason });
     show(t('photo.upload.partial', { uploaded: uploaded.length, failed: failed.length, reason }), undefined, 'warning');
   };
 

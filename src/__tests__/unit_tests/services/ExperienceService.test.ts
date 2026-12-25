@@ -138,23 +138,6 @@ describe('ExperienceService', () => {
       expect(result).toEqual(mockResponse);
     });
 
-    it('no hauria d\'enviar els fitxers dins del cos de creació', async () => {
-      (apiPost as jest.Mock).mockResolvedValue({
-        ok: true,
-        json: jest.fn().mockResolvedValue({ experience: { id: 'exp-1' } }),
-      });
-
-      await ExperienceService.createExperience({
-        refuge_id: 'refuge-123',
-        comment: 'Amb fotos',
-        condition: 3,
-        files: [{ uri: 'file://a.webp', contentType: 'image/webp', size: 10, mediaType: 'image' }],
-      });
-
-      const body = (apiPost as jest.Mock).mock.calls[0][1];
-      expect(body).toEqual({ refuge_id: 'refuge-123', comment: 'Amb fotos', condition: 3 });
-    });
-
     it('hauria de llançar error per dades invàlides', async () => {
       (apiPost as jest.Mock).mockResolvedValue({
         ok: false,

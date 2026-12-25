@@ -122,6 +122,14 @@ export interface MediaRepository {
   /** Valida i comprimeix. Falla amb un codi si el fitxer no s'accepta. */
   prepare(asset: PickedAsset, options: { avatar: boolean }): Promise<PreparedMediaFile>;
   upload(params: UploadFilesParams): Promise<MediaUploadResult>;
+  /** Copia els fitxers a un lloc que el sistema no buida, per pujar-los més endavant. Falla amb `no_space` si no hi caben. */
+  keep(files: readonly PreparedMediaFile[]): Promise<PreparedMediaFile[]>;
+  /** On és ara un fitxer copiat amb `keep`: la carpeta pot canviar de lloc en actualitzar l'app. */
+  locate(file: PreparedMediaFile): PreparedMediaFile;
+  /** Esborra còpies que ja no calen. */
+  release(files: readonly PreparedMediaFile[]): void;
+  /** Esborra totes les còpies menys aquestes. */
+  sweep(inUse: readonly PreparedMediaFile[]): void;
 }
 
 export interface ModerationRepository {

@@ -6,10 +6,10 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileScreen, UnsentScreen } from '../../../features/profile';
 import { EditRefugeScreen, MyProposalsScreen } from '../../../features/proposals';
-import { RefugeScreen } from '../../../features/refuge';
+import { ExperienceFormScreen, RefugeScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { SavedScreen } from '../../../features/saved';
 import * as outbox from '../../../features/shared/outbox';
-import { doubtRepository, downloadRepository, proposalRepository, userRepository } from '../../../repositories';
+import { doubtRepository, downloadRepository, experienceRepository, mediaRepository, proposalRepository, userRepository } from '../../../repositories';
 
 isolateTests();
 const client = { invalidateQueries: jest.fn() } as any;
@@ -86,6 +86,43 @@ it('corregir la fitxa sense connexió es desa, surt a les propostes i després s
   await outbox.flush(client);
   expect(propose).toHaveBeenCalledWith('armena', { altitude: 1870 }, seen);
   expect(await outbox.unsent()).toEqual([]);
+});
+
+describe('Fotos sense connexió', () => {
+  it('es desen, es veuen al refugi i es publiquen en tornar la connexió', async () => {
+    cut();
+    const upload = jest.spyOn(mediaRepository, 'upload');
+    const form = await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    await press('upload-submit');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Refuge', { id: 'armena', section: 'photos' }), WAIT);
+    expect(await seeText(t('state.queued'))).toBeTruthy();
+    expect(upload).not.toHaveBeenCalled();
+    await form.unmount();
+    await renderScreen(RefugeScreen, { id: 'armena', section: 'photos' });
+    expect(await seeText(t('unsent.kind.media'))).toBeTruthy();
+    expect(screen.getByLabelText(t('unsent.files', { count: 2 }))).toBeTruthy();
+    await act(async () => { await outbox.flush(client); });
+    expect(upload).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(screen.queryByText(t('unsent.kind.media'))).toBeNull(), WAIT);
+  });
+
+  it('amb una experiència, el text es publica un sol cop i si les fotos no arriben es queden desades', async () => {
+    const create = jest.spyOn(experienceRepository, 'create');
+    jest.spyOn(mediaRepository, 'upload').mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'network', status: 0 }));
+    await renderScreen(ExperienceFormScreen, { refugeId: 'aula' });
+    await press('condition-2');
+    await type('experience-comment', 'Tot en ordre.');
+    await press('add-media');
+    await screen.findByTestId('media-0', {}, WAIT);
+    await press('experience-publish');
+    expect(await seeText(t('state.queued'))).toBeTruthy();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect((await outbox.unsent()).map(({ job }) => job.kind)).toEqual(['media']);
+    await outbox.flush(client);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(await outbox.unsent()).toEqual([]);
+  });
 });
 
 describe('Preferits sense connexió', () => {

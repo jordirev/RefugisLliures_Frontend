@@ -4,13 +4,11 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { Body, Button, Calendar, Column, ConditionPicker, Field, Footer, Header, Note, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar, type ConditionLevel } from '../../../design-system';
-import { useCreateExperience } from '../../../hooks/useExperiencesQuery';
 import { UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useUpdateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { capabilities } from '../../../repositories';
-import { confirmRightsForSession } from '../../../services/mediaSession';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatLongDate, toISODate } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
@@ -24,6 +22,7 @@ import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { useQueuedText } from '../../shared/useUnsent';
 import { useVisitedRefuge } from '../../shared/useSavedRefuge';
+import { useSendExperience } from '../../shared/useSendMedia';
 
 const COMMENT_MAX = 2000;
 /** La ressenya i els canvis s'envien l'un darrere l'altre: amb mala cobertura, cadascun s'espera abans de desar-se. */
@@ -41,7 +40,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
   const queuedText = useQueuedText();
   const picker = useMediaPicker();
   const { files } = picker;
-  const { mutateAsync: createExperience } = useCreateExperience();
+  const sendExperience = useSendExperience();
   const { mutateAsync: propose } = useUpdateRefugeProposal();
   const { mark } = useVisitedRefuge(refuge.id);
   const today = toISODate(new Date());
@@ -89,12 +88,9 @@ function VisitReport({ refuge }: { refuge: Location }) {
     sent.current.visit = true;
     if (reviewed && !sent.current.review) {
       const input = { refuge_id: refuge.id, comment: comment.trim(), condition: condition!, ...(day ? { visited_on: day } : null) };
-      if (files.length) confirmRightsForSession();
-      const state = await sendOrQueue({ kind: 'experience', refugeId: refuge.id, input }, async () => {
-        const result = await createExperience({ ...input, files });
-        mediaFailed = !!result.uploadError || result.failed_files.length > 0;
-      }, { orFail: files.length > 0 });
-      queued = queued || state === 'queued';
+      const result = await sendExperience(input, files);
+      mediaFailed = result.mediaFailed;
+      queued = queued || result.queued;
       sent.current.review = true;
     }
     if (corrected && !sent.current.correction) {
@@ -146,7 +142,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
             <Field testID="visit-comment" label={t('experience.form.comment')} optional area={92} value={comment} onChangeText={setComment} maxLength={COMMENT_MAX} error={errors.comment} hint={t('experience.form.counter', { count: comment.length, max: formatNumber(COMMENT_MAX, i18n.language) })} />
             <Column gap={spacing.s10}>
               <Text variant="card">{t('experience.form.media')}</Text>
-              {offline ? <Note kind="warning" text={t('experience.form.offlineMedia')} /> : <MediaTiles picker={picker} />}
+              <MediaTiles picker={picker} />
             </Column>
             {corrected ? <Note kind="info" text={t('visitReport.reviewed')} /> : null}
           </>

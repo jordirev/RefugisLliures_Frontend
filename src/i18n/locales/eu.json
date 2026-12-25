@@ -886,7 +886,8 @@
       "notFound": "Aterpea edo esperientzia ez da jada existitzen",
       "uploadFailed": "Ezin izan dira fitxategiak igo. Saiatu berriro",
       "notAllowedTitle": "Ekintza ez dago baimenduta",
-      "rejectedTitle": "Fitxategi batzuk ez dira bidaliko"
+      "rejectedTitle": "Fitxategi batzuk ez dira bidaliko",
+      "noSpace": "Mugikorrean ez dago leku nahikorik fitxategiak gordetzeko. Egin lekua edo aukeratu gutxiago."
     },
     "failureReasons": {
       "missing_object": "Fitxategia ez da zerbitzarira iritsi",
@@ -895,7 +896,8 @@
       "processing_error": "Errorea fitxategia prozesatzean",
       "moderation_blocked": "Moderazioak blokeatuta",
       "put_failed": "Sare-errorea fitxategia igotzean",
-      "unknown": "Errore ezezaguna"
+      "unknown": "Errore ezezaguna",
+      "missing_file": "Fitxategia ez dago jada mugikorrean"
     },
     "permissions": {
       "title": "Beharrezko baimenak",
@@ -1570,7 +1572,6 @@
       "published": "Esperientzia argitaratu da",
       "updated": "Esperientzia gorde da",
       "mediaFailed": "Argitaratu da, baina argazkiak ezin izan dira igo. Gehitu itzazu Argazkiak ataletik.",
-      "offlineMedia": "Estaldurarik gabe testua bakarrik bidaltzen da. Argazkiak geroago gehitu ahal izango dituzu.",
       "whenMissing": "Aukeratu eguna"
     },
     "visited": {
@@ -2290,7 +2291,12 @@
       "favourite": "Gogokoetara gehitu",
       "unfavourite": "Gogokoetatik kendu",
       "correction": "Fitxaren zuzenketa",
-      "refuge": "Aterpe berria"
-    }
+      "refuge": "Aterpe berria",
+      "media": "Argazkiak eta bideoak"
+    },
+    "uploading": "Igotzen",
+    "uploadingText": "Pixka bat iraun dezake. Utzi aplikazioa irekita.",
+    "files_one": "Fitxategi {{count}}",
+    "files_other": "{{count}} fitxategi"
   }
 }

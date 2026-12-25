@@ -882,7 +882,8 @@
       "notFound": "El refugio o la experiencia ya no existe",
       "uploadFailed": "No se han podido subir los archivos. Vuelve a intentarlo",
       "notAllowedTitle": "Acción no permitida",
-      "rejectedTitle": "Algunos archivos no se enviarán"
+      "rejectedTitle": "Algunos archivos no se enviarán",
+      "noSpace": "No hay espacio suficiente en el móvil para guardar los archivos. Libera espacio o elige menos."
     },
     "failureReasons": {
       "missing_object": "El archivo no ha llegado al servidor",
@@ -891,7 +892,8 @@
       "processing_error": "Error procesando el archivo",
       "moderation_blocked": "Bloqueado por la moderación",
       "put_failed": "Error de red subiendo el archivo",
-      "unknown": "Error desconocido"
+      "unknown": "Error desconocido",
+      "missing_file": "El archivo ya no está en el móvil"
     },
     "permissions": {
       "title": "Permisos necesarios",
@@ -1566,7 +1568,6 @@
       "published": "Experiencia publicada",
       "updated": "Experiencia guardada",
       "mediaFailed": "Se ha publicado, pero las fotos no se han podido subir. Añádelas desde Fotos.",
-      "offlineMedia": "Sin cobertura solo se envía el texto. Podrás añadir las fotos después.",
       "whenMissing": "Elige el día"
     },
     "visited": {
@@ -2286,7 +2287,12 @@
       "favourite": "Añadir a favoritos",
       "unfavourite": "Quitar de favoritos",
       "correction": "Corrección de la ficha",
-      "refuge": "Refugio nuevo"
-    }
+      "refuge": "Refugio nuevo",
+      "media": "Fotos y vídeos"
+    },
+    "uploading": "Subiendo",
+    "uploadingText": "Puede tardar un rato. Deja la app abierta.",
+    "files_one": "{{count}} archivo",
+    "files_other": "{{count}} archivos"
   }
 }
