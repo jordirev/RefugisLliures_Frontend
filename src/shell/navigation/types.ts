@@ -55,7 +55,8 @@ export type RootStackParamList = {
   /** `review` obre la vista de qui administra. */
   Proposal: { id: string; review?: boolean };
   RejectProposal: { id: string };
-  RefugeForm: { step?: string } | undefined;
+  /** `queued`: un refugi que es va desar sense cobertura i no s'ha pogut enviar. */
+  RefugeForm: { step?: string; queued?: string } | undefined;
   /** `latitude` i `longitude` arriben del mapa, quan s'hi ha triat un punt. */
   EditRefuge: { id: string; latitude?: string; longitude?: string };
   RefugePoint: { id: string; latitude: string; longitude: string };

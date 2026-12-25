@@ -1962,6 +1962,15 @@
   },
   "propose": {
     "mine": "Nire proposamenak",
+    "queue": {
+      "waiting": "Bidaltzeko",
+      "waitingText": "Zure mugikorrean bakarrik dago. Konexioa duzunean bidaliko da, automatikoki.",
+      "failed": "Ezin izan da bidali",
+      "failedText": "Zure mugikorrean gordeta dago oraindik. Berrikusi eta bidali berriro.",
+      "review": "Berrikusi",
+      "discard": "Baztertu",
+      "discarded": "Aterpea baztertu da"
+    },
     "manage": "Proposamenak",
     "admin": "Administrazioa",
     "filter": {

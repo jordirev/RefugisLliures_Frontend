@@ -19,6 +19,15 @@ export interface RefugeDraft {
   links: string;
 }
 export type DraftField = keyof RefugeDraft;
+/** Tot el que hi ha escrit al formulari de refugi nou. */
+export interface RefugeForm {
+  draft: RefugeDraft;
+  comment: string;
+  approximate: boolean;
+  approximateAltitude: boolean;
+  /** Refugis propers que ja s'ha dit que no són aquest. */
+  dismissedIds: readonly string[];
+}
 
 export const EMPTY_DRAFT: RefugeDraft = {
   name: '', latitude: '', longitude: '', region: '', departement: '', altitude: '', places: '', kind: 'open', condition: null, amenities: [], brokenWall: false, description: '', links: '',

@@ -10,22 +10,23 @@ import { LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, refugeRepository, typ
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
+import { discard, queuedRefuge } from '../../shared/outbox';
 import { distanceKm } from '../../shared/refugeView';
+import { sendOrQueue } from '../../shared/sendOrQueue';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { KindPicker } from '../components/KindPicker';
 import { PlacesStepper } from '../components/PlacesStepper';
 import { PlaceStep } from '../components/PlaceStep';
-import { draftErrors, EMPTY_DRAFT, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
+import { draftErrors, EMPTY_DRAFT, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft, type RefugeForm } from '../refugeDraft';
 
 const STEPS = ['where', 'data', 'kind', 'inside', 'review'] as const;
 const FIELDS_BY_STEP: readonly (readonly DraftField[])[] = [['latitude', 'longitude'], ['name', 'altitude', 'places'], [], [], ['links']];
 /** Més lluny d'això el municipi del refugi veí ja no diu res d'aquest. */
 const NEIGHBOUR_KM = 5;
 
-interface Saved { draft: RefugeDraft; comment: string; approximate: boolean; approximateAltitude: boolean; dismissedIds: readonly string[] }
-const NOTHING: Saved = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedIds: [] };
+const NOTHING: RefugeForm = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedIds: [] };
 // Sortir a mig fer no ha de costar tornar a escriure-ho: es guarda fins que s'envia o es tanca l'app
-let saved: Saved = NOTHING;
+let saved: RefugeForm = NOTHING;
 
 function SummaryRow({ label, value, onPress, testID }: { label: string; value: string; onPress: () => void; testID: string }) {
   const { t } = useTranslation();
@@ -46,16 +47,22 @@ export function RefugeFormScreen() {
   const { show } = useSnackbar();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
-  const [form, setForm] = useState(saved);
-  const [step, setStep] = useState(() => (parseCoordinates(saved.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
+  // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
+  const [queued] = useState(() => queuedRefuge(params?.queued));
+  const [form, setForm] = useState(queued?.form ?? saved);
+  const [step, setStep] = useState(() => (parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
   const leaving = useRef(false);
   const sending = useRef(false);
   const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
-  const update = (next: Partial<Saved>) => setForm((current) => (saved = { ...current, ...next }));
-  const set = (change: Partial<RefugeDraft>) => setForm((current) => (saved = { ...current, draft: { ...current.draft, ...change } }));
+  const keep = (next: RefugeForm) => {
+    if (!queued) saved = next;
+    return next;
+  };
+  const update = (next: Partial<RefugeForm>) => setForm((current) => keep({ ...current, ...next }));
+  const set = (change: Partial<RefugeDraft>) => setForm((current) => keep({ ...current, draft: { ...current.draft, ...change } }));
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
@@ -95,7 +102,7 @@ export function RefugeFormScreen() {
     if (metres === null) return;
     setForm((current) => {
       const untouched = current.draft.altitude === draft.altitude && current.draft.latitude === draft.latitude && current.draft.longitude === draft.longitude;
-      return untouched ? (saved = { ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
+      return untouched ? keep({ ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
     });
   };
   const validate = () => {
@@ -110,7 +117,10 @@ export function RefugeFormScreen() {
     sending.current = true;
     setDuplicates([]);
     try {
-      return await propose({ payload: refugeOfDraft(draft), comment: comment.trim() || undefined });
+      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined };
+      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form }, () => propose(proposal));
+      if (queued) await discard(queued.id);
+      return state;
     } finally {
       sending.current = false;
     }
@@ -191,7 +201,7 @@ export function RefugeFormScreen() {
         {back}
         <View style={styles.flex}>
           {step < 4 ? <Button testID="refuge-next" label={t('newRefuge.next')} onPress={goNext} /> : (
-            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={() => { saved = NOTHING; leaving.current = true; show(t('propose.sent')); navigation.popTo('MyProposals'); }} />
+            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={(state) => { keep(NOTHING); leaving.current = true; show(t(state === 'queued' ? 'state.queued' : 'propose.sent')); navigation.popTo('MyProposals'); }} />
           )}
         </View>
       </Footer>

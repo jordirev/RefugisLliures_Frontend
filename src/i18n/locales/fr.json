@@ -1961,6 +1961,15 @@
   },
   "propose": {
     "mine": "Mes propositions",
+    "queue": {
+      "waiting": "À envoyer",
+      "waitingText": "Il est seulement sur ton téléphone. Il partira tout seul dès que tu auras du réseau.",
+      "failed": "Envoi impossible",
+      "failedText": "Il reste enregistré sur ton téléphone. Vérifie-le et renvoie-le.",
+      "review": "Le vérifier",
+      "discard": "Supprimer",
+      "discarded": "Refuge supprimé"
+    },
     "manage": "Propositions",
     "admin": "Administration",
     "filter": {

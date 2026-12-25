@@ -1958,6 +1958,15 @@
   },
   "propose": {
     "mine": "Mis propuestas",
+    "queue": {
+      "waiting": "Por enviar",
+      "waitingText": "Solo está en tu móvil. Se enviará solo cuando tengas conexión.",
+      "failed": "No se ha podido enviar",
+      "failedText": "Sigue guardado en tu móvil. Revísalo y vuelve a enviarlo.",
+      "review": "Revisarlo",
+      "discard": "Descartar",
+      "discarded": "Refugio descartado"
+    },
     "manage": "Propuestas",
     "admin": "Administración",
     "filter": {

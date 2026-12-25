@@ -1962,6 +1962,15 @@
   },
   "propose": {
     "mine": "Les meves propostes",
+    "queue": {
+      "waiting": "Per enviar",
+      "waitingText": "Només és al teu mòbil. S’enviarà sol quan tinguis connexió.",
+      "failed": "No s’ha pogut enviar",
+      "failedText": "Continua desat al teu mòbil. Revisa’l i torna’l a enviar.",
+      "review": "Revisar-lo",
+      "discard": "Descartar",
+      "discarded": "Refugi descartat"
+    },
     "manage": "Propostes",
     "admin": "Administració",
     "filter": {

@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { enqueue, flush, pendingCount } from '../../../features/shared/outbox';
+import { discard, enqueue, flush, pendingCount, queuedRefuges } from '../../../features/shared/outbox';
 import { sendOrQueue } from '../../../features/shared/sendOrQueue';
-import { doubtRepository, sessionRepository, userRepository } from '../../../repositories';
+import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
+import { doubtRepository, proposalRepository, sessionRepository, userRepository } from '../../../repositories';
 
-jest.mock('../../../repositories', () => ({ doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: {}, visitRepository: {}, userRepository: { addVisited: jest.fn().mockResolvedValue({}) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
+jest.mock('../../../repositories', () => ({ doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: {}, proposalRepository: { proposeCreate: jest.fn() }, visitRepository: {}, userRepository: { addVisited: jest.fn().mockResolvedValue({}) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
 
 const create = doubtRepository.create as jest.Mock;
 const as = (uid: string | null) => (sessionRepository.currentUser as jest.Mock).mockReturnValue(uid ? { uid } : null);
@@ -52,5 +53,41 @@ describe('Bústia de sortida', () => {
     await enqueue(doubt('2'));
     await flush(client);
     expect(await pendingCount()).toBe(0);
+  });
+
+  describe('Refugi nou', () => {
+    const propose = proposalRepository.proposeCreate as jest.Mock;
+    const payload = { name: 'Cabana' } as any;
+    const refuge = { kind: 'refuge' as const, payload, comment: 'Hi vaig dormir.', form: { draft: { ...EMPTY_DRAFT, name: 'Cabana' }, comment: 'Hi vaig dormir.', approximate: false, approximateAltitude: false, dismissedIds: [] } };
+    beforeEach(() => { propose.mockReset().mockResolvedValue({}); });
+
+    it('s\'envia en tornar la connexió i deixa d\'estar pendent', async () => {
+      await enqueue(refuge);
+      expect(await queuedRefuges()).toEqual([expect.objectContaining({ failed: false, form: refuge.form })]);
+      expect(await flush(client)).toBe(1);
+      expect(propose).toHaveBeenCalledWith(payload, 'Hi vaig dormir.');
+      expect(await queuedRefuges()).toEqual([]);
+    });
+    it.each([['rebutjat', 409, 1], ['amb el servidor caigut', 500, 5]])('%s, no es perd: es queda per revisar i no es torna a enviar sol', async (_case, status, attempts) => {
+      propose.mockRejectedValue(Object.assign(new Error('x'), { status }));
+      await enqueue(refuge);
+      for (let attempt = 0; attempt < attempts; attempt += 1) await flush(client);
+      expect(await queuedRefuges()).toEqual([expect.objectContaining({ failed: true, form: refuge.form })]);
+      await flush(client);
+      expect(propose).toHaveBeenCalledTimes(attempts);
+    });
+    it('descartar-lo es pot desfer', async () => {
+      await enqueue(refuge);
+      const [{ id }] = await queuedRefuges();
+      const restore = await discard(id);
+      expect(await queuedRefuges()).toEqual([]);
+      await restore();
+      expect(await queuedRefuges()).toHaveLength(1);
+    });
+    it('un altre compte no el veu', async () => {
+      await enqueue(refuge);
+      as('pau');
+      expect(await queuedRefuges()).toEqual([]);
+    });
   });
 });

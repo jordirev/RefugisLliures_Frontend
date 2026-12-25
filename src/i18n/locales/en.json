@@ -1948,6 +1948,15 @@
   },
   "propose": {
     "mine": "My suggestions",
+    "queue": {
+      "waiting": "Waiting to send",
+      "waitingText": "It’s only on your phone. It’ll be sent automatically when you’re online.",
+      "failed": "Couldn’t be sent",
+      "failedText": "It’s still saved on your phone. Check it and send it again.",
+      "review": "Check it",
+      "discard": "Discard",
+      "discarded": "Refuge discarded"
+    },
     "manage": "Suggestions",
     "admin": "Administration",
     "filter": {
