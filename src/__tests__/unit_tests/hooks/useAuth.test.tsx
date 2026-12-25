@@ -10,6 +10,7 @@
  */
 
 import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth, AuthProvider } from '../../../contexts/AuthContext';
@@ -49,8 +50,9 @@ const mockBackendUser = {
 describe('useAuth Hook', () => {
   let queryClient: QueryClient;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    await AsyncStorage.clear();
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -607,6 +609,64 @@ describe('useAuth Hook', () => {
 
       expect(consoleSpy).toHaveBeenCalled();
       consoleSpy.mockRestore();
+    });
+  });
+
+  describe('Còpia del perfil al telèfon', () => {
+    let session: (user: object | null) => Promise<void>;
+    const open = async () => {
+      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { session = callback; return jest.fn(); });
+      return renderHook(() => useAuth(), { wrapper: createWrapper() });
+    };
+    const enter = (user: object | null) => act(async () => { await session(user); });
+    const visitOnce = async () => {
+      (UsersService.getUserByUid as jest.Mock).mockResolvedValue(mockBackendUser);
+      const { unmount } = await open();
+      await enter(mockFirebaseUser);
+      await unmount();
+    };
+
+    it('sense connexió surt l\'última còpia, amb els refugis desats, i no s\'hi espera', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockClear().mockResolvedValue(null);
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.backendUser?.username).toBe('testuser');
+      expect(result.current.favouriteRefugeIds).toEqual([1, 2, 3]);
+      expect(UsersService.getUserByUid).toHaveBeenCalledTimes(1);
+    });
+
+    it('quan el servidor contesta, mana el que diu', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockResolvedValue({ ...mockBackendUser, username: 'nou' });
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      await waitFor(() => expect(result.current.backendUser?.username).toBe('nou'));
+    });
+
+    it('un altre compte no la veu, i en tancar la sessió s\'esborra', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockRejectedValue(new Error('sense xarxa'));
+      jest.spyOn(console, 'error').mockImplementation();
+      const { result } = await open();
+      await enter({ ...mockFirebaseUser, uid: 'altre' });
+      expect(result.current.backendUser).toBeNull();
+      await enter(null);
+      await enter(mockFirebaseUser);
+      expect(result.current.backendUser).toBeNull();
+    });
+
+    it('una resposta que arriba després de tancar la sessió no torna a ensenyar el compte', async () => {
+      await visitOnce();
+      let answer!: (user: unknown) => void;
+      (UsersService.getUserByUid as jest.Mock).mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      await enter(null);
+      await act(async () => { answer(mockBackendUser); });
+      expect(result.current.backendUser).toBeNull();
+      expect(await AsyncStorage.getItem('@refugis_profile')).toBeNull();
     });
   });
 

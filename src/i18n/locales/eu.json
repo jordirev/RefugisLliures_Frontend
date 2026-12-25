@@ -1257,7 +1257,7 @@
     "phone": {
       "name": "Telefonoan geratzen dena",
       "summary": "Deskargak, bilaketak eta ezarpenak",
-      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak eta bidaltzeko konexioaren zain dauden aterpe berriak.",
+      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak, zure profila eta konexiorik gabe idatzi eta oraindik bidali gabe duzuna.",
       "p2": "Aplikaziotik ezaba dezakezu, edo aplikazioa desinstalatuz."
     },
     "usage": {
@@ -1399,7 +1399,9 @@
     "offlineTitle": "Estaldurarik ez.",
     "offlineText": "Deskargatutako mapa erabiltzen ari zara. Idazten duzuna estaldura duzunean bidaliko da.",
     "offlineNoMap": "Ez duzu maparik deskargatu. Idazten duzuna estaldura duzunean bidaliko da.",
-    "queued": "Telefonoan gordeta. Estaldura duzunean bidaliko da.",
+    "offlineNoSession": "Saiorik gabe. Idazten duzuna zure kontuarekin sartzen zarenean bidaliko da.",
+    "queued": "Telefonoan gordeta. Konexioa dagoenean bidaliko da, automatikoki.",
+    "queuedNoSession": "Telefonoan gordeta. Zure kontuarekin sartzen zarenean bidaliko da.",
     "errorRefuges": "Ezin izan ditugu aterpeak kargatu",
     "errorRefuge": "Ezin izan dugu aterpea kargatu",
     "errorRenovations": "Ezin izan ditugu auzolanak kargatu",
@@ -1863,6 +1865,7 @@
     "proposalsPending_other": "{{count}} zain",
     "proposalsRejected_one": "{{count}} baztertuta",
     "proposalsRejected_other": "{{count}} baztertuta",
+    "offline": "Konexiorik gabe. Azkeneko aldiz konektatu zinenekoak dira datuak.",
     "proposalsNone": "Aterpe berriak eta zuzenketak",
     "notices": "Moderazio-oharrak",
     "noticesNew_one": "Ohar berri {{count}}",
@@ -2004,15 +2007,6 @@
   },
   "propose": {
     "mine": "Nire proposamenak",
-    "queue": {
-      "waiting": "Bidaltzeko",
-      "waitingText": "Zure mugikorrean bakarrik dago. Konexioa duzunean bidaliko da, automatikoki.",
-      "failed": "Ezin izan da bidali",
-      "failedText": "Zure mugikorrean gordeta dago oraindik. Berrikusi eta bidali berriro.",
-      "review": "Berrikusi",
-      "discard": "Baztertu",
-      "discarded": "Aterpea baztertu da"
-    },
     "manage": "Proposamenak",
     "admin": "Administrazioa",
     "filter": {
@@ -2269,5 +2263,38 @@
     "degrees": "gradu, minutu eta segundotan",
     "newest": "{{total}} argazkitatik {{shown}} berrienak.",
     "asOf": "Datuen eguna: {{date}}."
+  },
+  "unsent": {
+    "title": "Bidaltzeko",
+    "waiting": "Konexioaren zain",
+    "waitingText": "Zure mugikorrean bakarrik dago. Konexioa dagoenean bidaliko da, automatikoki.",
+    "failed": "Ezin izan da bidali",
+    "failedText": "Zure mugikorrean gordeta dago oraindik.",
+    "retry": "Saiatu berriro",
+    "sendNow": "Bidali orain",
+    "review": "Berrikusi",
+    "discard": "Baztertu",
+    "discarded": "Baztertuta",
+    "countWaiting_one": "Gauza {{count}} konexioaren zain",
+    "countWaiting_other": "{{count}} gauza konexioaren zain",
+    "countFailed_one": "Gauza {{count}} ezin izan da bidali",
+    "countFailed_other": "{{count}} gauza ezin izan dira bidali",
+    "notice_one": "Gauza bat ezin izan da bidali. Profilean dago, «Bidaltzeko» atalean.",
+    "notice_other": "{{count}} gauza ezin izan dira bidali. Profilean daude, «Bidaltzeko» atalean.",
+    "visitText_one": "Gaua: {{date}}, pertsona {{count}}",
+    "visitText_other": "Gaua: {{date}}, {{count}} pertsona",
+    "emptyTitle": "Dena bidalita",
+    "emptyText": "Konexiorik gabe idazten duzuna hemen agertuko da bidali arte.",
+    "kind": {
+      "doubt": "Zalantza",
+      "answer": "Erantzuna",
+      "experience": "Esperientzia",
+      "visit": "Gaua aterpean",
+      "visited": "Bisitatutako aterpea",
+      "favourite": "Gogokoetara gehitu",
+      "unfavourite": "Gogokoetatik kendu",
+      "correction": "Fitxaren zuzenketa",
+      "refuge": "Aterpe berria"
+    }
   }
 }

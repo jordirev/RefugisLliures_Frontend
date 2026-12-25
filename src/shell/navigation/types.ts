@@ -40,6 +40,8 @@ export type RootStackParamList = {
   RenovationForm: { id?: string; refugeId?: string } | undefined;
   // Perfil
   Notices: undefined;
+  /** El que s'ha escrit i encara no és al servidor. */
+  Unsent: undefined;
   Settings: undefined;
   /** `photo`: s'hi entra per canviar la foto. */
   EditProfile: { photo?: boolean } | undefined;

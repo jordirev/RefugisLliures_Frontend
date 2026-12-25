@@ -20,8 +20,8 @@ import { useReconnect } from '../features/shared/useConnectivity';
 import { RootNavigator } from './navigation/RootNavigator';
 import { startSessionCleanup } from './sessionCleanup';
 
-const REFUGE_DATA = new Set(['refuges', 'experiences', 'doubts', 'refugeMedia', 'refugeVisits']);
-const refreshRefuges = () => void queryClient.invalidateQueries({ predicate: ({ queryKey }) => REFUGE_DATA.has(String(queryKey[0])) });
+const COPIED_DATA = new Set(['refuges', 'experiences', 'doubts', 'refugeMedia', 'refugeVisits', 'users', 'proposals']);
+const refreshCopies = () => void queryClient.invalidateQueries({ predicate: ({ queryKey }) => COPIED_DATA.has(String(queryKey[0])) });
 
 export function App() {
   return <AppearanceProvider><Main /></AppearanceProvider>;
@@ -40,7 +40,7 @@ function Main() {
     return () => i18n.off('languageChanged', refetch);
   }, []);
   // Sense connexió s'han vist les còpies: en tornar-ne a tenir, mana el servidor
-  useReconnect(true, refreshRefuges);
+  useReconnect(true, refreshCopies);
   // Si la font no es carrega, l'app s'obre amb la del sistema: el text no pot faltar mai.
   if (!fontsLoaded && !fontError) return <View style={styles.loading} />;
 

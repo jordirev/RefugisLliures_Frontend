@@ -1,5 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
+import { ApiError, NO_NETWORK_CODE } from './apiErrors';
 import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
 import i18n from '../i18n';
@@ -25,6 +26,12 @@ interface ApiClientOptions extends RequestInit {
   skipAuth?: boolean; // Si true, no afegeix el header Authorization
   skipRetry?: boolean; // Si true, no reintenta en cas de 401
 }
+
+/** Si `fetch` falla no hi ha hagut resposta: porta un codi perquè qui escriu ho pugui desar i enviar després. */
+const reach = (input: RequestInfo, init: RequestInit) =>
+  fetchWithLog(input, init).catch((error: any) => {
+    throw error?.name === 'AbortError' ? error : new ApiError(error?.message ?? String(error), NO_NETWORK_CODE, 0);
+  });
 
 /**
  * Realitza una petició HTTP amb gestió automàtica de tokens
@@ -68,7 +75,7 @@ export async function apiClient(
   if (sending) fetchOptions.headers = { ...fetchOptions.headers, 'Idempotency-Key': sending.key };
 
   // Fer la petició inicial
-  let response = await fetchWithLog(input, fetchOptions);
+  let response = await reach(input, fetchOptions);
 
   // Si la resposta és 401 i no s'ha de saltar el retry, intentar refrescar el token
   if (response.status !== 401) {
@@ -86,7 +93,7 @@ export async function apiClient(
         };
         
         // Reintentar la petició amb el nou token
-        response = await fetchWithLog(input, fetchOptions);
+        response = await reach(input, fetchOptions);
         if (response.status === 401) rejectedSession.mark(newToken);
         else rejectedSession.clear();
       }

@@ -51,6 +51,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Renovation: 'reforma/:id',
       RenovationForm: 'organitzar-reforma',
       Notices: 'avisos',
+      Unsent: 'per-enviar',
       Settings: 'configuracio',
       EditProfile: 'editar-perfil',
       ProfilePhoto: 'foto-perfil',

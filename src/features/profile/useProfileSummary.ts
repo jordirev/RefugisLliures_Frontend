@@ -1,10 +1,13 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMyProposals } from '../../hooks/useProposalsQuery';
 import { useRenovations } from '../../hooks/useRenovationsQuery';
 import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
+import { keepExtras, readExtras } from '../../services/profileCopy';
+import { useIsOffline } from '../shared/useConnectivity';
 
-/** Façana del perfil: qui soc, què he fet i què tinc pendent. */
+/** Façana del perfil: qui soc, què he fet i què tinc pendent. Mentre el servidor no contesta, o sense connexió, surt l'última còpia. */
 export function useProfileSummary() {
   const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds } = useAuth();
   const uid = firebaseUser?.uid;
@@ -12,13 +15,22 @@ export function useProfileSummary() {
   const { data: renovations } = useRenovations();
   // El de la sessió és del moment d'entrar; aquest es torna a demanar quan es publica o s'elimina alguna cosa
   const { data: fresh } = useUser(uid);
-  const counts = fresh ?? backendUser;
+  const { data: copy } = useQuery({ queryKey: ['users', uid, 'profileCopy'], queryFn: () => readExtras(uid!), enabled: !!uid, staleTime: Infinity, networkMode: 'always' });
+  const counts = fresh ?? copy?.counts ?? backendUser;
   const { data: visited } = useVisitedRefugesWithDates(uid);
-  const count = (status: string) => (proposals ?? []).filter((item) => item.status === status).length;
-  const lastRefuges = useMemo(
-    () => (visited ?? []).filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')).slice(0, 2).map((item) => item.refuge),
+  const waiting = useMemo(() => {
+    const count = (status: string) => (proposals ?? []).filter((item) => item.status === status).length;
+    return proposals ? { pending: count('pending'), rejected: count('rejected') } : undefined;
+  }, [proposals]);
+  const recent = useMemo(
+    () => visited?.filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')).slice(0, 2).map((item) => item.refuge),
     [visited, visitedRefugeIds],
   );
+  useEffect(() => {
+    if (!uid || !fresh || !waiting || !recent) return;
+    const { num_renovated_refuges, num_shared_experiences, uploaded_photos_keys } = fresh;
+    void keepExtras(uid, { counts: { num_renovated_refuges, num_shared_experiences, uploaded_photos_keys }, proposals: waiting, lastRefuges: recent });
+  }, [fresh, recent, uid, waiting]);
   return {
     uid,
     user: backendUser,
@@ -31,7 +43,9 @@ export function useProfileSummary() {
       photos: counts?.uploaded_photos_keys?.length ?? 0,
     },
     organising: (renovations ?? []).filter((item) => item.creator_uid === uid).length,
-    proposals: { pending: count('pending'), rejected: count('rejected') },
-    lastRefuges,
+    /** `undefined` si encara no se sap. */
+    proposals: waiting ?? copy?.proposals,
+    lastRefuges: recent ?? copy?.lastRefuges ?? [],
+    offline: useIsOffline(),
   };
 }

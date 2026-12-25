@@ -1243,7 +1243,7 @@
     "phone": {
       "name": "What stays on your phone",
       "summary": "Downloads, searches and settings",
-      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings and new huts waiting for a connection to be sent.",
+      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings, your profile and anything you wrote offline that is still waiting to be sent.",
       "p2": "You can delete it from the app or by uninstalling it."
     },
     "usage": {
@@ -1385,7 +1385,9 @@
     "offlineTitle": "No signal.",
     "offlineText": "You’re using the downloaded map. What you write will be sent when you’re back online.",
     "offlineNoMap": "You haven’t downloaded a map. What you write will be sent when you’re back online.",
-    "queued": "Saved on your phone. It’ll be sent when you’re online.",
+    "offlineNoSession": "You’re signed out. What you write will be sent when you sign in.",
+    "queued": "Saved on your phone. It’ll be sent automatically when you’re online.",
+    "queuedNoSession": "Saved on your phone. It’ll be sent when you sign in.",
     "errorRefuges": "We couldn’t load the huts",
     "errorRefuge": "We couldn’t load the hut",
     "errorRenovations": "We couldn’t load the repairs",
@@ -1849,6 +1851,7 @@
     "proposalsPending_other": "{{count}} pending",
     "proposalsRejected_one": "{{count}} rejected",
     "proposalsRejected_other": "{{count}} rejected",
+    "offline": "You’re offline. This is from the last time you were connected.",
     "proposalsNone": "New huts and corrections",
     "notices": "Moderation notices",
     "noticesNew_one": "{{count}} new notice",
@@ -1990,15 +1993,6 @@
   },
   "propose": {
     "mine": "My suggestions",
-    "queue": {
-      "waiting": "Waiting to send",
-      "waitingText": "It’s only on your phone. It’ll be sent automatically when you’re online.",
-      "failed": "Couldn’t be sent",
-      "failedText": "It’s still saved on your phone. Check it and send it again.",
-      "review": "Check it",
-      "discard": "Discard",
-      "discarded": "Refuge discarded"
-    },
     "manage": "Suggestions",
     "admin": "Administration",
     "filter": {
@@ -2255,5 +2249,38 @@
     "degrees": "in degrees, minutes and seconds",
     "newest": "The {{shown}} newest of {{total}}.",
     "asOf": "Data from {{date}}."
+  },
+  "unsent": {
+    "title": "Waiting to send",
+    "waiting": "Waiting for signal",
+    "waitingText": "It’s only on your phone. It’ll be sent automatically when you’re online.",
+    "failed": "Couldn’t be sent",
+    "failedText": "It’s still saved on your phone.",
+    "retry": "Try again",
+    "sendNow": "Send now",
+    "review": "Check it",
+    "discard": "Discard",
+    "discarded": "Discarded",
+    "countWaiting_one": "{{count}} item waiting for a connection",
+    "countWaiting_other": "{{count}} items waiting for a connection",
+    "countFailed_one": "{{count}} item couldn’t be sent",
+    "countFailed_other": "{{count}} items couldn’t be sent",
+    "notice_one": "One item couldn’t be sent. Find it in Profile, “Waiting to send”.",
+    "notice_other": "{{count}} items couldn’t be sent. Find them in Profile, “Waiting to send”.",
+    "visitText_one": "Night of {{date}}, {{count}} person",
+    "visitText_other": "Night of {{date}}, {{count}} people",
+    "emptyTitle": "Everything’s been sent",
+    "emptyText": "What you write offline will show here until it’s sent.",
+    "kind": {
+      "doubt": "Question",
+      "answer": "Answer",
+      "experience": "Experience",
+      "visit": "Night at the hut",
+      "visited": "Hut visited",
+      "favourite": "Add to favourites",
+      "unfavourite": "Remove from favourites",
+      "correction": "Correction",
+      "refuge": "New hut"
+    }
   }
 }

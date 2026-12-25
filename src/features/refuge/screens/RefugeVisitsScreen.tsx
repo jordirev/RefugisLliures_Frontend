@@ -10,6 +10,7 @@ import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { addDays, dayOfMonth, formatWeekday, isDay } from '../../../utils/dates';
 import { getMaxVisitDateString, getTodayMadridDateString, MAX_NUM_VISITORS } from '../../../utils/visitLimits';
 import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
 /** Calendari de gent apuntada. Apuntar-s'hi, canviar-ho i desdir-se passa aquí mateix. */
@@ -21,6 +22,7 @@ export function RefugeVisitsScreen() {
   const { refuge: found } = useKnownRefuge(id);
   const refuge = found?.id === id ? found : null;
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
   const { data: visits, isError } = useRefugeVisits(id);
   const { mutateAsync: createVisit } = useCreateRefugeVisit();
   const { mutateAsync: updateVisit } = useUpdateRefugeVisit();
@@ -48,8 +50,8 @@ export function RefugeVisitsScreen() {
   };
   const errorText = (error: any) => getContentErrorMessage(error, t, 'ds.submitFailed').message;
   const join = async () => {
-    const result = await sendOrQueue({ kind: 'visit', refugeId: id, date, people }, () => (mine ? updateVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } }) : createVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } })));
-    if (result === 'queued') show(t('state.queued'));
+    const result = await sendOrQueue({ kind: 'visit', refugeId: id, date, people, change: !!mine }, () => (mine ? updateVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } }) : createVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } })));
+    if (result === 'queued') show(queuedText);
   };
 
   return (

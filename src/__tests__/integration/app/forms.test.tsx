@@ -133,7 +133,7 @@ describe('Refugi nou sense cobertura', () => {
   it('es desa al telèfon, no s\'envia i surt a les propostes', async () => {
     const propose = jest.spyOn(proposalRepository, 'proposeCreate');
     await queue();
-    const [{ id }] = await outbox.queuedRefuges();
+    const [{ id }] = await outbox.unsent();
     // Es torna a obrir i s'envia: continua sense cobertura
     jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
     await renderScreen(RefugeFormScreen, { step: '5', queued: id });
@@ -141,19 +141,19 @@ describe('Refugi nou sense cobertura', () => {
     expect(await seeText(t('state.queued'))).toBeTruthy();
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(propose).not.toHaveBeenCalled();
-    const left = await outbox.queuedRefuges();
+    const left = await outbox.unsent();
     expect(left).toHaveLength(1);
-    expect(left[0]).toMatchObject({ failed: false, form: { draft: { name: 'Cabana sense cobertura' } } });
+    expect(left[0]).toMatchObject({ failed: false, job: { form: { draft: { name: 'Cabana sense cobertura' } } } });
   });
 
   it('a les propostes es veu el que espera, i es pot descartar i recuperar', async () => {
     await queue();
     await renderScreen(MyProposalsScreen);
     expect(await seeText('Cabana sense cobertura')).toBeTruthy();
-    expect(screen.getByText(t('propose.queue.waiting'))).toBeTruthy();
-    const [{ id }] = await outbox.queuedRefuges();
-    expect(screen.queryByTestId(`queued-review-${id}`)).toBeNull();
-    await press(`queued-discard-${id}`);
+    expect(screen.getByText(t('unsent.waiting'))).toBeTruthy();
+    const [{ id }] = await outbox.unsent();
+    expect(screen.queryByTestId(`unsent-review-${id}`)).toBeNull();
+    await press(`unsent-discard-${id}`);
     await waitFor(() => expect(screen.queryByText('Cabana sense cobertura')).toBeNull(), WAIT);
     await act(async () => { fireEvent.press(screen.getByText(t('ds.undo'))); });
     expect(await seeText('Cabana sense cobertura')).toBeTruthy();
@@ -163,18 +163,18 @@ describe('Refugi nou sense cobertura', () => {
     const propose = jest.spyOn(proposalRepository, 'proposeCreate').mockRejectedValueOnce(Object.assign(new Error('x'), { status: 409 }));
     await queue();
     await outbox.flush({ invalidateQueries: jest.fn() } as any);
-    const [{ id, failed }] = await outbox.queuedRefuges();
+    const [{ id, failed }] = await outbox.unsent();
     expect(failed).toBe(true);
     const { unmount } = await renderScreen(MyProposalsScreen);
-    await screen.findByTestId(`queued-review-${id}`, {}, WAIT);
-    await press(`queued-review-${id}`);
+    await screen.findByTestId(`unsent-review-${id}`, {}, WAIT);
+    await press(`unsent-review-${id}`);
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugeForm', { step: '5', queued: id });
     await unmount();
     await renderScreen(RefugeFormScreen, { step: '5', queued: id });
     await press('refuge-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana sense cobertura' }), undefined);
-    expect(await outbox.queuedRefuges()).toEqual([]);
+    expect(await outbox.unsent()).toEqual([]);
   });
 });
 

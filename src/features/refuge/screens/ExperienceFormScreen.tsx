@@ -18,6 +18,7 @@ import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useIsOffline } from '../../shared/useConnectivity';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { useVisitedRefuge } from '../../shared/useSavedRefuge';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
 const COMMENT_MAX = 2000;
@@ -27,6 +28,7 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
   const offline = useIsOffline();
+  const queuedText = useQueuedText();
   const picker = useMediaPicker();
   const { mutateAsync: createExperience } = useCreateExperience();
   const { mutateAsync: updateExperience } = useUpdateExperience();
@@ -59,9 +61,9 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
       const state = await sendOrQueue({ kind: 'experience', refugeId, input: { refuge_id: refugeId, ...input } }, async () => {
         const result = await createExperience({ refuge_id: refugeId, ...input, files });
         failed = !!result.uploadError || result.failed_files.length > 0;
-      });
-      if (state === 'queued') message = t('state.queued');
-      if (markVisited) mark(date ?? today, state === 'queued');
+      }, { orFail: files.length > 0 });
+      if (state === 'queued') message = queuedText;
+      if (markVisited) mark(date ?? today);
     }
     show(failed ? t('experience.form.mediaFailed') : message, undefined, failed ? 'warning' : 'done');
   };

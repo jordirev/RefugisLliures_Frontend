@@ -13,6 +13,7 @@ import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
 import { distanceKm } from '../../shared/refugeView';
 import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { DataFields } from '../components/DataFields';
@@ -42,6 +43,7 @@ export function RefugeFormScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeForm'>>();
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
   // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
@@ -112,7 +114,7 @@ export function RefugeFormScreen() {
   const done = (state: Awaited<ReturnType<typeof send>>) => {
     if (!queued) forgetRefugeDraft();
     leaving.current = true;
-    show(t(state === 'queued' ? 'state.queued' : 'propose.sent'));
+    show(state === 'queued' ? queuedText : t('propose.sent'));
     navigation.popTo('MyProposals');
   };
   const errorText = (error: any) => {

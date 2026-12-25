@@ -22,9 +22,12 @@ import { useIsOffline } from '../../shared/useConnectivity';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useMediaPicker } from '../../shared/useMediaPicker';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useVisitedRefuge } from '../../shared/useSavedRefuge';
 
 const COMMENT_MAX = 2000;
+/** La ressenya i els canvis s'envien l'un darrere l'altre: amb mala cobertura, cadascun s'espera abans de desar-se. */
+const TWO_SENDS_MS = 30_000;
 const STEPS = ['day', 'data', 'kind', 'inside', 'review'] as const;
 const LAST = STEPS.length - 1;
 /** Els altres camps o no s'editen aquí o no es poden escriure malament. */
@@ -35,6 +38,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
   const offline = useIsOffline();
+  const queuedText = useQueuedText();
   const picker = useMediaPicker();
   const { files } = picker;
   const { mutateAsync: createExperience } = useCreateExperience();
@@ -81,7 +85,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
     const day = capabilities.visitDates ? date : null;
     let queued = offline;
     let mediaFailed = false;
-    if (!sent.current.visit) mark(date, offline);
+    if (!sent.current.visit) mark(date);
     sent.current.visit = true;
     if (reviewed && !sent.current.review) {
       const input = { refuge_id: refuge.id, comment: comment.trim(), condition: condition!, ...(day ? { visited_on: day } : null) };
@@ -89,7 +93,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
       const state = await sendOrQueue({ kind: 'experience', refugeId: refuge.id, input }, async () => {
         const result = await createExperience({ ...input, files });
         mediaFailed = !!result.uploadError || result.failed_files.length > 0;
-      });
+      }, { orFail: files.length > 0 });
       queued = queued || state === 'queued';
       sent.current.review = true;
     }
@@ -100,7 +104,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
       sent.current.correction = true;
     }
     if (mediaFailed) show(t('experience.form.mediaFailed'), undefined, 'warning');
-    else show(t(queued ? 'state.queued' : corrected ? 'visitReport.doneWithChanges' : reviewed ? 'experience.form.published' : 'visitReport.done'));
+    else show(queued ? queuedText : t(corrected ? 'visitReport.doneWithChanges' : reviewed ? 'experience.form.published' : 'visitReport.done'));
   };
   const errorText = (error: unknown) => (sent.current.review ? t('visitReport.partly') : getContentErrorMessage(error, t, 'ds.submitFailed').message);
 
@@ -108,7 +112,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
     leaving.current = true;
     navigation.popTo('Refuge', { id: refuge.id, section: reviewed ? 'experiences' : 'info' });
   };
-  const submit = { validate, action: send, timeoutMs: files.length ? UPLOAD_TIMEOUT_MS : undefined, errorText, onDone: done };
+  const submit = { validate, action: send, timeoutMs: files.length ? UPLOAD_TIMEOUT_MS : TWO_SENDS_MS, errorText, onDone: done };
   // Amb el dia n'hi ha prou: si no s'ha tocat res més, es pot desar sense passar pels altres passos
   const quick = step === 0 && !reviewed && !corrected;
 

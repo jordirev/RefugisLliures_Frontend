@@ -2,7 +2,7 @@ import { User, Location, AvatarMetadata, VisitedLocation } from '../models';
 import { UserRefugiInfoResponseDTO, UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from './apiClient';
-import { ApiError, readJsonSafe } from './apiErrors';
+import { ApiError, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
@@ -34,6 +34,9 @@ export interface UserUpdateData {
 /**
  * Servei per gestionar les crides relacionades amb usuaris
  */
+/** Un tall es llança: el que s'ha tocat es pot desar i enviar després. */
+const isNoNetwork = (error: unknown) => error instanceof ApiError && error.code === NO_NETWORK_CODE;
+
 export class UsersService {
   /**
    * Crea un nou usuari
@@ -263,6 +266,7 @@ export class UsersService {
       return mapperUserRefugiInfoDTO(data);
     } catch (err) {
       console.error('Error adding favourite refuge:', err);
+      if (isNoNetwork(err)) throw err;
       return null;
     }
   }
@@ -291,6 +295,7 @@ export class UsersService {
       return true;
     } catch (err) {
       console.error('Error removing favourite refuge:', err);
+      if (isNoNetwork(err)) throw err;
       return false;
     }
   }
@@ -361,6 +366,7 @@ export class UsersService {
       return mapperUserRefugiInfoDTO(data);
     } catch (err) {
       console.error('Error adding visited refuge:', err);
+      if (isNoNetwork(err)) throw err;
       return null;
     }
   }

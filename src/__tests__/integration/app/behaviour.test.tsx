@@ -11,9 +11,9 @@ import { RefugeFormScreen } from '../../../features/proposals';
 import { ExperienceFormScreen, RefugeScreen, RefugeVisitsScreen } from '../../../features/refuge';
 import { ReportScreen, ReportsScreen, ReviewTextScreen } from '../../../features/moderation';
 import { SavedScreen } from '../../../features/saved';
+import * as outbox from '../../../features/shared/outbox';
 import { toISODate } from '../../../utils/dates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
 import { experienceRepository, moderationRepository, refugeRepository, userRepository, visitRepository } from '../../../repositories';
 
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID, {}, { timeout: 4000 }));
@@ -42,14 +42,28 @@ describe('Confirmar contra el servidor', () => {
   });
 
   it('si el servidor no contesta mai, als 15 segons deixa tornar-ho a provar', async () => {
+    jest.spyOn(moderationRepository, 'reportText').mockImplementation(() => new Promise(() => undefined));
+    await renderScreen(ReportScreen, { target: 'doubt', id: 'd3', refugeId: 'armena' });
+    await press('reason-fraud_scam_spam');
+    await screen.findByTestId('report-submit', {}, { timeout: 4000 });
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-submit')); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS + 100); });
+    expect(screen.queryByTestId('report-submit-spinner')).toBeNull();
+    expect(screen.getByText(t('ds.retry'))).toBeTruthy();
+  });
+
+  it('si el que no contesta es pot desar, es desa abans i no surt cap error', async () => {
+    await AsyncStorage.removeItem('@refugis_outbox');
     jest.spyOn(visitRepository, 'create').mockImplementation(() => new Promise(() => undefined));
     await renderScreen(RefugeVisitsScreen, { id: 'armena' });
     await screen.findByTestId('visit-join', {}, { timeout: 4000 });
     jest.useFakeTimers();
     await act(async () => { fireEvent.press(screen.getByTestId('visit-join')); });
-    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS + 100); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS - 1000); });
     expect(screen.queryByTestId('visit-join-spinner')).toBeNull();
-    expect(screen.getByText(t('ds.retry'))).toBeTruthy();
+    expect(screen.queryByText(t('ds.retry'))).toBeNull();
+    expect(await outbox.unsent()).toHaveLength(1);
   });
 });
 
@@ -75,11 +89,11 @@ describe('Explicar una visita', () => {
     const add = jest.spyOn(userRepository, 'addVisited');
     await renderScreen(ExperienceFormScreen, { refugeId: 'boutas' });
     await fill();
-    const fetch = (NetInfo.fetch as jest.Mock).mockResolvedValueOnce({ isConnected: false });
+    const offline = jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
     await press('experience-publish');
     expect(await screen.findByText(t('state.queued'))).toBeTruthy();
     await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem('@refugis_outbox')) ?? '[]').map((entry: any) => entry.job.kind)).toEqual(['experience', 'visited']));
-    expect(fetch).toHaveBeenCalled();
+    expect(offline).toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
 });

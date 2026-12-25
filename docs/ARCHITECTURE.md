@@ -73,12 +73,22 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 ## 5. Estat
 | Tipus | On | Notes |
 |---|---|---|
-| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged` amb 3 reintents de `GET /users/{uid}/` (L53-110) |
+| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged`. Si hi ha còpia del perfil al telèfon (`services/profileCopy.ts`), surt a l'instant i `GET /users/{uid}/` l'actualitza després; si no, s'espera el servidor, amb 3 reintents |
 | Dades del servidor | React Query | `staleTime` 9 min, `gcTime` 15 min, `retry` 2, mutacions `retry` 0 (`queryClient.ts:20-33`) |
 | Preferències | AsyncStorage | idioma `@refugis_app_language`, cache de mapes |
 | UI | estat local de components | |
 
 Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a refuges, users, renovations, proposals; la resta (experiences, doubts, refugeVisits, refugeMedia) i molts hooks usen arrays literals **[FET]**.
+
+### Sense connexió
+Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`): envia ara o ho desa a la **bústia de sortida** (`outbox.ts`, AsyncStorage `@refugis_outbox`).
+- **Què hi entra**: dubtes, respostes, experiències (només el text), apuntar-se a una nit, refugi visitat, preferits, correccions i refugis nous. Un tipus nou s'afegeix a `OutboxJob`, a `senders` i a `unsent.kind` de les 5 locales.
+- **Què no**: fotos i vídeos, reformes, denúncies, el perfil i tot el que elimina.
+- **Quan es desa**: si el telèfon no té connexió, si `fetch` falla (`ApiError` amb `code: 'network'`, que posa `apiClient`) o si el servidor no contesta en 11 segons. Amb `orFail` un tall és un error: és per quan hi ha fotos.
+- **Quan s'envia**: en obrir l'app o tornar-hi, en recuperar la connexió, en entrar amb el compte i cada minut mentre en quedi. Cal que l'app sigui oberta. La `Idempotency-Key` evita que es dupliqui.
+- **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
+- **On es veu**: `UnsentCards`, al refugi, a «Les meves propostes» i a Perfil › «Per enviar», amb botons per tornar-ho a provar i descartar.
+- **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.
 
 ## 6. Autenticació i autorització (resum)
 - Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts`). També posa `Idempotency-Key` a cada `POST`.

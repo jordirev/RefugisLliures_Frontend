@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `DoubtsSection`.
 - **Hooks**: `useRefugeSheet`.
-- Es pregunta i es respon des de la mateixa caixa. Sense cobertura, es desa i s'envia després.
+- Es pregunta i es respon des de la mateixa caixa. Sense cobertura, es desa a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió) i surt a dalt de la llista fins que s'envia.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

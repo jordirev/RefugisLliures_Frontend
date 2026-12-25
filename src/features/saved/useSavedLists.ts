@@ -5,6 +5,7 @@ import { useUserVisits } from '../../hooks/useRefugeVisitsQuery';
 import { useFavouriteRefuges, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import type { Location, VisitedRefuge } from '../../models';
 import { toISODate } from '../../utils/dates';
+import { useDownloads } from '../shared/useDownloads';
 
 export type SavedList = 'favourites' | 'visited' | 'downloaded';
 export interface VisitedYear { year: string | null; items: VisitedRefuge[] }
@@ -25,7 +26,13 @@ export function useSavedLists(list: SavedList) {
   const visited = useVisitedRefugesWithDates(uid, list === 'visited');
   const { data: visits } = useUserVisits(uid, list === 'favourites');
 
-  const favouriteList = useMemo(() => (favourites.data ?? []).filter((item) => favouriteRefugeIds.includes(item.id)), [favouriteRefugeIds, favourites.data]);
+  const { data: copies } = useDownloads();
+  // Sense connexió, la llista del servidor pot faltar o no tenir el que s'acaba de desar: els baixats ja són al telèfon
+  const favouriteList = useMemo(() => {
+    const listed = (favourites.data ?? []).filter((item) => favouriteRefugeIds.includes(item.id));
+    const downloaded = (copies ?? []).map((copy) => copy.refuge).filter(({ id }) => favouriteRefugeIds.includes(id) && !listed.some((item) => item.id === id));
+    return [...downloaded, ...listed];
+  }, [copies, favouriteRefugeIds, favourites.data]);
   const nextVisit = useMemo(() => {
     const today = toISODate(new Date());
     const dates = new Map<string, string>();

@@ -1,9 +1,11 @@
 /** Entrar, registrar-se i el compte. */
-import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
@@ -227,6 +229,26 @@ describe('Configuració, idioma i ajuda', () => {
     await screen.unmount();
     await renderScreen(NoticesScreen);
     expect(await screen.findByTestId('notices-screen', {}, WAIT)).toBeTruthy();
+  });
+
+  it('sense connexió el perfil ensenya les mateixes xifres i refugis de l\'última vegada, i ho diu', async () => {
+    const figures = () => screen.getAllByText(/^\d+$/).map((item) => item.props.children);
+    const { unmount } = await renderScreen(ProfileScreen);
+    expect(await seeText(t('profilePage.lastRefuges'))).toBeTruthy();
+    await waitFor(async () => expect(await AsyncStorage.getItem('@refugis_profile_extras')).toBeTruthy(), WAIT);
+    const before = figures();
+    const name = screen.getByTestId('profile-name').props.children;
+    expect(screen.queryByText(t('profilePage.offline'))).toBeNull();
+    await unmount();
+
+    mockControl.offline = true;
+    const network = jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
+    await renderScreen(ProfileScreen);
+    expect(await seeText(name)).toBeTruthy();
+    expect(await seeText(t('profilePage.offline'))).toBeTruthy();
+    expect(await seeText(t('profilePage.lastRefuges'))).toBeTruthy();
+    expect(figures()).toEqual(before);
+    network.mockRestore();
   });
 
   it('els avisos de moderació només surten al perfil si n\'hi ha algun', async () => {
