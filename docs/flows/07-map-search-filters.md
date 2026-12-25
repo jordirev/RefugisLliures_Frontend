@@ -5,6 +5,7 @@
 - **Hooks**: `useExplorer` (`ExplorerContext`), `useOfflineMap`.
 - Mapa i llista comparteixen cerca i filtres. Els filtres són funcions pures (`filters.ts`); si no en surt cap, es proposa quin treure (`suggestRemoval`). El mapa descarregat es fa servir quan no hi ha connexió.
 - **Filtres**: res marcat vol dir «tots». Es poden triar diversos tipus i diversos estats; un refugi sense estat informat no surt si se'n tria algun. «Xemeneia» i «Estufa» (`poele`) són filtres separats. La pantalla es prepara abans que es toqui el botó.
+- **Ordre de la llista** (`ExplorerContext`): distància, nom, altitud i estat. L'altitud i l'estat són una sola línia al menú i es giren amb el botó de la fletxa (`sort-reverse`); `MEASURES` diu quins es poden girar. Els refugis sense la dada van sempre al final, i els empats, per nom **[FET]**.
 - **La meva ubicació**: el primer toc centra i ensenya el punt; si ja es veu, un altre toc l'apaga; si el mapa s'ha mogut lluny, hi torna. Apagada, es recorda (`showMe`) i no torna sola en obrir l'app.
 - **Boles dels grups**: creixen amb el nombre de refugis, de 44 a 86 px. Al **mapa de calor** els refugis surten al zoom 11, i al normal els grups es desfan al 12.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
