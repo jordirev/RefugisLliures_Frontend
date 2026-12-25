@@ -53,7 +53,7 @@ The Pyrenees are full of small huts with no warden and no booking: you walk in, 
   </tr>
 </table>
 
-You can download up to 20 huts to read them without a connection. The app is available in Catalan, Basque, Spanish, French and English, and in light and dark mode.
+The app is available in Catalan, Spanish, French and English. The next version adds dark mode, Basque, and up to 20 huts downloaded to read without a connection:
 
 <p align="center">
   <img src="docs/images/dark-mode.webp" alt="Map, hut page and work day in dark mode" width="100%">
@@ -138,7 +138,7 @@ src/
 ├── repositories/    contracts, with http/ and mock/ implementations
 ├── hooks/           queries and mutations
 ├── services/        HTTP calls, DTOs and mappers
-└── i18n/            five languages
+└── i18n/            translations
 ```
 
 Photos and videos are compressed on the phone and uploaded straight to storage through a signed URL, so they never pass through the API server.
@@ -173,6 +173,7 @@ All of them run on every pull request to `develop` and `main`.
 ## Project status
 
 - Android comes first. There is no iOS build yet.
+- Dark mode, Basque and downloaded huts are finished and being tested on a phone before they are merged.
 - Offline maps are implemented but have not been tested on a phone in the mountains.
 - Known issues are tracked in [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
 
