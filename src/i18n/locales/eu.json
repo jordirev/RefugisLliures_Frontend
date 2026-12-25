@@ -1302,7 +1302,9 @@
       "altitude": "Altuenak",
       "altitudeReversed": "Baxuenak",
       "condition": "Egoera onena",
-      "conditionReversed": "Egoera txarrena"
+      "conditionReversed": "Egoera txarrena",
+      "places": "Leku gehien",
+      "placesReversed": "Leku gutxien"
     },
     "sortLabel": "Ordenatu honela",
     "sortReverse": "Aldatu ordena: {{order}}",

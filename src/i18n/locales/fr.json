@@ -1301,7 +1301,9 @@
       "altitude": "Plus hauts",
       "altitudeReversed": "Plus bas",
       "condition": "Meilleur état",
-      "conditionReversed": "Moins bon état"
+      "conditionReversed": "Moins bon état",
+      "places": "Plus de places",
+      "placesReversed": "Moins de places"
     },
     "sortLabel": "Trier par",
     "sortReverse": "Changer l’ordre : {{order}}",

@@ -12,11 +12,12 @@ import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
 
 export type MapLayer = 'osm' | 'topo';
 export type Representation = 'cluster' | 'heatmap';
-export type SortBy = 'distance' | 'name' | 'altitude' | 'condition';
+export type SortBy = 'distance' | 'name' | 'altitude' | 'condition' | 'places';
 /** Els ordres que van de més a menys i es poden girar. Qui no té la dada va sempre al final. */
 const MEASURES: Partial<Record<SortBy, (refuge: Location) => number | null | undefined>> = {
   altitude: (refuge) => refuge.altitude,
   condition: (refuge) => refuge.condition,
+  places: (refuge) => refuge.places,
 };
 /** On ha d'anar el mapa. `id` canvia a cada petició: demanar dues vegades el mateix lloc també el mou. */
 export interface MapFocus { id: number; lat: number; lng: number; zoom: number }

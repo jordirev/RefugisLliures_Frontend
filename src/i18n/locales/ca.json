@@ -1302,7 +1302,9 @@
       "altitude": "Més alts",
       "altitudeReversed": "Més baixos",
       "condition": "Millor estat",
-      "conditionReversed": "Pitjor estat"
+      "conditionReversed": "Pitjor estat",
+      "places": "Més places",
+      "placesReversed": "Menys places"
     },
     "sortLabel": "Ordenar per",
     "sortReverse": "Canviar l’ordre: {{order}}",

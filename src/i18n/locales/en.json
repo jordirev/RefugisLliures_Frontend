@@ -1288,7 +1288,9 @@
       "altitude": "Highest",
       "altitudeReversed": "Lowest",
       "condition": "Best condition",
-      "conditionReversed": "Worst condition"
+      "conditionReversed": "Worst condition",
+      "places": "Most places",
+      "placesReversed": "Fewest places"
     },
     "sortLabel": "Sort by",
     "sortReverse": "Change the order: {{order}}",

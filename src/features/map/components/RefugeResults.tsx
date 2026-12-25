@@ -34,8 +34,8 @@ function NoResults() {
   );
 }
 
-const SORTS: readonly SortBy[] = ['distance', 'name', 'altitude', 'condition'];
-const SORT_ICONS: Record<SortBy, IconName> = { distance: 'locate', name: 'list', altitude: 'mountain', condition: 'shield' };
+const SORTS: readonly SortBy[] = ['distance', 'name', 'altitude', 'condition', 'places'];
+const SORT_ICONS: Record<SortBy, IconName> = { distance: 'locate', name: 'list', altitude: 'mountain', condition: 'shield', places: 'bed' };
 
 function ResultsHeader() {
   const { t, i18n } = useTranslation();

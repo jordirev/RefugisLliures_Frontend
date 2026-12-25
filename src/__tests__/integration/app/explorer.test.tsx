@@ -216,10 +216,10 @@ describe('Corregir on és un refugi', () => {
 });
 
 describe('Llista', () => {
-  it('per estat, de millor a pitjor i al revés, i els que no en tenen sempre al final', async () => {
+  it('per estat, altitud o places, de més a menys i al revés, i els que no en tenen sempre al final', async () => {
     const [base] = await refugeRepository.list();
-    const made = (id: string, condition?: number, altitude?: number) => ({ ...base, id, name: id, condition, altitude });
-    jest.spyOn(refugeRepository, 'list').mockResolvedValue([made('sense'), made('pobre', 0, 1500), made('excellent', 3, 900), made('be', 2, 2400)] as any);
+    const made = (id: string, condition?: number, altitude?: number, places?: number) => ({ ...base, id, name: id, condition, altitude, places });
+    jest.spyOn(refugeRepository, 'list').mockResolvedValue([made('sense'), made('pobre', 0, 1500, 0), made('excellent', 3, 900, 4), made('be', 2, 2400, 12)] as any);
     await renderScreen(ExplorerScreen, { mode: 'list' });
     await screen.findByTestId('refuge-pobre', {}, WAIT);
     const order = () => screen.getAllByTestId(/^refuge-(?!map|list)/).map((item) => item.props.testID.replace('refuge-', ''));
@@ -236,6 +236,11 @@ describe('Llista', () => {
     expect(order()).toEqual(['be', 'pobre', 'excellent', 'sense']);
     await press('sort-reverse');
     expect(order()).toEqual(['excellent', 'pobre', 'be', 'sense']);
+    await press('sort');
+    await press('sort-places');
+    expect(order()).toEqual(['be', 'excellent', 'pobre', 'sense']);
+    await press('sort-reverse');
+    expect(order()).toEqual(['pobre', 'excellent', 'be', 'sense']);
   });
 
   it('s\'ordena per distància, nom o altitud', async () => {
