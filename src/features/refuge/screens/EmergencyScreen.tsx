@@ -7,6 +7,7 @@ import { Body, Button, Card, Column, Header, Note, Row, Screen, Text, radius, sp
 import { useTranslation } from '../../../hooks/useTranslation';
 import { locationRepository, type ExactPosition } from '../../../repositories';
 import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
+import { placeOf } from '../../shared/refugeView';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
 function Coordinate({ label, value }: { label: string; value: number }) {
@@ -59,7 +60,7 @@ export function EmergencyScreen() {
   }, [refugeId, find]);
   const latitude = mine?.latitude ?? refuge?.coord.lat;
   const longitude = mine?.longitude ?? refuge?.coord.long;
-  const place = refuge ? [refuge.name, refuge.departement, typeof refuge.altitude === 'number' ? formatAltitude(refuge.altitude, i18n.language) : null].filter(Boolean).join(', ') : '';
+  const place = refuge ? [refuge.name, placeOf(refuge), typeof refuge.altitude === 'number' ? formatAltitude(refuge.altitude, i18n.language) : null].filter(Boolean).join(', ') : '';
   return (
     <Screen testID="emergency-screen">
       <Header title={t('emergency.title')} subtitle={refuge?.name} />

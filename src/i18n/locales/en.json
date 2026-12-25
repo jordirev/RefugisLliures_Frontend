@@ -1294,6 +1294,11 @@
     },
     "sortLabel": "Sort by",
     "sortReverse": "Change the order: {{order}}",
+    "group": {
+      "all": "All together",
+      "town": "By area",
+      "unknown": "No area"
+    },
     "distance": "{{km}} km away",
     "layersButton": "Layers and offline maps",
     "locate": "My location",
@@ -1978,8 +1983,8 @@
       "places": "Places",
       "type": "Type",
       "condition": "Condition",
-      "region": "Region",
-      "departement": "Town",
+      "region": "Town",
+      "departement": "Region",
       "description": "Description",
       "links": "Links",
       "amenities": "What’s inside",

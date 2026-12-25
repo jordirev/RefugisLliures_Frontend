@@ -28,7 +28,8 @@ export const kindOf = (type?: string | null): RefugeKind => KIND_BY_TYPE[normali
 export const conditionOf = (refuge: Pick<Location, 'condition'>): ConditionLevel | null =>
   typeof refuge.condition === 'number' ? (Math.min(3, Math.max(0, Math.round(refuge.condition))) as ConditionLevel) : null;
 
-export const placeOf = (refuge: Partial<Pick<Location, 'departement' | 'region'>>) => [refuge.departement, refuge.region].filter(Boolean).join(', ');
+/** De més concret a menys: «Benasque, Aragón». El municipi és a `region`. */
+export const placeOf = (refuge: Partial<Pick<Location, 'departement' | 'region'>>) => [refuge.region, refuge.departement].filter(Boolean).join(', ');
 
 const TYPE_IMAGES: Record<RefugeKind, number> = {
   open: require('../../assets/images/refuge-types/open.jpg'),

@@ -1308,6 +1308,11 @@
     },
     "sortLabel": "Ordenar per",
     "sortReverse": "Canviar l’ordre: {{order}}",
+    "group": {
+      "all": "Tots junts",
+      "town": "Per zones",
+      "unknown": "Sense zona"
+    },
     "distance": "a {{km}} km",
     "layersButton": "Capes i mapes sense connexió",
     "locate": "La meva ubicació",
@@ -1992,8 +1997,8 @@
       "places": "Places",
       "type": "Tipus",
       "condition": "Estat",
-      "region": "Regió",
-      "departement": "Municipi",
+      "region": "Municipi",
+      "departement": "Regió",
       "description": "Descripció",
       "links": "Enllaços",
       "amenities": "Què hi ha",

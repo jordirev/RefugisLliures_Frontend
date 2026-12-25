@@ -20,7 +20,7 @@ import { correctionOf, draftErrors, draftOf, hasErrors, isChanged, LIMITS, parse
 
 type Section = 'name' | 'place' | 'coord' | 'type' | 'altitude' | 'places' | 'amenities' | 'description' | 'links';
 const FIELDS: Record<Section, readonly DraftField[]> = {
-  name: ['name'], place: ['departement', 'region'], coord: ['latitude', 'longitude'], type: ['kind'], altitude: ['altitude'], places: ['places'], amenities: ['amenities', 'brokenWall'], description: ['description'], links: ['links'],
+  name: ['name'], place: ['region', 'departement'], coord: ['latitude', 'longitude'], type: ['kind'], altitude: ['altitude'], places: ['places'], amenities: ['amenities', 'brokenWall'], description: ['description'], links: ['links'],
 };
 const SECTIONS = Object.keys(FIELDS) as Section[];
 
@@ -55,7 +55,7 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
 
   const describe = (section: Section, source: RefugeDraft): string => {
     const or = (value: string) => value.trim() || t('propose.empty');
-    if (section === 'place') return or([source.departement.trim(), source.region.trim()].filter(Boolean).join(', '));
+    if (section === 'place') return or([source.region.trim(), source.departement.trim()].filter(Boolean).join(', '));
     if (section === 'coord') return `${source.latitude}, ${source.longitude}`;
     if (section === 'type') return t(`kinds.${source.kind}`);
     if (section === 'altitude') return /^\d+$/.test(source.altitude.trim()) ? formatAltitude(Number(source.altitude), i18n.language) : or(source.altitude);
@@ -79,7 +79,7 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
   };
   const editors: Record<Section, React.ReactNode> = {
     name: <Field label={t('propose.field.name')} maxLength={LIMITS.name} {...text('name')} />,
-    place: <><Field label={t('propose.field.departement')} maxLength={LIMITS.place} {...text('departement')} /><Field label={t('propose.field.region')} maxLength={LIMITS.place} {...text('region')} /></>,
+    place: <><Field label={t('propose.field.region')} maxLength={LIMITS.place} {...text('region')} /><Field label={t('propose.field.departement')} maxLength={LIMITS.place} {...text('departement')} /></>,
     coord: (
       <>
         <Button testID="correct-coord-map" kind="secondary" icon="map" label={t('editRefugePage.pickOnMap')} onPress={pickOnMap} />

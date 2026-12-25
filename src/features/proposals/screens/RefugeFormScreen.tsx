@@ -135,7 +135,7 @@ export function RefugeFormScreen() {
 
   const back = <View style={styles.back}><Button testID="refuge-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(step - 1)} /></View>;
   const inside = draft.amenities.map((key, index) => (index ? t(`amenities.${key}`).toLowerCase() : t(`amenities.${key}`)));
-  const data = [draft.name.trim(), draft.departement.trim() || draft.region.trim(), draft.altitude.trim() ? formatAltitude(Number(draft.altitude), i18n.language) : null, draft.places.trim() ? t('newRefuge.placesShort', { count: Number(draft.places) }) : null].filter(Boolean).join(', ');
+  const data = [draft.name.trim(), draft.region.trim() || draft.departement.trim(), draft.altitude.trim() ? formatAltitude(Number(draft.altitude), i18n.language) : null, draft.places.trim() ? t('newRefuge.placesShort', { count: Number(draft.places) }) : null].filter(Boolean).join(', ');
   return (
     <Screen testID="refuge-form">
       <Header title={t('newRefuge.title')} subtitle={t('newRefuge.step', { step: step + 1, total: STEPS.length })} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
@@ -146,8 +146,8 @@ export function RefugeFormScreen() {
             {approximate || approximateAltitude ? <Note kind="warning" text={t(approximate && approximateAltitude ? 'newRefuge.autofillAll' : approximate ? 'newRefuge.autofill' : 'newRefuge.autofillAltitude')} /> : null}
             <Field label={t('newRefuge.name')} maxLength={LIMITS.name} {...text('name')} />
             <Row gap={spacing.s12} align="flex-start">
-              <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
-              <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
+              <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
+              <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
             </Row>
             <Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} />
             <PlacesStepper value={draft.places} onChange={(places) => set({ places })} />

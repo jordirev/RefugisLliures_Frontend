@@ -51,8 +51,8 @@ const OPEN = 'non gardé';
 const SHEPHERD = 'cabane ouverte mais ocupee par le berger l ete';
 const CLOSED = 'fermée';
 const EMERGENCY = 'emergence';
-const refuge = (id: string, name: string, municipality: string, region: string, lat: number, long: number, altitude: number, places: number, condition: number | undefined, type = OPEN, extra: Partial<Location> = {}): Location => ({
-  id, name, departement: municipality, region, coord: { lat, long }, altitude, places, condition, type, info_comp: info('cheminee'), description: '', links: [], images_metadata: [], ...extra,
+const refuge = (id: string, name: string, town: string, area: string, lat: number, long: number, altitude: number, places: number, condition: number | undefined, type = OPEN, extra: Partial<Location> = {}): Location => ({
+  id, name, region: town, departement: area, coord: { lat, long }, altitude, places, condition, type, info_comp: info('cheminee'), description: '', links: [], images_metadata: [], ...extra,
 });
 
 const armenaPhotos = [
@@ -146,7 +146,7 @@ export const proposals: RefugeProposal[] = [
   proposal('p2', 'create', ME, daysAgo(21), 'rejected', null, { name: 'Orri de la Coma', coord: { lat: 42.61, long: 1.51 }, type: 'orri' }, 'És a la dreta del camí.', 'Ja existia amb un altre nom'),
   proposal('p3', 'update', ME, daysAgo(39), 'approved', 'aula', { info_comp: { eau: 1 } }, 'Hi ha una font a cinc minuts.'),
   proposal('p4', 'update', 'pau', daysAgo(3), 'pending', 'armena', armenaChange, 'Hi ha una latrina nova des de l’octubre. Hem comptat 18 places.'),
-  proposal('p5', 'create', 'nuria', daysAgo(4), 'pending', null, { name: 'Cabana de la Colladeta', coord: { lat: 42.51578, long: 0.35481 }, altitude: 1855, places: 6, departement: 'Seira', region: 'Aragó', type: OPEN, condition: 1, info_comp: { cheminee: 1, eau: 1 }, description: 'Cabana petita de pedra amb una taula i lloc per a sis persones.' }, 'Hi vaig dormir a l’octubre.'),
+  proposal('p5', 'create', 'nuria', daysAgo(4), 'pending', null, { name: 'Cabana de la Colladeta', coord: { lat: 42.51578, long: 0.35481 }, altitude: 1855, places: 6, region: 'Seira', departement: 'Aragó', type: OPEN, condition: 1, info_comp: { cheminee: 1, eau: 1 }, description: 'Cabana petita de pedra amb una taula i lloc per a sis persones.' }, 'Hi vaig dormir a l’octubre.'),
   proposal('p6', 'delete', 'arnau', daysAgo(8), 'pending', 'gabriel', null, 'És una casa particular, i els propietaris demanen que no s’hi vagi.'),
   proposal('p7', 'update', 'julia', daysAgo(11), 'pending', 'clarans', { description: 'Cabana de fusta amb una estufa petita i sis llocs per dormir.' }, 'La descripció era d’una altra cabana.'),
 ];

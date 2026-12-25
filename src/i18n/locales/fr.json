@@ -1307,6 +1307,11 @@
     },
     "sortLabel": "Trier par",
     "sortReverse": "Changer l’ordre : {{order}}",
+    "group": {
+      "all": "Tous ensemble",
+      "town": "Par zone",
+      "unknown": "Sans zone"
+    },
     "distance": "à {{km}} km",
     "layersButton": "Calques et cartes hors connexion",
     "locate": "Ma position",
@@ -1991,8 +1996,8 @@
       "places": "Places",
       "type": "Type",
       "condition": "État",
-      "region": "Région",
-      "departement": "Commune",
+      "region": "Commune",
+      "departement": "Région",
       "description": "Description",
       "links": "Liens",
       "amenities": "Équipement",

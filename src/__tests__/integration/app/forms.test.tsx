@@ -47,7 +47,7 @@ describe('Proposar un refugi', () => {
     await place('42.51578', '0.35481');
     await press('place-here');
     // Dades: el municipi surt del refugi veí i el nom és obligatori
-    await waitFor(() => expect(screen.getByTestId('refuge-departement').props.value).toBe('Seira'), WAIT);
+    await waitFor(() => expect(screen.getByTestId('refuge-region').props.value).toBe('Seira'), WAIT);
     await press('refuge-next');
     expect(screen.getByTestId('refuge-name')).toBeTruthy();
     await type('refuge-name', 'Cabana de prova');
@@ -82,7 +82,7 @@ describe('Proposar un refugi', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'neis' });
     await press('refuge-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
-    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 2, condition: 2, departement: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
+    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 2, condition: 2, region: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
   });
 });
 
@@ -111,13 +111,13 @@ describe('Corregir un refugi', () => {
     await press('correct-type');
     await press('kind-emergency');
     await press('correct-place');
-    await type('correct-region-input', 'Osca');
+    await type('correct-departement-input', 'Osca');
     await type('correct-comment', SEEN);
     await press('correct-submit');
     await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith('Proposal', { id: expect.any(String) }), WAIT);
     const [id, payload, comment] = propose.mock.calls[0];
     expect([id, comment]).toEqual(['armena', SEEN]);
-    expect(payload).toMatchObject({ places: 19, altitude: 1870, region: 'Osca' });
+    expect(payload).toMatchObject({ places: 19, altitude: 1870, departement: 'Osca' });
     expect(payload).not.toHaveProperty('name');
   });
 

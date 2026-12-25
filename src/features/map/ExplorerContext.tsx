@@ -34,6 +34,9 @@ interface ExplorerValue extends Preferences {
   isLoading: boolean;
   isError: boolean;
   retry: () => void;
+  /** La llista classificada per municipis. No canvia l'ordre, ni el mapa. */
+  byTown: boolean;
+  setByTown: (byTown: boolean) => void;
   filters: RefugeFilters;
   setFilters: (filters: RefugeFilters) => void;
   sortBy: SortBy;
@@ -85,6 +88,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
+  const [byTown, setByTown] = useState(false);
   const [selectedId, select] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
@@ -198,13 +202,13 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
+    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
     removeRecent: (query) => update({ recent: preferences.recent.filter((item) => item !== query) }),
-  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
+  }), [preferences, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

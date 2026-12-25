@@ -63,7 +63,9 @@ export interface Location {
   links?: string[];
   type?: string; // "non gardé", "cabane ouverte mais ocupee par le berger l ete", "fermée", "orri", "emergence"
   modified_at?: string; // ISO date string
+  /** El municipi: Benasque, Laruns. El nom del camp ve del backend. */
   region?: string | null;
+  /** La zona gran: departament francès, comunitat autònoma o Andorra. */
   departement?: string | null;
   condition?: number; // 0: pobre, 1: normal, 2: bé, 3: excel·lent
   visitors?: string[] | null;

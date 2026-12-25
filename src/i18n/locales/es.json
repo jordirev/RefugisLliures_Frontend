@@ -1304,6 +1304,11 @@
     },
     "sortLabel": "Ordenar por",
     "sortReverse": "Cambiar el orden: {{order}}",
+    "group": {
+      "all": "Todos juntos",
+      "town": "Por zonas",
+      "unknown": "Sin zona"
+    },
     "distance": "a {{km}} km",
     "layersButton": "Capas y mapas sin conexión",
     "locate": "Mi ubicación",
@@ -1988,8 +1993,8 @@
       "places": "Plazas",
       "type": "Tipo",
       "condition": "Estado",
-      "region": "Región",
-      "departement": "Municipio",
+      "region": "Municipio",
+      "departement": "Región",
       "description": "Descripción",
       "links": "Enlaces",
       "amenities": "Qué hay",

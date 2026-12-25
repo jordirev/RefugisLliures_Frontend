@@ -1308,6 +1308,11 @@
     },
     "sortLabel": "Ordenatu honela",
     "sortReverse": "Aldatu ordena: {{order}}",
+    "group": {
+      "all": "Denak batera",
+      "town": "Eremuka",
+      "unknown": "Eremurik gabe"
+    },
     "distance": "{{km}} km-ra",
     "layersButton": "Geruzak eta konexiorik gabeko mapak",
     "locate": "Nire kokapena",
@@ -1992,8 +1997,8 @@
       "places": "Lekuak",
       "type": "Mota",
       "condition": "Egoera",
-      "region": "Eskualdea",
-      "departement": "Udalerria",
+      "region": "Udalerria",
+      "departement": "Eskualdea",
       "description": "Deskribapena",
       "links": "Estekak",
       "amenities": "Zer dagoen",

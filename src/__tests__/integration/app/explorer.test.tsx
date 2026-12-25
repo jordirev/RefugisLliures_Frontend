@@ -216,6 +216,21 @@ describe('Corregir on és un refugi', () => {
 });
 
 describe('Llista', () => {
+  it('per zones: cada municipi amb els seus refugis, i l’ordre es manté a dins', async () => {
+    const [base] = await refugeRepository.list();
+    const made = (id: string, region: string | null, altitude: number) => ({ ...base, id, name: id, region, departement: region && 'Aragón', altitude });
+    jest.spyOn(refugeRepository, 'list').mockResolvedValue([made('a', 'Plan', 1000), made('b', 'Benasque', 1200), made('c', null, 3000), made('d', 'Benasque', 2000)] as any);
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await screen.findByTestId('refuge-a', {}, WAIT);
+    const lines = () => screen.getAllByTestId(/^(refuge-(?!map|list)|area-)/).map((item) => item.props.testID);
+    await press('sort');
+    await press('sort-altitude');
+    await press('group-town');
+    expect(lines()).toEqual(['area-Benasque', 'refuge-d', 'refuge-b', 'area-Plan', 'refuge-a', `area-${t('explore.group.unknown')}`, 'refuge-c']);
+    await press('group-all');
+    expect(lines()).toEqual(['refuge-c', 'refuge-d', 'refuge-b', 'refuge-a']);
+  });
+
   it('per estat, altitud o places, de més a menys i al revés, i els que no en tenen sempre al final', async () => {
     const [base] = await refugeRepository.list();
     const made = (id: string, condition?: number, altitude?: number, places?: number) => ({ ...base, id, name: id, condition, altitude, places });
