@@ -133,6 +133,11 @@ describe('MediaUploadService', () => {
       );
     });
 
+    it('la data en què es va fer la foto sobreviu a la compressió', async () => {
+      const asset = { uri: 'file:///a.jpg', mimeType: 'image/jpeg', width: 800, height: 600, fileSize: 1000, takenAt: '2024-07-14T18:03:11' };
+      expect(await MediaUploadService.prepareAsset(asset)).toEqual(expect.objectContaining({ contentType: 'image/webp', takenAt: '2024-07-14T18:03:11' }));
+    });
+
     it('redimensiona per alçada si la foto és vertical', async () => {
       await MediaUploadService.prepareAsset({ uri: 'file:///v.jpg', mimeType: 'image/jpeg', width: 3000, height: 4000 });
       expect(mockContext.resize).toHaveBeenCalledTimes(1);
@@ -288,6 +293,17 @@ describe('MediaUploadService', () => {
       { uri: 'file:///a.webp', contentType: 'image/webp', size: 100, mediaType: 'image' as const },
       { uri: 'file:///b.mp4', contentType: 'video/mp4', size: 300, mediaType: 'video' as const },
     ];
+
+    it('envia la data de cada foto que en porta, però mai la de l’avatar', async () => {
+      const dated = [{ ...files[0], takenAt: '2024-07-14T18:03:11' }, files[1]];
+      for (const target of ['refuge', 'avatar'] as const) {
+        mockedApiPost.mockRejectedValueOnce(new Error('prou'));
+        await expect(MediaUploadService.uploadFiles({ target, refugeId: 'r1', files: dated })).rejects.toThrow();
+      }
+      const sent = mockedApiPost.mock.calls.slice(-2).map(([, body]) => (body as { files: unknown[] }).files);
+      expect(sent[0]).toEqual([{ content_type: 'image/webp', size: 100, taken_at: '2024-07-14T18:03:11' }, { content_type: 'video/mp4', size: 300 }]);
+      expect(sent[1]).toEqual([{ content_type: 'image/webp', size: 100 }, { content_type: 'video/mp4', size: 300 }]);
+    });
 
     it('intents → PUT directe (sense Bearer) → confirm, i mapeja els MediaItem', async () => {
       mockedApiPost

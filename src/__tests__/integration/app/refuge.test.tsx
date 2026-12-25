@@ -14,6 +14,16 @@ import { getTodayMadridDateString } from '../../../utils/visitLimits';
 isolateTests();
 const open = (section?: string) => renderScreen(RefugeScreen, { id: 'armena', section });
 
+it('mentre arriben les fotos, el comptador ho diu amb un loader', async () => {
+  let arrive!: (photos: Awaited<ReturnType<typeof mediaRepository.listByRefuge>>) => void;
+  jest.spyOn(mediaRepository, 'listByRefuge').mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+  await open();
+  const counter = await screen.findByTestId('refuge-photos', {}, WAIT);
+  expect([counter.props.accessibilityState.busy, !!screen.getByText(t('refugePage.photosLoading'))]).toEqual([true, true]);
+  await act(async () => { arrive([]); });
+  expect(await seeText(t('refugePage.addFirstPhoto'))).toBeTruthy();
+});
+
 describe('Canviar de secció', () => {
   const back = () => screen.getAllByTestId('header-back').length;
   it('la informació es queda muntada a sota, sense que es pugui tocar ni llegir', async () => {
@@ -130,6 +140,26 @@ describe('Fotos', () => {
     list.mockResolvedValue([{ key: 'v1', url: 'https://x/v.mp4', uploaded_at: '2026-12-01', creator_uid: 'pau', media_type: 'video' }]);
     await open('photos');
     expect(await screen.findByLabelText(t('photo.altVideo', { name: 'Pau Ferrer' }), {}, WAIT)).toBeTruthy();
+  });
+
+  it('la importada porta una etiqueta que obre la seva pàgina, i ensenya el dia que es va fer', async () => {
+    const source = 'https://www.pyrenees-refuges.com/cabane/x-1';
+    const base = { url: 'https://x/a.webp', uploaded_at: '2026-12-25T10:00:00+01:00', creator_uid: 'pau', media_type: 'image' as const };
+    jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([
+      { ...base, key: 'a', taken_at: '2012-08-19T20:27:55+02:00', external_source_url: source },
+      { ...base, key: 'b', external_source_url: 'https://example.com/x' },
+    ]);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const { unmount } = await open('photos');
+    // La d'una web que no és a la llista no en porta
+    expect(await screen.findAllByTestId('photo-source', {}, WAIT)).toHaveLength(1);
+    await press('photo-source');
+    expect(openURL).toHaveBeenCalledWith(source);
+    await unmount();
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: 'a' });
+    expect(await screen.findByText('Pyrénées Refuges', {}, WAIT)).toBeTruthy();
+    expect(await seeText('19 d’agost de 2012')).toBeTruthy();
+    expect(screen.queryByText('Pau Ferrer')).toBeNull();
   });
 
   const openViewer = async (photoKey: string) => {
@@ -341,7 +371,7 @@ describe('Emergència', () => {
     await renderScreen(EmergencyScreen, { refugeId: 'armena' });
     await press('emergency-location');
     expect(await seeText(t('emergency.noLocation'))).toBeTruthy();
-    expect(screen.getByText(t('emergency.say'))).toBeTruthy();
+    expect(await seeText(t('emergency.say'))).toBeTruthy();
   });
 
   it('des del mapa busca on soc sense que calgui tocar res, i ja es pot trucar', async () => {

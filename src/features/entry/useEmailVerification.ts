@@ -1,5 +1,6 @@
 import { useAuth } from '../../contexts/AuthContext';
 import { sessionRepository } from '../../repositories';
+import { hasVerifiedEmail } from '../../utils/verifiedSession';
 
 /**
  * Credencials de qui s'acaba de registrar, només en memòria i fins que entra.
@@ -27,7 +28,7 @@ export function useEmailVerification() {
     /** Entra si el correu ja està verificat; si no, falla amb `NotVerifiedError`. */
     confirm: async () => {
       const user = await open();
-      if (user?.emailVerified) {
+      if (hasVerifiedEmail(user)) {
         forgetPending();
         return;
       }

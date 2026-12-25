@@ -586,6 +586,7 @@
       "networkError": "Connection error. Check your internet connection",
       "generic": "An error occurred. Please try again",
       "googleLoginFailed": "Error during Google authentication",
+      "otherGoogleAccount": "You chose a different Google account. Choose the one you signed in with.",
       "googleSigninNotAvailable": "Google Sign In is not available in Expo Go. Use a native build to enable this feature.",
       "deleteFailed": "The account could not be deleted. Please try again.",
       "deleteUnauthorized": "Your session could not be verified. Please sign in again and retry."
@@ -1408,8 +1409,14 @@
     "title": "You’ve been here",
     "intro": "Only the day is needed. The rest is optional, and helps whoever goes next.",
     "asListed": "Is it as described?",
-    "check": "Open it if it has changed",
-    "changed": "You’ve changed this",
+    "onlyWrong": "Only change what’s wrong. If it’s all correct, continue.",
+    "steps": {
+      "day": "Day",
+      "data": "Details",
+      "kind": "Type",
+      "inside": "Inside",
+      "review": "Review"
+    },
     "reviewed": "An administrator will review the changes before they appear on the page.",
     "seenOn": "Seen on the visit of {{date}}.",
     "save": "Save the visit",
@@ -1428,6 +1435,7 @@
     "photoCount_other": "{{count}} photos",
     "openPhotos": "View photos",
     "addFirstPhoto": "Add the first photo",
+    "photosLoading": "Loading photos",
     "hint": {
       "open": "Open all year, no warden",
       "shepherd": "The shepherd lives here in summer",
@@ -1614,6 +1622,7 @@
       "too_many_files": "“{{name}}” won’t be sent: 10 files at most.",
       "other": "“{{name}}” couldn’t be prepared and won’t be sent."
     },
+    "source": "Photo from {{name}}. Opens the refuge page",
     "viewer": {
       "close": "Close",
       "count": "{{index}} of {{total}}",
@@ -1809,7 +1818,7 @@
       "bring": "What should people bring?",
       "bringHint": "One item per line. It’ll show as a list.",
       "group": "Group link",
-      "groupHint": "Only people who join will see it.",
+      "groupHint": "It has to be a WhatsApp or Telegram group. Only people who join will see it.",
       "groupRequired": "Add a link so people can organise",
       "groupNoCode": "The invite code is missing. Copy the link from WhatsApp or Telegram, under “Invite via link”.",
       "groupInvalid": "This doesn’t look like a link",
@@ -1920,7 +1929,6 @@
   "newPass": {
     "title": "Create a password",
     "text": "You currently sign in with Google. With a password you’ll also be able to sign in with {{email}}.",
-    "google": "We’ll ask you to sign in with Google again to confirm.",
     "saved": "Password created",
     "forEmail": "It’s the one on your Google account. To change it, create a password first."
   },
@@ -1969,6 +1977,7 @@
     "moreText": "Write to us and we’ll help.",
     "mail": "Send an email",
     "mailSubject": "Help with Refugis Lliures",
+    "mailAccount": "My account in the app: {{email}}",
     "mailFailed": "Couldn’t open your mail app. Write to {{email}}"
   },
   "aboutPage": {

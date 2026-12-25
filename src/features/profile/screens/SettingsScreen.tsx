@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Card, Header, ListGroup, ListRow, Rows, Screen, spacing, useSnackbar } from '../../../design-system';
 import { useAppearance } from '../../../contexts/AppearanceContext';
+import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useProposals } from '../../../hooks/useProposalsQuery';
@@ -23,6 +24,7 @@ export function SettingsScreen() {
   const { data: proposals } = useProposals('pending', undefined, isAdmin);
   const { items: reports } = useReportQueue();
   const hasPassword = sessionRepository.usesPassword();
+  const canDelete = !PROTECTED_ACCOUNT_UIDS.has(firebaseUser?.uid ?? '');
   const count = (list: readonly unknown[] | undefined) => (list?.length ? String(list.length) : undefined);
   return (
     <Screen testID="settings-screen">
@@ -50,7 +52,7 @@ export function SettingsScreen() {
         <Card>
           <Rows>
             <ListRow testID="sign-out" icon="logout" title={t('prefs.signOut')} right={null} onPress={() => logout().catch(() => show(t('ds.submitFailed'), undefined, 'warning'))} />
-            <ListRow testID="open-delete-account" icon="trash" tone="danger" title={t('prefs.deleteAccount')} onPress={() => navigation.navigate('DeleteAccount')} />
+            {canDelete ? <ListRow testID="open-delete-account" icon="trash" tone="danger" title={t('prefs.deleteAccount')} onPress={() => navigation.navigate('DeleteAccount')} /> : null}
           </Rows>
         </Card>
       </Body>

@@ -10,8 +10,9 @@
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 - **Enrere** des d'Experiències, Dubtes o Fotos torna a Informació; des d'Informació, al mapa.
-- **Ja hi he estat** obre `VisitReportScreen`: quan, com l'has trobat i l'experiència, en un sol formulari. En desar, van per separat: la ressenya i, si s'ha canviat res, una proposta d'edició.
+- **Ja hi he estat** obre `VisitReportScreen`, en cinc passos: dia, dades (nom, municipi, regió, altitud i places), tipus i descripció, què hi ha i ressenya. Només cal el dia, i es pot desar des del primer pas. Els enllaços no s'hi editen. En desar, van per separat: la ressenya i, si s'ha canviat res, una proposta d'edició.
 - Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» té la còpia per veure'l sense connexió, el PDF, el GPX i el KML.
+- **Comptador de fotos** (`RefugeHero`): mentre arriba la llista diu «Carregant fotos», i porta un loader fins que la foto de dalt es veu sencera.
 - **Full en PDF** (`features/refuge/pdf`): `useRefugePdf` reuneix refugi, experiències, dubtes i les 9 fotos més noves; `refugeSheetHtml` en fa un HTML (pur, sempre en mode clar) i `expo-print` l'imprimeix en A4. Les imatges i les lletres van a dins del mateix HTML. Si no es poden llegir les experiències, els dubtes o la llista de fotos, no se'n fa cap; una foto que falla s'omet, i el mapa només hi surt si en té totes les peces. No porta el perill d'allaus, que canvia cada dia. **[NO VERIFICAT]** en un telèfon: només s'ha imprès amb Chrome.
 - Si no se sap què hi ha a dins, un botó (`propose-inside`) obre la correcció pels equipaments.
 

@@ -34,12 +34,6 @@ export default {
     userInterfaceStyle: "automatic",
     owner: "jordirevs-organization",
     
-    splash: {
-      image: "./assets/logo.png",
-      resizeMode: "contain",
-      backgroundColor: "#FFFFFF"
-    },
-    
     assetBundlePatterns: ["**/*"],
     
     ios: {
@@ -76,6 +70,8 @@ export default {
     },
 
     plugins: [
+      // El que es veu mentre s'obre l'app: igual que `Splash` de RootNavigator, sense salts de color
+      ["expo-splash-screen", { "image": "./src/assets/images/logo-white.png", "imageWidth": 150, "backgroundColor": "#1C3D32", "dark": { "image": "./src/assets/images/logo-white.png", "backgroundColor": "#24473C" } }],
       [
         "expo-location",
         {

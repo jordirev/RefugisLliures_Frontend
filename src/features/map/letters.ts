@@ -1,4 +1,4 @@
-/** Una lletra de la barra lateral i a quina línia de la llista comença. */
+/** Una lletra de la llista i a quina línia comença. */
 export interface LetterStart { letter: string; line: number }
 
 const letterOf = (name: string) => {
@@ -15,4 +15,14 @@ export function letterStarts(names: readonly (string | null)[]): LetterStart[] {
     if (!starts.has(letter)) starts.set(letter, line);
   });
   return [...starts].map(([letter, line]) => ({ letter, line }));
+}
+
+/** De quina lletra és una línia: la de l'última que ha començat. */
+export function letterOfLine(starts: readonly LetterStart[], line: number) {
+  let letter = starts[0]?.letter ?? '';
+  for (const start of starts) {
+    if (start.line > line) break;
+    letter = start.letter;
+  }
+  return letter;
 }

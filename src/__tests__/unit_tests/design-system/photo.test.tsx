@@ -16,12 +16,21 @@ it('l\'esborrany va a part: dins de la font, la foto es descodificaria a 16 × 1
   expect(image().props.placeholder).toEqual({ blurhash: 'LKO2' });
 });
 
-it('en una targeta n\'hi ha prou amb la miniatura; a tot l\'ample carrega la completa', async () => {
-  await render(<Photo testID="foto" source={source} />);
+it('en una targeta n\'hi ha prou amb la miniatura; a tot l\'ample carrega la completa quan la miniatura ja es veu', async () => {
+  const onLoading = jest.fn();
+  await render(<Photo testID="foto" source={source} onLoading={onLoading} />);
+  const loaded = () => act(async () => { image().props.onLoadEnd(); });
   await layout(104, 104);
   expect(image().props.source.uri).toBe('https://x/thumb');
   await layout(384, 330);
+  expect(image().props.source.uri).toBe('https://x/thumb');
+  await loaded();
   expect(image().props.source).toEqual({ uri: 'https://x/full', cacheKey: 'a' });
+  expect(image().props.placeholder).toEqual({ uri: 'https://x/thumb', cacheKey: 'a#thumb' });
+  // Encara queda la completa: fins que no hi és, continua carregant
+  expect(onLoading).not.toHaveBeenCalledWith(false);
+  await loaded();
+  expect(onLoading).toHaveBeenLastCalledWith(false);
 });
 
 it('sense foto completa (un vídeo) o amb una il·lustració, ensenya el que hi ha', async () => {

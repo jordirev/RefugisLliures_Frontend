@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
-import { useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedReaction, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { duration } from '../tokens';
 
@@ -10,24 +10,41 @@ const SETTLE = { duration: 340, dampingRatio: 1 } as const;
 export const usePagePosition = (index: number) => useSharedValue(index);
 
 interface PageSwipe { index: number; last: number; width: number; position: SharedValue<number>; onChange: (index: number) => void }
+/** Amb tan poc que queda per arribar (un punt), la pàgina ja es dona per quieta. */
+const ARRIVED = 0.003;
 
 /**
  * Passar pàgines lliscant: la posició segueix el dit i, en deixar-lo anar, compta l'embranzida.
+ * `onChange` arriba quan la pàgina ja és a lloc: Reanimated s'atura mentre React pinta, i si es
+ * canviava en aixecar el dit el final del moviment anava a batzegades.
  * Torna una funció perquè el mateix gest es pugui posar en més d'un lloc de la pantalla.
  */
 export function usePageSwipe({ index, last, width, position, onChange }: PageSwipe) {
+  /** On va la pàgina, i l'última que React ja sap. */
   const target = useSharedValue(index);
+  const known = useSharedValue(index);
+  const held = useSharedValue(false);
   const from = useSharedValue(0);
   useEffect(() => {
-    // Quan ve del dit, la pàgina ja hi va: tornar a començar li trauria l'embranzida
+    known.value = index;
+    // Quan ve del dit, la pàgina ja hi és
     if (target.value === index) return;
     target.value = index;
     position.value = withSpring(index, SETTLE);
-  }, [index, target, position]);
+  }, [index, known, target, position]);
+  useAnimatedReaction(
+    () => (!held.value && Math.abs(position.value - target.value) < ARRIVED ? target.value : null),
+    (arrived) => {
+      if (arrived === null || arrived === known.value) return;
+      known.value = arrived;
+      scheduleOnRN(onChange, arrived);
+    },
+  );
   return () => Gesture.Pan()
     .activeOffsetX([-16, 16])
     .failOffsetY([-14, 14])
     .onStart(() => {
+      held.value = true;
       from.value = position.value;
     })
     .onUpdate((event) => {
@@ -38,10 +55,15 @@ export function usePageSwipe({ index, last, width, position, onChange }: PageSwi
     .onEnd((event) => {
       const thrown = event.translationX + event.velocityX * 0.2;
       const step = thrown < -width * 0.35 ? 1 : thrown > width * 0.35 ? -1 : 0;
-      const next = Math.min(last, Math.max(0, index + step));
-      target.value = next;
-      position.value = withSpring(next, { ...SETTLE, velocity: -event.velocityX / width });
-      if (next !== index) scheduleOnRN(onChange, next);
+      target.value = Math.min(last, Math.max(0, target.value + step));
+      held.value = false;
+      position.value = withSpring(target.value, { ...SETTLE, velocity: -event.velocityX / width });
+    })
+    .onFinalize(() => {
+      // El sistema ha tallat el gest a mig camí: torna a la pàgina on era
+      if (!held.value) return;
+      held.value = false;
+      position.value = withSpring(target.value, SETTLE);
     });
 }
 

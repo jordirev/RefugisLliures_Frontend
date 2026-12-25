@@ -24,7 +24,7 @@ export function RefugeScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Refuge'>>();
   const { id, section = 'info' } = params;
-  const { refuge, isError, retry, photos, photosReady, week, today, experienceCount, lastExperience } = useRefugeSheet(id);
+  const { refuge, isError, retry, photos, photosReady, photosLoading, week, today, experienceCount, lastExperience } = useRefugeSheet(id);
   const reload = useReload(['refuges', 'detail', id], ['refugeMedia', id], ['experiences', 'refuge', id], ['refugeVisits', 'refuge', id], ['renovations', 'refuge', id]);
   const index = SECTIONS.indexOf(section);
   const position = usePagePosition(index);
@@ -52,7 +52,7 @@ export function RefugeScreen() {
         reload={reload}
         header={<Header title={refuge.name} subtitle={placeOf(refuge)} />}
         tabs={<SectionTabs value={section} onChange={setSection} position={position} tabs={SECTIONS.map((value) => ({ value, label: t(`refugePage.sections.${value}`) }))} />}
-        hero={<RefugeHero refuge={refuge} photos={photos} photosReady={photosReady} experienceCount={experienceCount} lastExperience={lastExperience} onOpenPhotos={() => (photos.length ? setSection('photos') : navigation.navigate('UploadPhotos', { refugeId: id }))} />}
+        hero={<RefugeHero refuge={refuge} photos={photos} photosReady={photosReady} photosLoading={photosLoading} experienceCount={experienceCount} lastExperience={lastExperience} onOpenPhotos={() => (photos.length ? setSection('photos') : navigation.navigate('UploadPhotos', { refugeId: id }))} />}
         info={<InfoSection refuge={refuge} week={week} today={today} />}
         infoFooter={
           <Footer>

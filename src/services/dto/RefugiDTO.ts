@@ -44,6 +44,7 @@ export interface ImageMetadataDTO {
   height?: number | null;
   blurhash?: string | null;
   taken_at?: string | null;
+  external_source_url?: string | null;
 }
 
 /** Àlies amb el nom del contracte d'API */

@@ -12,6 +12,7 @@ import { tilesAround } from '../../shared/mapTiles';
 import { coverOf, fullSource, isVideo } from '../../shared/refugeView';
 import { fileNameOf, saveFile } from '../../shared/saveFile';
 import { useHiddenIds } from '../../shared/useUndoableRemoval';
+import { photoDate } from '../photoGroups';
 import { MAP, PAGE, refugeSheetHtml } from './refugeSheetHtml';
 import { embedDrawing, embedFont, embedPhoto } from './sheetImages';
 
@@ -40,7 +41,7 @@ export function useRefugePdf(refuge: Location) {
       client.fetchQuery({ queryKey: doubtsKey(id), queryFn: () => doubtRepository.listByRefuge(id) }),
       client.fetchQuery({ queryKey: queryKeys.refugeMedia(id), queryFn: () => mediaRepository.listByRefuge(id) }),
     ]);
-    const all = media.filter((item) => !isVideo(item) && !hidden.has(item.key)).sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
+    const all = media.filter((item) => !isVideo(item) && !hidden.has(item.key)).sort((a, b) => photoDate(b).localeCompare(photoDate(a)));
     const newest = all.slice(0, MAX_PHOTOS);
     const authors = new Set([...experiences, ...doubts, ...doubts.flatMap((doubt) => doubt.answers ?? []), ...newest].map((item) => item.creator_uid).filter(Boolean));
     const names: Record<string, string> = {};

@@ -6,6 +6,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
 import { mediaRepository, sessionRepository, userRepository, moderationRepository } from '../../../repositories';
@@ -120,6 +121,14 @@ describe('Configuració, idioma i ajuda', () => {
     }
   });
 
+  it('un compte protegit no veu el botó d\'eliminar-lo', async () => {
+    const isProtected = jest.spyOn(PROTECTED_ACCOUNT_UIDS, 'has').mockImplementation((uid) => uid === 'marta');
+    await renderScreen(SettingsScreen);
+    expect(await screen.findByTestId('sign-out')).toBeTruthy();
+    expect(screen.queryByTestId('open-delete-account')).toBeNull();
+    isProtected.mockRestore();
+  });
+
   it('si no es pot tancar la sessió, ho diu', async () => {
     jest.spyOn(sessionRepository, 'signOut').mockRejectedValue(new Error('x'));
     await renderScreen(SettingsScreen);
@@ -203,11 +212,11 @@ describe('Configuració, idioma i ajuda', () => {
     expect(create).toHaveBeenLastCalledWith('NovaClau25!');
   });
 
-  it('proposar un canvi obre un correu amb l\'assumpte propi', async () => {
+  it('proposar un canvi obre un correu amb l\'assumpte propi i diu quin compte té la sessió', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderScreen(SettingsScreen);
     await press('suggest-change');
-    expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}`);
+    expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}&body=${encodeURIComponent(`\n\n${t('helpPage.mailAccount', { email: 'marta@exemple.com' })}`)}`);
   });
 
   it('el perfil i els avisos es pinten amb les dades del compte', async () => {

@@ -14,6 +14,14 @@
 | `apiPost`, `apiPatch`, `apiPut` | `Content-Type: application/json` + `JSON.stringify(body)` (L115-155) |
 | `getDefaultHeaders` | helper de capçaleres |
 
+**Enviaments repetits** (`src/services/idempotencyKeys.ts`): `apiClient` posa a cada `POST` la capçalera `Idempotency-Key`. Els serveis i la bústia de sortida no n'han de fer res **[FET]**.
+- La clau es desa al telèfon abans d'enviar. Si no arriba resposta, o arriba un 408 o un 5xx, tornar a enviar el mateix (URL i cos) porta la mateixa clau durant 7 dies, també en reobrir l'app. Amb qualsevol altra resposta s'oblida.
+- `PATCH`, `PUT` i `DELETE` no en porten: repetir-los deixa el mateix resultat.
+- El backend la llegeix a `refuges-proposals/`, `doubts/` (també a respostes i rèpliques), `experiences/`, `renovations/`, `media/reports/` i `text-reports/`: si es repeteix, torna la primera resposta 2xx sense crear res. A la resta l'ignora: un preferit, una visita o apuntar-se a una reforma ja no es poden duplicar.
+- Errors del backend: 422 `idempotency_key_reused` (mateixa clau amb una altra ruta o un altre cos) i 400 `idempotency_key_invalid`. L'app no els hauria de provocar mai.
+- És al servidor publicat des del 25 de desembre de 2026. El mateix dia es va provar contra producció amb dubtes, tallant la connexió quan el servidor ja havia respost: en reenviar des del servei o des de la bústia en queda un de sol; la resta de creacions no s'hi han provat **[FET]**. Contracte: `docs/flows/13-idempotency.md` del backend.
+- CORS: el servidor publicat només admet l'origen `http://localhost:3000` (variable `CORS_ALLOWED_ORIGINS` de Render). Des dels ports d'Expo, el navegador bloqueja totes les peticions: engega la web amb `--port 3000` o amb `EXPO_PUBLIC_USE_MOCKS=1`. A Android no hi afecta **[FET]**.
+
 Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefirmada (secció [Mitjans](#mitjans-moderació-i-edat-feature-images)). El PUT a R2 **no** passa per `apiClient` (no ha de portar `Authorization`). Els errors amb codi es normalitzen amb `src/services/apiErrors.ts` (`ApiError`, `extractApiErrorCode`).
 
 `fetchWithLog` (`src/services/fetchWithLog.ts`) fa log de mètode, URL, status, temps i cos, **només en desenvolupament**: a l'app publicada passa la petició tal qual **[FET]**. Els ids que van a una adreça passen per `pathId` (`src/services/apiPath.ts`), que llança `invalid_id` si no en tenen el format. Des d'SDK 56 (vigent a SDK 57) `expo/fetch` és el `fetch` global: `fetchWithLog` el captura via `__originalFetch` i `response.clone()` hi funciona; no s'ha fet opt-out **[INFERÈNCIA]**.
@@ -40,7 +48,7 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 
 | Endpoint | Cos / resposta | Client |
 |---|---|---|
-| `POST /api/media/upload-intents/` | `{target: "refuge"\|"experience"\|"avatar", refuge_id?, experience_id?, rights_confirmed: true, files: [{content_type, size}]}` (màx. 10) → `201 {uploads: [{upload_id, put_url, headers, expires_in: 600}]}`. Errors: 400 · 403 `age_not_confirmed` / `user_blocked` / `not_owner` · 404 | `MediaUploadService.createUploadIntents` |
+| `POST /api/media/upload-intents/` | `{target: "refuge"\|"experience"\|"avatar", refuge_id?, experience_id?, rights_confirmed: true, files: [{content_type, size, taken_at?}]}` (màx. 10; `taken_at` = quan es va fer la foto, ISO 8601, llegida de l'EXIF abans de comprimir; sense desplaçament és hora de Madrid; no s'envia per a l'avatar) → `201 {uploads: [{upload_id, put_url, headers, expires_in: 600}]}`. Errors: 400 · 403 `age_not_confirmed` / `user_blocked` / `not_owner` · 404 | `MediaUploadService.createUploadIntents` |
 | `PUT {put_url}` (R2) | cos binari, capçaleres retornades (`Content-Type`), **sense Bearer** | `MediaUploadService.putFile` (`expo-file-system/legacy` `createUploadTask`, amb progrés; fetch+Blob a web) |
 | `POST /api/media/upload-intents/confirm/` | `{upload_ids}` → `200 {uploaded: MediaItem[], failed: [{upload_id, reason}]}`; `reason ∈ missing_object\|too_large\|invalid_type\|processing_error\|moderation_blocked` (el client hi afegeix `put_failed`) | `MediaUploadService.confirmUploads` |
 | `POST /api/experiences/`, `PATCH /api/experiences/{id}/` | JSON sense fitxers (`{refuge_id, comment}` / `{comment}`); els fitxers van després per intents amb `target=experience` | `ExperienceService` |
@@ -51,7 +59,7 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 | `POST /api/users/` | + `birth_date` (YYYY-MM-DD) → 403 `underage` si < 16 | `UsersService.createUser` (llança `ApiError('underage')`) |
 | `PATCH /api/users/{uid}/age-confirmation/` | `{birth_date}` → 200 / 403 `underage` | `UsersService.confirmAge` |
 
-`MediaItem = {key, url, thumb_url, media_type, width, height, blurhash, creator_uid, uploaded_at, taken_at, experience_id}` → model `ImageMetadata` (àlies `MediaItem`); el mapper només afegeix els camps nous si hi són (fallback per a items antics). El GET d'usuari exposa `age_confirmed` (bool) → `User.age_confirmed`.
+`MediaItem = {key, url, thumb_url, media_type, width, height, blurhash, creator_uid, uploaded_at, taken_at, experience_id, external_source_url}` → model `ImageMetadata` (àlies `MediaItem`); el mapper només afegeix els camps nous si hi són (fallback per a items antics). El GET d'usuari exposa `age_confirmed` (bool) → `User.age_confirmed`.
 
 **Detalls confirmats pel backend** [FET a ambdós repos]:
 - Errors amb codi: `{"error": "<code>", "code": "<code>", "message": "<text>"}` (es llegeix `code`, i `error` com a reserva; mai el text). Codis: `user_blocked`, `age_not_confirmed`, `not_owner`, `underage`, `own_media` (403), `already_reported` (409), `already_resolved` (409), `moderation_blocked` (403, avatar antic). Validació 400: `{"error": "Dades invàlides", "details": {...}}`.

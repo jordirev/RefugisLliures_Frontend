@@ -23,5 +23,5 @@ export * from './SwipeTabs';
 export * from './usePages';
 export * from './PullToReload';
 export * from './SwitchRow';
-export * from './LetterIndex';
+export * from './LetterScroller';
 export * from './DangerMark';

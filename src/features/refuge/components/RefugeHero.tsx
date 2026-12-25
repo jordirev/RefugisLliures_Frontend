@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, Photo, breakpoints, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, themed, useColors, useThemed, type IconName } from '../../../design-system';
+import { BusyIcon, Card, Column, ConditionMark, HeartButton, Icon, IconButton, KindTag, Press, Row, Text, Photo, breakpoints, layout, radius, shadows, spacing, useGoBack, useScreenInsets, useSnackbar, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata, Location } from '../../../models';
 import { formatAge } from '../../../utils/dates';
@@ -40,10 +40,10 @@ function LastTime({ icon, value, label, divided }: { icon: IconName; value: stri
   );
 }
 
-interface RefugeHeroProps { refuge: Location; photos: readonly ImageMetadata[]; photosReady: boolean; experienceCount: number | null; lastExperience: string | null; onOpenPhotos: () => void }
+interface RefugeHeroProps { refuge: Location; photos: readonly ImageMetadata[]; photosReady: boolean; photosLoading: boolean; experienceCount: number | null; lastExperience: string | null; onOpenPhotos: () => void }
 
 /** Foto, nom i les dades que decideixen si hi vas: altitud, places i estat. */
-export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastExperience, onOpenPhotos }: RefugeHeroProps) {
+export function RefugeHero({ refuge, photos, photosReady, photosLoading, experienceCount, lastExperience, onOpenPhotos }: RefugeHeroProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
@@ -54,6 +54,7 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
   const { show } = useSnackbar();
   const { saved, toggle } = useSavedRefuge(refuge.id);
   const image = useCover(refuge);
+  const [coverLoading, setCoverLoading] = useState(false);
   const condition = conditionOf(refuge);
   const kind = kindOf(refuge.type);
   const lastTimes: { icon: IconName; value: string; label: string }[] = [
@@ -70,17 +71,17 @@ export function RefugeHero({ refuge, photos, photosReady, experienceCount, lastE
     <View>
       <View style={[styles.hero, { height: width >= 700 ? 420 : HERO_HEIGHT }]}>
         <Press feedback="none" accessibilityLabel={t('refugePage.openPhotos')} disabled={!cover} onPress={() => cover && navigation.navigate('PhotoViewer', { refugeId: refuge.id, photoKey: cover.key })} style={styles.fill}>
-          <Photo source={image} style={styles.fill} />
+          <Photo source={image} style={styles.fill} onLoading={setCoverLoading} />
         </Press>
         <Row gap={spacing.s8} style={[styles.heroTop, { top }]}>
           <IconButton testID="header-back" icon="arrowLeft" label={t('ds.back')} look="raised" onPress={goBack} />
           <View style={styles.flex} />
           <HeartButton testID="refuge-save" saved={saved} onToggle={toggleSaved} style={styles.heart} />
         </Row>
-        {photosReady ? (
-          <Press testID="refuge-photos" accessibilityLabel={t('refugePage.openPhotos')} onPress={onOpenPhotos} style={styles.photoCount}>
-            <Icon name="camera" size={18} color={colors.textOnBrand} />
-            <Text variant="small" weight="semibold" tone="onBrand">{photos.length ? t('refugePage.photoCount', { count: photos.length }) : t('refugePage.addFirstPhoto')}</Text>
+        {photosReady || photosLoading ? (
+          <Press testID="refuge-photos" accessibilityLabel={t(photosReady ? 'refugePage.openPhotos' : 'refugePage.photosLoading')} accessibilityState={{ busy: photosLoading || coverLoading }} disabled={!photosReady} onPress={onOpenPhotos} style={styles.photoCount}>
+            <BusyIcon busy={photosLoading || coverLoading} name="camera" size={18} color={colors.textOnBrand} />
+            <Text variant="small" weight="semibold" tone="onBrand">{!photosReady ? t('refugePage.photosLoading') : photos.length ? t('refugePage.photoCount', { count: photos.length }) : t('refugePage.addFirstPhoto')}</Text>
           </Press>
         ) : null}
       </View>

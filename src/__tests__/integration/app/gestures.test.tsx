@@ -15,6 +15,8 @@ jest.mock('react-native-gesture-handler', () => {
   return { __esModule: true, GestureDetector: ({ children }: any) => children, Gesture: { Pan: build('pan'), Pinch: build('pinch'), Tap: build('tap'), Race: () => ({}), Simultaneous: () => ({}) } };
 });
 const mockValues: any[] = [];
+const mockReactions: (() => void)[] = [];
+const frame = () => mockReactions.at(-1)!();
 jest.mock('react-native-reanimated', () => {
   const { useState } = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
@@ -26,6 +28,8 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
     useReducedMotion: () => false,
     useAnimatedStyle: (style: () => object) => style(),
+    // En el mòbil es mira a cada fotograma
+    useAnimatedReaction: (prepare: () => unknown, react: (value: unknown) => void) => { mockReactions.push(() => react(prepare())); },
     withTiming: (value: number) => value,
     withSpring: (value: number) => value,
     useSharedValue: (initial: unknown) => useState(() => { const box = { value: initial, get: () => box.value, set: (next: unknown) => { box.value = next; } }; mockValues.push(box); return box; })[0],
@@ -34,12 +38,14 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 
 import { ZoomablePhoto } from '../../../features/shared/ZoomablePhoto';
+import { impactAsync } from 'expo-haptics';
+import { LetterScroller } from '../../../design-system/components/LetterScroller';
 import { RangeSlider } from '../../../design-system/components/RangeSlider';
 import { SwipePages } from '../../../design-system/components/SwipePages';
 import { SwipeTabs } from '../../../design-system/components/SwipeTabs';
 import { follow } from '../../../design-system/components/pageFollow';
 
-beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; });
+beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; mockReactions.length = 0; });
 const last = (kind: string, back = 1) => mockGestures[kind].at(-back)!;
 
 describe('Passar de llista lliscant', () => {
@@ -50,7 +56,12 @@ describe('Passar de llista lliscant', () => {
     await fireEvent(screen.getByTestId('pages'), 'layout', { nativeEvent: { layout: { width: 400 } } });
     last('pan').onStart();
     last('pan').onUpdate({ translationX });
+    frame();
+    expect(onChange).not.toHaveBeenCalled(); // amb el dit posat, React no pinta res
     last('pan').onEnd({ translationX, velocityX });
+    last('pan').onFinalize();
+    frame();
+    frame();
     return onChange.mock.calls;
   };
 
@@ -62,6 +73,16 @@ describe('Passar de llista lliscant', () => {
     ['més enllà de la primera no hi ha res', 0, 300, 500, []],
     ['més enllà de l\'última tampoc', 1, -300, -500, []],
   ])('%s', async (_title, index, distance, speed, expected) => expect(await swipe(index, distance, speed)).toEqual(expected));
+
+  it('si el sistema talla el gest, torna a la pàgina on era', async () => {
+    const onChange = jest.fn();
+    await render(pages(0, onChange));
+    last('pan').onStart();
+    last('pan').onUpdate({ translationX: -300 });
+    last('pan').onFinalize();
+    frame();
+    expect([mockValues[0].get(), onChange.mock.calls]).toEqual([0, []]);
+  });
 
   it('les pastilles de dalt van amb el dit: a mig camí, la peça també hi és', async () => {
     await render(<SwipeTabs testID="llista" value="a" onChange={jest.fn()} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}><Text>Preferits</Text><Text>Visitats</Text></SwipeTabs>);
@@ -146,4 +167,34 @@ it('els límits d\'un filtre no es poden creuar i només avisen quan canvia el p
   from.onUpdate({ translationX: 290 });
   expect(onChange).toHaveBeenLastCalledWith([1900, 2000]);
   from.onFinalize();
+});
+
+describe('Barra de lletres', () => {
+  it('la lletra surt en agafar-la, canvia amb el dit, vibra un cop a cada lletra i desapareix en deixar-la anar', async () => {
+    (impactAsync as jest.Mock).mockClear();
+    const progress: any = { value: 0 };
+    const calls = { onGrab: jest.fn(), onDrag: jest.fn(), onRelease: jest.fn() };
+    await render(<LetterScroller testID="barra" progress={progress} letterAt={(at) => 'ABC'[Math.min(2, Math.floor(at * 3))]} {...calls} />);
+    await fireEvent(screen.getByTestId('barra').parent!.parent!, 'layout', { nativeEvent: { layout: { height: 364 } } });
+    expect(screen.queryByTestId('barra-bubble')).toBeNull();
+
+    await act(async () => last('pan').onBegin({}));
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('A');
+    expect(impactAsync).not.toHaveBeenCalled();
+
+    // 300 punts de recorregut: 120 és el 40 %, i 130 encara és a la mateixa lletra
+    await act(async () => last('pan').onUpdate({ translationY: 120 }));
+    await act(async () => last('pan').onUpdate({ translationY: 130 }));
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('B');
+    expect(impactAsync).toHaveBeenCalledTimes(1);
+    expect(progress.value).toBeCloseTo(130 / 300);
+
+    await act(async () => last('pan').onUpdate({ translationY: 900 }));
+    expect(calls.onDrag).toHaveBeenLastCalledWith(1);
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('C');
+
+    await act(async () => last('pan').onFinalize());
+    expect(calls.onRelease).toHaveBeenCalled();
+    expect(screen.queryByTestId('barra-bubble')).toBeNull();
+  });
 });

@@ -58,6 +58,7 @@ export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetada
   if (imageDTO.height != null) media.height = imageDTO.height;
   if (imageDTO.blurhash) media.blurhash = imageDTO.blurhash;
   if (imageDTO.taken_at !== undefined) media.taken_at = imageDTO.taken_at;
+  if (imageDTO.external_source_url) media.external_source_url = imageDTO.external_source_url;
   return media;
 }
 

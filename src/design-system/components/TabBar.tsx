@@ -8,7 +8,8 @@ import { SlidingPiece } from './SlidingPiece';
 
 export interface TabItem { key: string; label: string; icon: IconName; dot?: boolean }
 const GAP = 2;
-const FILLED: readonly IconName[] = ['heart', 'user'];
+/** Com es veu cada icona a la pestanya triada: plena del seu color. */
+const FILLED: Partial<Record<IconName, IconName>> = { map: 'mapFilled', heart: 'heart', tools: 'tools', user: 'user' };
 
 /** Barra de pestanyes flotant. La pantalla canvia a l'instant; la peça verda s'hi desplaça. */
 export function TabBar({ items, active, onPress }: { items: readonly TabItem[]; active: string; onPress: (key: string) => void }) {
@@ -21,11 +22,12 @@ export function TabBar({ items, active, onPress }: { items: readonly TabItem[]; 
         <SlidingPiece index={items.findIndex((item) => item.key === active)} count={items.length} gap={GAP} inset={spacing.s4} style={styles.selected} />
         {items.map((item) => {
           const selected = item.key === active;
+          const filled = selected ? FILLED[item.icon] : undefined;
           const color = selected ? colors.accentText : colors.textSoft;
           return (
             <Press key={item.key} testID={`tab-${item.key}`} feedback="none" accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }} onPress={() => onPress(item.key)} style={styles.item}>
               <View>
-                <Icon name={item.icon} size={23} color={color} strokeWidth={selected ? 2 : 1.75} fill={selected && FILLED.includes(item.icon) ? color : 'none'} />
+                <Icon name={filled ?? item.icon} size={23} color={color} strokeWidth={selected ? 2 : 1.75} fill={filled ? color : 'none'} />
                 {item.dot ? <View style={styles.dot} /> : null}
               </View>
               <Text variant="caption" weight={selected ? 'bold' : 'medium'} color={color} numberOfLines={1} maxFontSizeMultiplier={1.15}>{item.label}</Text>

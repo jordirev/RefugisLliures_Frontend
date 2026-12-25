@@ -1,5 +1,5 @@
 import { createSorter, rankNames, type SortBy } from '../../../features/map/sorting';
-import { letterStarts } from '../../../features/map/letters';
+import { letterOfLine, letterStarts } from '../../../features/map/letters';
 import type { Location } from '../../../models';
 
 const refuge = (id: string, name: string, altitude: number | null, lat = 42) => ({ id, name, altitude, coord: { lat, long: 1 } }) as unknown as Location;
@@ -23,5 +23,9 @@ describe('Ordenar refugis', () => {
 describe('Lletres de la barra lateral', () => {
   it('cada lletra porta a la seva primera línia: sense accents, i el que no és lletra va a part', () => {
     expect(letterStarts(['7 Claus', 'Àger', 'Arres', null, 'Bony', 'Écrins'])).toEqual([{ letter: '#', line: 0 }, { letter: 'A', line: 1 }, { letter: 'B', line: 4 }, { letter: 'E', line: 5 }]);
+  });
+  it('cada línia és de l\'última lletra que ha començat', () => {
+    const starts = [{ letter: 'A', line: 0 }, { letter: 'B', line: 4 }];
+    expect([0, 3, 4, 90].map((line) => letterOfLine(starts, line)).join('')).toBe('AABB');
   });
 });

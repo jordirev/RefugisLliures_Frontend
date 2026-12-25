@@ -46,6 +46,11 @@ it('diu quantes fotos en queden fora i de qui és cada una', () => {
   expect(html({ photos: [{ src: 'a.jpg', media: photo('a') }], photoCount: 1 })).not.toContain('més noves');
 });
 
+it('una foto importada porta la data en què es va fer i la web d’on ve, no qui la va pujar ni quan', () => {
+  const media = { ...photo('a'), taken_at: '2012-08-19T20:27:58+02:00', external_source_url: 'https://www.pyrenees-refuges.com/cabane/cabane-d-en-dela-903' };
+  expect(html({ photos: [{ src: 'a.jpg', media }], photoCount: 1 })).toContain('<figcaption>Pyrénées Refuges, agost de 2012</figcaption>');
+});
+
 it('els graus, minuts i segons no arriben mai a 60', () => {
   expect(degreesOf({ lat: 42.54495, long: 1.93026 }, 'ca')).toBe('42° 32′ 41,8″ N, 1° 55′ 48,9″ E');
   expect(degreesOf({ lat: 42.999999, long: -0.5 }, 'en')).toBe('43° 0′ 0.0″ N, 0° 30′ 0.0″ W');

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,11 +9,9 @@ import { themed, useThemed } from '../theme';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
-import { RevealProvider, useRevealing } from './reveal';
+import { KeyboardContext, RevealProvider, useRevealing } from './reveal';
 import { Accordion } from './Fold';
 import { usePullToReload, type Reload } from './PullToReload';
-
-const KeyboardContext = createContext(false);
 
 /** Si el teclat és obert. iOS avisa abans que surti i Android, després. */
 function useKeyboardOpen() {

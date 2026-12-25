@@ -1,8 +1,8 @@
 /** El que s'obre al final d'una pantalla es veu sencer, i no sota la barra del sistema. */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { DisclosureRow, Text, duration } from '../../../design-system';
-import { RevealProvider, useRevealing } from '../../../design-system/components/reveal';
+import { DisclosureRow, Field, SelectField, Text, duration } from '../../../design-system';
+import { KeyboardContext, RevealProvider, useRevealing } from '../../../design-system/components/reveal';
 
 // La part que es desplaça va de 100 a 700
 const move = async (end: number, scrolled: number, rowTop: number, rowHeight: number) => {
@@ -40,4 +40,30 @@ it('només ho demana en obrir-se, un cop desplegat', async () => {
   await wait(1000);
   expect(reveal).toHaveBeenCalledTimes(1);
   jest.useRealTimers();
+});
+
+describe('els camps d\'un formulari', () => {
+  const reveal = jest.fn();
+  const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+  const page = (typing: boolean, field: React.ReactNode) => <KeyboardContext.Provider value={typing}><RevealProvider value={reveal}>{field}</RevealProvider></KeyboardContext.Provider>;
+  beforeEach(() => { jest.useFakeTimers(); reveal.mockClear(); });
+  afterEach(() => jest.useRealTimers());
+
+  it('el camp on s\'escriu puja per sobre del teclat, i no abans que surti', async () => {
+    const field = <Field testID="clau" label="Contrasenya" />;
+    await render(page(false, field));
+    await act(async () => { fireEvent(screen.getByTestId('clau'), 'focus'); });
+    await wait(1000);
+    expect(reveal).not.toHaveBeenCalled();
+    await screen.rerender(page(true, field));
+    await wait(1000);
+    expect(reveal).toHaveBeenCalledTimes(1);
+  });
+
+  it('en obrir un desplegable, se\'n veuen totes les opcions', async () => {
+    await render(page(false, <SelectField testID="idioma" label="Idioma" value="ca" options={[{ value: 'ca', label: 'Català' }, { value: 'eu', label: 'Euskara' }]} onChange={jest.fn()} />));
+    await act(async () => { fireEvent.press(screen.getByTestId('idioma')); });
+    await wait(1000);
+    expect(reveal).toHaveBeenCalledTimes(1);
+  });
 });

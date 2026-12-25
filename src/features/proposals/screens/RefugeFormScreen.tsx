@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePreventRemove, useRoute, type RouteProp } from '@react-navigation/native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, ConditionPicker, Field, Footer, Header, Note, Press, Row, Rows, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useGoBack, useSnackbar } from '../../../design-system';
+import { Body, Button, Card, Column, ConditionPicker, Field, Footer, Header, Note, Press, Rows, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
 import { useCreateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, refugeRepository, type PossibleDuplicate } from '../../../repositories';
@@ -13,9 +13,10 @@ import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
 import { distanceKm } from '../../shared/refugeView';
 import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useFormSteps } from '../../shared/useFormSteps';
 import { AmenityPicker } from '../components/AmenityPicker';
+import { DataFields } from '../components/DataFields';
 import { KindPicker } from '../components/KindPicker';
-import { PlacesStepper } from '../components/PlacesStepper';
 import { PlaceStep } from '../components/PlaceStep';
 import { draftErrors, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft, type RefugeForm } from '../refugeDraft';
 import { forgetRefugeDraft, keepRefugeDraft, savedRefugeDraft } from '../savedDraft';
@@ -39,7 +40,6 @@ function SummaryRow({ label, value, onPress, testID }: { label: string; value: s
 export function RefugeFormScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const goBack = useGoBack();
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeForm'>>();
   const { show } = useSnackbar();
   const { all } = useExplorer();
@@ -47,12 +47,9 @@ export function RefugeFormScreen() {
   // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
   const [queued] = useState(() => queuedRefuge(params?.queued));
   const [form, setForm] = useState(queued?.form ?? savedRefugeDraft());
-  const [step, setStep] = useState(() => (parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0));
-  const [previous, setPrevious] = useState<number>();
+  const { step, previous, goTo: moveTo, leave, leaving, sending } = useFormSteps(parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
-  const leaving = useRef(false);
-  const sending = useRef(false);
   const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
   const keep = (next: RefugeForm) => (queued ? next : keepRefugeDraft(next));
@@ -61,17 +58,8 @@ export function RefugeFormScreen() {
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
-    setPrevious(step);
-    setStep(next);
+    moveTo(next);
     navigation.setParams({ step: String(next + 1) } as never);
-  };
-  usePreventRemove(step > 0, ({ data }) => {
-    if (leaving.current) navigation.dispatch(data.action);
-    else if (!sending.current) goTo(step - 1);
-  });
-  const leave = () => {
-    leaving.current = true;
-    goBack();
   };
   const goNext = () => {
     const found = draftErrors(draft, t);
@@ -155,13 +143,7 @@ export function RefugeFormScreen() {
         {step === 1 ? (
           <>
             {approximate || approximateAltitude ? <Note kind="warning" text={t(approximate && approximateAltitude ? 'newRefuge.autofillAll' : approximate ? 'newRefuge.autofill' : 'newRefuge.autofillAltitude')} /> : null}
-            <Field label={t('newRefuge.name')} maxLength={LIMITS.name} {...text('name')} />
-            <Row gap={spacing.s12} align="flex-start">
-              <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
-              <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
-            </Row>
-            <Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} />
-            <PlacesStepper value={draft.places} onChange={(places) => set({ places })} />
+            <DataFields value={draft} onChange={set} errors={errors} approximate={approximate} approximateAltitude={approximateAltitude} />
           </>
         ) : null}
         {step === 2 ? (
@@ -213,7 +195,6 @@ export function RefugeFormScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  half: { flex: 1, minWidth: 0 },
   back: { width: 118 },
   body: { paddingTop: spacing.s16, paddingBottom: spacing.s8 },
   summary: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12, minHeight: 60, paddingVertical: spacing.s10, paddingLeft: spacing.s16, paddingRight: spacing.s14 },

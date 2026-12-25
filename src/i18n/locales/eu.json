@@ -600,6 +600,7 @@
       "networkError": "Konexio-errorea. Egiaztatu interneteko konexioa",
       "generic": "Errore bat gertatu da. Mesedez, saiatu berriro",
       "googleLoginFailed": "Errorea Google-rekin saioa hastean",
+      "otherGoogleAccount": "Beste Google kontu bat aukeratu duzu. Aukeratu sartzeko erabili duzun bera.",
       "googleSigninNotAvailable": "Google Sign In ez dago erabilgarri Expo Go-n. Erabili build natibo bat aukera hau aktibatzeko.",
       "deleteFailed": "Ezin izan da kontua ezabatu. Saiatu berriro.",
       "deleteUnauthorized": "Ezin izan da zure saioa egiaztatu. Hasi saioa berriro eta saiatu."
@@ -1422,8 +1423,14 @@
     "title": "Izan zara hemen",
     "intro": "Eguna bakarrik behar da. Gainerakoa aukerakoa da, eta ondoren doanari laguntzen dio.",
     "asListed": "Fitxak dioen bezalakoa da?",
-    "check": "Ireki aldatu bada",
-    "changed": "Aldatu duzu",
+    "onlyWrong": "Aldatu bakarrik zuzen ez dagoena. Dena ondo badago, jarraitu.",
+    "steps": {
+      "day": "Eguna",
+      "data": "Datuak",
+      "kind": "Mota",
+      "inside": "Zer dagoen",
+      "review": "Iritzia"
+    },
     "reviewed": "Administratzaile batek aldaketak berrikusiko ditu fitxan agertu aurretik.",
     "seenOn": "Bisita-egunean ikusia: {{date}}.",
     "save": "Gorde bisita",
@@ -1442,6 +1449,7 @@
     "photoCount_other": "{{count}} argazki",
     "openPhotos": "Ikusi argazkiak",
     "addFirstPhoto": "Gehitu lehen argazkia",
+    "photosLoading": "Argazkiak kargatzen",
     "hint": {
       "open": "Urte osoan irekita, zaindaririk gabe",
       "shepherd": "Udan artzaina bizi da bertan",
@@ -1628,6 +1636,7 @@
       "too_many_files": "«{{name}}» ez da bidaliko: gehienez 10 fitxategi izan daitezke.",
       "other": "«{{name}}» ezin izan da prestatu, eta ez da bidaliko."
     },
+    "source": "{{name}} webguneko argazkia. Aterpearen orria irekitzen du",
     "viewer": {
       "close": "Itxi",
       "count": "{{index}} / {{total}}",
@@ -1823,7 +1832,7 @@
       "bring": "Zer eraman behar da?",
       "bringHint": "Gauza bat lerro bakoitzean. Zerrenda gisa agertuko da.",
       "group": "Taldearen esteka",
-      "groupHint": "Izena ematen duenak bakarrik ikusiko du.",
+      "groupHint": "WhatsApp edo Telegram talde batekoa izan behar du. Izena ematen duenak bakarrik ikusiko du.",
       "groupRequired": "Esteka bat behar da jendea antolatu ahal izateko",
       "groupNoCode": "Gonbidapen-kodea falta da. Kopiatu esteka WhatsApp edo Telegram-etik, «Gonbidatu esteka bidez» aukeran.",
       "groupInvalid": "Honek ez dirudi esteka bat",
@@ -1934,7 +1943,6 @@
   "newPass": {
     "title": "Sortu pasahitz bat",
     "text": "Orain Google-rekin sartzen zara. Pasahitz batekin, {{email}} helbidearekin ere sartu ahal izango zara.",
-    "google": "Berresteko, berriro Google-rekin sartzeko eskatuko dizugu.",
     "saved": "Pasahitza sortu da",
     "forEmail": "Zure Google kontukoa da. Aldatzeko, sortu pasahitz bat lehenbizi."
   },
@@ -1983,6 +1991,7 @@
     "moreText": "Idatzi eta lagunduko dizugu.",
     "mail": "Bidali mezu bat",
     "mailSubject": "Refugis Lliures-ekin laguntza",
+    "mailAccount": "Nire kontua aplikazioan: {{email}}",
     "mailFailed": "Ezin izan da posta ireki. Idatzi hona: {{email}}"
   },
   "aboutPage": {

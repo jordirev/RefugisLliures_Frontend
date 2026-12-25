@@ -8,6 +8,8 @@ import type { Doubt, Experience, ImageMetadata, Location } from '../../../models
 import { capitalize, formatLongDate, formatMonthYear, localDay } from '../../../utils/dates';
 import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
 import { AMENITIES, conditionOf, kindOf, placeOf } from '../../shared/refugeView';
+import { sourceName } from '../components/SourceTag';
+import { photoDate } from '../photoGroups';
 
 /** A4 en punts, que és com ho demana la impressió, i en píxels de CSS. */
 export const PAGE = { width: 595, height: 842 };
@@ -138,7 +140,7 @@ export function refugeSheetHtml(sheet: RefugeSheet, t: TFunction, locale: string
     : '';
   const coordinates = `<div class="coord"><div><b>${formatCoordinate(lat)}</b><span>${esc(t('emergency.latitude'))}</span></div><div><b>${formatCoordinate(long)}</b><span>${esc(t('emergency.longitude'))}</span></div><div><b>${degreesOf(refuge.coord, locale)}</b><span>${esc(t('pdf.degrees'))}</span></div></div>`;
 
-  const gallery = `<div class="photos">${photos.map(({ src, media }) => `<figure><img src="${esc(src)}"><figcaption>${nameOf(media.creator_uid)}, ${esc(formatMonthYear(localDay(media.uploaded_at), locale))}</figcaption></figure>`).join('')}</div>${
+  const gallery = `<div class="photos">${photos.map(({ src, media }) => `<figure><img src="${esc(src)}"><figcaption>${sourceName(media.external_source_url) ?? nameOf(media.creator_uid)}, ${esc(formatMonthYear(localDay(photoDate(media)), locale))}</figcaption></figure>`).join('')}</div>${
     photoCount > photos.length ? `<p class="small">${esc(t('pdf.newest', { shown: photos.length, total: photoCount }))}</p>` : ''}`;
   const told = experiences.map((item) => {
     const level = typeof item.condition === 'number' ? conditionOf({ condition: item.condition }) : null;

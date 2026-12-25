@@ -1,5 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
+import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
 import i18n from '../i18n';
 
@@ -12,6 +13,9 @@ import i18n from '../i18n';
  * 2. Reintenta la petició original amb el nou token
  * 3. Retorna la resposta exitosa o l'error si el refresc falla
  * 4. Si el token nou també es rebutja, ho recorda i no hi torna fins que canviï
+ * 
+ * També posa a cada POST la capçalera `Idempotency-Key` (vegeu `idempotencyKeys.ts`): si la connexió cau i es torna
+ * a enviar el mateix, el servidor pot reconèixer que és repetit. Els serveis no n'han de fer res.
  * 
  * Això millora l'experiència d'usuari evitant que hagin de tornar a fer login
  * quan el seu token expira durant l'ús de l'aplicació.
@@ -57,6 +61,12 @@ export async function apiClient(
   // L'idioma triat a l'app, no el del telèfon: el backend hi tradueix les descripcions dels refugis
   if (i18n.language) fetchOptions.headers = { 'Accept-Language': i18n.language, ...fetchOptions.headers };
 
+  // Només els POST: repetir un PATCH, un PUT o un DELETE deixa el mateix resultat
+  const sending = fetchOptions.method === 'POST'
+    ? await idempotencyKeys.take(typeof input === 'string' ? input : input.url, fetchOptions.body)
+    : null;
+  if (sending) fetchOptions.headers = { ...fetchOptions.headers, 'Idempotency-Key': sending.key };
+
   // Fer la petició inicial
   let response = await fetchWithLog(input, fetchOptions);
 
@@ -86,6 +96,7 @@ export async function apiClient(
     }
   }
 
+  await sending?.settle(response.status);
   return response;
 }
 

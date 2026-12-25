@@ -596,6 +596,7 @@
       "networkError": "Error de conexión. Comprueba tu conexión a internet",
       "generic": "Se ha producido un error. Por favor, inténtalo de nuevo",
       "googleLoginFailed": "Error durante la autenticación con Google",
+      "otherGoogleAccount": "Has elegido otra cuenta de Google. Elige la misma con la que has entrado.",
       "googleSigninNotAvailable": "Google Sign In no está disponible en Expo Go. Utiliza un build nativo para activar esta funcionalidad.",
       "deleteFailed": "No se ha podido eliminar la cuenta. Inténtalo de nuevo.",
       "deleteUnauthorized": "No se ha podido verificar tu sesión. Vuelve a iniciar sesión e inténtalo de nuevo."
@@ -1418,8 +1419,14 @@
     "title": "Has estado aquí",
     "intro": "Solo hace falta el día. Lo demás es opcional, y ayuda a quien vaya después.",
     "asListed": "¿Es como dice la ficha?",
-    "check": "Ábrelo si ha cambiado",
-    "changed": "Lo has cambiado",
+    "onlyWrong": "Cambia solo lo que no cuadre. Si todo es correcto, continúa.",
+    "steps": {
+      "day": "Día",
+      "data": "Datos",
+      "kind": "Tipo",
+      "inside": "Qué hay",
+      "review": "Reseña"
+    },
     "reviewed": "Un administrador revisará los cambios antes de que salgan en la ficha.",
     "seenOn": "Visto en la visita del {{date}}.",
     "save": "Guardar la visita",
@@ -1438,6 +1445,7 @@
     "photoCount_other": "{{count}} fotos",
     "openPhotos": "Ver las fotos",
     "addFirstPhoto": "Añadir la primera foto",
+    "photosLoading": "Cargando fotos",
     "hint": {
       "open": "Abierto todo el año, sin guarda",
       "shepherd": "En verano vive el pastor",
@@ -1624,6 +1632,7 @@
       "too_many_files": "«{{name}}» no se enviará: son 10 archivos como máximo.",
       "other": "«{{name}}» no se ha podido preparar y no se enviará."
     },
+    "source": "Foto de {{name}}. Abre la página del refugio",
     "viewer": {
       "close": "Cerrar",
       "count": "{{index}} de {{total}}",
@@ -1819,7 +1828,7 @@
       "bring": "¿Qué hay que llevar?",
       "bringHint": "Una cosa por línea. Saldrá como lista.",
       "group": "Enlace del grupo",
-      "groupHint": "Solo lo verá quien se apunte.",
+      "groupHint": "Tiene que ser de un grupo de WhatsApp o de Telegram. Solo lo verá quien se apunte.",
       "groupRequired": "Hace falta un enlace para que la gente se organice",
       "groupNoCode": "Falta el código de invitación. Copia el enlace desde WhatsApp o Telegram, en «Invitar con un enlace».",
       "groupInvalid": "Esto no parece un enlace",
@@ -1930,7 +1939,6 @@
   "newPass": {
     "title": "Crear una contraseña",
     "text": "Ahora entras con Google. Con una contraseña también podrás entrar con {{email}}.",
-    "google": "Te pediremos que vuelvas a entrar con Google para confirmarlo.",
     "saved": "Contraseña creada",
     "forEmail": "Es el de tu cuenta de Google. Para cambiarlo, primero crea una contraseña."
   },
@@ -1979,6 +1987,7 @@
     "moreText": "Escríbenos y te ayudaremos.",
     "mail": "Enviar un correo",
     "mailSubject": "Ayuda con Refugis Lliures",
+    "mailAccount": "Mi cuenta en la app: {{email}}",
     "mailFailed": "No se ha podido abrir el correo. Escríbenos a {{email}}"
   },
   "aboutPage": {

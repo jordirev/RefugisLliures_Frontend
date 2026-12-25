@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, ViewInstance } from 'react-native';
+import { Platform, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { duration, spacing } from '../tokens';
 
@@ -8,6 +8,25 @@ const RevealContext = createContext<Reveal | null>(null);
 export const RevealProvider = RevealContext.Provider;
 /** Demana a la pantalla que ensenyi sencer el que s'acaba d'obrir. Fora d'un `Body` no n'hi ha. */
 export const useReveal = () => useContext(RevealContext);
+
+/** Si el teclat és obert. El posa `Screen`. */
+export const KeyboardContext = createContext(false);
+
+/** iOS encongeix la pantalla a poc a poc mentre puja el teclat; Android, de cop. */
+const KEYBOARD_SETTLES = Platform.OS === 'ios' ? 260 : 80;
+
+/** Mentre s'hi escriu, el camp es veu sencer entre la capçalera i el peu, per sobre del teclat. Torna la referència que ha de portar. */
+export function useRevealWhileTyping(focused: boolean) {
+  const field = useRef<ViewInstance>(null);
+  const reveal = useReveal();
+  const typing = useContext(KeyboardContext) && focused;
+  useEffect(() => {
+    if (!typing) return undefined;
+    const timer = setTimeout(() => reveal?.(field.current), KEYBOARD_SETTLES);
+    return () => clearTimeout(timer);
+  }, [typing, reveal]);
+  return field;
+}
 
 /** Quan el que es plega i es desplega s'obre, la pantalla l'ensenya sencer. Torna la referència que ha de portar. */
 export function useRevealOnOpen(open: boolean) {

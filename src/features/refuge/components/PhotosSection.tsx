@@ -12,6 +12,7 @@ import { useAuthor } from '../../shared/useAuthor';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { groupPhotos, photoRows, type PhotoGroup } from '../photoGroups';
 import { useRefugePhotos } from '../useRefugeSheet';
+import { SourceTag } from './SourceTag';
 
 function PhotoTile({ photo, height, refugeId }: { photo: ImageMetadata; height: number; refugeId: string }) {
   const colors = useColors();
@@ -21,11 +22,14 @@ function PhotoTile({ photo, height, refugeId }: { photo: ImageMetadata; height: 
   const { name } = useAuthor(photo.creator_uid);
   const video = isVideo(photo);
   return (
-    <Press testID={`photo-${photo.key}`} accessibilityLabel={t(video ? 'photo.altVideo' : 'photo.alt', { name })} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })} style={styles.photo}>
-      {/* Un vídeo antic sense miniatura no té res per ensenyar: queda la marca de reproduir */}
-      <Photo source={video && !photo.thumb_url ? undefined : mediaSource(photo)} style={[styles.image, { height }]} transition={150} />
-      {video ? <View style={styles.play}><Icon name="play" size={13} color={colors.textOnBrand} fill={colors.textOnBrand} /></View> : null}
-    </Press>
+    <View style={styles.photo}>
+      <Press testID={`photo-${photo.key}`} accessibilityLabel={t(video ? 'photo.altVideo' : 'photo.alt', { name })} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })}>
+        {/* Un vídeo antic sense miniatura no té res per ensenyar: queda la marca de reproduir */}
+        <Photo source={video && !photo.thumb_url ? undefined : mediaSource(photo)} style={[styles.image, { height }]} transition={150} />
+        {video ? <View style={styles.play}><Icon name="play" size={13} color={colors.textOnBrand} fill={colors.textOnBrand} /></View> : null}
+      </Press>
+      <SourceTag url={photo.external_source_url} style={styles.source} />
+    </View>
   );
 }
 
@@ -67,5 +71,6 @@ const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s16, paddingBottom: spacing.s8 },
   photo: { flex: 1, minWidth: 0 },
   image: { width: '100%', borderRadius: radius.note, backgroundColor: colors.surfaceAccent },
+  source: { position: 'absolute', right: spacing.s8, top: spacing.s8, maxWidth: '88%' },
   play: { position: 'absolute', left: spacing.s8, bottom: spacing.s8, width: 34, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.scrim },
 }));

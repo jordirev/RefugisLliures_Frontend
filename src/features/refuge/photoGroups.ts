@@ -6,13 +6,17 @@ export type PhotoGroup = { id: string; photos: ImageMetadata[] } & ({ kind: 'mon
 const SEASONS: readonly Season[] = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
 const RECENT_DAYS = 92;
 
+/** Quan es va fer la foto. Sense data de presa, o amb el rellotge de la càmera avançat, quan va arribar a l'app. */
+export const photoDate = ({ taken_at, uploaded_at }: Pick<ImageMetadata, 'taken_at' | 'uploaded_at'>): string => (taken_at && Date.parse(taken_at) <= Date.parse(uploaded_at) ? taken_at : uploaded_at);
+
 /** Les fotos recents, per mesos; les antigues, per estacions, que és com es recorda un refugi. */
 export function groupPhotos(photos: readonly ImageMetadata[], now: Date = new Date()): PhotoGroup[] {
   const groups = new Map<string, PhotoGroup>();
   for (const photo of photos) {
-    const month = photo.uploaded_at.slice(0, 7);
+    const date = photoDate(photo);
+    const month = date.slice(0, 7);
     const [year, number] = month.split('-').map(Number);
-    const isRecent = now.getTime() - new Date(photo.uploaded_at).getTime() < RECENT_DAYS * 86_400_000;
+    const isRecent = now.getTime() - new Date(date).getTime() < RECENT_DAYS * 86_400_000;
     const season = SEASONS[number - 1];
     // El desembre és l'hivern de l'any que comença
     const seasonYear = number === 12 ? year + 1 : year;

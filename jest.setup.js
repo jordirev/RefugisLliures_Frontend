@@ -444,6 +444,7 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: chain(), FadeOut: chain(), FadeInDown: chain(), FadeOutDown: chain(), LinearTransition: chain(),
     cubicBezier: (...points) => ({ points }),
     useAnimatedStyle: (style) => style(),
+    useAnimatedReaction: () => undefined,
     useReducedMotion: () => true,
     useAnimatedRef: () => require('react').useRef(null),
     useScrollOffset: () => ({ value: 0 }),
@@ -457,7 +458,7 @@ jest.mock('react-native-gesture-handler', () => {
   const gesture = () => new Proxy({}, { get: (_target, key) => (typeof key === 'symbol' ? undefined : () => gesture()) });
   return { __esModule: true, GestureHandlerRootView: View, GestureDetector: ({ children }) => children, Gesture: new Proxy({}, { get: () => () => gesture() }) };
 });
-jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()), notificationAsync: jest.fn(() => Promise.resolve()), NotificationFeedbackType: { Success: 'success' } }));
+jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(() => Promise.resolve()), ImpactFeedbackStyle: { Medium: 'medium' }, selectionAsync: jest.fn(() => Promise.resolve()), notificationAsync: jest.fn(() => Promise.resolve()), NotificationFeedbackType: { Success: 'success' } }));
 jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
