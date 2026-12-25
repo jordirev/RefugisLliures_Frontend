@@ -27,7 +27,7 @@ export function AboutScreen() {
       <Body gap={spacing.s24} padding={styles.body}>
         <Text style={styles.text}>{t('aboutPage.text')}</Text>
         <ListGroup title={t('aboutPage.sources')}>
-          {SOURCES.map(({ name, url, about }) => <ListRow key={name} icon="globe" title={name} subtitle={about && t(about)} right="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
+          {SOURCES.map(({ name, url, about }) => <ListRow key={name} icon="globe" title={name} subtitle={about ? t(about) : undefined} right="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
         </ListGroup>
         <Column gap={spacing.s8}>
           <Text variant="card">{t('aboutPage.license')}</Text>

@@ -270,6 +270,19 @@ describe('Registrar-se', () => {
     expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'nova@exemple.com', username: 'Marta Soler' }));
   });
 
+  it('si s\'obre directament pel segon pas, torna al primer a demanar el que falta', async () => {
+    const signUp = jest.spyOn(sessionRepository, 'signUp');
+    await renderScreen(SignUpScreen, { step: '2' });
+    await type('signup-email', 'nova@exemple.com');
+    await type('signup-password', 'NovaClau25!');
+    await press('signup-submit');
+    expect(await screen.findByTestId('signup-username', {}, WAIT)).toBeTruthy();
+    expect(signUp).not.toHaveBeenCalled();
+    // El que ja hi havia escrit es conserva
+    await fillFirst();
+    expect(screen.getByTestId('signup-email').props.value).toBe('nova@exemple.com');
+  });
+
   it('explica els errors del servidor sense perdre el formulari', async () => {
     const signUp = jest.spyOn(sessionRepository, 'signUp').mockRejectedValue(failure('underage'));
     await renderScreen(SignUpScreen);

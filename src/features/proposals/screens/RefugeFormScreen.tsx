@@ -121,6 +121,12 @@ export function RefugeFormScreen() {
       sending.current = false;
     }
   };
+  const done = (state: Awaited<ReturnType<typeof send>>) => {
+    if (!queued) forgetRefugeDraft();
+    leaving.current = true;
+    show(t(state === 'queued' ? 'state.queued' : 'propose.sent'));
+    navigation.popTo('MyProposals');
+  };
   const errorText = (error: any) => {
     if (error?.code === POSSIBLE_DUPLICATES_CODE && error.duplicates?.length) {
       setDuplicates(error.duplicates);
@@ -197,7 +203,7 @@ export function RefugeFormScreen() {
         {back}
         <View style={styles.flex}>
           {step < 4 ? <Button testID="refuge-next" label={t('newRefuge.next')} onPress={goNext} /> : (
-            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={(state) => { if (!queued) forgetRefugeDraft(); leaving.current = true; show(t(state === 'queued' ? 'state.queued' : 'propose.sent')); navigation.popTo('MyProposals'); }} />
+            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={done} />
           )}
         </View>
       </Footer>
