@@ -7,5 +7,6 @@ export { EditRefugeScreen } from './screens/EditRefugeScreen';
 export { RefugePointScreen } from './screens/RefugePointScreen';
 export { DeleteRefugeScreen } from './screens/DeleteRefugeScreen';
 export { AmenityPicker } from './components/AmenityPicker';
+export { DataFields } from './components/DataFields';
 export { KindPicker } from './components/KindPicker';
-export { correctionOf, draftOf, isChanged, type RefugeDraft } from './refugeDraft';
+export { correctionOf, draftErrors, draftOf, hasErrors, LIMITS, type DraftErrors, type DraftField, type RefugeDraft } from './refugeDraft';

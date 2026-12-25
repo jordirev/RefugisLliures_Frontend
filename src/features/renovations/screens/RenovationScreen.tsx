@@ -3,7 +3,7 @@ import { Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, CheckBadge, Column, Footer, Header, Icon, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
+import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { ErrorState } from '../../shared/ErrorState';
@@ -31,7 +31,6 @@ function Materials({ items }: { items: readonly string[] }) {
 
 /** Una reforma. Canvia segons si hi vas, si l'organitzes o si encara t'hi pots apuntar. */
 export function RenovationScreen() {
-  const colors = useColors();
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
@@ -62,7 +61,7 @@ export function RenovationScreen() {
       <Column flex={1} gap={spacing.s2}><Text variant="card">{dates}</Text><Text variant="small" tone="soft" testID="renovation-people">{subtitle}</Text></Column>
     </Row>
   );
-  const place = refuge ? <RefugeListItem refuge={refuge} onPress={(id) => navigation.navigate('Refuge', { id })} right={<View style={styles.chevron}><Icon name="chevronRight" size={17} color={colors.border} strokeWidth={2.2} /></View>} /> : null;
+  const place = refuge ? <RefugeListItem refuge={refuge} onPress={(id) => navigation.navigate('Refuge', { id })} withArrow /> : null;
   const what = <Column gap={spacing.s8}><Text variant="section">{t('reform.what')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>;
 
   if (role === 'organiser') {
@@ -129,7 +128,6 @@ export function RenovationScreen() {
 const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   paragraph: { lineHeight: 24 },
-  chevron: { marginRight: spacing.s14 },
   material: { minHeight: 50, paddingVertical: spacing.s10, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   bullet: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
   visitorBody: { paddingTop: spacing.s14, paddingBottom: spacing.s12 },

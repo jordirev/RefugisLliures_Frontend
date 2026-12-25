@@ -171,10 +171,12 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
       <Column style={styles.disclaimer}>
         <Text variant="small" tone="soft">{t('refugePage.disclaimer')}</Text>
         {links.length ? (
-          <Row gap={spacing.s6} wrap>
+          <Column style={styles.sources}>
             <Text variant="small" tone="soft">{t('refugePage.source', { count: links.length })}</Text>
-            {links.map((url) => <TextAction key={url} label={siteOf(url)} icon="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
-          </Row>
+            <Row gap={spacing.s16} wrap style={styles.sourceLinks}>
+              {links.map((url) => <TextAction key={url} label={siteOf(url)} icon="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
+            </Row>
+          </Column>
         ) : null}
       </Column>
     </Column>
@@ -189,4 +191,7 @@ const sheet = themed((colors) => StyleSheet.create({
   paragraph: { lineHeight: 24 },
   foldLine: { height: 1, backgroundColor: colors.line },
   disclaimer: { marginTop: -14 },
+  sources: { marginTop: spacing.s12 },
+  // Cada enllaç fa 44 punts d'alt perquè es pugui tocar bé: sense això quedaria lluny del seu títol
+  sourceLinks: { marginTop: -spacing.s8, rowGap: 0 },
 }));

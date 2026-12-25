@@ -15,6 +15,8 @@ interface SlidingPieceProps {
   inset: number;
   /** Posició de les pàgines que es passen lliscant: la peça va amb el dit. */
   position?: SharedValue<number>;
+  /** Amplada de cada opció, si la fila ja la sap. Sense, es reparteix l'espai de la fila. */
+  item?: number;
   style: StyleProp<ViewStyle>;
 }
 
@@ -23,13 +25,14 @@ interface SlidingPieceProps {
  * surt primer i la del darrere l'atrapa: la peça s'allarga cap a l'opció nova i es torna a encongir.
  * Va de primer fill de la fila; `inset` i `gap` són el marge i la separació de la fila.
  */
-export function SlidingPiece({ index, count, gap, inset, position, style }: SlidingPieceProps) {
+export function SlidingPiece({ index, count, gap, inset, position, item: given, style }: SlidingPieceProps) {
   const [width, setWidth] = useState(0);
-  const item = (width - gap * (count - 1)) / count;
+  const item = given ?? (width - gap * (count - 1)) / count;
   return (
     <View pointerEvents="none" style={[styles.track, { top: inset, bottom: inset, left: inset, right: inset }]} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      {width <= 0 || index < 0 ? null
-        : position ? <Following position={position} last={count - 1} width={item} step={item + gap} style={style} />
+      {/* `key`: amb una altra mida, la peça comença de nou i no arrossega el pas d'abans */}
+      {item <= 0 || index < 0 ? null
+        : position ? <Following key={item} position={position} last={count - 1} width={item} step={item + gap} style={style} />
           : <Tapped x={index * (item + gap)} width={item} style={style} />}
     </View>
   );

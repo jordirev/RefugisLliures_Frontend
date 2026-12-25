@@ -72,7 +72,7 @@ const light = {
     open: tone([150, 12, 93], [155, 70, 30]),
     shepherd: tone([200, 12, 94], [200, 60, 38]),
     emergency: tone([46, 18, 96], [44, 80, 36]),
-    closed: tone([160, 3, 89], [160, 12, 33]),
+    closed: tone([4, 13, 96], [4, 72, 60]),
     orri: tone([265, 9, 95], [265, 40, 46]),
   } as Record<RefugeKind, { ground: string; text: string }>,
   /** Estat del refugi, de vermell a verd: 0 pobre, 1 correcte, 2 bé, 3 excel·lent. */
@@ -128,7 +128,7 @@ const dark: Colors = {
     open: tone([150, 45, 23], [150, 26, 88]),
     shepherd: tone([200, 45, 26], [200, 28, 92]),
     emergency: tone([46, 50, 24], [46, 42, 92]),
-    closed: tone([160, 10, 24], [160, 5, 84]),
+    closed: tone([4, 45, 28], [4, 24, 96]),
     orri: tone([265, 35, 28], [265, 20, 95]),
   },
   condition: CONDITION_HUES.map(({ hue, night: [s, v] }) => ({ solid: hsv([hue, s, v]), ground: hsv([hue, 42, 22]), text: hsv([hue, 28, 92]) })),

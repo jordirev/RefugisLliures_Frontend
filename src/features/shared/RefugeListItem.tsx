@@ -1,6 +1,5 @@
 import React, { memo } from 'react';
-import { View } from 'react-native';
-import { HeartButton, Icon, RefugeCard, useColors } from '../../design-system';
+import { HeartButton, RefugeCard } from '../../design-system';
 import type { Location } from '../../models';
 import { useTranslation } from '../../hooks/useTranslation';
 import { formatAltitude } from '../../utils/numbers';
@@ -25,16 +24,10 @@ interface RefugeListItemProps {
 
 // El cor té marge propi: les dades poden arribar fins a la vora del dibuix
 const HEART = { marginLeft: -12, marginRight: 8 };
-const ARROW = { paddingHorizontal: 12 };
 
 function Heart({ refuge, onRemoved }: { refuge: Location; onRemoved?: (refuge: Location) => void }) {
   const { saved, toggle } = useSavedRefuge(refuge.id);
   return <HeartButton testID={`save-${refuge.id}`} saved={saved} onToggle={() => { toggle(); if (saved) onRemoved?.(refuge); }} style={HEART} />;
-}
-
-function Arrow() {
-  const colors = useColors();
-  return <View style={ARROW}><Icon name="chevronRight" size={20} color={colors.textSoft} /></View>;
 }
 
 /** Un refugi en una llista, amb el cor si es pot desar. */
@@ -54,7 +47,8 @@ export const RefugeListItem = memo(function RefugeListItem({ refuge, place, extr
       extra={extra}
       extraTone={extraTone}
       onPress={onPress}
-      right={right ?? (withArrow ? <Arrow /> : withHeart ? <Heart refuge={refuge} onRemoved={onRemoved} /> : undefined)}
+      arrow={withArrow}
+      right={right ?? (withHeart ? <Heart refuge={refuge} onRemoved={onRemoved} /> : undefined)}
     />
   );
 });

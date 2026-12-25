@@ -14,6 +14,16 @@ import { getTodayMadridDateString } from '../../../utils/visitLimits';
 isolateTests();
 const open = (section?: string) => renderScreen(RefugeScreen, { id: 'armena', section });
 
+it('mentre arriben les fotos, el comptador ho diu amb un loader', async () => {
+  let arrive!: (photos: Awaited<ReturnType<typeof mediaRepository.listByRefuge>>) => void;
+  jest.spyOn(mediaRepository, 'listByRefuge').mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+  await open();
+  const counter = await screen.findByTestId('refuge-photos', {}, WAIT);
+  expect([counter.props.accessibilityState.busy, !!screen.getByText(t('refugePage.photosLoading'))]).toEqual([true, true]);
+  await act(async () => { arrive([]); });
+  expect(await seeText(t('refugePage.addFirstPhoto'))).toBeTruthy();
+});
+
 describe('Canviar de secció', () => {
   const back = () => screen.getAllByTestId('header-back').length;
   it('la informació es queda muntada a sota, sense que es pugui tocar ni llegir', async () => {

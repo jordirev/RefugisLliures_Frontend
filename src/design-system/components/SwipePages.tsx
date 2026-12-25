@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { SwipedProvider } from '../primitives';
 import { usePagePosition, usePageSwipe, usePaintedPages } from './usePages';
 
 interface SwipePagesProps {
@@ -25,6 +26,7 @@ export function SwipePages({ index, onChange, children, position: shared, placeh
   const moving = useAnimatedStyle(() => ({ transform: [{ translateX: -position.value * width }] }));
 
   return (
+    <SwipedProvider value>
     <GestureDetector gesture={swipe()}>
       <View collapsable={false} style={styles.window} testID={testID} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <Animated.View style={[styles.row, { width: width * children.length }, moving]}>
@@ -34,6 +36,7 @@ export function SwipePages({ index, onChange, children, position: shared, placeh
         </Animated.View>
       </View>
     </GestureDetector>
+    </SwipedProvider>
   );
 }
 

@@ -20,11 +20,11 @@ export function useRefugePhotos(id: string) {
 export function useRefugeSheet(id: string) {
   const known = useKnownRefuge(id);
   const { data: experiences } = useExperiences(id);
-  const { photos, isPending: photosPending } = useRefugePhotos(id);
+  const { photos, isPending: photosPending, isLoading: photosLoading } = useRefugePhotos(id);
   const { data: visits } = useRefugeVisits(id);
   const people = useMemo(() => Object.fromEntries((visits ?? []).map((visit) => [visit.date.slice(0, 10), visit.total_visitors])), [visits]);
   const today = toISODate(new Date());
   const week = useMemo(() => weekOf(today).map((date) => ({ date, people: people[date] ?? 0 })), [people, today]);
   const lastExperience = useMemo(() => (experiences ?? []).map((item) => item.visited_on ?? item.modified_at).sort((a, b) => a.localeCompare(b)).at(-1) ?? null, [experiences]);
-  return { ...known, today, week, photos, photosReady: !photosPending, experienceCount: experiences?.length ?? null, lastExperience };
+  return { ...known, today, week, photos, photosReady: !photosPending, photosLoading, experienceCount: experiences?.length ?? null, lastExperience };
 }

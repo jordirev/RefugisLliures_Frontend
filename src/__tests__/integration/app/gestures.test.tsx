@@ -15,6 +15,8 @@ jest.mock('react-native-gesture-handler', () => {
   return { __esModule: true, GestureDetector: ({ children }: any) => children, Gesture: { Pan: build('pan'), Pinch: build('pinch'), Tap: build('tap'), Race: () => ({}), Simultaneous: () => ({}) } };
 });
 const mockValues: any[] = [];
+const mockReactions: (() => void)[] = [];
+const frame = () => mockReactions.at(-1)!();
 jest.mock('react-native-reanimated', () => {
   const { useState } = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
@@ -26,6 +28,8 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
     useReducedMotion: () => false,
     useAnimatedStyle: (style: () => object) => style(),
+    // En el mòbil es mira a cada fotograma
+    useAnimatedReaction: (prepare: () => unknown, react: (value: unknown) => void) => { mockReactions.push(() => react(prepare())); },
     withTiming: (value: number) => value,
     withSpring: (value: number) => value,
     useSharedValue: (initial: unknown) => useState(() => { const box = { value: initial, get: () => box.value, set: (next: unknown) => { box.value = next; } }; mockValues.push(box); return box; })[0],
@@ -41,7 +45,7 @@ import { SwipePages } from '../../../design-system/components/SwipePages';
 import { SwipeTabs } from '../../../design-system/components/SwipeTabs';
 import { follow } from '../../../design-system/components/pageFollow';
 
-beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; });
+beforeEach(() => { for (const key of Object.keys(mockGestures)) delete mockGestures[key]; mockValues.length = 0; mockReactions.length = 0; });
 const last = (kind: string, back = 1) => mockGestures[kind].at(-back)!;
 
 describe('Passar de llista lliscant', () => {
@@ -52,7 +56,12 @@ describe('Passar de llista lliscant', () => {
     await fireEvent(screen.getByTestId('pages'), 'layout', { nativeEvent: { layout: { width: 400 } } });
     last('pan').onStart();
     last('pan').onUpdate({ translationX });
+    frame();
+    expect(onChange).not.toHaveBeenCalled(); // amb el dit posat, React no pinta res
     last('pan').onEnd({ translationX, velocityX });
+    last('pan').onFinalize();
+    frame();
+    frame();
     return onChange.mock.calls;
   };
 
@@ -64,6 +73,16 @@ describe('Passar de llista lliscant', () => {
     ['més enllà de la primera no hi ha res', 0, 300, 500, []],
     ['més enllà de l\'última tampoc', 1, -300, -500, []],
   ])('%s', async (_title, index, distance, speed, expected) => expect(await swipe(index, distance, speed)).toEqual(expected));
+
+  it('si el sistema talla el gest, torna a la pàgina on era', async () => {
+    const onChange = jest.fn();
+    await render(pages(0, onChange));
+    last('pan').onStart();
+    last('pan').onUpdate({ translationX: -300 });
+    last('pan').onFinalize();
+    frame();
+    expect([mockValues[0].get(), onChange.mock.calls]).toEqual([0, []]);
+  });
 
   it('les pastilles de dalt van amb el dit: a mig camí, la peça també hi és', async () => {
     await render(<SwipeTabs testID="llista" value="a" onChange={jest.fn()} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}><Text>Preferits</Text><Text>Visitats</Text></SwipeTabs>);

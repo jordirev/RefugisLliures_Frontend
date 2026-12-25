@@ -57,6 +57,9 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop. Uns quants `DisclosureRow` seguits van dins d'un `Accordion`: en obrir-ne un es tanca l'altre. En obrir-ne un, el `Body` es desplaça just el que cal perquè es vegi sencer per sobre de la barra del sistema (`components/reveal.ts`).
 - Els camps fan el mateix: mentre s'hi escriu (`Field`) o en obrir-ne les opcions (`SelectField`, `DisclosureField`), el `Body` els ensenya sencers, entre la capçalera i el peu i per sobre del teclat. El que ajuda a omplir un camp i s'ha de veure alhora, com `PasswordRules`, va a `below`.
+- `Calendar`: els dies triats són rodons i, entre el primer i l'últim, hi ha una sola franja clara per setmana.
+- `RefugeCard`: amb `arrow` (`withArrow` a `RefugeListItem`), la fletxa és part del botó i tota la targeta obre el refugi. `right` és per a un altre botó.
+- `Photo` ensenya primer la miniatura i hi posa la completa a sobre quan cal; `onLoading` diu si encara se'n baixa alguna.
 - Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
 - Pestanyes i cerca canvien a l'instant: es toquen contínuament. El que es mou és la peça que marca l'opció (`SlidingPiece`): la vora de davant surt primer i la del darrere l'atrapa. Només fa servir `transform` amb l'`Animated` natiu de React Native, perquè no s'aturi mentre es pinta la pantalla nova.
 - `SwipePages` passa pàgines de costat: segueix el dit i compta l'embranzida. `SwipeTabs` hi suma els botons de dalt (`Segments`), i la peça que marca l'opció va amb el dit. És el component de totes les llistes amb pestanyes: no en facis cap de propi.
@@ -77,5 +80,7 @@ El contingut es queda en una columna de 600 px com a màxim. Per sota de 350 px 
 
 ## Interruptors i perill d'allaus
 - `ChipBar`: filtres en una línia que no hi caben tots. Es desplaça sola fins al que es tria.
+- `SegmentedControl` calcula una sola mida d'opció, i la fan servir tant els botons com la peça que es mou (`SlidingPiece`).
+- Un formulari per passos: `Steps` a dalt i `useFormSteps` (`features/shared`), que fa que el botó d'enrere del telèfon torni un pas.
 - `SwitchRow`: una cosa que s'encén i s'apaga a l'acte. Per triar entre opcions, `SegmentedControl`; per marcar dins d'un formulari, `CheckRow`.
 - `DangerMark`: nivell de l'1 al 5 amb els colors oficials de l'escala europea (`colors.avalanche`), iguals de dia i de nit. Sempre amb el número.

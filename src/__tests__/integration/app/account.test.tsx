@@ -203,11 +203,11 @@ describe('Configuració, idioma i ajuda', () => {
     expect(create).toHaveBeenLastCalledWith('NovaClau25!');
   });
 
-  it('proposar un canvi obre un correu amb l\'assumpte propi', async () => {
+  it('proposar un canvi obre un correu amb l\'assumpte propi i diu quin compte té la sessió', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderScreen(SettingsScreen);
     await press('suggest-change');
-    expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}`);
+    expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}&body=${encodeURIComponent(`\n\n${t('helpPage.mailAccount', { email: 'marta@exemple.com' })}`)}`);
   });
 
   it('el perfil i els avisos es pinten amb les dades del compte', async () => {

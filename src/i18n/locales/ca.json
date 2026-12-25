@@ -1423,8 +1423,14 @@
     "title": "Hi has estat",
     "intro": "Només cal el dia. La resta és opcional, i ajuda qui hi vagi després.",
     "asListed": "És com diu la fitxa?",
-    "check": "Obre-ho si ha canviat",
-    "changed": "Ho has canviat",
+    "onlyWrong": "Canvia només el que no quadri. Si tot és correcte, continua.",
+    "steps": {
+      "day": "Dia",
+      "data": "Dades",
+      "kind": "Tipus",
+      "inside": "Què hi ha",
+      "review": "Ressenya"
+    },
     "reviewed": "Un administrador revisarà els canvis abans que surtin a la fitxa.",
     "seenOn": "Vist a la visita del {{date}}.",
     "save": "Desar la visita",
@@ -1443,6 +1449,7 @@
     "photoCount_other": "{{count}} fotos",
     "openPhotos": "Veure les fotos",
     "addFirstPhoto": "Afegir la primera foto",
+    "photosLoading": "Carregant fotos",
     "hint": {
       "open": "Obert tot l’any, sense guarda",
       "shepherd": "A l’estiu hi viu el pastor",
@@ -1825,7 +1832,7 @@
       "bring": "Què cal portar?",
       "bringHint": "Una cosa per línia. Sortirà com a llista.",
       "group": "Enllaç del grup",
-      "groupHint": "Només el veurà qui s’hi apunti.",
+      "groupHint": "Ha de ser d’un grup de WhatsApp o de Telegram. Només el veurà qui s’hi apunti.",
       "groupRequired": "Cal un enllaç perquè la gent es pugui organitzar",
       "groupNoCode": "Falta el codi d’invitació. Copia l’enllaç des de WhatsApp o Telegram, a «Convidar amb un enllaç».",
       "groupInvalid": "Això no sembla un enllaç",
@@ -1984,6 +1991,7 @@
     "moreText": "Escriu-nos i t’ajudarem.",
     "mail": "Enviar un correu",
     "mailSubject": "Ajuda amb Refugis Lliures",
+    "mailAccount": "El meu compte a l’app: {{email}}",
     "mailFailed": "No s’ha pogut obrir el correu. Escriu-nos a {{email}}"
   },
   "aboutPage": {

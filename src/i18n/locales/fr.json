@@ -1422,8 +1422,14 @@
     "title": "Tu y as été",
     "intro": "Seul le jour est nécessaire. Le reste est facultatif et aide ceux qui iront après.",
     "asListed": "Est-ce comme sur la fiche ?",
-    "check": "Ouvre si ça a changé",
-    "changed": "Tu l’as modifié",
+    "onlyWrong": "Ne change que ce qui ne va pas. Si tout est correct, continue.",
+    "steps": {
+      "day": "Jour",
+      "data": "Données",
+      "kind": "Type",
+      "inside": "Équipement",
+      "review": "Avis"
+    },
     "reviewed": "Un administrateur vérifiera les changements avant qu’ils n’apparaissent sur la fiche.",
     "seenOn": "Vu lors de la visite du {{date}}.",
     "save": "Enregistrer la visite",
@@ -1442,6 +1448,7 @@
     "photoCount_other": "{{count}} photos",
     "openPhotos": "Voir les photos",
     "addFirstPhoto": "Ajouter la première photo",
+    "photosLoading": "Chargement des photos",
     "hint": {
       "open": "Ouvert toute l’année, sans gardien",
       "shepherd": "Le berger y habite l’été",
@@ -1824,7 +1831,7 @@
       "bring": "Que faut-il apporter ?",
       "bringHint": "Une chose par ligne. Elle s’affichera en liste.",
       "group": "Lien du groupe",
-      "groupHint": "Seuls les inscrits le verront.",
+      "groupHint": "Ce doit être un groupe WhatsApp ou Telegram. Seuls les inscrits le verront.",
       "groupRequired": "Ajoute un lien pour que les gens s’organisent",
       "groupNoCode": "Il manque le code d’invitation. Copie le lien depuis WhatsApp ou Telegram, dans « Inviter avec un lien ».",
       "groupInvalid": "Cela ne ressemble pas à un lien",
@@ -1983,6 +1990,7 @@
     "moreText": "Écris-nous et nous t’aiderons.",
     "mail": "Envoyer un e-mail",
     "mailSubject": "Aide avec Refugis Lliures",
+    "mailAccount": "Mon compte dans l’app : {{email}}",
     "mailFailed": "Impossible d’ouvrir la messagerie. Écris à {{email}}"
   },
   "aboutPage": {
