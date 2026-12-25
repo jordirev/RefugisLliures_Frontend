@@ -1,0 +1,62 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSnackbar } from '../../design-system';
+import { useTranslation } from '../../hooks/useTranslation';
+import type { Location } from '../../models';
+import { downloadRepository, type RefugeCopy } from '../../repositories';
+import { useIsOffline } from './useConnectivity';
+import { useUndoableRemoval } from './useUndoableRemoval';
+
+const KEY = ['downloads'] as const;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NONE: readonly RefugeCopy[] = [];
+const removalId = (id: string) => `download:${id}`;
+
+/** Els refugis baixats, del més nou al més vell, sense els que s'acaben de treure. */
+export function useDownloads() {
+  const query = useQuery({ queryKey: KEY, queryFn: () => downloadRepository.list(), enabled: downloadRepository.isAvailable, staleTime: Infinity, networkMode: 'always' });
+  const { hidden, remove, restore } = useUndoableRemoval();
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const removeCopy = useCallback((refuge: Pick<Location, 'id' | 'name'>) => {
+    remove(removalId(refuge.id), t('downloads.removed', { name: refuge.name }), async () => {
+      await downloadRepository.remove(refuge.id);
+      client.setQueryData<RefugeCopy[]>(KEY, (copies) => copies?.filter((copy) => copy.refuge.id !== refuge.id));
+    });
+  }, [client, remove, t]);
+  const copies = (query.data ?? NONE).filter((copy) => !hidden.has(removalId(copy.refuge.id)));
+  return { ...query, isAvailable: downloadRepository.isAvailable, copies, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
+}
+
+/** Baixar un refugi i treure'l. La baixada continua encara que se surti de la pantalla. */
+export function useDownload(refuge: Location) {
+  const { id, name } = refuge;
+  const { t } = useTranslation();
+  const { show } = useSnackbar();
+  const client = useQueryClient();
+  const offline = useIsOffline();
+  const { copies, isAvailable, remove, isLeaving, restore } = useDownloads();
+  const copy = copies.find((item) => item.refuge.id === id) ?? null;
+  const isDownloading = useIsMutating({ mutationKey: [...KEY, id] }) > 0;
+  const { mutateAsync } = useMutation({
+    mutationKey: [...KEY, id],
+    mutationFn: () => downloadRepository.save(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
+  });
+
+  // Una còpia de fa dies es posa al dia sola quan s'obre la fitxa amb connexió
+  const refreshed = useRef(false);
+  const savedAt = copy?.savedAt;
+  useEffect(() => {
+    if (refreshed.current || offline || !savedAt || Date.now() - Date.parse(savedAt) < DAY_MS) return;
+    refreshed.current = true;
+    mutateAsync().catch(() => undefined);
+  }, [mutateAsync, offline, savedAt]);
+
+  const download = () => {
+    // S'acaba de treure i encara és al telèfon: només cal deixar-la on era
+    if (isLeaving(id)) return restore(id);
+    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
+  };
+  return { isAvailable, copy, isDownloading, offline, download, remove: () => remove(refuge) };
+}

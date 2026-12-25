@@ -1637,6 +1637,24 @@
       "intellectual_property": "C’est un texte copié sans autorisation"
     }
   },
+  "downloads": {
+    "title": "Téléchargés",
+    "save": "Le télécharger pour le voir hors connexion",
+    "saveText": "Les informations, les expériences, les questions et les 10 photos les plus récentes",
+    "saving": "Téléchargement…",
+    "saved": "Téléchargé sur le téléphone",
+    "savedText": "Téléchargé le {{date}}",
+    "updating": "Mise à jour…",
+    "done": "{{name}} est maintenant visible hors connexion",
+    "failed": "Impossible de télécharger le refuge",
+    "offline": "Il faut une connexion pour télécharger le refuge",
+    "remove": "Retirer {{name}} du téléphone",
+    "removed": "Tu as retiré {{name}} du téléphone",
+    "note": "Tu es hors connexion. Ces informations datent du {{date}}.",
+    "formats": "Hors connexion, GPX et KML",
+    "emptyTitle": "Tu n’as encore téléchargé aucun refuge",
+    "emptyText": "Ouvre un refuge et touche « Télécharger le refuge ». Tu pourras le voir même sans réseau."
+  },
   "saved": {
     "title": "Favoris",
     "favourites": "Préférés",

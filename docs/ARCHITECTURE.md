@@ -51,6 +51,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 | Pantalla | Pinta i navega. Cap color, cap servei, textos amb `t()` | `src/features/refuge/screens/RefugeScreen.tsx` |
 | Façana | Ajunta les consultes i accions d'una pantalla en un sol objecte | `src/features/refuge/useRefugeSheet.ts` |
 | Hook de dades | `queryKey` + repositori; les mutacions invaliden claus a `onSuccess` | `src/hooks/useRenovationsQuery.ts` |
+| Refugis baixats | `withDownloads` embolcalla les lectures d'un refugi: mana el servidor i, si no contesta, surt la còpia | `src/repositories/downloads.ts` |
 | Repositori | Interfície per domini; torna **models**, mai DTO, i **llança** en error | `src/repositories/types.ts` |
 | Servei | HTTP i codis d'error; torna DTO | `src/services/RenovationService.ts` |
 | Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts` |

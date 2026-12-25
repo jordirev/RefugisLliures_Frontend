@@ -5,7 +5,7 @@ import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
-import { locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
+import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
 import { distanceKm } from '../shared/refugeView';
 import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
@@ -56,13 +56,21 @@ const NO_REFUGES: readonly Location[] = [];
 /** Un sol comparador: crear-ne un per parella, com fa `localeCompare`, és lent amb 1.500 refugis. */
 const byName = new Intl.Collator();
 
+/** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
+async function listOffline() {
+  const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
+  const whole = copies.map((copy) => copy.refuge);
+  const ids = new Set(whole.map((refuge) => refuge.id));
+  return [...whole, ...onMap.filter((refuge) => !ids.has(refuge.id))];
+}
+
 /** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isOfflineMode } = useAuth();
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
-  const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: () => offlineMapRepository.listRefuges(), enabled: isOffline && !data, networkMode: 'always' });
+  const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosenSort, setSortBy] = useState<SortBy | null>(null);
   const [selectedId, select] = useState<string | null>(null);

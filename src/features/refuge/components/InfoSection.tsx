@@ -5,11 +5,14 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Card, Column, DisclosureRow, FeatureGrid, IconButton, ListRow, Note, Row, Rows, Text, TextAction, WeekStrip, spacing, useSnackbar, themed, useThemed, type WeekDay } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
-import { capitalize, formatWeekday } from '../../../utils/dates';
+import { downloadRepository } from '../../../repositories';
+import { capitalize, formatDay, formatLongDate, formatWeekday, localDay } from '../../../utils/dates';
 import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
+import { useIsOffline } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
+import { useDownload } from '../../shared/useDownloads';
 import { StaticMap } from './StaticMap';
 
 const siteOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
@@ -47,6 +50,24 @@ function InsideSection({ refuge }: { refuge: Location }) {
   );
 }
 
+/** Baixar el refugi sencer, per veure'l sense connexió. Un cop baixat, la mateixa fila el treu. */
+function OfflineRow({ refuge }: { refuge: Location }) {
+  const { t, i18n } = useTranslation();
+  const { copy, isDownloading, download, remove } = useDownload(refuge);
+  if (copy) {
+    return <ListRow testID="remove-offline" icon="check" title={t('downloads.saved')} subtitle={isDownloading ? t('downloads.updating') : t('downloads.savedText', { date: formatDay(localDay(copy.savedAt), i18n.language) })} right="trash" onPress={remove} />;
+  }
+  return <ListRow testID="save-offline" icon="download" title={t('downloads.save')} subtitle={t(isDownloading ? 'downloads.saving' : 'downloads.saveText')} right={null} onPress={isDownloading ? undefined : download} />;
+}
+
+/** Sense connexió es veu la còpia: cal dir de quin dia és, perquè pot haver canviat. */
+function CopyNote({ refuge }: { refuge: Location }) {
+  const { t, i18n } = useTranslation();
+  const { copy, offline } = useDownload(refuge);
+  if (!copy || !offline) return null;
+  return <Note kind="info" text={t('downloads.note', { date: formatLongDate(localDay(copy.savedAt), i18n.language) })} />;
+}
+
 function ArriveSection({ refuge }: { refuge: Location }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -79,9 +100,10 @@ function ArriveSection({ refuge }: { refuge: Location }) {
           </Column>
           <ListRow testID="open-wikiloc" icon="route" title={t('refugePage.routes')} subtitle={t('refugePage.opensAt', { site: 'wikiloc.com' })} right="external" onPress={() => openLink(`https://ca.wikiloc.com/wikiloc/map.do?q=${encodeURIComponent(refuge.name)}&fitMapToTrails=1&page=1`)} />
           <ListRow testID="open-windy" icon="weather" title={t('refugePage.weather')} subtitle={t('refugePage.opensAt', { site: 'windy.com' })} right="external" onPress={() => openLink(`https://www.windy.com/${lat}/${long}/mblue?${lat},${long},13,p:cities`)} />
-          <DisclosureRow testID="refuge-more" icon="download" title={t('refugePage.more')} subtitle={t('refugePage.moreText')}>
+          <DisclosureRow testID="refuge-more" icon="download" title={t('refugePage.more')} subtitle={t(downloadRepository.isAvailable ? 'downloads.formats' : 'refugePage.moreText')}>
             <View style={styles.foldLine} />
             <Rows>
+              {downloadRepository.isAvailable ? <OfflineRow refuge={refuge} /> : null}
               <ListRow testID="save-gpx" icon="download" title={t('refugePage.gpx')} subtitle={t('refugePage.gpxText')} right={null} onPress={() => save('gpx')} />
               <ListRow testID="save-kml" icon="download" title={t('refugePage.kml')} subtitle={t('refugePage.kmlText')} right={null} onPress={() => save('kml')} />
             </Rows>
@@ -97,11 +119,14 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
+  const offline = useIsOffline();
   const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
   const links = (refuge.links ?? []).filter((url) => /^https?:\/\//i.test(url));
   return (
     <Column gap={34} style={styles.section}>
-      <WeekSection refuge={refuge} week={week} today={today} />
+      <CopyNote refuge={refuge} />
+      {/* Qui hi va canvia cada dia: sense connexió no se sap, i dir que no hi va ningú seria mentida */}
+      {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (
         <Column gap={spacing.s8}>

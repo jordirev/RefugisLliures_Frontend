@@ -1624,6 +1624,24 @@
       "intellectual_property": "It’s copied without permission"
     }
   },
+  "downloads": {
+    "title": "Downloaded",
+    "save": "Download it to view offline",
+    "saveText": "Its details, experiences, questions and the 10 newest photos",
+    "saving": "Downloading…",
+    "saved": "Downloaded to your phone",
+    "savedText": "Downloaded on {{date}}",
+    "updating": "Updating it…",
+    "done": "{{name}} is now available offline",
+    "failed": "The hut couldn’t be downloaded",
+    "offline": "You need a connection to download the hut",
+    "remove": "Remove {{name}} from your phone",
+    "removed": "You removed {{name}} from your phone",
+    "note": "You’re offline. This information is from {{date}}.",
+    "formats": "Offline, GPX and KML",
+    "emptyTitle": "You haven’t downloaded any huts yet",
+    "emptyText": "Open a hut and tap “Download the refuge”. You’ll be able to view it even without coverage."
+  },
   "saved": {
     "title": "Saved",
     "favourites": "Favourites",

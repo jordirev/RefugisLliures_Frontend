@@ -155,6 +155,18 @@ export interface OfflineMapRepository {
   listRefuges(): Promise<Location[]>;
 }
 
+/** Tot el que se sap d'un refugi el dia que es va baixar. */
+export interface RefugeCopy { refuge: Location; experiences: Experience[]; doubts: Doubt[]; media: ImageMetadata[]; savedAt: string }
+export interface DownloadRepository {
+  /** Fals on no es poden desar fitxers (navegador). */
+  isAvailable: boolean;
+  /** Del més nou al més vell. */
+  list(): Promise<RefugeCopy[]>;
+  /** Baixa el refugi, o posa al dia la còpia que ja hi hagi. */
+  save(refugeId: string): Promise<void>;
+  remove(refugeId: string): Promise<void>;
+}
+
 /** Què sap fer l'origen de dades. La interfície amaga el que encara no existeix al backend. */
 export interface Capabilities {
   reportText: boolean;
@@ -175,4 +187,5 @@ export interface Repositories {
   moderation: ModerationRepository;
   location: LocationRepository;
   offlineMap: OfflineMapRepository;
+  downloads: DownloadRepository;
 }

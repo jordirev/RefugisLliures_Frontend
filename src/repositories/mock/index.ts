@@ -14,7 +14,8 @@
 import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { toISODate } from '../../utils/dates';
-import type { OfflineMapStatus, Repositories, SessionUser } from '../types';
+import { withDownloads, type CopyStore } from '../downloads';
+import type { OfflineMapStatus, RefugeCopy, Repositories, SessionUser } from '../types';
 import * as seed from './seed';
 
 export const mockControl = { latency: 350, offline: false, hang: false, signedOut: false };
@@ -104,7 +105,17 @@ const changeList = (uid: string, list: 'favourite_refuges' | 'visited_refuges', 
   user[list] = add ? [refugeId, ...rest] : rest;
 };
 
-export const mockRepositories: Repositories = {
+const copies = new Map<string, RefugeCopy>();
+/** Les còpies de prova són a la memòria: s'obliden en recarregar. */
+const memoryCopies: CopyStore = {
+  isAvailable: true,
+  readAll: async () => clone([...copies.values()]),
+  read: async (id) => clone(copies.get(id) ?? null),
+  write: async (copy) => { copies.set(copy.refuge.id, clone(copy)); },
+  remove: async (id) => { copies.delete(id); },
+};
+
+const remote: Omit<Repositories, 'downloads'> = {
   capabilities: { reportText: true, visitDates: true },
 
   session: {
@@ -351,3 +362,5 @@ export const mockRepositories: Repositories = {
     listRefuges: () => Promise.resolve(clone(db.refuges)),
   },
 };
+
+export const mockRepositories: Repositories = withDownloads(remote, memoryCopies);

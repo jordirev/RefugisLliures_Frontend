@@ -1638,6 +1638,24 @@
       "intellectual_property": "És un text copiat sense permís"
     }
   },
+  "downloads": {
+    "title": "Baixats",
+    "save": "Baixar-lo per veure’l sense connexió",
+    "saveText": "La informació, les experiències, els dubtes i les 10 fotos més noves",
+    "saving": "Baixant…",
+    "saved": "Baixat al mòbil",
+    "savedText": "Baixat el {{date}}",
+    "updating": "Posant-lo al dia…",
+    "done": "{{name}} ja es pot veure sense connexió",
+    "failed": "No s’ha pogut baixar el refugi",
+    "offline": "Cal connexió per baixar el refugi",
+    "remove": "Treure {{name}} del mòbil",
+    "removed": "Has tret {{name}} del mòbil",
+    "note": "No tens connexió. Aquesta informació és del {{date}}.",
+    "formats": "Sense connexió, GPX i KML",
+    "emptyTitle": "Encara no has baixat cap refugi",
+    "emptyText": "Obre un refugi i toca «Baixar el refugi». El podràs veure encara que no tinguis cobertura."
+  },
   "saved": {
     "title": "Desats",
     "favourites": "Preferits",

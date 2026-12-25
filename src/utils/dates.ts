@@ -22,6 +22,8 @@ const basqueYearEnding = (year: string) => ((Number(year) % 100 === 0 && Number(
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const toISODate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+/** El dia d'un moment, segons el rellotge del telèfon: a la una de la matinada, a UTC encara és ahir. */
+export const localDay = (moment: string) => toISODate(new Date(moment));
 /** Dia de calendari sense hora: a migdia UTC cap fus horari el canvia de dia. */
 export const parseDay = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`);
 export const addDays = (iso: string, days: number) => {

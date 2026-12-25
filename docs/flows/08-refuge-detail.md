@@ -10,7 +10,7 @@
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 - **Enrere** des d'Experiències, Dubtes o Fotos torna a Informació; des d'Informació, al mapa.
 - **Ja hi he estat** obre `VisitReportScreen`: quan, com l'has trobat i l'experiència, en un sol formulari. En desar, van per separat: la ressenya i, si s'ha canviat res, una proposta d'edició.
-- Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» només té GPX i KML.
+- Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» té la còpia per veure'l sense connexió, el GPX i el KML.
 
 ## Entrades
 - Overlay des del bottom sheet: `src/components/AppNavigator.tsx:275-300`.

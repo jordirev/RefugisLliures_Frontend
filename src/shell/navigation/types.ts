@@ -5,7 +5,7 @@ export type ReportTarget = 'media' | 'experience' | 'doubt' | 'answer';
 
 export type TabParamList = {
   Map: { mode?: 'map' | 'list' } | undefined;
-  Saved: { list?: 'favourites' | 'visited' } | undefined;
+  Saved: { list?: 'favourites' | 'visited' | 'downloaded' } | undefined;
   Renovations: { list?: 'all' | 'mine' } | undefined;
   Profile: undefined;
 };

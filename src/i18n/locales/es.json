@@ -1634,6 +1634,24 @@
       "intellectual_property": "Es un texto copiado sin permiso"
     }
   },
+  "downloads": {
+    "title": "Descargados",
+    "save": "Descargarlo para verlo sin conexión",
+    "saveText": "La información, las experiencias, las dudas y las 10 fotos más nuevas",
+    "saving": "Descargando…",
+    "saved": "Descargado en el móvil",
+    "savedText": "Descargado el {{date}}",
+    "updating": "Actualizándolo…",
+    "done": "{{name}} ya se puede ver sin conexión",
+    "failed": "No se ha podido descargar el refugio",
+    "offline": "Hace falta conexión para descargar el refugio",
+    "remove": "Quitar {{name}} del móvil",
+    "removed": "Has quitado {{name}} del móvil",
+    "note": "No tienes conexión. Esta información es del {{date}}.",
+    "formats": "Sin conexión, GPX y KML",
+    "emptyTitle": "Aún no has descargado ningún refugio",
+    "emptyText": "Abre un refugio y toca «Descargar el refugio». Lo podrás ver aunque no tengas cobertura."
+  },
   "saved": {
     "title": "Guardados",
     "favourites": "Favoritos",

@@ -1638,6 +1638,24 @@
       "intellectual_property": "Baimenik gabe kopiatutako testua da"
     }
   },
+  "downloads": {
+    "title": "Deskargatuak",
+    "save": "Deskargatu konexiorik gabe ikusteko",
+    "saveText": "Informazioa, esperientziak, zalantzak eta 10 argazki berrienak",
+    "saving": "Deskargatzen…",
+    "saved": "Mugikorrean deskargatuta",
+    "savedText": "Deskargatze-data: {{date}}",
+    "updating": "Eguneratzen…",
+    "done": "{{name}} konexiorik gabe ikus daiteke orain",
+    "failed": "Ezin izan da aterpea deskargatu",
+    "offline": "Konexioa behar da aterpea deskargatzeko",
+    "remove": "Kendu {{name}} mugikorretik",
+    "removed": "{{name}} mugikorretik kendu duzu",
+    "note": "Ez duzu konexiorik. Informazio honen data: {{date}}.",
+    "formats": "Konexiorik gabe, GPX eta KML",
+    "emptyTitle": "Oraindik ez duzu aterperik deskargatu",
+    "emptyText": "Ireki aterpe bat eta sakatu «Deskargatu aterpea». Estaldurarik gabe ere ikusi ahal izango duzu."
+  },
   "saved": {
     "title": "Gordeta",
     "favourites": "Gogokoak",

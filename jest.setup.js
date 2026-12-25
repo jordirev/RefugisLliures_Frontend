@@ -437,6 +437,7 @@ jest.mock('react-native-reanimated', () => {
     useReducedMotion: () => true,
     useSharedValue: (initial) => require('react').useRef({ value: initial, get() { return this.value; }, set(next) { this.value = typeof next === 'function' ? next(this.value) : next; } }).current,
     withTiming: (value) => value,
+    withSpring: (value) => value,
   };
 });
 jest.mock('react-native-gesture-handler', () => {

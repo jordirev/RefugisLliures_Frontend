@@ -25,6 +25,8 @@ import type { Repositories } from '../types';
 import { deviceLocation } from './deviceLocation';
 import { devicePhotos } from './devicePhotos';
 import { deviceOfflineMap } from './deviceOfflineMap';
+import { withDownloads } from '../downloads';
+import { deviceCopies } from './deviceCopies';
 
 /**
  * `UsersService` amaga els errors tornant `null` o `false`. Aquí es tornen a convertir en errors:
@@ -36,7 +38,7 @@ async function orFail<T>(work: Promise<T | null | false>): Promise<T> {
   return result as T;
 }
 
-export const httpRepositories: Repositories = {
+const remote: Omit<Repositories, 'downloads'> = {
   capabilities: { reportText: true, visitDates: true },
 
   session: {
@@ -81,12 +83,12 @@ export const httpRepositories: Repositories = {
 
   experiences: {
     listByRefuge: async (refugeId) => (await ExperienceService.getExperiencesByRefuge(refugeId)).map(mapExperienceFromDTO),
-    create: async ({ refuge_id, comment, condition }) => {
-      const response = await ExperienceService.createExperience({ refuge_id, comment, condition });
+    create: async ({ refuge_id, comment, condition, visited_on }) => {
+      const response = await ExperienceService.createExperience({ refuge_id, comment, condition, visited_on });
       return { experience: mapExperienceFromDTO(response.experience), message: response.message };
     },
-    update: async (id, { comment, condition }) => {
-      const response = await ExperienceService.updateExperience(id, { comment, condition });
+    update: async (id, { comment, condition, visited_on }) => {
+      const response = await ExperienceService.updateExperience(id, { comment, condition, visited_on });
       return { experience: response?.experience ? mapExperienceFromDTO(response.experience) : undefined, message: response?.message };
     },
     remove: (id) => ExperienceService.deleteExperience(id),
@@ -154,3 +156,5 @@ export const httpRepositories: Repositories = {
   location: deviceLocation,
   offlineMap: deviceOfflineMap,
 };
+
+export const httpRepositories: Repositories = withDownloads(remote, deviceCopies);
