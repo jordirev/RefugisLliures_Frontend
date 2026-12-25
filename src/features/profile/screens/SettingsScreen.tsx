@@ -21,7 +21,7 @@ export function SettingsScreen() {
   const { choice } = useAppearance();
   const isAdmin = useIsAdmin();
   const { data: proposals } = useProposals('pending', undefined, isAdmin);
-  const { items: reports } = useReportQueue(isAdmin);
+  const { items: reports } = useReportQueue();
   const hasPassword = sessionRepository.usesPassword();
   const count = (list: readonly unknown[] | undefined) => (list?.length ? String(list.length) : undefined);
   return (

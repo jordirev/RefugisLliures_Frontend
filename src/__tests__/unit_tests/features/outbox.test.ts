@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { discard, enqueue, flush, pendingCount, queuedRefuges } from '../../../features/shared/outbox';
+import { discard, enqueue, flush, forgetOutbox, pendingCount, queuedRefuges } from '../../../features/shared/outbox';
 import { sendOrQueue } from '../../../features/shared/sendOrQueue';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { doubtRepository, proposalRepository, sessionRepository, userRepository } from '../../../repositories';
@@ -41,6 +41,24 @@ describe('Bústia de sortida', () => {
     as(null);
     await flush(client);
     expect(await pendingCount()).toBe(1);
+  });
+  it('si el compte canvia a mig enviar, la resta espera', async () => {
+    await enqueue(doubt('1'));
+    await enqueue(doubt('2'));
+    create.mockImplementationOnce(async () => { as('pau'); return {}; });
+    expect(await flush(client)).toBe(1);
+    expect(create).toHaveBeenCalledTimes(1);
+    as('marta');
+    expect(await pendingCount()).toBe(1);
+  });
+  it('en esborrar un compte només se\'n va el seu', async () => {
+    await enqueue(doubt('de la Marta'));
+    as('pau');
+    await enqueue(doubt('d\'en Pau'));
+    await forgetOutbox('marta');
+    expect(await flush(client)).toBe(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ message: 'd\'en Pau' }));
+    expect(await pendingCount()).toBe(0);
   });
   it('un error del servidor es reintenta fins a cinc vegades; un rebuig s\'abandona', async () => {
     create.mockRejectedValue(Object.assign(new Error('500'), { status: 500 }));

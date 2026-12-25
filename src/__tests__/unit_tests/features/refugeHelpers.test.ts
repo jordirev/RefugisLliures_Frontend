@@ -1,5 +1,6 @@
 import { groupPhotos, photoRows } from '../../../features/refuge/photoGroups';
 import { buildGpx, buildKml } from '../../../features/shared/exportPoint';
+import { tilesAround } from '../../../features/shared/mapTiles';
 import { fileNameOf } from '../../../features/shared/saveFile';
 import { conditionOf, coverOf, distanceKm, kindOf, mediaSource, TYPE_BY_KIND } from '../../../features/shared/refugeView';
 import type { ImageMetadata, Location } from '../../../models';
@@ -7,6 +8,10 @@ import type { ImageMetadata, Location } from '../../../models';
 const photo = (key: string, uploaded_at: string): ImageMetadata => ({ key, url: `https://x/${key}?sig=1`, uploaded_at, creator_uid: 'u' });
 
 describe('Com s\'ensenya un refugi', () => {
+  it('el mapa quiet omple el requadre, i unes coordenades impossibles el deixen buit', () => {
+    expect(tilesAround(42.6, 1.5, 360, 168).length).toBeGreaterThanOrEqual(2);
+    [[1e9, 1.5], [90, 1.5], [42.6, 1e9], [NaN, 1.5], [42.6, Infinity]].forEach(([lat, lng]) => expect(tilesAround(lat, lng, 360, 168)).toEqual([]));
+  });
   it('cada tipus que s\'envia al servidor es torna a llegir igual', () => {
     Object.entries(TYPE_BY_KIND).forEach(([kind, type]) => expect(kindOf(type)).toBe(kind));
     expect(kindOf('Fermée')).toBe('closed');

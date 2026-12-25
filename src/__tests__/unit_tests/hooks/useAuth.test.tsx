@@ -631,3 +631,32 @@ describe('useAuth Hook', () => {
   // i no formen part de l'AuthContext.
 });
 
+describe('Canvi de compte', () => {
+  const person = (uid: string) => ({ ...mockFirebaseUser, uid });
+
+  it('buida les dades de l\'anterior i descarta les seves respostes tardanes', async () => {
+    const client = new QueryClient();
+    let session: (user: any) => Promise<void> = async () => undefined;
+    (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { session = callback; return jest.fn(); });
+    let answerSlow: (user: any) => void = () => undefined;
+    (UsersService.getUserByUid as jest.Mock).mockImplementation((uid: string) =>
+      (uid === 'marta' ? new Promise((resolve) => { answerSlow = resolve; }) : Promise.resolve({ ...mockBackendUser, uid, username: uid })));
+    const { result } = await renderHook(() => useAuth(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}><AuthProvider>{children}</AuthProvider></QueryClientProvider>,
+    });
+
+    await act(async () => { session(person('marta')); });
+    client.setQueryData(['secret'], 'de la Marta');
+    await act(async () => { await session(person('pau')); });
+    expect(client.getQueryData(['secret'])).toBeUndefined();
+    await act(async () => { answerSlow({ ...mockBackendUser, uid: 'marta', username: 'marta' }); });
+    expect(result.current.backendUser?.username).toBe('pau');
+
+    // El mateix compte una altra vegada no perd res; en sortir, sí
+    client.setQueryData(['secret'], 'd\'en Pau');
+    await act(async () => { await session(person('pau')); });
+    expect(client.getQueryData(['secret'])).toBe('d\'en Pau');
+    await act(async () => { await session(null); });
+    expect(client.getQueryData(['secret'])).toBeUndefined();
+  });
+});

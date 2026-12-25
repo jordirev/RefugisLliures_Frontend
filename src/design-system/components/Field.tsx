@@ -80,6 +80,9 @@ export function Field({ label, optional, approximate, error, hint, ok, area, pas
           multiline={!!area}
           secureTextEntry={password && !visible}
           autoCapitalize={password ? 'none' : input.autoCapitalize}
+          // En ensenyar-la, el teclat la tractaria com un text qualsevol: l'aprendria i la suggeriria
+          autoCorrect={password ? false : input.autoCorrect}
+          spellCheck={password ? false : input.spellCheck}
           onFocus={(event) => {
             setFocused(true);
             input.onFocus?.(event);

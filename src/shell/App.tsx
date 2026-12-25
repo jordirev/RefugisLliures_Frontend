@@ -18,6 +18,7 @@ import { ExplorerProvider } from '../features/map/ExplorerContext';
 import { startOutbox } from '../features/shared/outbox';
 import { useReconnect } from '../features/shared/useConnectivity';
 import { RootNavigator } from './navigation/RootNavigator';
+import { startSessionCleanup } from './sessionCleanup';
 
 const REFUGE_DATA = new Set(['refuges', 'experiences', 'doubts', 'refugeMedia', 'refugeVisits']);
 const refreshRefuges = () => void queryClient.invalidateQueries({ predicate: ({ queryKey }) => REFUGE_DATA.has(String(queryKey[0])) });
@@ -31,6 +32,7 @@ function Main() {
   const styles = useThemed(sheet);
   const [fontsLoaded, fontError] = useFonts({ HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   useEffect(() => startOutbox(queryClient), []);
+  useEffect(() => startSessionCleanup(), []);
   useEffect(() => {
     // Les descripcions arriben traduïdes: en canviar d'idioma s'han de tornar a demanar
     const refetch = () => { void queryClient.invalidateQueries({ queryKey: queryKeys.refuges }); };

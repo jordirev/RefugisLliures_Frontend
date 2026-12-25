@@ -7,6 +7,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { downloadRepository } from '../../../repositories';
 import { capitalize, formatDay, formatLongDate, formatWeekday, localDay } from '../../../utils/dates';
+import { isWebLink, siteOf } from '../../../utils/links';
 import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
@@ -16,8 +17,6 @@ import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
 import { AvalancheCard } from './AvalancheCard';
 import { StaticMap } from './StaticMap';
-
-const siteOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 
 function WeekSection({ refuge, week, today }: { refuge: Location; week: readonly WeekDay[]; today: string }) {
   const styles = useThemed(sheet);
@@ -141,7 +140,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   const navigation = useAppNavigation();
   const offline = useIsOffline();
   const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
-  const links = (refuge.links ?? []).filter((url) => /^https?:\/\//i.test(url));
+  const links = (refuge.links ?? []).filter(isWebLink);
   return (
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />

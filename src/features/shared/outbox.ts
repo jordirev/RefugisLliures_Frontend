@@ -82,6 +82,8 @@ export const discard = (id: string) => locked(async () => {
   await write(entries.filter((entry) => entry.id !== id));
   return () => locked(async () => write([...(await read()), ...removed]));
 });
+/** El que un compte tenia per enviar, quan el compte s'esborra. */
+export const forgetOutbox = (uid: string) => locked(async () => write((await read()).filter((entry) => entry.uid !== uid)));
 
 /** Un 4xx no s'arregla tornant-hi: s'abandona perquè no bloquegi la resta. */
 const isRejected = (error: any) => typeof error?.status === 'number' && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429;
@@ -94,8 +96,9 @@ export const flush = (client: QueryClient) =>
     let sent = 0;
     const uid = currentUid();
     for (const entry of entries) {
-      // El que va escriure un altre compte espera que aquest compte torni, i el que ha fallat, que algú el revisi
-      if (!uid || entry.uid !== uid || entry.failed) {
+      // El que va escriure un altre compte espera que aquest compte torni, i el que ha fallat, que algú el revisi.
+      // Es torna a mirar a cada enviament: la sessió pot canviar mentre s'envia l'anterior
+      if (!uid || entry.uid !== uid || entry.failed || currentUid() !== uid) {
         remaining.push(entry);
         continue;
       }

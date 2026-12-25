@@ -57,7 +57,7 @@ sequenceDiagram
   - Sense test de modal per al límit de 100: els tests existents del modal depenen de dates fixes de gener de 2026 (ara passades) i no exerciten el formulari **[FET]**; el servei sí que té tests de data i 403.
 
 ## Gotchas i bugs
-- `is_visitor`/`num_visitors` són per usuari però la clau de cache és per refugi; sense buidat de cache al logout, un altre usuari pot veure dades de l'anterior durant `gcTime` (15 min) **[INFERÈNCIA]**.
+- `is_visitor`/`num_visitors` són per usuari però la clau de cache és per refugi: depenen que `AuthContext` buidi la cache quan canvia el compte **[FET]**.
 - `useUserVisits` (`useRefugeVisitsQuery.ts:32-41`) no s'usa enlloc **[FET]**.
 - Claus fora del registre `queryKeys` **[FET]**.
 - String en anglès hard-coded (`RefugeOccupationModal.tsx:186`) **[FET]**.

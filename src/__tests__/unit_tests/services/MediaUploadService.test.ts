@@ -185,6 +185,17 @@ describe('MediaUploadService', () => {
       ).rejects.toMatchObject({ code: 'too_large' });
     });
 
+    it('si no es pot comprimir no puja l\'original, que pot dur la ubicació', async () => {
+      (ImageManipulator.ImageManipulator.manipulate as jest.Mock).mockImplementationOnce(() => { throw new Error('format'); });
+      await expect(
+        MediaUploadService.prepareAsset({ uri: 'file:///x.jpg', mimeType: 'image/jpeg', width: 100, height: 100 })
+      ).rejects.toMatchObject({ code: 'compression_failed' });
+      compressor.Video.compress.mockRejectedValueOnce(new Error('còdec'));
+      await expect(
+        MediaUploadService.prepareAsset({ uri: 'file:///clip.mov', mimeType: 'video/quicktime', duration: 10000 })
+      ).rejects.toMatchObject({ code: 'compression_failed' });
+    });
+
     it('rebutja tipus no permesos sense comprimir ni enviar res', async () => {
       await expect(
         MediaUploadService.prepareAsset({ uri: 'file:///doc.pdf', mimeType: 'application/pdf' })

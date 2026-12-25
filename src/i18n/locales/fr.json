@@ -2035,6 +2035,7 @@
     "at": "{{altitude}}, à {{place}}",
     "field": {
       "name": "Nom",
+      "surname": "Autre nom",
       "coord": "Coordonnées",
       "altitude": "Altitude",
       "places": "Places",
@@ -2078,6 +2079,8 @@
     "rejected": "Proposition refusée",
     "alreadyReviewed": "Quelqu’un l’a déjà examinée",
     "gone": "Cette proposition est introuvable",
+    "unreadable": "Cette proposition contient des données que l’application ne sait pas afficher : {{fields}}. Vérifiez-les avant de l’approuver.",
+    "outdated": "Le refuge a changé depuis l’envoi de la proposition. Si vous l’approuvez, ceci changera aussi de nouveau : {{fields}}.",
     "rejectTitle": "Refuser la proposition",
     "rejectReasons": {
       "unverified": "Invérifiable",
@@ -2224,6 +2227,7 @@
         "answer": "Les réponses qui en dépendent seront aussi supprimées."
       },
       "edited": "L’auteur l’a modifié depuis. Il dit maintenant :",
+      "older": "Dans un autre signalement, il disait :",
       "deleted": "Ce texte n’existe plus.",
       "unavailable": "Le texte n’est plus disponible."
     },

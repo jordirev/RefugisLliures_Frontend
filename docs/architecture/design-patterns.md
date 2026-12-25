@@ -212,7 +212,7 @@ sequenceDiagram
 ```
 
 ### 14. Decorator / interceptor
-- `fetchWithLog` decora `fetch` amb logs de mètode, URL, status i durada; `index.js` substitueix `global.fetch` (desa l'original a `global.__originalFetch`).
+- `fetchWithLog` decora `fetch` amb logs de mètode, URL, status i durada; en desenvolupament, `index.js` substitueix `global.fetch` (desa l'original a `global.__originalFetch`).
 - `apiClient` intercepta respostes 401 per refrescar el token.
 
 ```mermaid

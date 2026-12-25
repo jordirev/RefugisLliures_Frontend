@@ -3,6 +3,7 @@ import { UserRefugiInfoResponseDTO, UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from './apiClient';
 import { ApiError, readJsonSafe } from './apiErrors';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -77,7 +78,7 @@ export class UsersService {
    * @throws ApiError amb codi `underage` (403) o `unknown`
    */
   static async confirmAge(uid: string, birthDate: string): Promise<User | null> {
-    const url = `${API_BASE_URL}/users/${encodeURIComponent(uid)}/age-confirmation/`;
+    const url = `${API_BASE_URL}/users/${pathId(uid)}/age-confirmation/`;
     const response = await apiPatch(url, { birth_date: birthDate });
     if (response.ok) {
       // 200 → usuari serialitzat amb age_confirmed: true
@@ -106,14 +107,14 @@ export class UsersService {
    */
   static async getUserByUid(uid: string, authToken?: string): Promise<User | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
       
       // Utilitzar apiGet que gestiona automàticament el refresc de tokens
       const response = await apiGet(url);
       
       if (!response.ok) {
         if (response.status === 404) {
-          console.log(`User with uid ${uid} not found`);
+          // Encara no és al backend: és normal just després de registrar-se
         } else {
           console.error(`Error fetching user ${uid}:`, response.statusText);
         }
@@ -139,7 +140,7 @@ export class UsersService {
    */
   static async updateUser(uid: string, updateData: UserUpdateData, authToken?: string): Promise<User | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
       
       // Utilitzar apiPatch que gestiona automàticament el refresc de tokens
       const response = await apiPatch(url, updateData);
@@ -167,7 +168,7 @@ export class UsersService {
    */
   static async deleteUserWithStatus(uid: string): Promise<{ ok: boolean; status: number | null }> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
       const response = await apiDelete(url);
       if (!response.ok) {
         try {
@@ -206,7 +207,7 @@ export class UsersService {
    */
   static async getFavouriteRefuges(uid: string, authToken?: string): Promise<Location[] | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/favorite-refuges/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/`;
       
       const response = await apiGet(url);
       
@@ -217,7 +218,6 @@ export class UsersService {
       }
       
       const data = await response.json();
-      console.log('getFavouriteRefuges response:', data);
       
       // Backend returns {count, results: []}
       if (!data || !data.results || !Array.isArray(data.results)) {
@@ -243,7 +243,7 @@ export class UsersService {
    */
   static async addFavouriteRefuge(uid: string, refuge_id: string, authToken?: string): Promise<Location | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/favorite-refuges/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/`;
       
       const response = await apiPost(url, { refuge_id });
       
@@ -254,7 +254,6 @@ export class UsersService {
       }
       
       const data = await response.json();
-      console.log('addFavouriteRefuge response:', data);
       
       if (!data) {
         console.warn('Invalid add favourite refuge response');
@@ -279,7 +278,7 @@ export class UsersService {
    */
   static async removeFavouriteRefuge(uid: string, refuge_id: string, authToken?: string): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/favorite-refuges/${refuge_id}/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/${pathId(refuge_id)}/`;
       
       const response = await apiDelete(url);
       
@@ -306,7 +305,7 @@ export class UsersService {
    */
   static async getVisitedRefuges(uid: string, authToken?: string): Promise<VisitedLocation[] | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/`;
       
       const response = await apiGet(url);
       
@@ -317,7 +316,6 @@ export class UsersService {
       }
       
       const data = await response.json();
-      console.log('getVisitedRefuges response:', data);
       
       // Backend returns {count, results: []}
       if (!data || !data.results || !Array.isArray(data.results)) {
@@ -343,7 +341,7 @@ export class UsersService {
    */
   static async addVisitedRefuge(uid: string, refuge_id: string, visitedOn?: string): Promise<Location | null> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/visited-refuges/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/`;
       
       const response = await apiPost(url, visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
       
@@ -354,7 +352,6 @@ export class UsersService {
       }
       
       const data = await response.json();
-      console.log('addVisitedRefuge response:', data);
       
       if (!data) {
         console.warn('Invalid add visited refuge response');
@@ -379,7 +376,7 @@ export class UsersService {
    */
   static async removeVisitedRefuge(uid: string, refuge_id: string, authToken?: string): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/visited-refuges/${refuge_id}/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/${pathId(refuge_id)}/`;
       
       const response = await apiDelete(url);
       
@@ -409,7 +406,7 @@ export class UsersService {
    */
   static async deleteAvatar(uid: string): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/avatar/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/avatar/`;
       
       const response = await apiDelete(url);
       

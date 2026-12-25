@@ -646,8 +646,8 @@ describe('UsersService', () => {
   });
 
   describe('Casos límit i edge cases', () => {
-    it('hauria de gestionar UID molt llarg', async () => {
-      const longUid = 'a'.repeat(1000);
+    it('hauria de gestionar l\'UID més llarg que admet Firebase', async () => {
+      const longUid = 'a'.repeat(128);
       const mockResponse = {
         ok: true,
         json: jest.fn().mockResolvedValue({

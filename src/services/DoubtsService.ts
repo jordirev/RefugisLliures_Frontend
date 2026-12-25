@@ -1,6 +1,7 @@
 import { apiGet, apiPost, apiDelete } from './apiClient';
 import { DoubtDTO, AnswerDTO } from './dto/DoubtDTO';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -38,7 +39,7 @@ export class DoubtsService {
    */
   static async getDoubtsByRefuge(refugeId: string): Promise<DoubtDTO[]> {
     try {
-      const url = `${API_BASE_URL}/doubts/?refuge_id=${encodeURIComponent(refugeId)}`;
+      const url = `${API_BASE_URL}/doubts/?refuge_id=${pathId(refugeId)}`;
       const response = await apiGet(url);
       
       if (response.status === 404) {
@@ -113,7 +114,7 @@ export class DoubtsService {
    */
   static async deleteDoubt(doubtId: string): Promise<void> {
     try {
-      const url = `${API_BASE_URL}/doubts/${doubtId}/`;
+      const url = `${API_BASE_URL}/doubts/${pathId(doubtId)}/`;
       const response = await apiDelete(url);
       
       if (response.status === 403) {
@@ -149,7 +150,7 @@ export class DoubtsService {
    */
   static async createAnswer(doubtId: string, request: CreateAnswerRequest): Promise<AnswerDTO> {
     try {
-      const url = `${API_BASE_URL}/doubts/${doubtId}/answers/`;
+      const url = `${API_BASE_URL}/doubts/${pathId(doubtId)}/answers/`;
       const response = await apiPost(url, request);
       
       if (response.status === 403) {
@@ -197,7 +198,7 @@ export class DoubtsService {
     request: CreateAnswerRequest
   ): Promise<AnswerDTO> {
     try {
-      const url = `${API_BASE_URL}/doubts/${doubtId}/answers/${parentAnswerId}/`;
+      const url = `${API_BASE_URL}/doubts/${pathId(doubtId)}/answers/${pathId(parentAnswerId)}/`;
       const response = await apiPost(url, request);
       
       if (response.status === 403) {
@@ -241,7 +242,7 @@ export class DoubtsService {
    */
   static async deleteAnswer(doubtId: string, answerId: string): Promise<void> {
     try {
-      const url = `${API_BASE_URL}/doubts/${doubtId}/answers/${answerId}/`;
+      const url = `${API_BASE_URL}/doubts/${pathId(doubtId)}/answers/${pathId(answerId)}/`;
       const response = await apiDelete(url);
       
       if (response.status === 403) {

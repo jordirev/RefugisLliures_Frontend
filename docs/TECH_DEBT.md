@@ -6,7 +6,7 @@
 ## Redisseny (desembre 2026)
 Les files d'aquest document que citen `src/screens` o `src/components` parlen de codi esborrat; es conserven per saber què s'havia trobat.
 
-Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta).
+Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta). També **A7** (la cache es buida quan canvia el compte), **B2** (l'app publicada no registra res) i **B11**.
 
 | # | Deute nou | On | Severitat |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | R3 | Descarregar zones del mapa demana moltes tiles seguides a OpenTopoMap (uns 20-60 MB per zona), i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
 | R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
+| R6 | Aprovar una proposta antiga envia sencer `info_comp`: la revisió avisa dels camps que tornarien enrere. El backend ja només aplica el que l'autor va canviar en equipaments i enllaços (backend, PR 104, a `main` des del 25/12/2026): quan es confirmi que està desplegat, cal treure l'avís per a aquests dos **[NO VERIFICAT]** | `src/features/proposals/proposalView.ts` (`outdatedFieldsOf`) | Baix |
 
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |

@@ -1,9 +1,31 @@
-import type { LinkingOptions } from '@react-navigation/native';
+import { getStateFromPath, type LinkingOptions } from '@react-navigation/native';
+import { isDay } from '../../utils/dates';
+import { isSafeId } from '../../utils/ids';
 import type { RootStackParamList } from './types';
+
+const ID_PARAMS = ['id', 'refugeId', 'experienceId'];
+type LinkState = NonNullable<ReturnType<typeof getStateFromPath>>;
+
+/** Un enllaç el pot escriure qualsevol: els ids i el dia han de tenir el seu format, vinguin de la ruta o de darrere del «?». */
+function isSafeState(state: LinkState): boolean {
+  return state.routes.every((route) => {
+    const params = (route.params ?? {}) as Record<string, unknown>;
+    // La denúncia d'una foto porta la clau del fitxer, que no va mai a cap adreça
+    const ids = route.name === 'Report' ? ID_PARAMS.filter((key) => key !== 'id') : ID_PARAMS;
+    return ids.every((key) => params[key] === undefined || isSafeId(params[key]))
+      && (params.date === undefined || isDay(params.date))
+      && (!route.state || isSafeState(route.state as LinkState));
+  });
+}
 
 /** Una adreça per pantalla: al web es poden obrir directament, i els enllaços compartits hi porten. */
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: ['refugislliures://'],
+  // Sense estat, l'app s'obre per la primera pantalla
+  getStateFromPath: (path, options) => {
+    const state = getStateFromPath(path, options);
+    return state && isSafeState(state) ? state : undefined;
+  },
   config: {
     initialRouteName: 'Tabs',
     screens: {

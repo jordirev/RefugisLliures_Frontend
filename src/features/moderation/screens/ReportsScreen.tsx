@@ -17,6 +17,7 @@ function ReportCard({ item, onPress }: { item: ReportQueueItem; onPress: () => v
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { report } = item;
+  const reasons = item.kind === 'media' ? t(reasonKey(item.report.reason, 'photo')) : [...new Set(item.reports.map(({ reason }) => t(reasonKey(reason, 'text'))))].join(' · ');
   const { refuge } = useKnownRefuge(report.refuge_id ?? undefined, { summary: true });
   const details = [t('moderate.count', { count: item.count }), report.created_at ? formatRelative(report.created_at, i18n.language, t) : null].filter(Boolean).join(', ');
   return (
@@ -24,7 +25,7 @@ function ReportCard({ item, onPress }: { item: ReportQueueItem; onPress: () => v
       <Press testID={`review-${report.id}`} feedback="fade" onPress={onPress} style={styles.card}>
         {item.kind === 'media' ? <Photo source={item.report.media ? mediaSource(item.report.media) : null} style={styles.photo} /> : null}
         <Column flex={1} gap={3} style={item.kind === 'text' ? styles.text : undefined}>
-          <Text variant="card">{t(reasonKey(report.reason, item.kind === 'media' ? 'photo' : 'text'))}</Text>
+          <Text variant="card">{reasons}</Text>
           {item.kind === 'text' ? <Text numberOfLines={2}>{`«${item.report.text}»`}</Text> : null}
           <Text variant="small" tone="soft">{item.kind === 'text' ? [t(`moderate.text.kind.${item.report.content_type}`), item.report.refuge_name].filter(Boolean).join(', ') : refuge?.name ?? t('moderate.avatar')}</Text>
           <Text variant="small" tone="soft">{details}</Text>

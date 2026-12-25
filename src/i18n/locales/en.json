@@ -2022,6 +2022,7 @@
     "at": "{{altitude}}, in {{place}}",
     "field": {
       "name": "Name",
+      "surname": "Other name",
       "coord": "Coordinates",
       "altitude": "Altitude",
       "places": "Places",
@@ -2065,6 +2066,8 @@
     "rejected": "Suggestion rejected",
     "alreadyReviewed": "Someone has already reviewed it",
     "gone": "We can’t find this suggestion",
+    "unreadable": "This proposal contains data the app can’t show: {{fields}}. Check it before you approve.",
+    "outdated": "The refuge has changed since this proposal was sent. Approving it will also change this again: {{fields}}.",
     "rejectTitle": "Reject the suggestion",
     "rejectReasons": {
       "unverified": "It can’t be verified",
@@ -2211,6 +2214,7 @@
         "answer": "The replies under it will be deleted too."
       },
       "edited": "The author changed it afterwards. Now it says:",
+      "older": "In another report it said:",
       "deleted": "This text no longer exists.",
       "unavailable": "The text is no longer available."
     },

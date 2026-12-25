@@ -24,6 +24,8 @@ function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: str
   const isAdmin = useIsAdmin();
   const { remove } = useUndoableRemoval();
   const { mutateAsync: deleteAnswer } = useDeleteAnswer();
+  const menu = useContentMenu('answer', answer.id, refugeId, answer.creator_uid, []);
+  const report = menu.direct ?? menu.rows[0];
   return (
     <Row gap={spacing.s12} align="flex-start" style={styles.answer}>
       <Avatar {...avatar} size={32} />
@@ -31,6 +33,7 @@ function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: str
         <Text><Text weight="semibold">{name}</Text> <Text variant="small" tone="soft">{formatRelative(answer.created_at, i18n.language, t)}</Text></Text>
         <Text>{answer.message}</Text>
       </Column>
+      {report ? <IconButton testID={report.testID} icon="flag" iconSize={18} color={colors.textSoft} label={report.label} style={styles.answerAction} onPress={report.onPress} /> : null}
       {isMe || isAdmin ? <IconButton testID={`delete-${answer.id}`} icon="trash" iconSize={18} color={colors.textSoft} label={t('doubt.deleteAnswer')} style={styles.answerAction} onPress={() => remove(answer.id, t('doubt.answerDeleted'), () => deleteAnswer({ doubtId, answerId: answer.id, refugeId }))} /> : null}
     </Row>
   );

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef, ReactNode } from 'react';
 import { sessionRepository, userRepository, type SessionUser } from '../repositories';
 import { User, Location } from '../models';
 import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, LanguageCode } from '../i18n';
@@ -56,16 +56,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [favouriteRefugeIds, setFavouriteRefugeIds] = useState<string[]>([]);
   const [visitedRefugeIds, setVisitedRefugeIds] = useState<string[]>([]);
+  /** De qui és la sessió ara mateix: una resposta lenta d'un altre compte s'ha de descartar. */
+  const sessionUid = useRef<string | null>(null);
 
   // Subscriure's als canvis d'autenticació de Firebase
   useEffect(() => {
     const unsubscribe = sessionRepository.onChange(async (user) => {
+      const previous = sessionUid.current;
+      sessionUid.current = user?.uid ?? null;
+      // Les dades d'un compte no les ha de veure el següent. Es fa aquí i no al logout perquè una
+      // sessió invàlida també es tanca sola
+      if (previous && previous !== sessionUid.current) {
+        queryClient.clear();
+        setBackendUser(null);
+        setFavouriteRefugeIds([]);
+        setVisitedRefugeIds([]);
+      }
+      const isStale = () => sessionUid.current !== (user?.uid ?? null);
       setFirebaseUser(user);
       
       if (user) {
         try {
           // Obtenir token
           const token = await user.getIdToken();
+          if (isStale()) return;
           setAuthToken(token);
           
           // Carregar dades de l'usuari des del backend amb retry
@@ -74,13 +88,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
           let retries = 0;
           const maxRetries = 3;
           
-          while (!userData && retries < maxRetries) {
+          while (!userData && retries < maxRetries && !isStale()) {
             retries++;
             console.log(`Intent ${retries} de ${maxRetries} per carregar dades d'usuari...`);
             await new Promise(resolve => setTimeout(resolve, 1000)); // Esperar 1 segon
             userData = await userRepository.getById(user.uid, token);
           }
           
+          if (isStale()) return;
           // Validar que s'hagin obtingut dades de l'usuari
           if (userData) {
             setBackendUser(userData);
@@ -97,6 +112,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             setVisitedRefugeIds([]);
           }
         } catch (error) {
+          if (isStale()) return;
           console.error('Error carregant dades d\'usuari:', error);
           setBackendUser(null);
         }
@@ -155,8 +171,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await sessionRepository.reload();
     if (firebaseUser) {
       const token = await firebaseUser.getIdToken(true);
-      setAuthToken(token);
       const userData = await userRepository.getById(firebaseUser.uid, token);
+      if (sessionUid.current !== firebaseUser.uid) return;
+      setAuthToken(token);
       
       if (userData) {
         setBackendUser(userData);
@@ -176,7 +193,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (firebaseUser && authToken) {
       try {
         const userData = await userRepository.getById(firebaseUser.uid, authToken);
-        if (userData) {
+        if (userData && sessionUid.current === firebaseUser.uid) {
           setBackendUser(userData);
           
           // Actualitzar els arrays d'IDs de refugis

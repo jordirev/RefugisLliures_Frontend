@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
@@ -14,17 +13,10 @@ import type { ImageMetadata } from '../../../models';
 import { formatLongDate } from '../../../utils/dates';
 import { fullSource, isVideo } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
+import { VideoPlayer } from '../../shared/VideoPlayer';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
 import { useRefugePhotos } from '../useRefugeSheet';
-
-function Video({ uri, width, height, active }: { uri: string; width: number; height: number; active: boolean }) {
-  const player = useVideoPlayer(uri);
-  React.useEffect(() => {
-    if (!active) player.pause();
-  }, [active, player]);
-  return <VideoView player={player} style={{ width, height }} contentFit="contain" nativeControls fullscreenOptions={{ enable: true }} />;
-}
 
 function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; width: number; height: number; active: boolean; onZoom: (zoomed: boolean) => void }) {
   const styles = useThemed(sheet);
@@ -32,7 +24,7 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
   const { name } = useAuthor(photo.creator_uid);
   return (
     <View style={[styles.page, { width, height }]}>
-      {isVideo(photo) ? (active ? <Video uri={photo.url} width={width} height={height} active={active} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
+      {isVideo(photo) ? (active ? <VideoPlayer uri={photo.url} active={active} style={{ width, height }} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
     </View>
   );
 }

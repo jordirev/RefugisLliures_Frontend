@@ -307,7 +307,7 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-error',
           name: 'Refugi amb Error',
-          coord: { lat: 42.5, lon: 1.5 }, // Té coord i name, per tant cridarà mapRefugiFromDTO
+          coord: { lat: 42.5, long: 1.5 }, // Té coord i name, per tant cridarà mapRefugiFromDTO
           altitude: 2000,
           places: 50,
           massif: 'Pirineus',

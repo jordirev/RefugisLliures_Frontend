@@ -47,8 +47,8 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 1. Els serveis han de **llançar** en error; `UsersService` retorna `null` i el repositori HTTP ho converteix en error (`orFail`).
 2. Mutacions sempre via hook amb invalidacions; fotos/vídeos/avatar només amb `useMediaUpload` (URL PUT prefirmada, el PUT a R2 sense Bearer) i renderitzats amb expo-image i `mediaSource` (`cacheKey` = clau).
 3. `mutate()` amb el tipus exacte de `mutationFn`.
-4. La cache de React Query **no es buida** al logout; la sessió Firebase **sí persisteix** (expo-secure-store → Keystore/Keychain).
-5. La UI no és seguretat: comprovacions d'autor/admin són visuals; autoritza el backend.
+4. `AuthContext` buida la cache de React Query quan canvia el compte; el que es desi a fora (AsyncStorage, mòduls) porta l'`uid` i es neteja a `src/shell/sessionCleanup.ts`. La sessió Firebase **sí persisteix** (expo-secure-store → Keystore/Keychain).
+5. Un id dins d'una adreça passa sempre per `pathId` (`src/services/apiPath.ts`). La UI no és seguretat: comprovacions d'autor/admin són visuals; autoritza el backend.
 6. Cap hook condicional, dins `try/catch` o dins render-props de `Tab.Screen`.
 7. No decideixis èxit/error pel text del missatge: usa el codi (`ApiError.code`).
 8. `animationName` va fora de `StyleSheet.create`.

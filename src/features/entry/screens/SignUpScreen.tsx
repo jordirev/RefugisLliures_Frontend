@@ -29,12 +29,20 @@ export function SignUpScreen() {
   const set = (key: keyof typeof form) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
   const language = i18n.language.slice(0, 2) as LanguageCode;
 
+  const whoErrors = () => ({ username: usernameError(form.username, t), birthDate: birthDateError(form.birthDate, t) });
   const goNext = () => {
-    const next = { username: usernameError(form.username, t), birthDate: birthDateError(form.birthDate, t) };
+    const next = whoErrors();
     setErrors(next);
     if (!next.username && !next.birthDate) setStep(1);
   };
   const validate = () => {
+    // Un enllaç pot obrir el segon pas directament, amb el primer buit
+    const who = whoErrors();
+    if (who.username || who.birthDate) {
+      setErrors(who);
+      setStep(0);
+      return false;
+    }
     const next = { email: emailError(form.email, t), password: newPasswordError(form.password, t) };
     setErrors(next);
     return !next.email && !next.password;

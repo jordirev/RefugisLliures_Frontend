@@ -94,7 +94,7 @@ sequenceDiagram
 - **Caducitat de tokens**: l'ID token dura 1 h; Firebase el renova sol amb el refresh token (`getIdToken()`), i `apiClient` força un refresc en 401. Si el refresh token ja no és vàlid (`auth/user-token-expired`, `user-disabled`, `user-not-found`), `AuthService.getAuthToken` tanca la sessió i l'usuari torna al login. Sense xarxa la sessió es manté.
 - **Reautenticació per a accions sensibles**: canviar contrasenya/correu demanen la contrasenya actual; `deleteAccount(password?)` reautentica **abans** d'esborrar res (contrasenya per a comptes email, selector de Google per als de Google). `SettingsScreen` mostra un modal de contrasenya.
 - **Logout**: fa `GoogleSignin.signOut()` (errors ignorats) i `signOut(auth)`, que esborra la sessió persistida.
-- **Logout no buida la cache de React Query** (cap `queryClient.clear/removeQueries/resetQueries` a `src/`) **[FET]** → dades d'un usuari visibles per al següent (p. ex. `is_visitor` a visites) **[INFERÈNCIA]**.
+- Quan canvia l'`uid` de la sessió, `AuthContext` fa `queryClient.clear()` i descarta les respostes tardanes del compte anterior; `shell/sessionCleanup.ts` buida l'esborrany de refugi i les cerques recents s'esborren del telèfon **[FET]**.
 - Google: usuari backend creat amb `language: 'ca'` fix (`AuthService.ts:180`) i si el `POST` falla només es loggeja (185-189) → usuari sense fila al backend **[FET]**.
 - Carrera entre els reintents del listener (3 × 1 s) i el `POST /users/` del flux Google; amb el backend en *cold start* de Render `backendUser` pot quedar `null` **[INFERÈNCIA]**.
 - `isUserAdmin` no força refresc del token: un canvi de rol no es veu fins al refresc horari **[FET + INFERÈNCIA]**.
