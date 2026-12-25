@@ -18,7 +18,8 @@ function KeptTabs({ tabBar, ...rest }: Props) {
   if (!opened.includes(current)) setOpened([...opened, current]);
   return (
     <NavigationContent>
-      <View style={styles.fill}>
+      {/* `collapsable`: si Android aplana aquesta vista, la pestanya activa (`zIndex: 1`) tapa la barra */}
+      <View collapsable={false} style={styles.fill} testID="tab-scenes">
         {state.routes.filter(({ key }) => key === current || opened.includes(key)).map(({ key }) => {
           const active = key === current;
           return (
@@ -45,7 +46,7 @@ interface Bag<ParamList extends ParamListBase> extends NavigatorTypeBagBase {
 export const createKeptTabs = <ParamList extends ParamListBase>() => createNavigatorFactory(KeptTabs)() as unknown as import('@react-navigation/native').TypedNavigator<Bag<ParamList>, undefined>;
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
+  fill: { flex: 1, zIndex: 0 },
   scene: { ...StyleSheet.absoluteFill, zIndex: 0 },
   active: { zIndex: 1 },
   hidden: { opacity: 0 },
