@@ -1278,7 +1278,7 @@
       "p2": "Neon: la base de dades, a Frankfurt.",
       "p3": "Cloudflare: les fotos i els vídeos.",
       "p4": "Render: el servidor de l’app.",
-      "p5": "Open-Elevation: l’altitud d’un punt nou. Ho consulta el nostre servidor i no diu qui ho demana.",
+      "p5": "Open-Elevation i, si no respon, Open-Meteo: l’altitud d’un punt nou. Ho consulta el nostre servidor, que només envia les coordenades i no diu qui ho demana. Open-Meteo les pot guardar 90 dies.",
       "p6": "Alguns són empreses dels Estats Units. Poden tractar dades fora de la Unió Europea amb les garanties que exigeix el RGPD."
     },
     "retention": {
@@ -1986,6 +1986,7 @@
     "mailFailed": "No s’ha pogut obrir el correu. Escriu-nos a {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altituds quan Open-Elevation no respon, amb el model Copernicus DEM. Llicència CC BY 4.0",
     "license": "Llicència",
     "licenseText": "Pots compartir-la i adaptar-la si en dius l’autor, no en fas negoci i ho comparteixes amb la mateixa llicència.",
     "text": "Un lloc per trobar i cuidar les cabanes i els orris oberts dels Pirineus. Va néixer com a treball de fi de grau a la UPC, fet per Jordi Reverter.",

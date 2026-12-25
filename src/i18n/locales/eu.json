@@ -1278,7 +1278,7 @@
       "p2": "Neon: datu-basea, Frankfurten.",
       "p3": "Cloudflare: argazkiak eta bideoak.",
       "p4": "Render: aplikazioaren zerbitzaria.",
-      "p5": "Open-Elevation: puntu berri baten altitudea. Gure zerbitzariak galdetzen du, nork eskatzen duen esan gabe.",
+      "p5": "Open-Elevation eta, erantzuten ez badu, Open-Meteo: puntu berri baten altitudea. Gure zerbitzariak galdetzen du: koordenatuak bakarrik bidaltzen ditu, nork eskatzen duen esan gabe. Open-Meteok 90 egunez gorde ditzake.",
       "p6": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin."
     },
     "retention": {
@@ -1986,6 +1986,7 @@
     "mailFailed": "Ezin izan da posta ireki. Idatzi hona: {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altitudeak Open-Elevationek erantzuten ez duenean, Copernicus DEM ereduarekin. CC BY 4.0 lizentzia",
     "license": "Lizentzia",
     "licenseText": "Parteka eta molda dezakezu, egilea aipatzen baduzu, negoziorik egiten ez baduzu eta lizentzia berarekin partekatzen baduzu.",
     "text": "Pirinioetako etxola eta txabola irekiak aurkitzeko eta zaintzeko lekua. UPCko gradu amaierako lan gisa sortu zen, Jordi Reverterrek egina.",

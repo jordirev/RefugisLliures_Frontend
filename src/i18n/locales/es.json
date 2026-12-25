@@ -1274,7 +1274,7 @@
       "p2": "Neon: la base de datos, en Fráncfort.",
       "p3": "Cloudflare: las fotos y los vídeos.",
       "p4": "Render: el servidor de la app.",
-      "p5": "Open-Elevation: la altitud de un punto nuevo. Lo consulta nuestro servidor y no dice quién lo pide.",
+      "p5": "Open-Elevation y, si no responde, Open-Meteo: la altitud de un punto nuevo. Lo consulta nuestro servidor, que solo envía las coordenadas y no dice quién lo pide. Open-Meteo puede guardarlas 90 días.",
       "p6": "Algunos son empresas de Estados Unidos. Pueden tratar datos fuera de la Unión Europea con las garantías que exige el RGPD."
     },
     "retention": {
@@ -1982,6 +1982,7 @@
     "mailFailed": "No se ha podido abrir el correo. Escríbenos a {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altitudes cuando Open-Elevation no responde, con el modelo Copernicus DEM. Licencia CC BY 4.0",
     "license": "Licencia",
     "licenseText": "Puedes compartirla y adaptarla si citas al autor, no haces negocio con ella y la compartes con la misma licencia.",
     "text": "Un lugar para encontrar y cuidar las cabañas y los orris abiertos de los Pirineos. Nació como trabajo de fin de grado en la UPC, hecho por Jordi Reverter.",

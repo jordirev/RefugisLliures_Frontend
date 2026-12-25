@@ -1264,7 +1264,7 @@
       "p2": "Neon: the database, in Frankfurt.",
       "p3": "Cloudflare: photos and videos.",
       "p4": "Render: the app’s server.",
-      "p5": "Open-Elevation: the altitude of a new point. Our server asks for it and doesn’t say who wants it.",
+      "p5": "Open-Elevation and, if it doesn’t answer, Open-Meteo: the altitude of a new point. Our server asks for it, sends only the coordinates and doesn’t say who wants it. Open-Meteo may keep them for 90 days.",
       "p6": "Some are companies based in the United States. They may handle data outside the European Union with the safeguards the GDPR requires."
     },
     "retention": {
@@ -1972,6 +1972,7 @@
     "mailFailed": "Couldn’t open your mail app. Write to {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altitudes when Open-Elevation doesn’t answer, from the Copernicus DEM. CC BY 4.0 licence",
     "license": "Licence",
     "licenseText": "You can share and adapt it if you credit the author, don’t make money from it and share it under the same licence.",
     "text": "A place to find and look after the open huts and orris of the Pyrenees. It began as a degree project at UPC by Jordi Reverter.",

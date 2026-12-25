@@ -5,14 +5,14 @@
 ## Serveis web externs
 | Servei | Ús | On |
 |---|---|---|
-| ~~Open-Elevation~~ | Ja **no** es crida des del client (RGPD): l'altitud es demana al backend (`GET /api/refuges/elevation/`, que consulta el proveïdor) | `RefugisService.getElevation`, `RefugeFormScreen` |
+| ~~Open-Elevation~~ | Ja **no** es crida des del client (RGPD): l'altitud es demana al backend (`GET /api/refuges/elevation/`, que consulta Open-Elevation i, si falla, Open-Meteo) | `RefugisService.getElevation`, `RefugeFormScreen` |
 | Windy | Enllaç extern de meteo | `src/features/refuge/components/InfoSection.tsx` |
 | Wikiloc | Enllaç de rutes | `src/features/refuge/components/InfoSection.tsx` |
 | ~~Unsplash~~ | Ja **no** s'usa (RGPD): la imatge per defecte és una il·lustració local segons el tipus de refugi (`src/assets/images/refuge-types`) | `src/features/shared/refugeView.ts` |
 | WhatsApp / Telegram | Enllaços de grup de renovations (validats per regex) | `src/features/renovations/renovationView.ts` |
 | pyrenees-refuges.com, refuges.info | Fonts de dades citades | `src/features/profile/screens/AboutScreen.tsx` |
 
-Cap d'aquests serveis requereix clau **[FET]**. Disponibilitat i límits d'Open-Elevation: **[NO VERIFICAT]**.
+Cap d'aquests serveis requereix clau **[FET]**. Disponibilitat i límits d'Open-Elevation: **[NO VERIFICAT]**. Open-Meteo (de reserva al backend, PR 108) és gratuït només per a ús no comercial: si l'app portés anuncis o subscripcions caldria pagar-lo o canviar-lo. Demana que se'l citi, amb Copernicus (`AboutScreen`), i guarda registres 90 dies (`legal.providers.p5`).
 
 ## Permisos d'Android
 L'app només demana la **ubicació**, i només quan algú toca «La meva ubicació». `app.config.js` bloqueja els que afegirien les llibreries (càmera, micròfon, lectura de fotos i vídeos) amb `blockedPermissions` **[FET]**. El mode de desenvolupament en demana un de més, el de la xarxa local, que no va a la versió publicada.

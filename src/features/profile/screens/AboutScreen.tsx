@@ -7,6 +7,8 @@ import { LicenseMarks } from '../components/LicenseMarks';
 const SOURCES = [
   { name: 'pyrenees-refuges.com', url: 'https://www.pyrenees-refuges.com' },
   { name: 'refuges.info', url: 'https://www.refuges.info' },
+  // Les seves condicions demanen citar-lo, amb Copernicus i un enllaç
+  { name: 'Open-Meteo', url: 'https://open-meteo.com', about: 'aboutPage.altitudes' },
 ];
 
 /** La mateixa del fitxer LICENSE del projecte. Les dades dels refugis i els mapes tenen la seva. */
@@ -25,7 +27,7 @@ export function AboutScreen() {
       <Body gap={spacing.s24} padding={styles.body}>
         <Text style={styles.text}>{t('aboutPage.text')}</Text>
         <ListGroup title={t('aboutPage.sources')}>
-          {SOURCES.map(({ name, url }) => <ListRow key={name} icon="globe" title={name} right="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
+          {SOURCES.map(({ name, url, about }) => <ListRow key={name} icon="globe" title={name} subtitle={about && t(about)} right="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
         </ListGroup>
         <Column gap={spacing.s8}>
           <Text variant="card">{t('aboutPage.license')}</Text>
