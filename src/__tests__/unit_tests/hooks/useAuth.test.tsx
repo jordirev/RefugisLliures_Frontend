@@ -41,7 +41,6 @@ const mockBackendUser = {
   favourite_refuges: [1, 2, 3],
   visited_refuges: [1],
   renovations: [],
-  num_uploaded_photos: 5,
   num_shared_experiences: 2,
   num_renovated_refuges: 1,
   created_at: '2023-01-01T00:00:00Z',
@@ -436,7 +435,7 @@ describe('useAuth Hook', () => {
       const updatedBackendUser = {
         ...mockBackendUser,
         username: 'updateduser',
-        num_uploaded_photos: 10,
+        num_shared_experiences: 10,
       };
 
       (AuthService.reloadUser as jest.Mock).mockResolvedValue(undefined);
@@ -460,7 +459,7 @@ describe('useAuth Hook', () => {
 
       await waitFor(() => {
         expect(result.current.backendUser?.username).toBe('updateduser');
-        expect(result.current.backendUser?.num_uploaded_photos).toBe(10);
+        expect(result.current.backendUser?.num_shared_experiences).toBe(10);
       });
     });
   });

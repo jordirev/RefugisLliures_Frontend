@@ -1,7 +1,7 @@
 /** La fitxa del refugi: experiències, fotos, dubtes, com arribar-hi i emergències. */
 import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { printToFileAsync } from 'expo-print';
@@ -412,6 +412,7 @@ describe('Apuntar-se una nit', () => {
     const remove = jest.spyOn(visitRepository, 'remove');
     const today = getTodayMadridDateString();
     await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await ready('visit-join');
     await press('visit-join');
     await press('visit-change');
     await act(async () => { fireEvent.press(screen.getByLabelText(t('visits.more'))); });
@@ -420,6 +421,21 @@ describe('Apuntar-se una nit', () => {
     await screen.findByTestId('visit-done', {}, WAIT);
     await press('visit-leave');
     await waitFor(() => expect(remove).toHaveBeenCalledWith('armena', today), WAIT);
+    await gone('visit-done');
+  });
+
+  it('una llista de visites que arriba tard no esborra que t\'hi has apuntat', async () => {
+    const today = getTodayMadridDateString();
+    const before = await visitRepository.listByRefuge('armena');
+    let arrive!: (visits: typeof before) => void;
+    jest.spyOn(visitRepository, 'listByRefuge').mockReturnValueOnce(new Promise((resolve) => { arrive = resolve; }));
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await ready('visit-join');
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    await act(async () => { arrive(before); await new Promise((resolve) => setTimeout(resolve, 50)); });
+    expect(screen.getByTestId('visit-done')).toBeTruthy();
+    await press('visit-leave');
     await gone('visit-done');
   });
 });

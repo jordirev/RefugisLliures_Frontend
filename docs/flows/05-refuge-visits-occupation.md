@@ -48,7 +48,7 @@ sequenceDiagram
 ## Passos
 - Calendari amb setmana començant en dilluns; dies passats deshabilitats comparant strings de data (`RefugeOccupationModal.tsx:67-82`).
 - Crear (151-178), editar (181-215), eliminar (218-233). Errors via `error.message`.
-- Hooks: create (46-85) i update (90-120) fan `setQueryData` + invalidació de visites d'usuari; delete (125-146) invalida.
+- Hooks: create (46-85) i update (90-120) fan `setQueryData` + invalidació de visites d'usuari; delete (125-146) invalida. Si encara s'està baixant la llista del refugi, create i update la tornen a demanar: la que venia de camí és d'abans d'apuntar-s'hi i ho esborraria de la pantalla.
 - Servei: tots els endpoints (`RefugeVisitService.ts`) coincideixen amb el backend **[FET]**; llança missatges en català segons status.
 - Contracte PostgreSQL (vegeu [backend-api](../integrations/backend-api.md#contracte-de-visites-reformes-i-dubtes-postgresql)):
   - `POST`/`PATCH` poden respondre `403` amb `code` `user_blocked` o `age_not_confirmed`: el servei llança `ApiError` i el modal mostra el missatge traduït (`getContentErrorMessage`, claus `contentErrors.*`) en lloc del text cru **[FET]**. `GET`/`DELETE` no ho exigeixen.

@@ -42,9 +42,7 @@ jest.mock('../../../services/mappers/ExperienceMapper', () => ({
   mapExperienceFromDTO: jest.fn((dto) => ({
     id: dto.id,
     refuge_id: dto.refuge_id,
-    title: dto.title,
-    description: dto.description,
-    rating: dto.rating,
+    comment: dto.comment,
     creator_uid: dto.creator_uid,
     created_at: dto.created_at,
     modified_at: dto.modified_at,
@@ -57,9 +55,7 @@ describe('useExperiencesQuery Hooks', () => {
   const mockExperienceDTO = {
     id: 'experience-1',
     refuge_id: 'refuge-1',
-    title: 'Gran experiència',
-    description: 'Descripció de la experiència',
-    rating: 5,
+    comment: 'Gran experiència',
     creator_uid: 'user-123',
     created_at: '2025-01-01T10:00:00Z',
     modified_at: '2025-01-01T10:00:00Z',
@@ -104,7 +100,7 @@ describe('useExperiencesQuery Hooks', () => {
 
       expect(ExperienceService.getExperiencesByRefuge).toHaveBeenCalledWith('refuge-1');
       expect(result.current.data).toHaveLength(1);
-      expect(result.current.data?.[0].title).toBe('Gran experiència');
+      expect(result.current.data?.[0].comment).toBe('Gran experiència');
     });
 
     it('no hauria de fer fetch si no hi ha refugeId', async () => {
@@ -164,9 +160,7 @@ describe('useExperiencesQuery Hooks', () => {
         await result.current.mutateAsync({
           refuge_id: 'refuge-1',
           condition: 2,
-          title: 'Nova experiència',
-          description: 'Descripció',
-          rating: 4,
+          comment: 'Nova experiència',
         });
       });
 
@@ -202,9 +196,7 @@ describe('useExperiencesQuery Hooks', () => {
         await createResult.current.mutateAsync({
           refuge_id: 'refuge-1',
           condition: 2,
-          title: 'Nova experiència',
-          description: 'Descripció',
-          rating: 4,
+          comment: 'Nova experiència',
         });
       });
 
@@ -228,9 +220,7 @@ describe('useExperiencesQuery Hooks', () => {
           await result.current.mutateAsync({
             refuge_id: 'refuge-1',
             condition: 2,
-            title: 'Nova experiència',
-            description: 'Descripció',
-            rating: 4,
+            comment: 'Nova experiència',
           });
         } catch (error) {
           thrownError = error as Error;
@@ -335,7 +325,7 @@ describe('useExperiencesQuery Hooks', () => {
 
   describe('useUpdateExperience', () => {
     it('hauria d\'actualitzar una experiència', async () => {
-      const updatedExperience = { ...mockExperienceDTO, title: 'Títol actualitzat' };
+      const updatedExperience = { ...mockExperienceDTO, comment: 'Comentari actualitzat' };
       (ExperienceService.updateExperience as jest.Mock).mockResolvedValue({
         experience: updatedExperience,
         uploaded_files: [],

@@ -2,7 +2,7 @@ import { Location } from '../models';
 
 export const mockLocations: Location[] = [
   {
-    id: 1,
+    id: '1',
     name: "Cabane des Clos de Dessus",
     coord: { long: 1.167, lat: 42.71867 },
     altitude: 2023,
@@ -13,10 +13,10 @@ export const mockLocations: Location[] = [
     modified_at: "2024-01-24",
     region: null,
     departement: null,
-    condition: "pobre"
+    condition: 0
   },
   {
-    id: 2,
+    id: '2',
     name: "Cabane basse d'Ihizelai",
     coord: { long: -1.62638, lat: 43.32671 },
     altitude: 331,
@@ -27,10 +27,10 @@ export const mockLocations: Location[] = [
     modified_at: "2015-09-12",
     region: null,
     departement: null,
-    condition: "normal"
+    condition: 1
   },
   {
-    id: 3,
+    id: '3',
     name: "Bergerie Prat Baillat",
     coord: { long: 2.09795, lat: 42.67272 },
     altitude: 1700,
@@ -41,10 +41,10 @@ export const mockLocations: Location[] = [
     modified_at: "2013-08-06",
     region: null,
     departement: null,
-    condition: "bé"
+    condition: 2
   },
   {
-    id: 4,
+    id: '4',
     name: "Refuge de La Fruitiére",
     coord: { long: -0.09827613830566408, lat: 42.853330012446825 },
     altitude: 1371,
@@ -58,10 +58,10 @@ export const mockLocations: Location[] = [
     modified_at: "2018-08-26",
     region: "Cauterets",
     departement: "Haute-Pyrénées",
-    condition: "bé"
+    condition: 2
   },
   {
-    id: 5,
+    id: '5',
     name: "Cabane du col de Couradabat",
     coord: { long: 0.30630802094488, lat: 43.007577531605 },
     altitude: 1030,
@@ -75,10 +75,10 @@ export const mockLocations: Location[] = [
     modified_at: "2019-01-23",
     region: "Esparros",
     departement: "Haute-Pyrénées",
-    condition: "normal"
+    condition: 1
   },
   {
-    id: 6,
+    id: '6',
     name: "Cabane de la Jaça de Los cabres",
     coord: { long: 2.05065, lat: 42.54005 },
     altitude: 1740,
@@ -89,10 +89,10 @@ export const mockLocations: Location[] = [
     modified_at: "2014-07-29",
     region: null,
     departement: null,
-    condition: "pobre"
+    condition: 0
   },
   {
-    id: 7,
+    id: '7',
     name: "Cabane de Lameza",
     coord: { long: 1.1202778, lat: 42.830278 },
     altitude: 1330,
@@ -106,10 +106,10 @@ export const mockLocations: Location[] = [
     modified_at: "2020-10-08",
     region: "Seix",
     departement: "Ariège",
-    condition: "normal"
+    condition: 1
   },
   {
-    id: 8,
+    id: '8',
     name: "Abri pastoral de Pouilh",
     coord: { long: 1.1515107, lat: 42.7436254 },
     altitude: 1550,
@@ -120,10 +120,10 @@ export const mockLocations: Location[] = [
     modified_at: "2024-12-19",
     region: null,
     departement: null,
-    condition: "normal"
+    condition: 1
   },
   {
-    id: 9,
+    id: '9',
     name: "Cabane d'Arrieu Tort",
     coord: { long: 0.442222, lat: 42.872222 },
     altitude: 1630,
@@ -134,10 +134,10 @@ export const mockLocations: Location[] = [
     modified_at: null,
     region: "Bordères-Louron",
     departement: "Haute-Pyrénées",
-    condition: "pobre"
+    condition: 0
   },
   {
-    id: 10,
+    id: '10',
     name: "Cabane du Sagasti",
     coord: { long: -1.6758, lat: 43.2995 },
     altitude: 291,
@@ -148,10 +148,10 @@ export const mockLocations: Location[] = [
     modified_at: "2022-10-10",
     region: null,
     departement: null,
-    condition: "bé"
+    condition: 2
   },
   {
-    id: 11,
+    id: '11',
     name: "Cabane de Salontere (Neuve)",
     coord: { long: 0.7838888, lat: 42.842778 },
     altitude: 1450,
@@ -162,10 +162,10 @@ export const mockLocations: Location[] = [
     modified_at: null,
     region: "Fos",
     departement: "Haute-Garonne",
-    condition: "bé"
+    condition: 2
   },
   {
-    id: 12,
+    id: '12',
     name: "Cabane Peyrahitte",
     coord: { long: 0.05072593, lat: 42.8467405 },
     altitude: 1812,
@@ -176,10 +176,10 @@ export const mockLocations: Location[] = [
     modified_at: null,
     region: "Luz-Saint-Sauveur",
     departement: "Haute-Pyrénées",
-    condition: "normal"
+    condition: 1
   },
   {
-    id: 13,
+    id: '13',
     name: "Cabane du Planet",
     coord: { long: 0.6441666, lat: 42.872222 },
     altitude: 1600,
@@ -190,10 +190,10 @@ export const mockLocations: Location[] = [
     modified_at: null,
     region: "Burgalays",
     departement: "Haute-Garonne",
-    condition: "bé"
+    condition: 2
   },
   {
-    id: 14,
+    id: '14',
     name: "Refuge Salvador",
     coord: { long: 1.04933547, lat: 42.8569556 },
     altitude: 1500,
@@ -204,6 +204,6 @@ export const mockLocations: Location[] = [
     modified_at: null,
     region: "Arrien-en-Bethmale",
     departement: "Ariège",
-    condition: "pobre"
+    condition: 0
   }
 ];

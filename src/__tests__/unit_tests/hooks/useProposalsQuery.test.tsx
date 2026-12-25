@@ -58,6 +58,7 @@ const mockProposals: RefugeProposal[] = [
     creator_uid: 'user-1',
     created_at: '2026-01-05T10:00:00Z',
     refuge_id: null,
+    refuge_snapshot: null,
     payload: { name: 'Nou Refugi' } as any,
     comment: null,
     reviewer_uid: null,
@@ -71,6 +72,7 @@ const mockProposals: RefugeProposal[] = [
     creator_uid: 'user-1',
     created_at: '2026-01-04T10:00:00Z',
     refuge_id: 'refuge-1',
+    refuge_snapshot: null,
     payload: { name: 'Refugi Actualitzat' } as any,
     comment: 'Actualització del nom',
     reviewer_uid: null,
@@ -518,16 +520,11 @@ describe('useProposalsQuery', () => {
     const mockLocation: Location = {
       id: 'new-refuge',
       name: 'Nou Refugi',
-      latitude: 42.5,
-      longitude: 1.5,
+      coord: { lat: 42.5, long: 1.5 },
       altitude: 2000,
       region: 'Pallars Sobirà',
-      capacity: 20,
-      esspieles: true,
-      essentials: true,
-      firewood: true,
-      water: true,
-      condition: 'good',
+      places: 20,
+      condition: 2,
     };
 
     const mockNewProposal: RefugeProposal = {
@@ -537,6 +534,7 @@ describe('useProposalsQuery', () => {
       creator_uid: 'user-1',
       created_at: '2026-01-10T10:00:00Z',
       refuge_id: null,
+      refuge_snapshot: null,
       payload: mockLocation as any,
       comment: 'Nova proposta',
       reviewer_uid: null,
@@ -634,7 +632,7 @@ describe('useProposalsQuery', () => {
   describe('useUpdateRefugeProposal', () => {
     const mockPartialLocation: Partial<Location> = {
       name: 'Nom actualitzat',
-      capacity: 30,
+      places: 30,
     };
 
     const mockUpdateProposal: RefugeProposal = {
@@ -644,6 +642,7 @@ describe('useProposalsQuery', () => {
       creator_uid: 'user-1',
       created_at: '2026-01-10T10:00:00Z',
       refuge_id: 'refuge-1',
+      refuge_snapshot: null,
       payload: mockPartialLocation as any,
       comment: 'Actualització',
       reviewer_uid: null,
@@ -734,6 +733,7 @@ describe('useProposalsQuery', () => {
       creator_uid: 'user-1',
       created_at: '2026-01-10T10:00:00Z',
       refuge_id: 'refuge-to-delete',
+      refuge_snapshot: null,
       payload: null,
       comment: 'Cal eliminar',
       reviewer_uid: null,
@@ -1116,6 +1116,7 @@ describe('useProposalsQuery', () => {
         creator_uid: 'user-1',
         created_at: '2026-01-10T10:00:00Z',
         refuge_id: 'refuge-1',
+        refuge_snapshot: null,
         payload: { name: 'Updated' } as any,
         comment: 'Test',
         reviewer_uid: null,
@@ -1153,6 +1154,7 @@ describe('useProposalsQuery', () => {
         creator_uid: 'user-1',
         created_at: '2026-01-10T10:00:00Z',
         refuge_id: 'refuge-1',
+        refuge_snapshot: null,
         payload: null,
         comment: 'Test',
         reviewer_uid: null,

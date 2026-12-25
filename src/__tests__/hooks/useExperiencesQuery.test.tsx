@@ -67,12 +67,9 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockExperienceDTO = {
   id: 'exp-1',
   refuge_id: 'refuge-1',
-  user_uid: 'user-123',
-  username: 'TestUser',
+  creator_uid: 'user-123',
   comment: 'Great experience!',
-  media_urls: ['https://example.com/image1.jpg'],
-  created_at: '2024-01-15T10:00:00Z',
-  updated_at: '2024-01-15T10:00:00Z',
+  modified_at: '2024-01-15T10:00:00Z',
 };
 
 const mockCreateResponse = {

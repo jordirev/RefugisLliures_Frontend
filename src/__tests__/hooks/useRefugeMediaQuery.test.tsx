@@ -39,11 +39,9 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockMediaItem = {
   key: 'media-key-1',
   url: 'https://example.com/image1.jpg',
-  uploadedBy: 'user-1',
-  uploadedAt: new Date().toISOString(),
-  size: 1024,
-  mimeType: 'image/jpeg',
-  experienceId: null,
+  creator_uid: 'user-1',
+  uploaded_at: new Date().toISOString(),
+  experience_id: null,
 };
 
 const mockMediaList = [
@@ -51,11 +49,9 @@ const mockMediaList = [
   {
     key: 'media-key-2',
     url: 'https://example.com/image2.jpg',
-    uploadedBy: 'user-2',
-    uploadedAt: new Date().toISOString(),
-    size: 2048,
-    mimeType: 'image/png',
-    experienceId: 'experience-1',
+    creator_uid: 'user-2',
+    uploaded_at: new Date().toISOString(),
+    experience_id: 'experience-1',
   },
 ];
 

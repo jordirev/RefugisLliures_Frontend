@@ -8,7 +8,7 @@ import { handlers } from './mswHandlers';
 // Crear el servidor MSW amb els handlers
 // El darrer handler (comodí) atrapa tot el que cap handler anterior gestiona: es bloqueja (error de xarxa
 // simulat, mai surt a la xarxa real) i es registra perquè el test falli (vegeu l'`afterEach` de jest.setup.js).
-// Nota: `onUnhandledRequest: 'error'` de msw 3 no atura la petició en aquest entorn, per això cal aquest handler.
+// `onUnhandledFrame: 'error'` (l'antic `onUnhandledRequest`) només és la segona barrera: no deixa cap registre.
 const blockUnhandled = http.all('*', ({ request }) => {
   const list: string[] = ((global as any).__blockedRequests ??= []);
   list.push(`${request.method} ${request.url}`);
@@ -24,7 +24,7 @@ export function setupMSW() {
     // Les peticions sense handler fallen (mai surten a la xarxa real); el bloqueig global de jest.setup.js
     // sap així que MSW ja s'ocupa de les peticions
     (global as any).__mswActive = true;
-    server.listen({ onUnhandledRequest: 'error' });
+    server.listen({ onUnhandledFrame: 'error' });
   });
 
   // Reiniciar els handlers després de cada test

@@ -143,12 +143,12 @@ describe('RefugiMapper', () => {
       places: 20,
       description: 'A test refuge',
       links: ['https://example.com'],
-      type: 1,
+      type: 'orri',
       modified_at: '2024-01-15T10:00:00Z',
       region: 'Catalunya',
       departement: 'Lleida',
       condition: 2,
-      visitors: 100,
+      visitors: ['user-1'],
     };
 
     it('should convert a complete RefugiDTO to Location', () => {
