@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { duration, easeOut, spacing } from '../tokens';
+import { duration, easeFoldAway, easeOut, spacing } from '../tokens';
 import { useColors } from '../theme';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
 
@@ -14,7 +14,7 @@ export function Fold({ open, gap = 0, children }: { open: boolean; gap?: number;
   const [height, setHeight] = useState<number | null>(null);
   return (
     <Animated.View
-      style={[styles.clip, reduced ? null : styles.motion, { height: open ? height ?? undefined : 0, opacity: open ? 1 : 0, marginTop: open ? 0 : -gap }]}
+      style={[styles.clip, reduced ? null : open ? styles.unfold : styles.foldAway, { height: open ? height ?? undefined : 0, opacity: open ? 1 : 0, marginTop: open ? 0 : -gap }]}
       pointerEvents={open ? 'auto' : 'none'}
       accessibilityElementsHidden={!open}
       importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
@@ -32,7 +32,7 @@ export function Caret({ open, size = 18, color }: { open: boolean; size?: number
   const colors = useColors();
   const reduced = useReducedMotion();
   return (
-    <Animated.View style={[reduced ? null : styles.turn, { transform: [{ rotate: open ? '180deg' : '0deg' }] }]}>
+    <Animated.View style={[reduced ? null : open ? styles.turn : styles.turnBack, { transform: [{ rotate: open ? '180deg' : '0deg' }] }]}>
       <Icon name="chevronDown" size={size} color={color ?? colors.textSoft} strokeWidth={2} />
     </Animated.View>
   );
@@ -61,7 +61,9 @@ export function DisclosureRow({ title, subtitle, icon, more, initiallyOpen = fal
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   measure: { position: 'absolute', left: 0, right: 0, top: 0 },
-  motion: { transitionProperty: ['height', 'opacity', 'marginTop'], transitionDuration: [duration.fold, duration.color, duration.fold], transitionTimingFunction: easeOut } as any,
+  unfold: { transitionProperty: ['height', 'opacity', 'marginTop'], transitionDuration: [duration.fold, duration.color, duration.fold], transitionTimingFunction: easeOut } as any,
+  foldAway: { transitionProperty: ['height', 'opacity', 'marginTop'], transitionDuration: duration.foldAway, transitionTimingFunction: easeFoldAway } as any,
+  turnBack: { transitionProperty: 'transform', transitionDuration: duration.foldAway, transitionTimingFunction: easeFoldAway } as any,
   turn: { transitionProperty: 'transform', transitionDuration: duration.fold, transitionTimingFunction: easeOut } as any,
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.s14, paddingVertical: spacing.s10, paddingLeft: spacing.s16, paddingRight: spacing.s14 },
 });

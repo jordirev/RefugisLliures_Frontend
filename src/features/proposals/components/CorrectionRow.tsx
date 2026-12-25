@@ -1,6 +1,6 @@
 import React from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import { Column, Fold, Icon, Press, Text, spacing, themed, useColors, useThemed } from '../../../design-system';
+import { Caret, Column, Fold, Icon, Press, Text, spacing, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
 interface CorrectionRowProps {
@@ -30,7 +30,7 @@ export function CorrectionRow({ testID, label, value, before, open, onToggle, on
             <Text weight={changed ? 'semibold' : 'medium'} tone={changed ? 'brand' : 'default'} numberOfLines={2}>{value}</Text>
             {changed ? <Text variant="small" tone="soft" numberOfLines={2}>{t('editRefugePage.before', { value: before })}</Text> : null}
           </Column>
-          {changed ? null : <Icon name={open ? 'chevronUp' : 'chevronRight'} size={17} color={colors.border} strokeWidth={2.2} />}
+          {changed ? null : <Caret open={open} color={colors.border} />}
         </Press>
         {changed ? (
           <Press testID={`${testID}-restore`} accessibilityLabel={t('editRefugePage.restore', { name: label.toLowerCase() })} onPress={onRestore} style={styles.restore}>
