@@ -134,7 +134,8 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
 export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
   const styles = useThemed(sheet);
   const { scrollEnd, tabScrollEnd } = useScreenInsets();
-  const end = tabBar ? tabScrollEnd : scrollEnd;
+  const end = aboveFooter ? 0 : tabBar ? tabScrollEnd : scrollEnd;
+  const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
   const refreshControl = usePullToReload(reload);
   return (
     <ScrollView
@@ -143,14 +144,8 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
       refreshControl={refreshControl}
       {...rest}
       style={styles.flex}
-      contentContainerStyle={[
-        styles.body,
-        styles.column,
-        { gap },
-        padding,
-        tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null,
-        { marginBottom: aboveFooter ? 0 : end },
-      ]}
+      // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
+      contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
       {children}
     </ScrollView>

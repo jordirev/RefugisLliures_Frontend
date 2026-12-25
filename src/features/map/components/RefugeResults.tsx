@@ -87,7 +87,7 @@ export function RefugeResults() {
   if (results.length === 0) return <NoResults />;
   return (
     <View style={styles.flex}>
-      <FlatList refreshControl={refreshControl} data={results} keyExtractor={keyOf} renderItem={renderItem} ListHeaderComponent={ResultsHeader} ListHeaderComponentStyle={styles.above} ItemSeparatorComponent={Gap} contentContainerStyle={[styles.list, { marginBottom: tabScrollEnd }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      <FlatList refreshControl={refreshControl} data={results} keyExtractor={keyOf} renderItem={renderItem} ListHeaderComponent={ResultsHeader} ListHeaderComponentStyle={styles.above} ItemSeparatorComponent={Gap} contentContainerStyle={[styles.list, { paddingBottom: layout.tabBarSpace + 72 + tabScrollEnd }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
       <BottomFade />
     </View>
   );
@@ -102,5 +102,5 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', right: 0, top: layout.touch, zIndex: 2 },
   gap: { height: spacing.s8 },
   loading: { flex: 1, overflow: 'hidden', width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
-  list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingBottom: layout.tabBarSpace + 72 },
+  list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
 });

@@ -6,11 +6,13 @@ import { Body, Text, useScreenInsets } from '../../../design-system';
 
 const SafeArea = require('react-native-safe-area-context');
 
+// Com a `padding`: Android ignora els marges del contingut quan calcula fins on es desplaça
 const room = async (props: Partial<React.ComponentProps<typeof Body>>) => {
   const view = await render(<Body {...props} testID="body"><Text>Última línia</Text></Body>);
-  const end = StyleSheet.flatten(view.getByTestId('body').props.contentContainerStyle).marginBottom;
+  const style = StyleSheet.flatten(view.getByTestId('body').props.contentContainerStyle);
+  expect(style.marginBottom).toBeUndefined();
   await view.unmount();
-  return end;
+  return style.paddingBottom;
 };
 
 afterEach(() => jest.restoreAllMocks());
@@ -21,9 +23,10 @@ it.each([
   ['sense barra', 0, 0, 0],
 ])('%s, el contingut acaba per sobre', async (_name, bottom, plain, withTabs) => {
   jest.spyOn(SafeArea, 'useSafeAreaInsets').mockReturnValue({ top: 0, left: 0, right: 0, bottom });
-  expect(await room({})).toBe(plain);
-  expect(await room({ tabBar: true })).toBe(withTabs);
-  expect(await room({ aboveFooter: true })).toBe(0);
+  expect(await room({})).toBe(28 + plain);
+  expect(await room({ padding: { paddingBottom: 24 } })).toBe(24 + plain);
+  expect(await room({ tabBar: true })).toBe(102 + withTabs);
+  expect(await room({ aboveFooter: true })).toBe(28);
 });
 
 it.each([

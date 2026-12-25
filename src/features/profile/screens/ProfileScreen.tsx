@@ -25,7 +25,7 @@ export function ProfileScreen() {
   return (
     <Screen testID="profile-screen">
       <LightStatusBar />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { marginBottom: tabScrollEnd }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: layout.tabBarSpace + spacing.s12 + tabScrollEnd }]}>
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>
@@ -71,7 +71,7 @@ export function ProfileScreen() {
 }
 
 const sheet = themed((colors) => StyleSheet.create({
-  scroll: { flexGrow: 1, paddingBottom: layout.tabBarSpace + spacing.s12 },
+  scroll: { flexGrow: 1 },
   hero: { paddingHorizontal: spacing.s20, paddingBottom: 78, backgroundColor: colors.brandDark, overflow: 'hidden' },
   identity: { width: '100%', maxWidth: layout.maxContentWidth - 8, alignSelf: 'center' },
   settings: { alignSelf: 'flex-start' },
