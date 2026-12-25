@@ -15,7 +15,6 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | R3 | Descarregar zones del mapa demana moltes tiles seguides a OpenTopoMap (uns 20-60 MB per zona), i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
 | R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
-| R6 | Aprovar una proposta antiga envia sencer `info_comp`: la revisió avisa dels camps que tornarien enrere. El backend ja només aplica el que l'autor va canviar en equipaments i enllaços (backend, PR 104, a `main` des del 25/12/2026): quan es confirmi que està desplegat, cal treure l'avís per a aquests dos **[NO VERIFICAT]** | `src/features/proposals/proposalView.ts` (`outdatedFieldsOf`) | Baix |
 
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |

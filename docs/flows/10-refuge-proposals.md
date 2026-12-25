@@ -72,7 +72,7 @@ Nom obligatori (≤100 al formulari; el backend admet 255); lat/long amb ≥3 de
 
 ## Revisió (`ProposalScreen`, `RejectProposalScreen`)
 - `payload` es comprova en arribar (`services/mappers/proposalFields.ts`): els camps desconeguts o d'un altre tipus s'aparten a `unreadable_fields`, i la revisió n'avisa.
-- També avisa dels camps que han canviat al refugi des que es va enviar la proposta i que aprovar-la desfaria (`outdatedFieldsOf`).
+- També avisa dels camps de la proposta que algú altre ha canviat al refugi des que es va enviar i que aprovar-la tornaria a canviar (`outdatedFieldsOf`). Els equipaments i els enllaços no hi surten: el backend només n'aplica el que l'autor va canviar i conserva la resta.
 - S'aprova i es rebutja l'id de la proposta que es veu. Rebutjar només s'ofereix a un admin i si encara està pendent.
 
 ## Gotchas i bugs

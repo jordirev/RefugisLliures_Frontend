@@ -25,11 +25,17 @@ describe('Dades d\'una proposta', () => {
     const proposal = mapRefugeProposalFromDTO(dto({ surname: 'Nou' }, { id: 'r', name: 'Aula', coord: { lat: 42, long: 0.3 } }));
     expect(changesOf(proposal, 'ca', t).map((change) => change.label)).toContain('propose.field.surname');
   });
-  it('avisa del que ha canviat des que es va enviar i tornaria enrere', () => {
+  it('avisa del que ha canviat des que es va enviar i es tornaria a canviar', () => {
     const before = { id: 'r', name: 'Aula', altitude: 1800, coord: { lat: 42, long: 0.3 }, info_comp: { eau: 0, bois: 0 } };
     const proposal = mapRefugeProposalFromDTO(dto({ name: 'Aula nova', altitude: 1800, info_comp: { eau: 0, bois: 1 } }, before));
     const current = { ...before, altitude: 1850, info_comp: { eau: 1, bois: 0 } } as any;
-    expect(outdatedFieldsOf(proposal, current, 'ca', t)).toEqual(['propose.field.altitude', 'amenities.eau']);
+    expect(outdatedFieldsOf(proposal, current, 'ca', t)).toEqual(['propose.field.altitude']);
     expect(outdatedFieldsOf(proposal, before as any, 'ca', t)).toEqual([]);
+  });
+  it('no avisa d\'equipaments ni d\'enllaços: el servidor conserva els que ha canviat algú altre', () => {
+    const before = { id: 'r', name: 'Aula', coord: { lat: 42, long: 0.3 }, links: ['https://a.example'], info_comp: { eau: 0, bois: 0 } };
+    const proposal = mapRefugeProposalFromDTO(dto({ links: ['https://a.example', 'https://b.example'], info_comp: { eau: 0, bois: 1 } }, before));
+    const current = { ...before, links: ['https://a.example', 'https://c.example'], info_comp: { eau: 1, bois: 0 } } as any;
+    expect(outdatedFieldsOf(proposal, current, 'ca', t)).toEqual([]);
   });
 });

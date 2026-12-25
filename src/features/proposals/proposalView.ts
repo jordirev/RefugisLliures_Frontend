@@ -67,20 +67,17 @@ export function changesOf(proposal: RefugeProposal, locale: string, t: Translate
 }
 
 /**
- * Dades del refugi que algú ha canviat després que s'enviés la proposta i que aprovar-la desfaria. Dels
- * equipaments se n'envien sempre tots: un que la proposta no toca també tornaria enrere sense que es veiés.
- * La descripció no s'hi mira: el servidor la dona traduïda i sempre semblaria una altra.
+ * Dades del refugi que algú ha canviat després que s'enviés la proposta i que aprovar-la tornaria a canviar.
+ * Els equipaments i els enllaços no s'hi miren: el servidor només n'aplica el que l'autor va canviar. La descripció
+ * tampoc: el servidor la dona traduïda i sempre semblaria una altra.
  */
 export function outdatedFieldsOf({ action, payload, refuge_snapshot: before }: RefugeProposal, current: Location, locale: string, t: Translate): string[] {
   if (action !== 'update' || !payload || !before) return [];
-  const fields = FIELDS.filter(({ key }) => {
-    if (key === 'description' || !(key in payload)) return false;
+  return FIELDS.filter(({ key }) => {
+    if (key === 'description' || key === 'links' || !(key in payload)) return false;
     const now = valueText(key, current, locale, t);
     return now !== valueText(key, before, locale, t) && now !== valueText(key, payload, locale, t);
   }).map(({ key }) => t(`propose.field.${key}`));
-  const info = payload.info_comp ?? {};
-  const features = FEATURES.filter(({ key }) => key in info && !!before.info_comp?.[key] !== !!current.info_comp?.[key] && !!info[key] !== !!current.info_comp?.[key]).map(({ key }) => featureLabel(key, t));
-  return [...fields, ...features];
 }
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
