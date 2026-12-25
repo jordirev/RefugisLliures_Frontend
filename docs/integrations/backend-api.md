@@ -20,7 +20,7 @@
 - El backend la llegeix a `refuges-proposals/`, `doubts/` (també a respostes i rèpliques), `experiences/`, `renovations/`, `media/reports/` i `text-reports/`: si es repeteix, torna la primera resposta 2xx sense crear res. A la resta l'ignora: un preferit, una visita o apuntar-se a una reforma ja no es poden duplicar.
 - Errors del backend: 422 `idempotency_key_reused` (mateixa clau amb una altra ruta o un altre cos) i 400 `idempotency_key_invalid`. L'app no els hauria de provocar mai.
 - És al servidor publicat des del 25 de desembre de 2026. Falta provar un reenviament real amb mala connexió **[NO VERIFICAT]**. Contracte: `docs/flows/13-idempotency.md` del backend.
-- El servidor publicat no torna cap capçalera CORS a `http://localhost:8096` (comprovat el mateix dia): des d'un navegador, la versió web només funciona amb `EXPO_PUBLIC_USE_MOCKS=1`. A Android no hi afecta **[FET]**.
+- CORS: el servidor publicat només admet l'origen `http://localhost:3000` (variable `CORS_ALLOWED_ORIGINS` de Render). Des dels ports d'Expo, el navegador bloqueja totes les peticions: engega la web amb `--port 3000` o amb `EXPO_PUBLIC_USE_MOCKS=1`. A Android no hi afecta **[FET]**.
 
 Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefirmada (secció [Mitjans](#mitjans-moderació-i-edat-feature-images)). El PUT a R2 **no** passa per `apiClient` (no ha de portar `Authorization`). Els errors amb codi es normalitzen amb `src/services/apiErrors.ts` (`ApiError`, `extractApiErrorCode`).
 
