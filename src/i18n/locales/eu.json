@@ -1317,6 +1317,7 @@
       "places": "Udalerriak",
       "refuges": "Aterpeak",
       "recent": "Azken bilaketak",
+      "removeRecent": "Kendu «{{query}}» azken bilaketetatik",
       "placeCount_one": "Aterpe {{count}}, {{region}}",
       "placeCount_other": "{{count}} aterpe, {{region}}",
       "none": "Emaitzarik ez: «{{query}}»",

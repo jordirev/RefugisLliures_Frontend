@@ -4,6 +4,7 @@ import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import React from 'react';
 import { AppState, BackHandler } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { MapDocumentOptions, MapEvent } from '../../../features/map/mapDocument';
@@ -270,6 +271,18 @@ describe('Cerca', () => {
     await press('search-clear');
     await act(async () => { fireEvent.press(screen.getAllByText('Seira')[0]); });
     expect(screen.getByTestId('search-input').props.value).toBe('Seira');
+  });
+
+  it('la creu d’una cerca recent només treu aquella, i no la busca', async () => {
+    await AsyncStorage.setItem('@refugis_map_preferences', JSON.stringify({ recent: ['Seira', 'Benasque'] }));
+    await renderScreen(SearchAndMap);
+    await screen.findByTestId('recent-Seira', {}, WAIT);
+    await press('remove-recent-Seira');
+    expect(screen.queryByTestId('recent-Seira')).toBeNull();
+    expect(screen.getByTestId('recent-Benasque')).toBeTruthy();
+    expect(screen.getByTestId('search-input').props.value).toBe('');
+    // En tornar a obrir l'app continua fora
+    expect(JSON.parse((await AsyncStorage.getItem('@refugis_map_preferences'))!).recent).toEqual(['Benasque']);
   });
 });
 

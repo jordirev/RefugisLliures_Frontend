@@ -1317,6 +1317,7 @@
       "places": "Municipis",
       "refuges": "Refugis",
       "recent": "Cerques recents",
+      "removeRecent": "Elimina «{{query}}» de les cerques recents",
       "placeCount_one": "{{count}} refugi, {{region}}",
       "placeCount_other": "{{count}} refugis, {{region}}",
       "none": "Cap resultat per a «{{query}}»",

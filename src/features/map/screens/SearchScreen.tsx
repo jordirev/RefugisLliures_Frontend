@@ -34,7 +34,7 @@ export function SearchScreen() {
   const navigation = useAppNavigation();
   const goBack = useGoBack();
   const { top } = useScreenInsets();
-  const { all, recent, addRecent, setFilters, showArea } = useExplorer();
+  const { all, recent, addRecent, removeRecent, setFilters, showArea } = useExplorer();
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
   const { places, refuges } = useMemo(() => searchRefuges(all, deferred), [all, deferred]);
@@ -81,7 +81,12 @@ export function SearchScreen() {
         ) : null}
         {recent.length ? (
           <ListGroup title={t('explore.search.recent')}>
-            {recent.map((item) => <ListRow key={item} icon="clock" title={item} right={null} onPress={() => setQuery(item)} />)}
+            {recent.map((item) => (
+              <Row key={item} style={styles.recent}>
+                <View style={styles.recentName}><ListRow testID={`recent-${item}`} icon="clock" title={item} right={null} onPress={() => setQuery(item)} /></View>
+                <IconButton testID={`remove-recent-${item}`} icon="close" iconSize={18} label={t('explore.search.removeRecent', { query: item })} color={colors.textSoft} onPress={() => removeRecent(item)} />
+              </Row>
+            ))}
           </ListGroup>
         ) : null}
         {!typed && !recent.length ? <Text tone="soft">{t('explore.search.start')}</Text> : null}
@@ -96,5 +101,7 @@ const sheet = themed((colors) => StyleSheet.create({
   input: { ...typography.body, lineHeight: undefined, flex: 1, minWidth: 0, height: 48, padding: 0, color: colors.text, outlineStyle: 'none' } as any,
   body: { paddingTop: spacing.s10, paddingBottom: spacing.s24 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingVertical: spacing.s8, paddingLeft: spacing.s10, paddingRight: spacing.s16 },
+  recent: { paddingRight: spacing.s6 },
+  recentName: { flex: 1, minWidth: 0 },
   image: { width: 48, height: 48, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
 }));

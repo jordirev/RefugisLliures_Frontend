@@ -1313,6 +1313,7 @@
       "places": "Municipios",
       "refuges": "Refugios",
       "recent": "Búsquedas recientes",
+      "removeRecent": "Eliminar «{{query}}» de las búsquedas recientes",
       "placeCount_one": "{{count}} refugio, {{region}}",
       "placeCount_other": "{{count}} refugios, {{region}}",
       "none": "Ningún resultado para «{{query}}»",

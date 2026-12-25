@@ -1303,6 +1303,7 @@
       "places": "Towns",
       "refuges": "Huts",
       "recent": "Recent searches",
+      "removeRecent": "Remove “{{query}}” from recent searches",
       "placeCount_one": "{{count}} hut, {{region}}",
       "placeCount_other": "{{count}} huts, {{region}}",
       "none": "No results for “{{query}}”",

@@ -1316,6 +1316,7 @@
       "places": "Communes",
       "refuges": "Refuges",
       "recent": "Recherches récentes",
+      "removeRecent": "Supprimer « {{query}} » des recherches récentes",
       "placeCount_one": "{{count}} refuge, {{region}}",
       "placeCount_other": "{{count}} refuges, {{region}}",
       "none": "Aucun résultat pour « {{query}} »",

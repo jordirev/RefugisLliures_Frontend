@@ -48,6 +48,7 @@ interface ExplorerValue extends Preferences {
   setRepresentation: (representation: Representation) => void;
   setShowAvalanches: (show: boolean) => void;
   addRecent: (query: string) => void;
+  removeRecent: (query: string) => void;
 }
 
 const ExplorerContext = createContext<ExplorerValue | null>(null);
@@ -183,6 +184,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
+    removeRecent: (query) => update({ recent: preferences.recent.filter((item) => item !== query) }),
   }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
