@@ -23,7 +23,7 @@ export type DraftField = keyof RefugeDraft;
 export const EMPTY_DRAFT: RefugeDraft = {
   name: '', latitude: '', longitude: '', region: '', departement: '', altitude: '', places: '', kind: 'open', condition: null, amenities: [], brokenWall: false, description: '', links: '',
 };
-export const LIMITS = { name: 100, place: 100, description: 3000, comment: 3000, correctionComment: 50, link: 2048 } as const;
+export const LIMITS = { name: 100, place: 100, places: 999, description: 3000, comment: 3000, correctionComment: 50, link: 2048 } as const;
 
 const linesOf = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value));
@@ -105,7 +105,6 @@ export function draftErrors(draft: RefugeDraft, t: Translate): DraftErrors {
   if (!inRange(draft.latitude, 90)) errors.latitude = t('newRefuge.coordError');
   if (!inRange(draft.longitude, 180)) errors.longitude = t('newRefuge.coordError');
   if (draft.altitude.trim() && (!/^\d+$/.test(draft.altitude.trim()) || Number(draft.altitude) > 8800)) errors.altitude = t('newRefuge.altitudeError');
-  if (draft.places.trim() && !/^\d{1,4}$/.test(draft.places.trim())) errors.places = t('newRefuge.sleepsError');
   const links = linesOf(draft.links);
   if (links.some((link) => !/^https?:\/\/\S+$/i.test(link) || link.length > LIMITS.link) || new Set(links).size !== links.length) errors.links = t('newRefuge.linksError');
   return errors;

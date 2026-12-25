@@ -51,7 +51,8 @@ describe('Proposar un refugi', () => {
     await press('refuge-next');
     expect(screen.getByTestId('refuge-name')).toBeTruthy();
     await type('refuge-name', 'Cabana de prova');
-    await type('refuge-places', '6');
+    // De «no se sap» a zero, i dues places més
+    await press('stepper-plus'); await press('stepper-plus'); await press('stepper-plus');
     await press('refuge-next');
     await press('kind-orri');
     await press('condition-2');
@@ -81,7 +82,7 @@ describe('Proposar un refugi', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'neis' });
     await press('refuge-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
-    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 6, condition: 2, departement: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
+    expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 2, condition: 2, departement: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
   });
 });
 
@@ -102,7 +103,7 @@ describe('Corregir un refugi', () => {
     await type('correct-name-input', 'Un altre nom');
     await press('correct-name-restore');
     await press('correct-places');
-    await type('correct-places-input', '18');
+    await press('stepper-minus');
     await press('correct-amenities');
     await press('amenity-latrines');
     await press('correct-altitude');
@@ -116,7 +117,7 @@ describe('Corregir un refugi', () => {
     await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith('Proposal', { id: expect.any(String) }), WAIT);
     const [id, payload, comment] = propose.mock.calls[0];
     expect([id, comment]).toEqual(['armena', SEEN]);
-    expect(payload).toMatchObject({ places: 18, altitude: 1870, region: 'Osca' });
+    expect(payload).toMatchObject({ places: 19, altitude: 1870, region: 'Osca' });
     expect(payload).not.toHaveProperty('name');
   });
 

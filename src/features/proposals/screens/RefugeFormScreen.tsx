@@ -13,6 +13,7 @@ import { useExplorer } from '../../map';
 import { distanceKm } from '../../shared/refugeView';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { KindPicker } from '../components/KindPicker';
+import { PlacesStepper } from '../components/PlacesStepper';
 import { PlaceStep } from '../components/PlaceStep';
 import { draftErrors, EMPTY_DRAFT, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
 
@@ -148,10 +149,8 @@ export function RefugeFormScreen() {
               <View style={styles.half}><Field label={t('newRefuge.region')} approximate={approximate} maxLength={LIMITS.place} {...text('region')} /></View>
               <View style={styles.half}><Field label={t('newRefuge.town')} approximate={approximate} maxLength={LIMITS.place} {...text('departement')} /></View>
             </Row>
-            <Row gap={spacing.s12} align="flex-start">
-              <View style={styles.half}><Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} /></View>
-              <View style={styles.half}><Field label={t('newRefuge.sleeps')} inputMode="numeric" maxLength={4} {...text('places')} /></View>
-            </Row>
+            <Field label={t('newRefuge.altitude')} approximate={approximateAltitude} inputMode="numeric" maxLength={4} {...text('altitude')} />
+            <PlacesStepper value={draft.places} onChange={(places) => set({ places })} />
           </>
         ) : null}
         {step === 2 ? (

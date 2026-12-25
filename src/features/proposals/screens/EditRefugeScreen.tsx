@@ -15,6 +15,7 @@ import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { CorrectionRow } from '../components/CorrectionRow';
 import { KindPicker } from '../components/KindPicker';
+import { PlacesStepper } from '../components/PlacesStepper';
 import { correctionOf, draftErrors, draftOf, hasErrors, isChanged, LIMITS, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
 
 type Section = 'name' | 'place' | 'coord' | 'type' | 'altitude' | 'places' | 'amenities' | 'description' | 'links';
@@ -74,7 +75,7 @@ function Correction({ refuge }: { refuge: Location }) {
     ),
     type: <KindPicker value={draft.kind} onChange={(kind) => set({ kind })} />,
     altitude: <Field label={t('newRefuge.altitude')} inputMode="numeric" maxLength={4} {...text('altitude')} />,
-    places: <Field label={t('newRefuge.sleeps')} inputMode="numeric" maxLength={4} {...text('places')} />,
+    places: <PlacesStepper value={draft.places} onChange={(places) => set({ places })} />,
     amenities: <AmenityPicker compact value={draft} onChange={set} />,
     description: <Field label={t('propose.field.description')} area={110} maxLength={LIMITS.description} {...text('description')} />,
     links: <Field label={t('propose.field.links')} area={70} hint={t('newRefuge.linksHint')} keyboardType="url" autoCapitalize="none" autoCorrect={false} {...text('links')} />,

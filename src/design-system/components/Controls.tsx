@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { Image, type ImageSource } from 'expo-image';
@@ -171,19 +171,41 @@ export function ToggleTile({ label, icon, selected, onPress, testID }: { label: 
   );
 }
 
-export function Stepper({ value, min = 1, max, onChange, decreaseLabel, increaseLabel }: { value: number; min?: number; max: number; onChange: (value: number) => void; decreaseLabel: string; increaseLabel: string }) {
+interface StepperProps { value: number; min?: number; max: number; onChange: (value: number) => void; decreaseLabel: string; increaseLabel: string; format?: (value: number) => string }
+
+const HOLD_DELAY_MS = 350;
+const HOLD_STEP_MS = 110;
+
+/** Comptador amb menys i més. Mantenint el dit a sobre, el número avança sol. */
+export function Stepper({ value, min = 1, max, onChange, decreaseLabel, increaseLabel, format = String }: StepperProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
-  const side = (icon: IconName, label: string, next: number, disabled: boolean, testID: string) => (
-    <Press testID={testID} accessibilityLabel={label} disabled={disabled} onPress={() => onChange(next)} style={[styles.stepper, disabled ? styles.dim : null]}>
+  const latest = useRef({ value, onChange });
+  useEffect(() => { latest.current = { value, onChange }; });
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const release = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => release, []);
+  const hold = (change: 1 | -1) => {
+    release();
+    timer.current = setInterval(() => {
+      const next = latest.current.value + change;
+      if (next < min || next > max) release();
+      else latest.current.onChange(next);
+    }, HOLD_STEP_MS);
+  };
+  const side = (icon: IconName, label: string, change: 1 | -1, disabled: boolean, testID: string) => (
+    <Press testID={testID} accessibilityLabel={label} disabled={disabled} onPress={() => onChange(value + change)} delayLongPress={HOLD_DELAY_MS} onLongPress={() => hold(change)} onPressOut={release} style={[styles.stepper, disabled ? styles.dim : null]}>
       <Icon name={icon} size={20} color={colors.brandText} strokeWidth={2.2} />
     </Press>
   );
   return (
     <Row gap={spacing.s10}>
-      {side('minus', decreaseLabel, value - 1, value <= min, 'stepper-minus')}
-      <Text variant="section" align="center" numeric style={styles.stepperValue} testID="stepper-value">{value}</Text>
-      {side('plus', increaseLabel, value + 1, value >= max, 'stepper-plus')}
+      {side('minus', decreaseLabel, -1, value <= min, 'stepper-minus')}
+      <Text variant="section" align="center" numeric style={styles.stepperValue} testID="stepper-value" accessibilityLiveRegion="polite">{format(value)}</Text>
+      {side('plus', increaseLabel, 1, value >= max, 'stepper-plus')}
     </Row>
   );
 }

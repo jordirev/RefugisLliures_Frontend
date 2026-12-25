@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/proposals`): `RefugeFormScreen` (cinc passos), `EditRefugeScreen`, `DeleteRefugeScreen`, `MyProposalsScreen`, `ManageProposalsScreen`, `ProposalScreen`, `RejectProposalScreen`.
 - **Hooks**: `useProposal`.
-- A «Refugi nou» l'esborrany es conserva fins que s'envia. Regió i municipi s'omplen amb el refugi més proper (menys de 5 km) i l'altitud amb `GET /refuges/elevation/`, tot marcat com a aproximat. Una correcció envia només el que ha canviat (`correctionOf`).
+- A «Refugi nou» l'esborrany es conserva fins que s'envia. Regió i municipi s'omplen amb el refugi més proper (menys de 5 km) i l'altitud amb `GET /refuges/elevation/`, tot marcat com a aproximat. Una correcció envia només el que ha canviat (`correctionOf`). Les places per dormir es posen amb el comptador de les visites (`PlacesStepper`): «–» vol dir que no se sap i s'envia buit, que no és el mateix que zero.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
