@@ -48,7 +48,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, p
   return (
     <View style={styles.segment} accessibilityRole="tablist" testID={testID} onLayout={(event) => setVisible(event.nativeEvent.layout.width)}>
       {/* L'etiqueta més llarga, sencera, diu quant ha de fer cada opció */}
-      <View style={styles.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(event) => setWidest(event.nativeEvent.layout.width)}>
+      <View testID={testID ? `${testID}-measure` : undefined} style={styles.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(event) => setWidest(event.nativeEvent.layout.width)}>
         {options.map((option) => <Text key={option.value} variant="small" weight="semibold" numberOfLines={1}>{option.label}</Text>)}
       </View>
       <ScrollView ref={row} horizontal scrollEnabled={overflows} bounces={false} keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.row, measured ? { width: content } : null]}>
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, p
         {options.map((option) => {
           const active = option.value === value;
           return (
-            <Press key={option.value} testID={testID ? `${testID}-${option.value}` : undefined} feedback="none" accessibilityRole="tab" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => onChange(option.value)} style={[styles.item, measured ? [styles.fixed, { width: item }] : null]}>
+            <Press key={option.value} testID={testID ? `${testID}-${option.value}` : undefined} feedback="none" accessibilityRole="tab" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => onChange(option.value)} style={[styles.item, measured ? { width: item } : styles.shared]}>
               <Text variant="small" weight="semibold" tone={active ? 'default' : 'soft'} align="center" numberOfLines={1}>{option.label}</Text>
             </Press>
           );
@@ -108,8 +108,9 @@ export function SectionTabs<T extends string>({ tabs, value, onChange, position 
 const sheet = themed((colors) => StyleSheet.create({
   segment: { borderRadius: radius.pill, backgroundColor: colors.segment, overflow: 'hidden' },
   row: { minWidth: '100%', gap: GAP, padding: INSET },
-  item: { flex: 1, minHeight: layout.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, paddingHorizontal: spacing.s8 },
-  fixed: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  item: { minHeight: layout.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, paddingHorizontal: spacing.s8 },
+  // Mai alhora que una `width`: al mòbil, `flex: 1` la deixa a zero encara que es digui `flexBasis: 'auto'`
+  shared: { flex: 1 },
   active: { borderRadius: radius.pill, backgroundColor: colors.segmentActive, boxShadow: shadows.low },
   measure: { position: 'absolute', opacity: 0, alignItems: 'flex-start' },
   tabs: { borderBottomWidth: 1, borderBottomColor: colors.line },
