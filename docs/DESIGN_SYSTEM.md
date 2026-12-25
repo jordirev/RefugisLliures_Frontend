@@ -70,5 +70,6 @@ Els botons del peu fan servir `useScreenInsets().above(extra, mínim)`: suma el 
 El contingut es queda en una columna de 600 px com a màxim. Per sota de 350 px (`breakpoints.compact`) les graelles perden una columna i les etiquetes s'encongeixen. Provat a 320, 360, 390 i 820 px d'ample, al navegador; **no** en un telèfon real.
 
 ## Interruptors i perill d'allaus
+- `ChipBar`: filtres en una línia que no hi caben tots. Es desplaça sola fins al que es tria.
 - `SwitchRow`: una cosa que s'encén i s'apaga a l'acte. Per triar entre opcions, `SegmentedControl`; per marcar dins d'un formulari, `CheckRow`.
 - `DangerMark`: nivell de l'1 al 5 amb els colors oficials de l'escala europea (`colors.avalanche`), iguals de dia i de nit. Sempre amb el número.

@@ -7,6 +7,7 @@ export * from './Feedback';
 export * from './Field';
 export * from './Fold';
 export * from './Controls';
+export * from './ChipBar';
 export * from './Calendar';
 export * from './RangeSlider';
 export * from './RefugeCard';

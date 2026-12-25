@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Body, Card, Chip, Column, EmptyState, Icon, Press, Row, Skeleton, StatusTag, Text, layout, radius, spacing, useColors } from '../../../design-system';
+import { StyleSheet } from 'react-native';
+import { Body, Card, ChipBar, Column, EmptyState, Icon, Press, Row, Skeleton, StatusTag, Text, radius, spacing, useColors } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal, RefugeProposalStatus } from '../../../models';
 import { formatDay } from '../../../utils/dates';
@@ -55,9 +55,7 @@ export function ProposalList({ query, initialFilter, withAuthor = false, aboveFo
   const shownWaiting = filter === 'all' || filter === 'pending' ? waiting : null;
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters} contentContainerStyle={styles.filterRow}>
-        {FILTERS.map((value) => <Chip key={value} testID={`filter-${value}`} label={t(`propose.filter.${value}`)} selected={filter === value} onPress={() => setFilter(value)} />)}
-      </ScrollView>
+      <ChipBar<ProposalFilter> testID="filter" value={filter} onChange={setFilter} options={FILTERS.map((value) => ({ value, label: t(`propose.filter.${value}`) }))} />
       <Body reload={reload} aboveFooter={aboveFooter} gap={spacing.s8} padding={styles.body}>
         {shownWaiting}
         {failed}
@@ -72,7 +70,5 @@ export function ProposalList({ query, initialFilter, withAuthor = false, aboveFo
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: spacing.s14, paddingLeft: spacing.s16, paddingRight: spacing.s14 },
-  filters: { flexGrow: 0, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
-  filterRow: { gap: spacing.s8, paddingTop: spacing.s4, paddingHorizontal: layout.gutter, paddingBottom: spacing.s10 },
   body: { paddingTop: spacing.s4, paddingBottom: spacing.s20 },
 });
