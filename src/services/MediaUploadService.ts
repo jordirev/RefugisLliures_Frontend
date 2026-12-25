@@ -95,6 +95,8 @@ export interface PickedAsset {
   /** Durada del vídeo en mil·lisegons (expo-image-picker) */
   duration?: number | null;
   type?: string | null;
+  /** Quan es va fer la foto (ISO 8601; sense desplaçament si la foto no en porta) */
+  takenAt?: string;
 }
 
 /** Fitxer validat i comprimit, llest per pujar */
@@ -105,6 +107,7 @@ export interface PreparedMediaFile {
   mediaType: MediaType;
   width?: number;
   height?: number;
+  takenAt?: string;
 }
 
 export type LocalRejectionReason = 'invalid_type' | 'too_large' | 'too_long' | 'compression_failed';
@@ -121,7 +124,7 @@ export interface UploadIntentRequestDTO {
   refuge_id?: string;
   experience_id?: string;
   rights_confirmed: true;
-  files: Array<{ content_type: string; size: number }>;
+  files: Array<{ content_type: string; size: number; taken_at?: string }>;
 }
 
 export interface UploadIntentDTO {
@@ -273,7 +276,8 @@ export class MediaUploadService {
   /* --------------------------- Compressió --------------------------- */
 
   /**
-   * Redimensiona (costat llarg ≤ maxEdge) i recodifica a WebP. En recodificar també cau l'EXIF.
+   * Redimensiona (costat llarg ≤ maxEdge) i recodifica a WebP. En recodificar també cau l'EXIF: la data en què
+   * es va fer la foto viatja a part (`takenAt`).
    */
   static async compressImage(
     asset: PickedAsset,
@@ -366,7 +370,8 @@ export class MediaUploadService {
     }
 
     try {
-      return await MediaUploadService.compressImage(asset, options.maxImageEdge ?? IMAGE_MAX_LONG_EDGE);
+      const image = await MediaUploadService.compressImage(asset, options.maxImageEdge ?? IMAGE_MAX_LONG_EDGE);
+      return asset.takenAt ? { ...image, takenAt: asset.takenAt } : image;
     } catch (error) {
       if (error instanceof MediaUploadError) throw error;
       // Si el manipulador falla (p. ex. format no suportat al dispositiu), es puja l'original
@@ -382,6 +387,7 @@ export class MediaUploadService {
         mediaType: 'image',
         width: asset.width || undefined,
         height: asset.height || undefined,
+        ...(asset.takenAt ? { takenAt: asset.takenAt } : null),
       };
     }
   }
@@ -484,7 +490,7 @@ export class MediaUploadService {
     const body: UploadIntentRequestDTO = {
       target,
       rights_confirmed: true,
-      files: files.map((f) => ({ content_type: f.contentType, size: f.size })),
+      files: files.map((f) => ({ content_type: f.contentType, size: f.size, ...(f.takenAt && target !== 'avatar' ? { taken_at: f.takenAt } : null) })),
     };
     if (refugeId && target !== 'avatar') body.refuge_id = refugeId;
     if (experienceId && target === 'experience') body.experience_id = experienceId;
