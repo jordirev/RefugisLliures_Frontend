@@ -21,13 +21,17 @@ interface PhotoProps { source: PhotoSource | number | null | undefined; style?: 
 export function Photo({ source, style, transition = 150, recyclingKey, onLoading, testID, fit = 'cover' }: PhotoProps) {
   const [edge, setEdge] = useState(0);
   const [seen, setSeen] = useState<string>();
+  const [shown, setShown] = useState<{ uri: string; cacheKey?: string }>();
   const photo = typeof source === 'object' ? source : null;
+  const key = photo?.cacheKey ?? photo?.uri;
+  // El servidor signa les adreces: la mateixa foto torna amb una altra, i tornar-la a posar la faria parpellejar
+  const thumb = photo && shown?.cacheKey && shown.cacheKey === photo.cacheKey ? shown : photo && { uri: photo.uri, cacheKey: photo.cacheKey };
   const large = edge * PixelRatio.get() > THUMB_EDGE * STRETCH ? photo?.large : undefined;
   return (
     <View testID={testID} style={[style as StyleProp<ViewStyle>, styles.frame]} onLayout={({ nativeEvent: { layout } }) => setEdge(Math.max(layout.width, layout.height))}>
       <Image
         testID={testID ? `${testID}-image` : undefined}
-        source={photo ? { uri: photo.uri, cacheKey: photo.cacheKey } : (source as number | null | undefined)}
+        source={thumb ?? (source as number | null | undefined)}
         placeholder={photo?.blurhash ? { blurhash: photo.blurhash } : undefined}
         placeholderContentFit="cover"
         style={styles.fill}
@@ -35,12 +39,13 @@ export function Photo({ source, style, transition = 150, recyclingKey, onLoading
         transition={transition}
         recyclingKey={recyclingKey}
         onLoadStart={photo ? () => onLoading?.(true) : undefined}
+        onLoad={thumb ? () => setShown(thumb) : undefined}
         onLoadEnd={photo ? () => {
-          setSeen(photo.uri);
+          setSeen(key);
           if (!large) onLoading?.(false);
         } : undefined}
       />
-      {large && seen === photo?.uri ? (
+      {large && seen === key ? (
         <Image testID={testID ? `${testID}-large` : undefined} source={{ uri: large.uri, cacheKey: large.cacheKey }} style={styles.fill} contentFit={fit} transition={transition} onLoadEnd={() => onLoading?.(false)} />
       ) : null}
     </View>

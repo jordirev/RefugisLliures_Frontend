@@ -35,6 +35,15 @@ it('en una targeta n\'hi ha prou amb la miniatura; a tot l\'ample carrega la com
   expect(onLoading).toHaveBeenLastCalledWith(false);
 });
 
+it('la mateixa foto amb una altra adreça signada no es torna a pintar; una altra foto, sí', async () => {
+  await render(<Photo testID="foto" source={source} />);
+  await act(async () => { image().props.onLoad(); });
+  await screen.rerender(<Photo testID="foto" source={{ ...source, uri: 'https://x/thumb?signat=2' }} />);
+  expect(image().props.source.uri).toBe('https://x/thumb');
+  await screen.rerender(<Photo testID="foto" source={{ uri: 'https://x/altra', cacheKey: 'b' }} />);
+  expect(image().props.source.uri).toBe('https://x/altra');
+});
+
 it('sense foto completa (un vídeo) o amb una il·lustració, ensenya el que hi ha', async () => {
   await render(<Photo testID="foto" source={{ uri: 'https://x/poster' }} />);
   await layout(384, 330);
