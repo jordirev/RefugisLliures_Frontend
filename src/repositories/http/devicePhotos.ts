@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { AVATAR_MAX_LONG_EDGE, MAX_VIDEO_DURATION_SECONDS, MediaUploadService, type PickedAsset } from '../../services/MediaUploadService';
+import { takenAtOf } from '../../utils/exifDate';
 import type { MediaRepository } from '../types';
 
 export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare'> = {
@@ -15,9 +16,12 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare'> = {
       aspect: [1, 1],
       videoMaxDuration: MAX_VIDEO_DURATION_SECONDS,
       quality: 1, // la compressió la fem nosaltres
+      exif: !imagesOnly,
       ...(Platform.OS === 'ios' ? { presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN } : null),
     });
-    return result.canceled || !result.assets?.length ? null : (result.assets as PickedAsset[]);
+    if (result.canceled || !result.assets?.length) return null;
+    // De l'EXIF només en surt la data: la ubicació i el dispositiu es queden aquí
+    return result.assets.map(({ exif, ...asset }): PickedAsset => ({ ...asset, takenAt: takenAtOf(exif) }));
   },
   prepare: (asset, { avatar }) => MediaUploadService.prepareAsset(asset, { imagesOnly: avatar, maxImageEdge: avatar ? AVATAR_MAX_LONG_EDGE : undefined }),
 };
