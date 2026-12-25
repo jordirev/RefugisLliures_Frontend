@@ -1299,9 +1299,13 @@
     "sort": {
       "distance": "Gertuen",
       "name": "Izena",
-      "altitude": "Altuenak"
+      "altitude": "Altuenak",
+      "altitudeReversed": "Baxuenak",
+      "condition": "Egoera onena",
+      "conditionReversed": "Egoera txarrena"
     },
     "sortLabel": "Ordenatu honela",
+    "sortReverse": "Aldatu ordena: {{order}}",
     "distance": "{{km}} km-ra",
     "layersButton": "Geruzak eta konexiorik gabeko mapak",
     "locate": "Nire kokapena",

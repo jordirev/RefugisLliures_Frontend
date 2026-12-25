@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BottomFade, Body, Button, Column, EmptyState, Menu, Row, SkeletonCards, Text, TextAction, layout, spacing, usePullToReload, useScreenInsets } from '../../../design-system';
+import { BottomFade, Body, Button, Column, EmptyState, IconButton, Menu, Row, SkeletonCards, Text, TextAction, layout, spacing, useColors, usePullToReload, useScreenInsets, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatNumber } from '../../../utils/numbers';
@@ -34,22 +34,26 @@ function NoResults() {
   );
 }
 
-const SORTS: readonly SortBy[] = ['distance', 'name', 'altitude'];
+const SORTS: readonly SortBy[] = ['distance', 'name', 'altitude', 'condition'];
+const SORT_ICONS: Record<SortBy, IconName> = { distance: 'locate', name: 'list', altitude: 'mountain', condition: 'shield' };
 
 function ResultsHeader() {
   const { t, i18n } = useTranslation();
-  const { results, sortBy, setSortBy, userLocation } = useExplorer();
+  const colors = useColors();
+  const { results, sortBy, setSortBy, canReverse, isReversed, reverseSort, userLocation } = useExplorer();
+  const opposite = t(`explore.sort.${sortBy}${isReversed ? '' : 'Reversed'}`);
   const [open, setOpen] = useState(false);
   const options = SORTS.filter((sort) => sort !== 'distance' || userLocation);
   return (
     <View style={styles.header}>
       <Row gap={spacing.s8} style={styles.headerRow}>
         <Text weight="bold" numeric style={styles.flex} testID="results-count">{t('explore.count', { count: results.length, formatted: formatNumber(results.length, i18n.language) })}</Text>
-        <TextAction testID="sort" label={t(`explore.sort.${sortBy}`)} icon="chevronDown" onPress={() => setOpen(!open)} />
+        <TextAction testID="sort" label={t(`explore.sort.${sortBy}${isReversed ? 'Reversed' : ''}`)} icon="chevronDown" onPress={() => setOpen(!open)} />
+        {canReverse ? <IconButton testID="sort-reverse" icon={isReversed ? 'arrowUp' : 'arrowDown'} iconSize={20} color={colors.accentText} style={styles.reverse} label={t('explore.sortReverse', { order: opposite })} onPress={reverseSort} /> : null}
       </Row>
       {open ? (
         <View style={styles.menu}>
-          <Menu items={options.map((sort) => ({ icon: sort === sortBy ? 'check' : sort === 'altitude' ? 'mountain' : sort === 'distance' ? 'locate' : 'list', label: t(`explore.sort.${sort}`), testID: `sort-${sort}`, onPress: () => { setSortBy(sort); setOpen(false); } }))} />
+          <Menu items={options.map((sort) => ({ icon: sort === sortBy ? 'check' : SORT_ICONS[sort], label: t(`explore.sort.${sort}`), testID: `sort-${sort}`, onPress: () => { setSortBy(sort); setOpen(false); } }))} />
         </View>
       ) : null}
     </View>
@@ -99,6 +103,7 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.s8 },
   headerRow: { minHeight: layout.touch },
   above: { zIndex: 2 },
+  reverse: { marginLeft: -spacing.s8, marginRight: -spacing.s12 },
   menu: { position: 'absolute', right: 0, top: layout.touch, zIndex: 2 },
   gap: { height: spacing.s8 },
   loading: { flex: 1, overflow: 'hidden', width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },

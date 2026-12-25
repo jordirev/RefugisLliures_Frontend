@@ -1298,9 +1298,13 @@
     "sort": {
       "distance": "Plus proches",
       "name": "Nom",
-      "altitude": "Plus hauts"
+      "altitude": "Plus hauts",
+      "altitudeReversed": "Plus bas",
+      "condition": "Meilleur état",
+      "conditionReversed": "Moins bon état"
     },
     "sortLabel": "Trier par",
+    "sortReverse": "Changer l’ordre : {{order}}",
     "distance": "à {{km}} km",
     "layersButton": "Calques et cartes hors connexion",
     "locate": "Ma position",

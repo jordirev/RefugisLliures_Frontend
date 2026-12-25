@@ -12,7 +12,12 @@ import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
 
 export type MapLayer = 'osm' | 'topo';
 export type Representation = 'cluster' | 'heatmap';
-export type SortBy = 'distance' | 'name' | 'altitude';
+export type SortBy = 'distance' | 'name' | 'altitude' | 'condition';
+/** Els ordres que van de més a menys i es poden girar. Qui no té la dada va sempre al final. */
+const MEASURES: Partial<Record<SortBy, (refuge: Location) => number | null | undefined>> = {
+  altitude: (refuge) => refuge.altitude,
+  condition: (refuge) => refuge.condition,
+};
 /** On ha d'anar el mapa. `id` canvia a cada petició: demanar dues vegades el mateix lloc també el mou. */
 export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
@@ -32,6 +37,10 @@ interface ExplorerValue extends Preferences {
   setFilters: (filters: RefugeFilters) => void;
   sortBy: SortBy;
   setSortBy: (sort: SortBy) => void;
+  /** Si l'ordre triat es pot girar, i si ho està. */
+  canReverse: boolean;
+  isReversed: boolean;
+  reverseSort: () => void;
   selected: Location | null;
   select: (id: string | null) => void;
   focus: MapFocus | null;
@@ -74,7 +83,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
   const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [chosenSort, setSortBy] = useState<SortBy | null>(null);
+  const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
   const [selectedId, select] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
@@ -166,26 +175,35 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
 
   const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
-  const sortBy = chosenSort && (chosenSort !== 'distance' || userLocation) ? chosenSort : byDefault;
+  const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
+  const canReverse = !!MEASURES[sortBy];
+  const isReversed = canReverse && !!chosen?.reversed;
+  const setSortBy = useCallback((sort: SortBy) => setChosen({ sort, reversed: false }), []);
+  const reverseSort = useCallback(() => setChosen((current) => current && { ...current, reversed: !current.reversed }), []);
   const results = useMemo(() => {
     const found = filterRefuges(all, filters);
     if (sortBy === 'distance' && userLocation) {
       const distance = new Map(found.map((refuge) => [refuge.id, distanceKm(userLocation, refuge.coord)]));
       return found.sort((a, b) => distance.get(a.id)! - distance.get(b.id)!);
     }
-    if (sortBy === 'altitude') return found.sort((a, b) => (b.altitude ?? 0) - (a.altitude ?? 0));
-    return found.sort((a, b) => byName.compare(a.name, b.name));
-  }, [all, filters, sortBy, userLocation]);
+    const measure = MEASURES[sortBy];
+    return found.sort((a, b) => {
+      const [first, second] = [measure?.(a) ?? null, measure?.(b) ?? null];
+      if (first === second) return byName.compare(a.name, b.name);
+      if (first === null || second === null) return first === null ? 1 : -1;
+      return isReversed ? first - second : second - first;
+    });
+  }, [all, filters, sortBy, isReversed, userLocation]);
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
+    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
     removeRecent: (query) => update({ recent: preferences.recent.filter((item) => item !== query) }),
-  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
+  }), [preferences, isOffline, all, results, isLoading, isError, refetch, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

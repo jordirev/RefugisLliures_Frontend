@@ -52,6 +52,7 @@ export const iconPaths = {
   undo: [["path", {"d": "M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"}]],
   warning: [["path", {"d": "M12 4 3 19.5h18L12 4zM12 10v4.5M12 17h0.01"}]],
   arrowUp: [["path", {"d": "M12 19V5M6 11l6-6 6 6"}]],
+  arrowDown: [["path", {"d": "M12 5v14M6 13l6 6 6-6"}]],
   chevronUp: [["path", {"d": "m5 15 7-7 7 7"}]],
   mountain: [["path", {"d": "M2.5 19 9.5 7l4 6.5L15.5 10l6 9z"}]],
   chimney: [["path", {"d": "M3.5 20.5h17M5 20.5v-13h14v13M3.5 7.5h17v-3h-17zM12 18a2.8 2.8 0 0 1-2.8-2.8c0-1.9 1.7-2.5 2.2-4.4 1.9 1 3.4 2.5 3.4 4.4A2.8 2.8 0 0 1 12 18z"}]],

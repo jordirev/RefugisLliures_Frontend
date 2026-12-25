@@ -1285,9 +1285,13 @@
     "sort": {
       "distance": "Nearest",
       "name": "Name",
-      "altitude": "Highest"
+      "altitude": "Highest",
+      "altitudeReversed": "Lowest",
+      "condition": "Best condition",
+      "conditionReversed": "Worst condition"
     },
     "sortLabel": "Sort by",
+    "sortReverse": "Change the order: {{order}}",
     "distance": "{{km}} km away",
     "layersButton": "Layers and offline maps",
     "locate": "My location",

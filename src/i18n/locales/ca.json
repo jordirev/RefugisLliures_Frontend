@@ -1299,9 +1299,13 @@
     "sort": {
       "distance": "Més a prop",
       "name": "Nom",
-      "altitude": "Més alts"
+      "altitude": "Més alts",
+      "altitudeReversed": "Més baixos",
+      "condition": "Millor estat",
+      "conditionReversed": "Pitjor estat"
     },
     "sortLabel": "Ordenar per",
+    "sortReverse": "Canviar l’ordre: {{order}}",
     "distance": "a {{km}} km",
     "layersButton": "Capes i mapes sense connexió",
     "locate": "La meva ubicació",

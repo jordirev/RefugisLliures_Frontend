@@ -1295,9 +1295,13 @@
     "sort": {
       "distance": "Más cerca",
       "name": "Nombre",
-      "altitude": "Más altos"
+      "altitude": "Más altos",
+      "altitudeReversed": "Más bajos",
+      "condition": "Mejor estado",
+      "conditionReversed": "Peor estado"
     },
     "sortLabel": "Ordenar por",
+    "sortReverse": "Cambiar el orden: {{order}}",
     "distance": "a {{km}} km",
     "layersButton": "Capas y mapas sin conexión",
     "locate": "Mi ubicación",
