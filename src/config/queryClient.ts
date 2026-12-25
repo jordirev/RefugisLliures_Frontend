@@ -30,6 +30,8 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       retry: 0,
+      // Sense connexió ha de fallar de seguida, no quedar-se en pausa: el que no s'envia va a la bústia de sortida
+      networkMode: 'always',
     },
   },
 });

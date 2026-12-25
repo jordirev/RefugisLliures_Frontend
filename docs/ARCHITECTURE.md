@@ -82,10 +82,12 @@ Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a r
 
 ### Sense connexió
 Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`): envia ara o ho desa a la **bústia de sortida** (`outbox.ts`, AsyncStorage `@refugis_outbox`).
-- **Què hi entra**: dubtes, respostes, experiències (només el text), apuntar-se a una nit, refugi visitat, preferits, correccions i refugis nous. Un tipus nou s'afegeix a `OutboxJob`, a `senders` i a `unsent.kind` de les 5 locales.
-- **Què no**: fotos i vídeos, reformes, denúncies, el perfil i tot el que elimina.
-- **Quan es desa**: si el telèfon no té connexió, si `fetch` falla (`ApiError` amb `code: 'network'`, que posa `apiClient`) o si el servidor no contesta en 11 segons. Amb `orFail` un tall és un error: és per quan hi ha fotos.
+- **Què hi entra**: dubtes, respostes, experiències, fotos i vídeos, apuntar-se a una nit, refugi visitat, preferits, correccions i refugis nous. Un tipus nou s'afegeix a `OutboxJob`, a `senders` i a `unsent.kind` de les 5 locales.
+- **Què no**: la foto de perfil, editar el text d'una experiència, reformes, denúncies, el perfil i tot el que elimina.
+- **Quan es desa**: si el telèfon no té connexió, si `fetch` falla (`ApiError` amb `code: 'network'`, que posa `apiClient`) o si el servidor no contesta en 11 segons. Les fotos van per `useSendMedia`, sense aquest límit: una pujada es dona per tallada quan passa 30 segons sense avançar.
 - **Quan s'envia**: en obrir l'app o tornar-hi, en recuperar la connexió, en entrar amb el compte i cada minut mentre en quedi. Cal que l'app sigui oberta. La `Idempotency-Key` evita que es dupliqui.
+- **Fotos i vídeos**: `enqueue` en fa una còpia a `documents/per-enviar` (`mediaRepository.keep`), perquè Android pot buidar la memòria cau; si no hi caben tots, no es desa res i es diu. Es pugen d'un en un i es desa el progrés: després d'un tall continua pel que faltava. Si ja s'havia pujat i no se sap si s'ha publicat, només es torna a confirmar (`uploadId`), i el servidor no el duplica. Una foto rebutjada es queda marcada i no atura la resta. Una experiència amb fotos es converteix en una feina `media` quan el text ja és al servidor. Les còpies s'esborren en publicar-se; les del que s'ha descartat, en tornar a obrir l'app, perquè es pugui desfer.
+- **No bloqueja**: mentre es puja un vídeo es pot continuar escrivint. Només hi ha una passada d'enviament alhora.
 - **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
 - **On es veu**: `UnsentCards`, al refugi, a «Les meves propostes» i a Perfil › «Per enviar», amb botons per tornar-ho a provar i descartar.
 - **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.

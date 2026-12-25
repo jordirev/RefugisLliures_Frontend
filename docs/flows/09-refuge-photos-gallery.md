@@ -2,7 +2,9 @@
 
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `UploadPhotosScreen`, `PhotoViewerScreen` i `PhotosSection`; denunciar, a `features/moderation/screens/ReportScreen`.
-- **Hooks**: `useMediaUpload`, `features/shared/useMediaPicker`.
+- **Hooks**: `useMediaUpload`, `features/shared/useMediaPicker`, `features/shared/useSendMedia`.
+- **Sense connexió**, o si cau a mitges, el que falta es desa al mòbil i es puja després ([bústia de sortida](../ARCHITECTURE.md#sense-connexió)). Surt a la secció Fotos amb les miniatures. La foto de perfil necessita connexió.
+- `uploadFiles` torna els fitxers que es poden tornar a enviar a `unsent`; en passar-los-hi una altra vegada, continua on era.
 - `useMediaUpload` ara torna `{ pick, upload, progress, isPreparing, isUploading }` i no ensenya cap avís: `pick` diu quins fitxers s'han rebutjat i per què. La declaració de drets és el text de sobre del botó, i `upload` en deixa constància abans d'enviar res.
 - **Data de les fotos**: la galeria, el visor i el PDF de la fitxa fan servir `photoDate` (`photoGroups.ts`): quan es va fer la foto (`taken_at`) i, si no se sap o és posterior a la pujada, quan va arribar a l'app (`uploaded_at`).
 - **Fotos importades**: si `external_source_url` és d'una web de la llista de `components/SourceTag.tsx`, la foto porta una etiqueta amb el nom de la web, que obre la pàgina del refugi. Al visor substitueix l'autor.

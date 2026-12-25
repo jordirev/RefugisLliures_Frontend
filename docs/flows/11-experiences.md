@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `ExperienceFormScreen` i `ExperiencesSection`.
 - **Hooks**: `useRefugeSheet`.
-- La data de la visita és `visited_on` (AAAA-MM-DD), a l'experiència i al refugi visitat. En editar una experiència antiga sense data, el camp surt buit i no s'envia fins que algú el tria. Publicar no marca el refugi com a visitat al servidor: ho fa l'app amb `POST /users/{uid}/visited-refuges/`, i sense cobertura totes dues coses van a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). Les fotos i els vídeos no s'hi poden desar: amb fotos triades, si la connexió cau surt un error i no es perd res del formulari.
+- La data de la visita és `visited_on` (AAAA-MM-DD), a l'experiència i al refugi visitat. En editar una experiència antiga sense data, el camp surt buit i no s'envia fins que algú el tria. Publicar no marca el refugi com a visitat al servidor: ho fa l'app amb `POST /users/{uid}/visited-refuges/`, i sense cobertura totes dues coses van a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). També les fotos i els vídeos: es pugen quan el text ja s'ha publicat (`useSendExperience`), i si la connexió cau entremig el text no es repeteix. Editar el text d'una experiència necessita connexió.
 - Les fotos s'ordenen arrossegant-les, com al [flux 9](09-refuge-photos-gallery.md).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
@@ -63,4 +63,4 @@ sequenceDiagram
 - `refuge_id` sense codificar a la query (`ExperienceService.ts:49`) **[FET]**.
 - ~~`alert()` global i clau `refuge.gallery.permissionDenied`~~ **Resolt**: `UserExperience` rep `onPickMedia` del pare.
 - ~~`deleteMediaMutation` sense ús~~ **Resolt** (eliminat).
-- Si la creació va bé però la pujada falla (p. ex. `user_blocked`), l'experiència queda creada sense fotos i es retorna `uploadError` **[FET]**.
+- Si la creació va bé però la pujada falla (p. ex. `user_blocked`), l'experiència queda creada sense fotos i s'avisa (`mediaFailed` de `useSendExperience`) **[FET]**. Si és la connexió que cau, les fotos queden a la bústia.
