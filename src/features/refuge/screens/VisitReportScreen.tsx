@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Body, Calendar, Card, Column, ConditionPicker, DisclosureField, DisclosureRow, Field, Footer, Header, Note, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar, type ConditionLevel } from '../../../design-system';
+import { Accordion, Body, Calendar, Card, Column, ConditionPicker, DisclosureField, DisclosureRow, Field, Footer, Header, Note, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar, type ConditionLevel } from '../../../design-system';
 import { useCreateExperience } from '../../../hooks/useExperiencesQuery';
 import { UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useUpdateRefugeProposal } from '../../../hooks/useProposalsQuery';
@@ -104,14 +104,14 @@ function VisitReport({ refuge }: { refuge: Location }) {
         <Column gap={spacing.s10}>
           <Text variant="card">{t('visitReport.asListed')}</Text>
           <Card>
-            <Rows inset={0}>
+            <Accordion><Rows inset={0}>
               <DisclosureRow testID="visit-kind" title={t(`kinds.${draft.kind}`)} subtitle={t(kindChanged ? 'visitReport.changed' : 'visitReport.check')}>
                 <Column style={styles.editor}><KindPicker value={draft.kind} onChange={(kind) => set({ kind })} /></Column>
               </DisclosureRow>
               <DisclosureRow testID="visit-inside" title={`${t('editRefugePage.amenities')}: ${t('editRefugePage.things', { count: draft.amenities.length })}`} subtitle={t(insideChanged ? 'visitReport.changed' : 'visitReport.check')}>
                 <Column style={styles.editor}><AmenityPicker compact value={draft} onChange={set} /></Column>
               </DisclosureRow>
-            </Rows>
+            </Rows></Accordion>
           </Card>
           {corrected ? <Text variant="small" tone="soft">{t('visitReport.reviewed')}</Text> : null}
         </Column>

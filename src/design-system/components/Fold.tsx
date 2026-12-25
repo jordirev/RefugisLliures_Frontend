@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useId, useMemo, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { duration, easeFoldAway, easeOut, spacing } from '../tokens';
@@ -38,14 +38,27 @@ export function Caret({ open, size = 18, color }: { open: boolean; size?: number
   );
 }
 
+const AccordionContext = createContext<{ openId: string | null; setOpenId: (id: string | null) => void } | null>(null);
+
+/** Els `DisclosureRow` de dins s'obren d'un en un: en obrir-ne un es tanca el que hi havia. */
+export function Accordion({ children }: { children: React.ReactNode }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const value = useMemo(() => ({ openId, setOpenId }), [openId]);
+  return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
+}
+
 interface DisclosureRowProps { title: string; subtitle?: string; /** «Més opcions»: en verd i amb la fletxa davant. */ more?: boolean; icon?: IconName; initiallyOpen?: boolean; children: React.ReactNode; testID?: string }
 
 export function DisclosureRow({ title, subtitle, icon, more, initiallyOpen = false, children, testID }: DisclosureRowProps) {
   const colors = useColors();
-  const [open, setOpen] = useState(initiallyOpen);
+  const id = useId();
+  const accordion = useContext(AccordionContext);
+  const [openAlone, setOpenAlone] = useState(initiallyOpen);
+  const open = accordion ? accordion.openId === id : openAlone;
+  const toggle = () => (accordion ? accordion.setOpenId(open ? null : id) : setOpenAlone(!open));
   return (
     <View>
-      <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); setOpen((v) => !v); }} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} style={styles.row}>
+      <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); toggle(); }} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} style={styles.row}>
         {more ? <Caret open={open} color={colors.accentText} /> : icon ? <Icon name={icon} size={22} color={colors.accentText} /> : null}
         <Column flex={1} gap={1}>
           <Text weight={more ? 'semibold' : 'medium'} tone={more ? 'accent' : 'default'}>{title}</Text>

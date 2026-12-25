@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, StyleSheet } from 'react-native';
-import { Body, Button, Card, Column, DisclosureRow, Header, ListRow, Rows, Screen, Text, spacing, useSnackbar } from '../../../design-system';
+import { Accordion, Body, Button, Card, Column, DisclosureRow, Header, ListRow, Rows, Screen, Text, spacing, useSnackbar } from '../../../design-system';
 import { SUPPORT_EMAIL } from '../../../config/legal';
 import { useTranslation } from '../../../hooks/useTranslation';
 
@@ -15,13 +15,13 @@ export function HelpScreen() {
       <Header title={t('helpPage.title')} />
       <Body gap={spacing.s16} padding={styles.body}>
         <Card>
-          <Rows>
+          <Accordion><Rows>
             {QUESTIONS.map((number) => (
               <DisclosureRow key={number} testID={`question-${number}`} title={t(`helpPage.q${number}`)}>
                 <Text tone="soft" style={styles.answer}>{t(`helpPage.a${number}`)}</Text>
               </DisclosureRow>
             ))}
-          </Rows>
+          </Rows></Accordion>
         </Card>
         <Card><ListRow testID="help-112" icon="phone" tone="danger" title={t('helpPage.emergency')} subtitle={t('helpPage.emergencyText')} onPress={() => Linking.openURL('tel:112').catch(() => undefined)} /></Card>
         <Column gap={spacing.s4} style={styles.more}>

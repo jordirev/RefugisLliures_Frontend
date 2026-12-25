@@ -54,7 +54,7 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 
 ## Moviment
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
-- Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop.
+- Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop. Uns quants `DisclosureRow` seguits van dins d'un `Accordion`: en obrir-ne un es tanca l'altre.
 - Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
 - Pestanyes i cerca canvien a l'instant: es toquen contínuament. El que es mou és la peça que marca l'opció (`SlidingPiece`): la vora de davant surt primer i la del darrere l'atrapa.
 - `SwipePages` passa pàgines de costat: segueix el dit i compta l'embranzida.

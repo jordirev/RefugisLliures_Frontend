@@ -139,6 +139,12 @@ describe('Configuració, idioma i ajuda', () => {
     await renderScreen(HelpScreen);
     await press('question-1');
     expect(await seeText(t('helpPage.a1'))).toBeTruthy();
+    // Només n'hi ha una d'oberta alhora, i tornant-la a tocar es tanca
+    const opened = () => [1, 2, 3, 4].filter((number) => screen.getByTestId(`question-${number}`).props.accessibilityState.expanded);
+    await press('question-3');
+    expect(opened()).toEqual([3]);
+    await press('question-3');
+    expect(opened()).toEqual([]);
     await press('help-112');
     expect(openURL).toHaveBeenCalledWith('tel:112');
     openURL.mockRejectedValue(new Error('x'));
