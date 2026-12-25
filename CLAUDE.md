@@ -40,6 +40,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - Les pantalles no criden serveis: passen per un hook i un repositori. Un repositori torna models i **llança** en error.
 - Tot el que espera el servidor es confirma amb `SubmitButton`; missatges amb `useSnackbar`, errors de formulari al camp.
 - Serveis: `export class XService { static async ... }`; DTO `XDTO`; mapper `mapXFromDTO`; models amb camps snake_case del backend (el refugi és `Location`).
+- Crides al backend sempre amb `apiGet/apiPost/apiPatch/apiPut/apiDelete` (`src/services/apiClient.ts`), mai amb `fetch`: hi van sols el token, el reintent en 401 i, a cada `POST`, la `Idempotency-Key` que evita duplicats si la connexió cau. No la posis ni la generis a mà. Un `POST` nou que creï files també l'ha de llegir al backend (`@idempotent`): sense això, la clau s'envia però no protegeix.
 - Claus de query: registre `queryKeys` a `src/config/queryClient.ts` (no sempre respectat).
 - Defaults React Query: staleTime 9 min, gcTime 15 min, retry 2 (queries), 0 (mutacions).
 
