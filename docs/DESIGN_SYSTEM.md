@@ -60,7 +60,7 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 - Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
 - Pestanyes i cerca canvien a l'instant: es toquen contínuament. El que es mou és la peça que marca l'opció (`SlidingPiece`): la vora de davant surt primer i la del darrere l'atrapa. Només fa servir `transform` amb l'`Animated` natiu de React Native, perquè no s'aturi mentre es pinta la pantalla nova.
 - `SwipePages` passa pàgines de costat: segueix el dit i compta l'embranzida. `SwipeTabs` hi suma els botons de dalt (`Segments`), i la peça que marca l'opció va amb el dit. És el component de totes les llistes amb pestanyes: no en facis cap de propi.
-- `LetterIndex`: lletres a la dreta d'una llista llarga; en arrossegar-hi el dit s'hi va directament.
+- `LetterScroller`: barra a la dreta d'una llista llarga. S'arrossega amunt i avall, la lletra on s'és va al costat del dit i el mòbil vibra a cada lletra.
 - `AvatarStack`: cares solapades, amb un número si no hi caben totes.
 - `colors.veil`: fons que deixa veure la pantalla de sota. `colors.scrim` és per a text sobre una foto.
 - Les marques d'estat, les icones i les dels tipus són camins (`icons/`) que també fa servir el PDF.

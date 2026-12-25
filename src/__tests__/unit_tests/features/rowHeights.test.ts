@@ -33,4 +33,12 @@ describe('On comença cada fila', () => {
     expect(heights.at(1).offset).toBe(77);
     expect(heights.at(9)).toEqual({ index: 9, offset: 0, length: 0 });
   });
+
+  it('diu quina fila hi ha a cada part de la llista, del principi al final', () => {
+    const heights = new RowHeights(rows.slice(0, 4), 0);
+    [100, 300, 100, 100].forEach((height, index) => heights.measure(`r${index}`, height));
+    expect([0, 0.16, 0.17, 0.66, 0.67, 1].map((part) => heights.rowAt(part))).toEqual([0, 0, 1, 1, 2, 3]);
+    heights.setRows([]);
+    expect(heights.rowAt(0.5)).toBe(0);
+  });
 });

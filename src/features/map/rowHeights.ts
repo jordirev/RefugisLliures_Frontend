@@ -41,12 +41,30 @@ export class RowHeights {
   }
 
   at(index: number) {
+    const starts = this.starts();
+    const offset = starts[index] ?? 0;
+    return { index, offset, length: (starts[index + 1] ?? offset) - offset };
+  }
+
+  /** La fila que hi ha a una part de la llista: 0 és la primera i 1 l'última. */
+  rowAt(fraction: number) {
+    const starts = this.starts();
+    const at = fraction * starts[starts.length - 1];
+    let [first, last] = [0, Math.max(0, this.rows.length - 1)];
+    while (first < last) {
+      const middle = Math.ceil((first + last) / 2);
+      if (starts[middle] <= at) first = middle;
+      else last = middle - 1;
+    }
+    return first;
+  }
+
+  private starts() {
     this.offsets ??= this.rows.reduce<number[]>((offsets, { key, like }) => {
       const height = this.measured.get(key) ?? this.guesses.get(like) ?? FALLBACK;
       offsets.push(offsets[offsets.length - 1] + height + this.gap);
       return offsets;
     }, [0]);
-    const offset = this.offsets[index] ?? 0;
-    return { index, offset, length: (this.offsets[index + 1] ?? offset) - offset };
+    return this.offsets;
   }
 }

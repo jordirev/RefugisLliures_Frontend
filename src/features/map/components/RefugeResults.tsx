@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BottomFade, Body, Button, Column, EmptyState, IconButton, LetterIndex, Menu, Row, SkeletonCards, SwipeTabs, Text, TextAction, layout, spacing, useColors, useScreenInsets, type IconName } from '../../../design-system';
+import { BottomFade, Body, Button, Column, EmptyState, IconButton, LetterScroller, Menu, Row, SkeletonCards, SwipeTabs, Text, TextAction, layout, spacing, useColors, useScreenInsets, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatNumber } from '../../../utils/numbers';
@@ -10,7 +11,7 @@ import { distanceKm, kindImage, placeOf } from '../../shared/refugeView';
 import { useExplorer, type SortBy } from '../ExplorerContext';
 import { groupByTown } from '../areas';
 import { activeFilters, NO_FILTERS, suggestRemoval } from '../filters';
-import { letterStarts } from '../letters';
+import { letterOfLine, letterStarts } from '../letters';
 import { RowHeights } from '../rowHeights';
 import { useFilterLabels } from '../useFilterLabels';
 
@@ -131,34 +132,48 @@ function ResultList({ byTown }: { byTown: boolean }) {
   }, [open, t, toggleArea, userLocation]);
   const renderItem = useCallback(({ item }: { item: Line }) => <View onLayout={({ nativeEvent }) => heights.measure(keyOf(item), nativeEvent.layout.height)}>{renderLine(item)}</View>, [heights, renderLine]);
 
-  // Per ordre alfabètic, unes lletres al costat per saltar-hi. Per zones, és la lletra de la zona
+  // Per ordre alfabètic, una barra al costat per anar de pressa a una lletra. Per zones, és la lletra de la zona
   const alphabetical = byTown ? sortBy !== 'distance' : sortBy === 'name';
   const starts = useMemo(() => {
     const found = alphabetical ? letterStarts(lines.map((line) => (isTitle(line) ? line.area : byTown || isMore(line) ? null : line.name))) : [];
     return found.length >= MIN_LETTERS ? found : [];
   }, [alphabetical, byTown, lines]);
-  const letters = useMemo(() => starts.map(({ letter }) => letter), [starts]);
-  // S'hi va amb les alçades estimades i s'afina quan les files del voltant ja s'han mesurat
-  const [jumps, setJumps] = useState(0);
-  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const settle = () => clearTimeout(pending.current);
-  useEffect(() => settle, []);
-  const goTo = (index: number, tries: number) => {
-    settle();
-    list.current?.scrollToIndex({ index, animated: false });
-    if (tries > 0) pending.current = setTimeout(() => goTo(index, tries - 1), 70);
+  const hasLetters = starts.length > 0;
+  const progress = useSharedValue(0);
+  useEffect(() => { progress.value = 0; }, [orderKey, progress]);
+  const dragging = useRef(false);
+  /** Fins on es pot desplaçar la llista. */
+  const size = useRef({ content: 0, window: 0 });
+  const [grabs, setGrabs] = useState(0);
+  const reach = () => Math.max(1, size.current.content - size.current.window);
+  const track = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!dragging.current) progress.value = Math.min(1, Math.max(0, event.nativeEvent.contentOffset.y / reach()));
   };
-  const jump = (index: number) => {
+  // En agafar la barra es torna a estimar l'alçada de les files que encara no s'han vist
+  const grab = () => {
+    dragging.current = true;
     heights.estimate();
-    setJumps((count) => count + 1);
-    goTo(index, 4);
+    setGrabs((count) => count + 1);
   };
+  // El dit envia més posicions que fotogrames hi ha: només es va a l'última, que si no la llista fa tard
+  const target = useRef(0);
+  const frame = useRef<number | null>(null);
+  useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
+  const drag = (fraction: number) => {
+    target.current = fraction;
+    frame.current ??= requestAnimationFrame(() => {
+      frame.current = null;
+      list.current?.scrollToOffset({ offset: target.current * reach(), animated: false });
+    });
+  };
+  const release = () => { dragging.current = false; };
+  const letterAt = (fraction: number) => letterOfLine(starts, heights.rowAt(fraction));
   const end = layout.tabBarSpace + 72 + tabScrollEnd;
   return (
     <View style={styles.flex}>
       {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
-      <FlatList key={orderKey} ref={list} data={lines} extraData={jumps} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScrollBeginDrag={settle} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, letters.length ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
-      {letters.length ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end + systemBar }]}><LetterIndex testID="letters" letters={letters} onPick={(index) => jump(starts[index].line)} /></View> : null}
+      <FlatList key={orderKey} ref={list} data={lines} extraData={grabs} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScroll={hasLetters ? track : undefined} scrollEventThrottle={16} onLayout={({ nativeEvent }) => { size.current.window = nativeEvent.layout.height; }} onContentSizeChange={(_width, height) => { size.current.content = height; }} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, hasLetters ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
+      {hasLetters ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end + systemBar }]}><LetterScroller key={orderKey} testID="letters" progress={progress} letterAt={letterAt} onGrab={grab} onDrag={drag} onRelease={release} /></View> : null}
     </View>
   );
 }
@@ -201,7 +216,7 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', right: layout.gutter, top: layout.touch, zIndex: 2 },
   gap: { height: spacing.s8 },
   loading: { flex: 1, overflow: 'hidden', width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
-  letters: { position: 'absolute', top: 0, right: 0, width: 128 },
+  letters: { position: 'absolute', top: 0, right: 0, width: 160 },
   besideLetters: { paddingRight: 30 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
 });

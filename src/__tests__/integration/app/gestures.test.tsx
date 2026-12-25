@@ -34,6 +34,8 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 
 import { ZoomablePhoto } from '../../../features/shared/ZoomablePhoto';
+import { impactAsync } from 'expo-haptics';
+import { LetterScroller } from '../../../design-system/components/LetterScroller';
 import { RangeSlider } from '../../../design-system/components/RangeSlider';
 import { SwipePages } from '../../../design-system/components/SwipePages';
 import { SwipeTabs } from '../../../design-system/components/SwipeTabs';
@@ -146,4 +148,34 @@ it('els límits d\'un filtre no es poden creuar i només avisen quan canvia el p
   from.onUpdate({ translationX: 290 });
   expect(onChange).toHaveBeenLastCalledWith([1900, 2000]);
   from.onFinalize();
+});
+
+describe('Barra de lletres', () => {
+  it('la lletra surt en agafar-la, canvia amb el dit, vibra un cop a cada lletra i desapareix en deixar-la anar', async () => {
+    (impactAsync as jest.Mock).mockClear();
+    const progress: any = { value: 0 };
+    const calls = { onGrab: jest.fn(), onDrag: jest.fn(), onRelease: jest.fn() };
+    await render(<LetterScroller testID="barra" progress={progress} letterAt={(at) => 'ABC'[Math.min(2, Math.floor(at * 3))]} {...calls} />);
+    await fireEvent(screen.getByTestId('barra').parent!.parent!, 'layout', { nativeEvent: { layout: { height: 364 } } });
+    expect(screen.queryByTestId('barra-bubble')).toBeNull();
+
+    await act(async () => last('pan').onBegin({}));
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('A');
+    expect(impactAsync).not.toHaveBeenCalled();
+
+    // 300 punts de recorregut: 120 és el 40 %, i 130 encara és a la mateixa lletra
+    await act(async () => last('pan').onUpdate({ translationY: 120 }));
+    await act(async () => last('pan').onUpdate({ translationY: 130 }));
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('B');
+    expect(impactAsync).toHaveBeenCalledTimes(1);
+    expect(progress.value).toBeCloseTo(130 / 300);
+
+    await act(async () => last('pan').onUpdate({ translationY: 900 }));
+    expect(calls.onDrag).toHaveBeenLastCalledWith(1);
+    expect(screen.getByTestId('barra-bubble')).toHaveTextContent('C');
+
+    await act(async () => last('pan').onFinalize());
+    expect(calls.onRelease).toHaveBeenCalled();
+    expect(screen.queryByTestId('barra-bubble')).toBeNull();
+  });
 });
