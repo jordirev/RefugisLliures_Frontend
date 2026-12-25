@@ -9,6 +9,7 @@ import { themed, useThemed } from '../theme';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
+import { RevealProvider, useRevealing } from './reveal';
 import { usePullToReload, type Reload } from './PullToReload';
 
 const KeyboardContext = createContext(false);
@@ -120,7 +121,7 @@ export function LargeHeader({ title, right }: { title: string; right?: React.Rea
   );
 }
 
-interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
+interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onScroll' | 'ref'> {
   gap?: number;
   padding?: StyleProp<ViewStyle>;
   /** Deixa lloc per a la barra de pestanyes flotant. */
@@ -137,17 +138,21 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
   const end = aboveFooter ? 0 : tabBar ? tabScrollEnd : scrollEnd;
   const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
   const refreshControl = usePullToReload(reload);
+  const { scroll, reveal, track } = useRevealing(end);
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={refreshControl}
       {...rest}
+      ref={scroll}
+      onScroll={track}
+      scrollEventThrottle={32}
       style={styles.flex}
       // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
       contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
-      {children}
+      <RevealProvider value={reveal}>{children}</RevealProvider>
     </ScrollView>
   );
 }
