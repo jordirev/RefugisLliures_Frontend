@@ -1,4 +1,4 @@
-import { groupPhotos, photoRows } from '../../../features/refuge/photoGroups';
+import { groupPhotos, photoDate, photoRows } from '../../../features/refuge/photoGroups';
 import { buildGpx, buildKml, fileNameOf } from '../../../features/shared/exportPoint';
 import { conditionOf, coverOf, distanceKm, kindOf, mediaSource, TYPE_BY_KIND } from '../../../features/shared/refugeView';
 import type { ImageMetadata, Location } from '../../../models';
@@ -28,6 +28,14 @@ describe('Fotos per dates', () => {
   it('les recents per mesos, les antigues per estacions, i el desembre és hivern de l\'any següent', () => {
     const groups = groupPhotos([photo('a', '2026-12-12'), photo('b', '2026-12-02'), photo('c', '2026-07-03'), photo('d', '2025-12-20'), photo('e', '2026-01-10')], new Date('2026-12-20T10:00:00Z'));
     expect(groups.map((group) => [group.id, group.photos.length])).toEqual([['2026-12', 2], ['summer-2026', 1], ['winter-2026', 2]]);
+  });
+  it('una foto importada va al dia que es va fer, no al que va arribar a l\'app', () => {
+    const imported = { ...photo('a', '2026-12-25T10:00:00+01:00'), taken_at: '2012-08-19T20:27:55+02:00' };
+    expect(photoDate(imported)).toBe(imported.taken_at);
+    expect(groupPhotos([imported], new Date('2026-12-25T12:00:00Z'))[0].id).toBe('summer-2012');
+    // Un rellotge de càmera avançat no pot posar la foto al futur
+    expect(photoDate({ ...imported, taken_at: '2031-01-01T00:00:00+01:00' })).toBe(imported.uploaded_at);
+    expect(photoDate(photo('b', '2026-01-01'))).toBe('2026-01-01');
   });
   it('si són senars, la primera va sola', () => {
     expect(photoRows([1, 2, 3].map((n) => photo(String(n), '2026-01-01'))).map((row) => row.length)).toEqual([1, 2]);

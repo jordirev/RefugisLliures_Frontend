@@ -56,7 +56,7 @@ const refuge = (id: string, name: string, municipality: string, region: string, 
 
 const armenaPhotos = [
   photo('ext', 'pau', '2026-07-12'), photo('int', ME, '2026-12-12', { experience_id: 'e1' }), photo('cui', ME, '2026-12-12', { experience_id: 'e1' }),
-  photo('rad', 'julia', '2026-12-02'), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03'), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
+  photo('rad', 'julia', '2026-12-02'), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03', { taken_at: '2012-08-19T20:27:55+02:00', external_source_url: 'https://www.pyrenees-refuges.com/cabane/cabane-d-en-dela-903' }), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
 ];
 
 const named: Location[] = [

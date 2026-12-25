@@ -5,8 +5,9 @@ import { useRefugeMedia } from '../../hooks/useRefugeMediaQuery';
 import { toISODate, weekOf } from '../../utils/dates';
 import type { ImageMetadata } from '../../models';
 import { useKnownRefuge } from '../shared/useKnownRefuge';
+import { photoDate } from './photoGroups';
 
-const newestFirst = (a: ImageMetadata, b: ImageMetadata) => b.uploaded_at.localeCompare(a.uploaded_at);
+const newestFirst = (a: ImageMetadata, b: ImageMetadata) => photoDate(b).localeCompare(photoDate(a));
 export function useRefugePhotos(id: string) {
   const query = useRefugeMedia(id);
   const photos = useMemo(() => [...(query.data ?? [])].sort(newestFirst), [query.data]);

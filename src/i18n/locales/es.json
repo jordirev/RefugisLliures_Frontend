@@ -1539,6 +1539,7 @@
       "too_many_files": "«{{name}}» no se enviará: son 10 archivos como máximo.",
       "other": "«{{name}}» no se ha podido preparar y no se enviará."
     },
+    "source": "Foto de {{name}}. Abre la página del refugio",
     "viewer": {
       "close": "Cerrar",
       "count": "{{index}} de {{total}}",

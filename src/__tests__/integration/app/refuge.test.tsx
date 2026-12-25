@@ -89,6 +89,26 @@ describe('Fotos', () => {
     expect(await screen.findByLabelText(t('photo.altVideo', { name: 'Pau Ferrer' }), {}, WAIT)).toBeTruthy();
   });
 
+  it('la importada porta una etiqueta que obre la seva pàgina, i ensenya el dia que es va fer', async () => {
+    const source = 'https://www.pyrenees-refuges.com/cabane/x-1';
+    const base = { url: 'https://x/a.webp', uploaded_at: '2026-12-25T10:00:00+01:00', creator_uid: 'pau', media_type: 'image' as const };
+    jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([
+      { ...base, key: 'a', taken_at: '2012-08-19T20:27:55+02:00', external_source_url: source },
+      { ...base, key: 'b', external_source_url: 'https://example.com/x' },
+    ]);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const { unmount } = await open('photos');
+    // La d'una web que no és a la llista no en porta
+    expect(await screen.findAllByTestId('photo-source', {}, WAIT)).toHaveLength(1);
+    await press('photo-source');
+    expect(openURL).toHaveBeenCalledWith(source);
+    await unmount();
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: 'a' });
+    expect(await screen.findByText('Pyrénées Refuges', {}, WAIT)).toBeTruthy();
+    expect(await seeText('19 d’agost de 2012')).toBeTruthy();
+    expect(screen.queryByText('Pau Ferrer')).toBeNull();
+  });
+
   const openViewer = async (photoKey: string) => {
     await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey });
     await screen.findByTestId('photo-more', {}, WAIT);

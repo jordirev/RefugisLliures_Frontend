@@ -15,7 +15,9 @@ import { formatLongDate } from '../../../utils/dates';
 import { isVideo, mediaSource } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
+import { SourceTag, sourceName } from '../components/SourceTag';
 import { ZoomablePhoto } from '../components/ZoomablePhoto';
+import { photoDate } from '../photoGroups';
 import { useRefugePhotos } from '../useRefugeSheet';
 
 function Video({ uri, width, height, active }: { uri: string; width: number; height: number; active: boolean }) {
@@ -39,12 +41,13 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
 function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }) {
   const { t, i18n } = useTranslation();
   const { name, avatar } = useAuthor(photo.creator_uid);
+  const imported = sourceName(photo.external_source_url) !== null;
   return (
     <Row gap={spacing.s12}>
-      <Avatar {...avatar} size={42} />
-      <Column flex={1}>
-        <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>
-        <Text variant="small" tone="onBrandSoft">{formatLongDate(photo.uploaded_at, i18n.language)}</Text>
+      {imported ? null : <Avatar {...avatar} size={42} />}
+      <Column flex={1} gap={imported ? spacing.s4 : 0}>
+        {imported ? <SourceTag url={photo.external_source_url} /> : <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>}
+        <Text variant="small" tone="onBrandSoft">{formatLongDate(photoDate(photo), i18n.language)}</Text>
       </Column>
       <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t('photo.viewer.more')} onPress={onMore} />
     </Row>

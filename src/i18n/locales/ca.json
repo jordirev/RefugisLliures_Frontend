@@ -1543,6 +1543,7 @@
       "too_many_files": "«{{name}}» no s’enviarà: són 10 fitxers com a màxim.",
       "other": "«{{name}}» no s’ha pogut preparar i no s’enviarà."
     },
+    "source": "Foto de {{name}}. Obre la pàgina del refugi",
     "viewer": {
       "close": "Tancar",
       "count": "{{index}} de {{total}}",

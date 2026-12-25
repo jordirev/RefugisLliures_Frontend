@@ -4,6 +4,8 @@
 - **Pantalles** (`src/features/refuge`): `UploadPhotosScreen`, `PhotoViewerScreen` i `PhotosSection`; denunciar, a `features/moderation/screens/ReportScreen`.
 - **Hooks**: `useMediaUpload`, `features/shared/useMediaPicker`.
 - `useMediaUpload` ara torna `{ pick, upload, progress, isPreparing, isUploading }` i no ensenya cap avís: `pick` diu quins fitxers s'han rebutjat i per què. La declaració de drets és el text de sobre del botó, i `upload` en deixa constància abans d'enviar res.
+- **Data de les fotos**: la galeria i el visor fan servir `photoDate` (`photoGroups.ts`): quan es va fer la foto (`taken_at`) i, si no se sap o és posterior a la pujada, quan va arribar a l'app (`uploaded_at`).
+- **Fotos importades**: si `external_source_url` és d'una web de la llista de `components/SourceTag.tsx`, la foto porta una etiqueta amb el nom de la web, que obre la pàgina del refugi. Al visor substitueix l'autor.
 - **Denúncies** (`src/features/moderation`): una sola llista de fotos i textos (`useReportQueue`), que es revisen a `ReviewReportScreen` i `ReviewTextScreen` amb el mateix formulari (`DecisionForm`). Les de textos van per `TextModerationService`: `POST /text-reports/`, `GET` i `PATCH /admin/text-reports/`. Els errors es distingeixen pel codi (`own_content`, `already_reported`, `already_resolved`, `media_review_pending`). Retirar un text l'esborra amb tot el que en penja, i la pantalla ho avisa.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 

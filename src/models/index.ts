@@ -45,7 +45,8 @@ export interface ImageMetadata {
   width?: number | null;
   height?: number | null;
   blurhash?: string | null;
-  taken_at?: string | null; // data de presa (EXIF), desada només a Firestore
+  taken_at?: string | null; // quan es va fer la foto (la uploaded_at és quan va arribar a l'app)
+  external_source_url?: string | null; // pàgina web d'on ve, si és importada
 }
 
 /** Àlies amb el nom del contracte d'API */

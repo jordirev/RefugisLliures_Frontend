@@ -1542,6 +1542,7 @@
       "too_many_files": "« {{name}} » ne sera pas envoyé : 10 fichiers maximum.",
       "other": "« {{name}} » n’a pas pu être préparé et ne sera pas envoyé."
     },
+    "source": "Photo de {{name}}. Ouvre la page du refuge",
     "viewer": {
       "close": "Fermer",
       "count": "{{index}} sur {{total}}",

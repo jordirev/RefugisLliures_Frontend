@@ -1529,6 +1529,7 @@
       "too_many_files": "“{{name}}” won’t be sent: 10 files at most.",
       "other": "“{{name}}” couldn’t be prepared and won’t be sent."
     },
+    "source": "Photo from {{name}}. Opens the refuge page",
     "viewer": {
       "close": "Close",
       "count": "{{index}} of {{total}}",
