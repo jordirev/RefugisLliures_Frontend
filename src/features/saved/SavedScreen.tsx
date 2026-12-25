@@ -17,9 +17,8 @@ import { ErrorState } from '../shared/ErrorState';
 import { RefugeListItem } from '../shared/RefugeListItem';
 import { kindOf } from '../shared/refugeView';
 import { useRestoreSaved } from '../shared/useSavedRefuge';
-import { useSavedLists } from './useSavedLists';
+import { useSavedLists, type SavedList } from './useSavedLists';
 
-type SavedList = 'favourites' | 'visited' | 'downloaded';
 const LISTS: readonly SavedList[] = downloadRepository.isAvailable ? ['favourites', 'visited', 'downloaded'] : ['favourites', 'visited'];
 const leave = FadeOut.duration(duration.fold).reduceMotion(ReduceMotion.System);
 const FILL = { flex: 1 };
@@ -98,8 +97,8 @@ export function SavedScreen() {
   const [hadCopies, setHadCopies] = React.useState(false);
   if (downloads.copies.length && !hadCopies) setHadCopies(true); // En treure l'últim no s'ha de saltar a una altra llista
   const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');
-  const { favourites, visited, nextVisit } = useSavedLists();
-  const reload = useReload(['users'], ['refugeVisits', 'user'], ['downloads']);
+  const { favourites, visited, nextVisit, reloadKeys } = useSavedLists(list);
+  const reload = useReload(...reloadKeys);
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
   const restore = useRestoreSaved();
@@ -120,7 +119,7 @@ export function SavedScreen() {
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
     if (query.isError && !query.data) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
-    if (query.isLoading) return <SkeletonCards count={4} />;
+    if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
         <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>

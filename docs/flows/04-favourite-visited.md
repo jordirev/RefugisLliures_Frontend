@@ -8,6 +8,7 @@
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 - Preferits, Visitats i Baixats es canvien amb els botons de dalt o lliscant (`SwipeTabs`): la peça dels botons segueix el dit.
+- Només es demana la llista que es veu (`useSavedLists(list)`); les del costat ensenyen l'esquelet fins que s'hi entra. En anar i tornar no es torna a demanar res si no ha canviat ni han passat 9 minuts, i estirar avall només recarrega la visible **[FET]**.
 - **Baixats**: cada còpia es pot actualitzar, i n'hi ha un botó per actualitzar-les totes.
 - La foto de la targeta surt de la memòria del refugi si hi és (`useCover`): en esborrar-ne una, també canvia aquí.
 

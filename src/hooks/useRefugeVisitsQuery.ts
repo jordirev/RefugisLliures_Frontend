@@ -28,14 +28,14 @@ export function useRefugeVisits(refugeId: string | undefined, options?: { enable
 /**
  * Hook to fetch user visits
  */
-export function useUserVisits(uid: string | undefined) {
+export function useUserVisits(uid: string | undefined, wanted = true) {
   return useQuery({
     queryKey: uid ? ['refugeVisits', 'user', uid] : ['refugeVisits', 'user', 'undefined'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
       return await visitRepository.listByUser(uid);
     },
-    enabled: !!uid,
+    enabled: !!uid && wanted,
   });
 }
 

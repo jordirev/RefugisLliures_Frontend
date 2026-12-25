@@ -17,7 +17,9 @@
 **Enviaments repetits** (`src/services/idempotencyKeys.ts`): `apiClient` posa a cada `POST` la capçalera `Idempotency-Key`. Els serveis i la bústia de sortida no n'han de fer res **[FET]**.
 - La clau es desa al telèfon abans d'enviar. Si no arriba resposta, o arriba un 408 o un 5xx, tornar a enviar el mateix (URL i cos) porta la mateixa clau durant 7 dies, també en reobrir l'app. Amb qualsevol altra resposta s'oblida.
 - `PATCH`, `PUT` i `DELETE` no en porten: repetir-los deixa el mateix resultat.
-- **El backend encara no la llegeix**: fins que ho faci, els repetits es continuen creant. Ha de guardar la clau per usuari i ruta almenys 7 dies i, si es repeteix, tornar la primera resposta en lloc de crear res. Per a la versió web, també ha d'admetre la capçalera a CORS.
+- El backend la llegeix a `refuges-proposals/`, `doubts/` (també a respostes i rèpliques), `experiences/`, `renovations/`, `media/reports/` i `text-reports/`: si es repeteix, torna la primera resposta 2xx sense crear res. A la resta l'ignora: un preferit, una visita o apuntar-se a una reforma ja no es poden duplicar.
+- Errors del backend: 422 `idempotency_key_reused` (mateixa clau amb una altra ruta o un altre cos) i 400 `idempotency_key_invalid`. L'app no els hauria de provocar mai.
+- **Encara no és al servidor publicat**: el codi és a `migration` del backend ([PR 123](https://github.com/jordirev/RefugisLliures_Backend/pull/123)), sense desplegar. Fins llavors s'ignora la capçalera i els repetits es creen; a la versió web, a més, el navegador bloqueja els `POST` (CORS). Contracte: `docs/flows/13-idempotency.md` del backend.
 
 Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefirmada (secció [Mitjans](#mitjans-moderació-i-edat-feature-images)). El PUT a R2 **no** passa per `apiClient` (no ha de portar `Authorization`). Els errors amb codi es normalitzen amb `src/services/apiErrors.ts` (`ApiError`, `extractApiErrorCode`).
 
