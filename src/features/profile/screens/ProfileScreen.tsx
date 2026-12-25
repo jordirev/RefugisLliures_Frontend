@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Press, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
@@ -29,7 +29,9 @@ export function ProfileScreen() {
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>
-            <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')}>
+              <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            </Press>
             <Column flex={1} gap={spacing.s2}>
               <Text variant="title" tone="onBrand" testID="profile-name">{user?.username ?? ''}</Text>
               {since ? <Text variant="small" tone="onBrandSoft">{t(/^[aeiou]/i.test(since) ? 'profilePage.sinceVowel' : 'profilePage.since', { date: since })}</Text> : null}

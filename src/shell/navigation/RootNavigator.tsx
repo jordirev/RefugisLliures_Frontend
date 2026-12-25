@@ -8,7 +8,7 @@ import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScr
 import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
-import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
+import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
 import { useReconnect } from '../../features/shared/useConnectivity';
@@ -75,6 +75,7 @@ export function RootNavigator() {
             <Stack.Screen name="Notices" component={NoticesScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ animation: 'fade', contentStyle: styles.dark }} />
             <Stack.Screen name="Language" component={LanguageScreen} />
             <Stack.Screen name="Appearance" component={AppearanceScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />

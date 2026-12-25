@@ -33,7 +33,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 
-import { ZoomablePhoto } from '../../../features/refuge/components/ZoomablePhoto';
+import { ZoomablePhoto } from '../../../features/shared/ZoomablePhoto';
 import { RangeSlider } from '../../../design-system/components/RangeSlider';
 import { SwipePages } from '../../../design-system/components/SwipePages';
 

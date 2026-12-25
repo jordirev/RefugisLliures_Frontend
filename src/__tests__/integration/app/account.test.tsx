@@ -2,10 +2,10 @@
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, VerifyEmailScreen } from '../../../features/entry';
-import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
 import { mediaRepository, sessionRepository, userRepository } from '../../../repositories';
@@ -147,9 +147,22 @@ describe('Configuració, idioma i ajuda', () => {
     expect(await seeText(/@/)).toBeTruthy();
   });
 
+  it.each([['la foto', { key: 'avatar/marta', url: 'https://exemple.cat/marta.jpg', uploaded_at: '2026-01-01' }], ['les inicials, si no hi ha foto', null]])('en ampliar el perfil es veu %s', async (_title, avatar) => {
+    const marta = await userRepository.getById('marta');
+    jest.spyOn(userRepository, 'getById').mockResolvedValue({ ...marta!, avatar_metadata: avatar } as any);
+    await renderScreen(ProfilePhotoScreen);
+    const area = await screen.findByTestId('profile-photo-area', {}, WAIT);
+    await fireEvent(area, 'layout', { nativeEvent: { layout: { width: 400, height: 700 } } });
+    const label = t('profilePage.photoOf', { name: marta!.username });
+    if (avatar) expect(await screen.findByLabelText(label, {}, WAIT)).toBeTruthy();
+    else expect(screen.queryByLabelText(label)).toBeNull();
+  });
+
   it('el perfil i els avisos es pinten amb les dades del compte', async () => {
     await renderScreen(ProfileScreen);
     expect(await screen.findByTestId('profile-screen', {}, WAIT)).toBeTruthy();
+    await press('open-profile-photo');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ProfilePhoto');
     await screen.unmount();
     await renderScreen(NoticesScreen);
     expect(await screen.findByTestId('notices-screen', {}, WAIT)).toBeTruthy();

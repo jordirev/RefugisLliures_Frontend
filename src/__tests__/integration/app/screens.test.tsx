@@ -38,6 +38,7 @@ const CASES: Case[] = [
   ['perfil', Profile.ProfileScreen, undefined, 'profile-screen'],
   ['avisos', Profile.NoticesScreen, undefined, 'notices-screen'],
   ['configuració', Profile.SettingsScreen, undefined, 'settings-screen'],
+  ['foto de perfil', Profile.ProfilePhotoScreen, undefined, 'profile-photo'],
   ['editar el perfil', Profile.EditProfileScreen, undefined, 'edit-profile'],
   ['canviar el correu', Profile.ChangeEmailScreen, undefined, 'change-email'],
   ['canviar la contrasenya', Profile.ChangePasswordScreen, undefined, 'change-password'],

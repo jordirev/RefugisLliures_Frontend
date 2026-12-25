@@ -15,7 +15,7 @@ import { formatLongDate } from '../../../utils/dates';
 import { fullSource, isVideo } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
-import { ZoomablePhoto } from '../components/ZoomablePhoto';
+import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
 import { useRefugePhotos } from '../useRefugeSheet';
 
 function Video({ uri, width, height, active }: { uri: string; width: number; height: number; active: boolean }) {

@@ -40,6 +40,7 @@ export type RootStackParamList = {
   Notices: undefined;
   Settings: undefined;
   EditProfile: undefined;
+  ProfilePhoto: undefined;
   Language: undefined;
   Appearance: undefined;
   ChangeEmail: undefined;

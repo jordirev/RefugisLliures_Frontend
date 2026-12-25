@@ -1755,6 +1755,8 @@
     }
   },
   "profilePage": {
+    "openPhoto": "Ampliar la foto de perfil",
+    "photoOf": "Foto de perfil de {{name}}",
     "since": "A l’app des del {{date}}",
     "sinceVowel": "A l’app des de l’{{date}}",
     "settings": "Configuració",

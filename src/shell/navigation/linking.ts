@@ -30,6 +30,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Notices: 'avisos',
       Settings: 'configuracio',
       EditProfile: 'editar-perfil',
+      ProfilePhoto: 'foto-perfil',
       Language: 'idioma',
       Appearance: 'aparenca',
       ChangeEmail: 'canviar-correu',

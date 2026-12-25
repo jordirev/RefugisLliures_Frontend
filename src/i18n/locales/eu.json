@@ -1755,6 +1755,8 @@
     }
   },
   "profilePage": {
+    "openPhoto": "Handitu profileko argazkia",
+    "photoOf": "{{name}} erabiltzailearen profileko argazkia",
     "since": "Noiztik aplikazioan: {{date}}",
     "sinceVowel": "Noiztik aplikazioan: {{date}}",
     "settings": "Ezarpenak",
