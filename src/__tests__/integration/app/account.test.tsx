@@ -6,6 +6,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
 import { mediaRepository, sessionRepository, userRepository, moderationRepository } from '../../../repositories';
@@ -118,6 +119,14 @@ describe('Configuració, idioma i ajuda', () => {
       await press(row);
       expect(mockNavigation.navigate).toHaveBeenLastCalledWith(target);
     }
+  });
+
+  it('un compte protegit no veu el botó d\'eliminar-lo', async () => {
+    const isProtected = jest.spyOn(PROTECTED_ACCOUNT_UIDS, 'has').mockImplementation((uid) => uid === 'marta');
+    await renderScreen(SettingsScreen);
+    expect(screen.getByTestId('sign-out')).toBeTruthy();
+    expect(screen.queryByTestId('open-delete-account')).toBeNull();
+    isProtected.mockRestore();
   });
 
   it('si no es pot tancar la sessió, ho diu', async () => {
