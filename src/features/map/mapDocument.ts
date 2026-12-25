@@ -4,13 +4,17 @@
  */
 import { fontFamily, markerPaths, shadows, themes, type RefugeKind, type Scheme } from '../../design-system';
 import { LEAFLET_CSS, LEAFLET_HEAT_JS, LEAFLET_JS, MARKERCLUSTER_CSS, MARKERCLUSTER_JS } from '../../vendor/leaflet/leafletAssets';
+import type { MapBounds } from '../../config/mapZones';
 import type { AvalancheZone } from '../../models';
 import type { MapLayer, Representation } from './ExplorerContext';
 
 export interface MapPoint { id: string; lat: number; lng: number; kind: RefugeKind; name: string }
 /** Zona d'allaus amb el color del seu nivell. Sense color: se'n sap el límit però no el perill. */
 export interface MapZone { color: string | null; geometry: AvalancheZone['geometry'] }
+/** Zona del mapa que es pot baixar. */
+export interface MapArea { id: string; name: string; bounds: MapBounds; state: 'none' | 'busy' | 'ready' }
 export type MapCommand =
+  | { type: 'areas'; areas: MapArea[]; selected: string | null; /** Alçada que tapa el plafó de sota. */ covered: number }
   | { type: 'zones'; zones: MapZone[] }
   | { type: 'points'; points: MapPoint[]; representation: Representation }
   | { type: 'select'; id: string | null }
@@ -23,6 +27,7 @@ export type MapEvent =
   | { type: 'ready' }
   | { type: 'select'; id: string }
   | { type: 'background' }
+  | { type: 'area'; id: string }
   | { type: 'move'; lat: number; lng: number }
   | { type: 'user-seen'; seen: boolean }
   | { type: 'tile'; key: string; z: number; x: number; y: number };
@@ -63,6 +68,9 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
 .chosen{width:60px;height:60px;box-sizing:border-box;border-radius:50%;background:var(--ring);border:5px solid var(--accent);color:var(--accent);box-shadow:0 4px 14px rgba(20,31,27,.36);display:flex;align-items:center;justify-content:center;animation:grow .32s cubic-bezier(.23,1,.32,1)}
 .me{width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:var(--accent);border:3px solid var(--ring);box-shadow:0 0 0 8px rgba(25,112,83,.2),${MARKER_SHADOW}}
 .leaflet-marker-icon:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:50%}
+/* Els noms de les zones: la vora del color del fons els fa llegibles damunt del relleu */
+.area{display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;pointer-events:none;color:var(--zoneLine);font:700 12px/1.2 '${fontFamily.bold}',system-ui,sans-serif;text-shadow:0 0 3px var(--ground),0 0 3px var(--ground),0 0 5px var(--ground),0 0 5px var(--ground)}
+.area i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--onAccent);text-shadow:none;display:flex;align-items:center;justify-content:center}
 @keyframes grow{from{transform:scale(.6)}}
 /* De nit, el mapa de carrers es gira de colors; el topogràfic només s'enfosqueix, que girat perdria el relleu */
 [data-scheme=dark][data-layer=osm] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.86) saturate(.6)}
@@ -123,6 +131,28 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
     view:function(c){map.setView([c.lat,c.lng],c.zoom)},
     tile:function(c){if(waiting[c.key])waiting[c.key](c.uri)}
   };
+  // Les zones per baixar: es toquen, i la triada queda sencera per sobre del plafó
+  var areas=null,areaNow=null;
+  run.areas=function(c){
+    if(areas)map.removeLayer(areas);
+    var css=getComputedStyle(root),accent=css.getPropertyValue('--accent'),line=css.getPropertyValue('--zoneLine'),boxes=[],big=map.getZoom()>=8;
+    c.areas.forEach(function(a){
+      var on=a.id===c.selected,b=[[a.bounds.south,a.bounds.west],[a.bounds.north,a.bounds.east]];
+      var box=L.rectangle(b,{color:on||a.state!=='none'?accent:line,weight:on?4:1.5,opacity:on?1:.7,dashArray:a.state==='busy'?'6 6':null,fillColor:a.state==='ready'||on?accent:line,fillOpacity:a.state==='ready'?.34:on?.16:.05});
+      box.on('click',function(e){L.DomEvent.stop(e);send({type:'area',id:a.id})});
+      if(on)boxes.push(box);else boxes.unshift(box);
+      if(!big)return;
+      var from=map.latLngToLayerPoint(b[1]),to=map.latLngToLayerPoint(b[0]),w=Math.abs(from.x-to.x)-8,span=document.createElement('span');span.textContent=a.name;
+      var tick=a.state==='ready'?'<i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.500"/></svg></i>':'';
+      boxes.push(L.marker([(a.bounds.south+a.bounds.north)/2,(a.bounds.west+a.bounds.east)/2],{interactive:false,keyboard:false,icon:L.divIcon({className:'area',iconSize:[w,34],html:tick+span.outerHTML})}));
+    });
+    areas=L.layerGroup(boxes).addTo(map);
+    var chosenArea=c.areas.filter(function(a){return a.id===c.selected})[0];
+    if(chosenArea&&areaNow!==c.selected){var d=chosenArea.bounds;map.fitBounds([[d.south,d.west],[d.north,d.east]],{paddingTopLeft:[24,24],paddingBottomRight:[24,c.covered+24],maxZoom:Math.max(8,Math.min(9,map.getZoom()))})}
+    areaNow=c.selected;lastAreas=c;
+  };
+  var lastAreas=null;
+  map.on('zoomend',function(){if(lastAreas)run.areas(lastAreas)});
   window.__map=function(command){if(run[command.type])run[command.type](command)};
   window.addEventListener('message',function(e){if(e.origin===window.origin&&e.source===window.parent&&e.data&&e.data.source==='refugis-app')window.__map(e.data.command)});
   // Amagat no té mida: si se'n fes cas, en tornar s'haurien de demanar totes les imatges un altre cop

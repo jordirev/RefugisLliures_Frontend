@@ -796,6 +796,23 @@ describe('AuthService - Tests Unitaris', () => {
     });
   });
 
+  describe('createPassword', () => {
+    it('torna a demanar Google abans d\'afegir la contrasenya al compte', async () => {
+      const googleUser = { ...mockUser, providerData: [{ providerId: 'google.com' }] };
+      mockAuth.currentUser = googleUser;
+      mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
+      mockGoogleSignin.signIn.mockResolvedValue({ data: { idToken: 'g-id-token' } });
+      (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue('pwd-cred');
+      (firebase.reauthenticateWithCredential as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'auth/user-mismatch' }));
+      await expect(AuthService.createPassword('NovaClau25!')).rejects.toThrow('x');
+      expect(firebase.linkWithCredential).not.toHaveBeenCalled();
+      (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
+      await AuthService.createPassword('NovaClau25!');
+      expect(firebase.EmailAuthProvider.credential).toHaveBeenLastCalledWith(googleUser.email, 'NovaClau25!');
+      expect(firebase.linkWithCredential).toHaveBeenCalledWith(googleUser, 'pwd-cred');
+    });
+  });
+
   describe('changePassword', () => {
     const currentPassword = 'OldPass123!';
     const newPassword = 'NewPass123!';

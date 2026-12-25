@@ -1,30 +1,31 @@
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
+import { contains, MAP_ZONES } from '../../config/mapZones';
 import { MapCacheService } from '../../services/MapCacheService';
 import type { Location } from '../../models';
 import type { OfflineMapRepository } from '../types';
 
-const MIN_ZOOM = 6;
-const MAX_ZOOM = 14;
-
-/** Mapa dels Pirineus desat al telèfon. */
+/** El mapa desat al telèfon, per zones. */
 export const deviceOfflineMap: OfflineMapRepository = {
   isAvailable: Platform.OS !== 'web',
   async status() {
-    const { metadata, sizeInMB } = await MapCacheService.getCacheStatus();
-    if (!metadata) return null;
-    return { progress: metadata.totalTiles ? metadata.downloadedTiles / metadata.totalTiles : 0, isComplete: metadata.isComplete, downloadedAt: metadata.downloadDate, sizeMb: sizeInMB };
+    const zones = Object.entries(await MapCacheService.getZones());
+    const sizes = await MapCacheService.sizes(zones.map(([id]) => id));
+    return Object.fromEntries(zones.map(([id, { done, total, isComplete, downloadedAt }]) => [id, { progress: total ? done / total : 0, isComplete, downloadedAt, sizeMb: sizes[id] }]));
   },
-  download: (onProgress, signal) =>
-    MapCacheService.downloadTilesForArea(MapCacheService.PYRENEES_BOUNDS, MIN_ZOOM, MAX_ZOOM, (_done, _total, percentage) => onProgress(percentage / 100), undefined, signal),
-  clear: () => MapCacheService.clearCache(),
+  tileCount: (zoneId) => MapCacheService.tilesOfZone(zoneId).length,
+  download: (zoneId, onProgress, signal) => MapCacheService.downloadZone(zoneId, onProgress, signal),
+  remove: (zoneId) => MapCacheService.removeZone(zoneId),
   async readTile(z, x, y) {
     const file = new File(MapCacheService.getTileLocalPath({ z, x, y }));
     // El WebView no pot obrir `file://` des d'una pàgina https: la peça hi va com a text
     return file.exists ? `data:image/png;base64,${await file.base64()}` : null;
   },
   async listRefuges() {
-    const refuges = (await MapCacheService.getOfflineRefuges()) ?? [];
-    return refuges.map((refuge) => ({ ...refuge, condition: refuge.condition ?? undefined }) as unknown as Location);
+    const [refuges, records] = await Promise.all([MapCacheService.getOfflineRefuges(), MapCacheService.getZones()]);
+    const zones = MAP_ZONES.filter(({ id }) => records[id]);
+    return (refuges ?? [])
+      .filter(({ coord }) => zones.some(({ bounds }) => contains(bounds, coord.lat, coord.long)))
+      .map((refuge) => ({ ...refuge, condition: refuge.condition ?? undefined }) as unknown as Location);
   },
 };

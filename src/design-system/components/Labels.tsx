@@ -64,9 +64,10 @@ export function ConditionTag({ level }: { level: ConditionLevel }) {
   return <Tag label={t(`conditions.${level}`)} background={tone.ground} color={tone.text} leading={<ConditionMark level={level} size={18} />} />;
 }
 
+/** Si ningú n'ha dit l'estat, no surt res. */
 export function ConditionLabel({ level }: { level: ConditionLevel | null }) {
   const { t } = useTranslation();
-  if (level === null) return <Text variant="small" tone="soft">{t('conditions.unrated')}</Text>;
+  if (level === null) return null;
   return (
     <Row gap={5}>
       <ConditionMark level={level} size={18} />

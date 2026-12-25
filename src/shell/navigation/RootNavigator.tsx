@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
 import { Logo, SnackbarHost, layout, useScreenInsets, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
-import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
+import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
 import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen } from '../../features/profile';
@@ -62,6 +62,7 @@ export function RootNavigator() {
             <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="Filters" component={FiltersScreen} />
             <Stack.Screen name="MapLayers" component={MapLayersScreen} />
+            <Stack.Screen name="OfflineZones" component={OfflineZonesScreen} />
             <Stack.Screen name="Refuge" component={RefugeScreen} />
             <Stack.Screen name="RefugeVisits" component={RefugeVisitsScreen} />
             <Stack.Screen name="ExperienceForm" component={ExperienceFormScreen} />
@@ -75,7 +76,7 @@ export function RootNavigator() {
             <Stack.Screen name="Notices" component={NoticesScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-            <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ animation: 'fade', contentStyle: styles.dark }} />
+            <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: styles.clear }} />
             <Stack.Screen name="Language" component={LanguageScreen} />
             <Stack.Screen name="Appearance" component={AppearanceScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
@@ -107,4 +108,5 @@ const sheet = themed((colors) => StyleSheet.create({
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandDark },
   content: { backgroundColor: colors.background },
   dark: { backgroundColor: colors.photoBackground },
+  clear: { backgroundColor: 'transparent' },
 }));

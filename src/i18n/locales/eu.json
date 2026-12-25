@@ -438,8 +438,6 @@
     "legend": "Zer esan nahi duen marka bakoitzak",
     "group": "{{count}} aterpeko multzoa",
     "offline": "Konexiorik gabe",
-    "whole": "Pirinio osoak",
-    "wholeText": "Mapa zehatza eta aterpe guztiak",
     "download": "Deskargatu",
     "resume": "Jarraitu",
     "stop": "Gelditu",
@@ -450,8 +448,19 @@
     "ready": "Deskarga-eguna: {{date}}. {{size}} MB",
     "partial": "Erdizka deskargatuta, % {{percent}}",
     "failed": "Deskarga gelditu egin da. Egiaztatu konexioa eta jarraitu.",
-    "note": "80 eta 200 MB artean hartzen ditu. Aplikazioa erabiltzen jarrai dezakezu deskargatu bitartean.",
-    "notHere": "Hemen ezin da maparik deskargatu. Egin telefonotik."
+    "notHere": "Hemen ezin da maparik deskargatu. Egin telefonotik.",
+    "zones": "Deskargatu mapa eremuka",
+    "zonesText": "Aukeratu zein zati nahi duzun konexiorik gabe",
+    "zonesReady_one": "Eremu bat deskargatuta, {{size}} MB",
+    "zonesReady_other": "{{count}} eremu deskargatuta, {{size}} MB",
+    "downloading": "{{name}} deskargatzen, % {{percent}}",
+    "pickZone": "Ukitu deskargatu nahi duzun mapako eremua.",
+    "zoneRefuges_one": "Aterpe bat",
+    "zoneRefuges_other": "{{count}} aterpe",
+    "size": "{{size}} MB inguru hartuko ditu",
+    "waiting": "Txandaren zain",
+    "previousZone": "Aurreko eremua",
+    "nextZone": "Hurrengo eremua"
   },
   "alerts": {
     "navigation": "Hona nabigatzen: {{name}}",
@@ -863,100 +872,6 @@
       "description": "Aplikazio hau Universitat Politècnica de Catalunya-n (UPC) egindako Gradu Amaierako Lanaren emaitza da, eta bertan nire bi zaletasunak batu ahal izan ditut: mendia eta softwarea. Txikitatik izan du mendiak leku handia nire bizitzan, eta, batez ere, aterpe libreek. Haietan esperientzia handiak bizi izan ditut eta une asko partekatu ditut mendizaleekin; horregatik erabaki nuen aplikazio hau egitea eta mendiaren munduan nire alea jartzea. Espero dut baliagarria izatea eta hurrengo irteeretan lagun izatea!"
     }
   },
-  "termsAndConditions": {
-    "title": "Erabilera-baldintzak",
-    "updateDate": "Azken eguneratzea: 2026ko urtarrilaren 4a",
-    "acceptButton": "Onartu eta itxi",
-    "acceptance": {
-      "title": "1. Baldintzak onartzea",
-      "content": "RefugisLliures aplikazioa deskargatzean, instalatzean edo erabiltzean, baldintza hauek onartzen dituzu. Baldintzaren batekin ados ez bazaude, ezin izango duzu zerbitzua erabili."
-    },
-    "description": {
-      "title": "2. Zerbitzuaren deskribapena",
-      "content": "RefugisLliures aterpe libreei buruzko datuak ikusteko eta kudeatzeko plataforma da. Zerbitzuak denbora errealeko datuak eta mapa-funtzioak erabiltzen ditu, mendi-inguruneetan erabiltzailearen esperientzia hobetzeko."
-    },
-    "permissions": {
-      "title": "3. Baimenen eta gailuaren erabilera",
-      "intro": "Aplikazioak ondo funtziona dezan, baimen hauek behar dira:",
-      "location": {
-        "title": "Kokapena:",
-        "content": "Aterpeekiko duzun kokapena mapan erakusteko."
-      },
-      "media": {
-        "title": "Argazkiak eta bideoak:",
-        "content": "Aplikazioak telefonoaren hautatzailearekin zuk aukeratutakoak baino ez ditu jasotzen. Ez du galeriara edo kamerara sartzeko baimenik eskatzen."
-      },
-      "network": {
-        "title": "Sarearen egoera:",
-        "content": "Datuak Firebase eta Cloudflare-rekin sinkronizatzeko."
-      }
-    },
-    "responsibility": {
-      "title": "4. Erabiltzailearen erantzukizuna",
-      "content": "Erabiltzaileak aplikazioa legez erabiltzeko konpromisoa hartzen du. Informazioa mendiko aterpeei buruzkoa denez, RefugisLliures-ek ez du bere gain hartzen koordenatuen zehaztasunaren edo aterpeen egoera fisikoaren erantzukizunik. Aplikazioaren erabilerak ez ditu ordezkatzen nabigazio-tresna profesionalak, ezta zentzua ere arriskuko jardueretan."
-    },
-    "privacy": {
-      "title": "Pribatutasun-politika (DBEOra egokitua)",
-      "dataController": {
-        "title": "1. Tratamenduaren arduraduna",
-        "content": "Zure datuen tratamenduaren arduraduna RefugisLliures proiektuaren titularra da (Jordi Revilla)."
-      },
-      "dataCollection": {
-        "title": "2. Biltzen ditugun datuak",
-        "intro": "Aplikazioak funtzionatzeko behar-beharrezko datuak bakarrik biltzen ditugu:",
-        "identification": {
-          "title": "Identifikazio-datuak:",
-          "content": "Izena eta helbide elektronikoa, Firebase Authentication bidez."
-        },
-        "location": {
-          "title": "Kokapen-datuak:",
-          "content": "Erabiltzaileak berariazko baimena ematen badu bakarrik."
-        },
-        "userContent": {
-          "title": "Erabiltzailearen edukia:",
-          "content": "Erabiltzaileak bidalitako argazkiak (Cloudflare-n gordeta)."
-        },
-        "usage": {
-          "title": "Erabilera-datuak:",
-          "content": "Estatistika anonimoak, Google Analytics bidez."
-        }
-      },
-      "dataPurpose": {
-        "title": "3. Tratamenduaren helburua",
-        "intro": "Datuak honetarako bakarrik erabiltzen dira:",
-        "point1": "Zure erabiltzaile-profila eta autentifikazioa kudeatzeko.",
-        "point2": "Aterpeekin elkarreragiten uzteko (argazkiak, iruzkinak eta abar gehitzeko).",
-        "point3": "Aplikazioa analisi estatistikoen bidez hobetzeko."
-      },
-      "thirdParties": {
-        "title": "4. Hirugarrenak eta datuen transferentzia",
-        "intro": "Ez ditugu zure datuak hirugarrenekin partekatzen merkataritza-helburuetarako. Hala ere, DBEOren esparrua betetzen duten zerbitzu-hornitzaile hauek erabiltzen ditugu (azpieragileak):",
-        "firebase": {
-          "title": "Firebase (Google):",
-          "content": "Datu-baserako eta autentifikaziorako."
-        },
-        "cloudflare": {
-          "title": "Cloudflare:",
-          "content": "Multimedia-edukia optimizatzeko eta gordetzeko."
-        },
-        "analytics": {
-          "title": "Google Analytics:",
-          "content": "Erroreen jarraipenerako eta erabilera-neurketetarako."
-        }
-      },
-      "rights": {
-        "title": "5. ARCO eskubideak (datuetan sartzea, zuzentzea, ezereztea eta aurka egitea)",
-        "intro": "Erabiltzaile gisa, eskubide hauek dituzu:",
-        "point1": "Zuri buruz zer datu ditugun jakitea.",
-        "point2": "Zure datuak zuzentzeko edo ezabatzeko eskatzea (Firebaseko kontua barne).",
-        "point3": "Datuen tratamendua mugatzea."
-      },
-      "security": {
-        "title": "6. Segurtasuna",
-        "content": "Datu guztiak modu seguruan bidaltzen dira HTTPS protokoloen bidez, eta segurtasun-maila handiko azpiegituretan gordetzen dira (Firebase/Cloudflare)."
-      }
-    }
-  },
   "media": {
     "errors": {
       "invalidType": "Argazkiak (JPEG, PNG, WebP, HEIC) eta bideoak (MP4, MOV, WebM) bakarrik igo daitezke",
@@ -1159,8 +1074,7 @@
     "0": "Txarra",
     "1": "Nahikoa",
     "2": "Ona",
-    "3": "Bikaina",
-    "unrated": "Egoera baloratu gabe"
+    "3": "Bikaina"
   },
   "proposal": {
     "status": {
@@ -1261,30 +1175,132 @@
   },
   "legal": {
     "title": "Baldintzak eta pribatutasuna",
-    "updated": "Azken eguneratzea: 2026ko urtarrilaren 4a",
     "terms": "Baldintzak",
     "privacy": "Pribatutasuna",
-    "acceptance": "Zer onartzen duzun aplikazioa erabiltzean",
-    "description": "Zer eskaintzen duen eta zer ez",
-    "permissions": "Kokapena, argazkiak eta sarea",
-    "responsibility": "Baliteke informazioa aldatu izana",
-    "collected": "Izena, helbidea, kokapena eta argazkiak",
-    "usage": "Kontua, edukia eta hobekuntzak",
-    "thirdParty": "Firebase, Cloudflare eta Google Analytics",
-    "rights": "Ikusi, zuzendu eta ezabatu",
-    "security": "Nola babesten ditugun datuak",
-    "controller": "Nor den datuen arduraduna",
-    "name": {
-      "acceptance": "Baldintzak onartzea",
-      "description": "Zerbitzuaren deskribapena",
-      "permissions": "Gailuaren baimenak",
-      "responsibility": "Zure erantzukizuna",
-      "controller": "Nork tratatzen dituen datuak",
-      "collected": "Biltzen ditugun datuak",
-      "usage": "Zertarako erabiltzen ditugun",
-      "thirdParty": "Hirugarrenen zerbitzuak",
-      "rights": "Zure eskubideak",
-      "security": "Segurtasuna"
+    "updated": "2026ko abenduaren 25ean eguneratuak",
+    "acceptance": {
+      "name": "Nork erabil dezakeen",
+      "summary": "Onarpena eta gutxieneko adina",
+      "p1": "Kontu bat sortzean edo Refugis Lliures erabiltzean, baldintza hauek eta pribatutasun-politika onartzen dituzu. Ados ez bazaude, ez erabili aplikazioa.",
+      "p2": "{{age}} urte edo gehiago izan behar dituzu. Izena ematean galdetzen dizugu."
+    },
+    "service": {
+      "name": "Zer den aplikazioa",
+      "summary": "Zer eskaintzen duen eta zer ez",
+      "p1": "Pirinioetako aterpe libreak aurkitzeko eta haiei buruzko informazioa partekatzeko doako aplikazioa da: argazkiak, esperientziak, zalantzak, konponketak eta nor joango den.",
+      "p2": "Ez da erreserba-zerbitzua. Joango zarela esateak besteei jakinarazten die, besterik ez.",
+      "p3": "Etenak izan ditzake. Konexiorik gabe, telefonora deskargatu duzuna bakarrik aurkituko duzu."
+    },
+    "permissions": {
+      "name": "Telefonoaren baimenak",
+      "summary": "Kokapena, argazkiak eta bideoak",
+      "p1": "Kokapena: «Nire kokapena» ukitzean edo larrialdietako pantaila irekitzean bakarrik eskatzen dugu. Mapan kokatzeko eta aterpe bakoitza zein distantziatara dagoen esateko balio du.",
+      "p2": "Argazkiak eta bideoak: aplikazioak zuk aukeratutakoak bakarrik jasotzen ditu. Ez du galeria, kamera edo mikrofonoa erabiltzeko baimenik eskatzen."
+    },
+    "content": {
+      "name": "Argitaratzen duzuna",
+      "summary": "Norena den eta zer ez den onartzen",
+      "p1": "Argitaratzen duzuna zurea da. Gordetzeko, tamaina egokitzeko eta aplikazioan erakusteko baimena ematen diguzu, doan eta zerbitzua eskaintzeko bakarrik. Baimen hori ezabatzen duzunean amaitzen da.",
+      "p2": "Onartutako zuzenketak eta aterpe berriak aterpearen fitxaren parte bihurtzen dira, eta bertan geratzen dira.",
+      "p3": "Igo zurea den edo erabiltzeko baimena duzun edukia bakarrik, eta bertan agertzen direnen baimenarekin.",
+      "p4": "Ez da onartzen eduki sexual, bortitz, gorrotozko edo legez kanpokorik, ezta publizitaterik edo aterpe bati buruzko informazio faltsurik ere."
+    },
+    "reports": {
+      "name": "Salaketak eta blokeoak",
+      "summary": "Zer gertatzen den norbaitek arauak hausten baditu",
+      "p1": "Arauak betetzen ez dituen edozein argazki, bideo edo testu sala dezakezu. Pertsona batek berrikusten du.",
+      "p2": "Zure zerbait kentzen badugu, profilean ikusiko duzu zer gertatu den eta zergatik, eta posta bidez erreklamatu ahal izango duzu.",
+      "p3": "Hiru arau-hauste baieztatuta, kontua blokeatzen da. Adingabeen abusua badago, berehala blokeatzen da."
+    },
+    "mountain": {
+      "name": "Zure erantzukizuna",
+      "summary": "Informazioa alda zitekeen",
+      "p1": "Aterpeei buruzko informazioa beste erabiltzaileengandik eta iturri publikoetatik dator, eta alda zitekeen. Egiaztatu irten aurretik.",
+      "p2": "Koordenatuak, mapak, altitudea eta elur-jausien arriskua orientagarriak dira. Aplikazioak ez du ordezkatzen buletin ofiziala, mapa bat edo zure irizpidea.",
+      "p3": "Honek ez ditu mugatzen kontsumitzaile gisa dituzun eskubideak."
+    },
+    "license": {
+      "name": "Lizentzia eta iturriak",
+      "summary": "Norenak diren aplikazioa, mapak eta datuak",
+      "p1": "Aplikazioa Creative Commons BY-NC-SA 4.0 lizentziarekin argitaratzen da.",
+      "p2": "Mapak OpenStreetMap eta OpenTopoMap-enak dira, eta aterpeen datu asko refuges.info eta pyrenees-refuges.com guneetatik datoz. Iturri bakoitzak bere lizentzia gordetzen du."
+    },
+    "changes": {
+      "name": "Aldaketak eta legea",
+      "summary": "Nola eguneratzen diren baldintza hauek",
+      "p1": "Testu hauek aldatzen baditugu, goiko data ere aldatuko da.",
+      "p2": "Espainiako legea aplikatzen da. Kontsumitzailea bazara, bizi zaren herrialdeko legearen babesa gordetzen duzu."
+    },
+    "controller": {
+      "name": "Nork tratatzen dituen datuak",
+      "summary": "Arduraduna eta kontaktua",
+      "p1": "Zure datuen arduraduna Jordi Reverter da. Edozein galderatarako, idatzi {{email}} helbidera."
+    },
+    "collected": {
+      "name": "Biltzen ditugun datuak",
+      "summary": "Kontua, jarduera eta argazkiak",
+      "p1": "Kontua: erabiltzaile-izena, posta, hizkuntza eta, jartzen baduzu, profileko argazkia. Pasahitza Firebasek gordetzen du, eta guk ez dugu ikusten.",
+      "p2": "Adina: {{age}} urte edo gehiago dituzula baieztatu duzula gordetzen dugu, ez jaioteguna.",
+      "p3": "Jarduera: gordetako eta bisitatutako aterpeak, noiz joateko asmoa duzun, eta egiten dituzun esperientziak, zalantzak, konponketak, proposamenak eta salaketak.",
+      "p4": "Igotzen dituzun argazkiak eta bideoak. Argazkietan, zein egunetan egin ziren ere gordetzen dugu. Fitxategi guztietatik kokapena eta telefonoaren datuak kentzen ditugu.",
+      "p5": "Ekintzen erregistro bat, argazki bat igotzea edo ezabatzea adibidez, segurtasunagatik.",
+      "p6": "Ez dago publizitaterik, analitikarik edo jarraipenik."
+    },
+    "location": {
+      "name": "Zure kokapena",
+      "summary": "Ez da telefonotik ateratzen",
+      "p1": "Zure kokapena telefonoan geratzen da: ez dugu gure zerbitzarira bidaltzen, ezta gordetzen ere.",
+      "p2": "Mapa erakusteko, telefonoak OpenStreetMap edo OpenTopoMap-i eskatzen dizkio irudiak. Zerbitzu horiek zure IP helbidea eta zein eremu begiratzen duzun ikusten dute.",
+      "p3": "Aterpe bat proposatzen baduzu edo haren lekua zuzentzen baduzu, aukeratutako koordenatuak bidaltzen ditugu."
+    },
+    "phone": {
+      "name": "Telefonoan geratzen dena",
+      "summary": "Deskargak, bilaketak eta ezarpenak",
+      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak eta bidaltzeko konexioaren zain dauden aterpe berriak.",
+      "p2": "Aplikaziotik ezaba dezakezu, edo aplikazioa desinstalatuz."
+    },
+    "usage": {
+      "name": "Zertarako erabiltzen ditugun",
+      "summary": "Zerbitzua eta segurtasuna",
+      "p1": "Zerbitzua eskaintzeko: kontua, argitaratzen duzuna eta aterpe bakoitzera zenbat jende joango den. Izena ematean zuk eskatzen diguzulako egiten dugu.",
+      "p2": "Segurtasunagatik eta salaketak berrikusteko. Interes legitimoagatik eta lege-betebeharragatik egiten dugu.",
+      "p3": "Ez ditugu zure datuak saltzen, ezta publizitaterako edo adimen artifiziala entrenatzeko erabiltzen ere."
+    },
+    "visible": {
+      "name": "Nork zer ikusten duen",
+      "summary": "Beste erabiltzaileek ikusten dutena",
+      "p1": "Beste erabiltzaileek zure izena, profileko argazkia eta argitaratzen duzuna ikusten dituzte. Ez dute zure posta ikusten."
+    },
+    "providers": {
+      "name": "Hirugarrenen zerbitzuak",
+      "summary": "Google, Neon, Cloudflare eta Render",
+      "p1": "Google (Firebase): saioa hastea eta kontua kudeatzea.",
+      "p2": "Neon: datu-basea, Frankfurten.",
+      "p3": "Cloudflare: argazkiak eta bideoak.",
+      "p4": "Render: aplikazioaren zerbitzaria.",
+      "p5": "Open-Elevation: puntu berri baten altitudea. Gure zerbitzariak galdetzen du, nork eskatzen duen esan gabe.",
+      "p6": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin."
+    },
+    "retention": {
+      "name": "Zenbat denbora gordetzen ditugun",
+      "summary": "Eta zer gertatzen den kontua ezabatzen baduzu",
+      "p1": "Kontua eta argitaratzen duzuna, ezabatzen duzun arte.",
+      "p2": "Kontua ezabatzean, profila, argazkiak, bideoak, esperientziak, zalantzak eta antolatzen dituzun konponketak ezabatzen dira. Proposamenak zure izenik gabe geratzen dira.",
+      "p3": "Ekintzen erregistroa eta aterpe batera joango zinela esan zenuen egunak, 12 hilabete. Salaketak, 2 urte.",
+      "p4": "Legez kanpoko eduki larriaren frogak, 5 urte arte."
+    },
+    "rights": {
+      "name": "Zure eskubideak",
+      "summary": "Ikusi, zuzendu eta ezabatu",
+      "p1": "Zure datuen kopia eska dezakezu, zuzendu, ezabatu, erabilera mugatu edo aurka egin. Idatzi {{email}} helbidera eta hilabeteko epean erantzungo dizugu.",
+      "p2": "Kontua zuk zeuk ere ezaba dezakezu, ezarpenetatik.",
+      "p3": "Ondo egin ez dugula uste baduzu, Datuak Babesteko Espainiako Agentzian (aepd.es) edo, Frantzian, CNILen (cnil.fr) erreklama dezakezu."
+    },
+    "security": {
+      "name": "Segurtasuna",
+      "summary": "Nola babesten ditugun datuak",
+      "p1": "Datu guztiak zifratuta bidaiatzen dira. Argazkiak biltegiratze pribatu batean daude, ordubetera iraungitzen diren esteken bidez.",
+      "p2": "Saioa zifratuta gordetzen da telefonoan."
     }
   },
   "explore": {
@@ -1869,8 +1885,6 @@
     "account": "Kontua",
     "editProfile": "Editatu profila",
     "editProfileText": "Izena eta argazkia",
-    "email": "Helbide elektronikoa",
-    "password": "Pasahitza",
     "language": "Hizkuntza",
     "appearance": "Itxura",
     "admin": "Administrazioa",
@@ -1878,6 +1892,8 @@
     "adminReports": "Salaketak",
     "info": "Informazioa",
     "help": "Laguntza",
+    "suggest": "Proposatu aldaketa bat aplikazioan",
+    "suggestSubject": "Hobekuntza-proposamena",
     "about": "Aplikazioari buruz",
     "terms": "Baldintzak eta pribatutasuna",
     "signOut": "Amaitu saioa",
@@ -1915,6 +1931,13 @@
     "submit": "Gorde pasahitza",
     "saved": "Pasahitza aldatu da"
   },
+  "newPass": {
+    "title": "Sortu pasahitz bat",
+    "text": "Orain Google-rekin sartzen zara. Pasahitz batekin, {{email}} helbidearekin ere sartu ahal izango zara.",
+    "google": "Berresteko, berriro Google-rekin sartzeko eskatuko dizugu.",
+    "saved": "Pasahitza sortu da",
+    "forEmail": "Zure Google kontukoa da. Aldatzeko, sortu pasahitz bat lehenbizi."
+  },
   "removeAccount": {
     "title": "Ezabatu kontua",
     "beforeTitle": "Dena utzi duzun bezala aurkitu nahi duzu?",
@@ -1951,7 +1974,7 @@
     "q2": "Zergatik dago nire proposamena zain?",
     "a2": "Administratzaile batek banan-banan irakurtzen ditu. Emaitza Profila atalean ikusiko duzu, «Nire proposamenak» aukeran.",
     "q3": "Nola funtzionatzen dute konexiorik gabeko mapek?",
-    "a3": "Mapan, sakatu geruzen botoia eta deskargatu Pirinioetako mapa. Gero estaldurarik gabe ireki ahal izango duzu.",
+    "a3": "Mapan, ukitu geruzen botoia eta «Deskargatu mapa eremuka». Aukeratu nora zoazen, eta estaldurarik gabe ireki ahal izango duzu.",
     "q4": "Apuntatzea erreserba egitea da?",
     "a4": "Ez. Aterpe libreak denontzat irekita daude eta ezin da erreserbatu. Apuntatzeak bertan izango zarela abisatzen die gainerakoei, besterik ez.",
     "emergency": "Larrialdia mendian",
@@ -1963,6 +1986,8 @@
     "mailFailed": "Ezin izan da posta ireki. Idatzi hona: {{email}}"
   },
   "aboutPage": {
+    "license": "Lizentzia",
+    "licenseText": "Parteka eta molda dezakezu, egilea aipatzen baduzu, negoziorik egiten ez baduzu eta lizentzia berarekin partekatzen baduzu.",
     "text": "Pirinioetako etxola eta txabola irekiak aurkitzeko eta zaintzeko lekua. UPCko gradu amaierako lan gisa sortu zen, Jordi Reverterrek egina.",
     "sources": "Nondik datozen datuak",
     "warning": "Baliteke informazioa aldatu izana. Egiaztatu irten aurretik."

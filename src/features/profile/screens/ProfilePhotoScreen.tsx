@@ -1,36 +1,34 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { Avatar, IconButton, LightStatusBar, Row, Screen, Text, duration, easeOut, spacing, themed, useGoBack, useScreenInsets, useThemed } from '../../../design-system';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
+import { Avatar, IconButton, LightStatusBar, Press, Screen, duration, easeOut, spacing, themed, useGoBack, useThemed } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
 
-/** La foto de perfil a pantalla completa, o les inicials en gran si no n'hi ha cap. */
+/** La foto de perfil (o les inicials) en una rodona gran, sobre la pantalla d'on ve. Tocar fora la tanca; la càmera o mantenir-la premuda, l'edita. */
 export function ProfilePhotoScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
+  const navigation = useAppNavigation();
   const goBack = useGoBack();
   const reduced = useReducedMotion();
-  const { width } = useWindowDimensions();
-  const { top, bottom } = useScreenInsets();
+  const { width, height } = useWindowDimensions();
   const { backendUser: user } = useAuth();
-  const [height, setHeight] = useState(0);
   const photo = user?.avatar_metadata;
   const name = user?.username ?? '';
+  const size = Math.min(width * 0.76, height * 0.6, 340);
+  const edit = () => navigation.replace('EditProfile', { photo: true });
   return (
     <Screen testID="profile-photo" style={styles.screen}>
       <LightStatusBar />
-      <Row style={[styles.header, { paddingTop: top }]}>
-        <IconButton testID="header-back" icon="close" look="onDark" label={t('photo.viewer.close')} onPress={goBack} />
-        <Text weight="semibold" tone="onBrand" align="center" numberOfLines={1} style={styles.flex}>{name}</Text>
-        <View style={styles.side} />
-      </Row>
-      <View testID="profile-photo-area" style={[styles.area, { paddingBottom: bottom }]} onLayout={(event) => setHeight(event.nativeEvent.layout.height - bottom)}>
+      <Press testID="photo-close" feedback="none" accessibilityLabel={t('photo.viewer.close')} onPress={goBack} style={styles.veil} />
+      <View pointerEvents="box-none" style={styles.area}>
         <Animated.View style={reduced ? null : motion.grow}>
-          {photo?.url && height > 0 ? (
-            <ZoomablePhoto source={{ uri: photo.url, cacheKey: photo.key }} width={width} height={height} label={t('profilePage.photoOf', { name })} active onZoom={() => undefined} />
-          ) : photo?.url ? null : <Avatar name={name} size={Math.min(width * 0.7, 320)} />}
+          <Press testID="photo-large" feedback="none" accessibilityRole="image" accessibilityLabel={t('profilePage.photoOf', { name })} onLongPress={edit}>
+            <Avatar name={name} uri={photo?.url} cacheKey={photo?.key} size={size} />
+          </Press>
+          <IconButton testID="photo-edit" icon="camera" look="solid" size={52} iconSize={24} label={t('editProfilePage.photo')} onPress={edit} style={styles.edit} />
         </Animated.View>
       </View>
     </Screen>
@@ -39,9 +37,8 @@ export function ProfilePhotoScreen() {
 
 const motion = { grow: { animationName: { from: { opacity: 0, transform: [{ scale: 0.6 }] } }, animationDuration: duration.card, animationTimingFunction: easeOut } } as any;
 const sheet = themed((colors) => StyleSheet.create({
-  flex: { flex: 1 },
-  screen: { backgroundColor: colors.photoBackground },
-  header: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s8 },
-  side: { width: 44 },
-  area: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  screen: { backgroundColor: 'transparent' },
+  veil: { ...StyleSheet.absoluteFill, backgroundColor: colors.veil },
+  area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  edit: { position: 'absolute', right: spacing.s16, bottom: spacing.s8 },
 }));

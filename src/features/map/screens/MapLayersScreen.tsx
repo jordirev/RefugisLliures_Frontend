@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Body, Card, Column, DangerMark, Grid, Header, Icon, KindMarker, Note, Press, Row, Screen, SegmentedControl, SwitchRow, Text, TextAction, breakpoints, radius, spacing, themed, useColors, useThemed, type RefugeKind } from '../../../design-system';
+import { Body, Card, Column, DangerMark, Grid, Header, KindMarker, ListRow, Note, Press, Row, Screen, SegmentedControl, SwitchRow, Text, breakpoints, radius, spacing, themed, useThemed, type RefugeKind } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { formatDay } from '../../../utils/dates';
+import { MAP_ZONES } from '../../../config/mapZones';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { useAvalanches } from '../../shared/avalanches';
 import { useExplorer, type MapLayer } from '../ExplorerContext';
 import { useOfflineMap } from '../offlineMap';
@@ -28,46 +29,16 @@ function LayerOption({ name, text, image, selected, onPress, testID }: { name: s
   );
 }
 
+/** Porta al mapa de zones i en diu el resum: què es baixa ara, o què hi ha baixat. */
 function OfflineCard() {
-  const colors = useColors();
-  const styles = useThemed(sheet);
-  const { t, i18n } = useTranslation();
-  const { status, downloading, failed, minutesLeft, download, stop, remove } = useOfflineMap();
-  const percent = Math.floor((status?.progress ?? 0) * 100);
-  const summary = downloading
-    ? minutesLeft === null ? t('layers.progress', { percent }) : t('layers.progressLeft', { percent, count: minutesLeft })
-    : status?.isComplete
-      ? t('layers.ready', { date: status.downloadedAt ? formatDay(status.downloadedAt.slice(0, 10), i18n.language) : '', size: Math.round(status.sizeMb) })
-      : t('layers.partial', { percent });
-  const action = downloading
-    ? <TextAction testID="offline-stop" label={t('layers.stop')} onPress={stop} />
-    : status?.isComplete
-      ? <TextAction testID="offline-delete" label={t('layers.delete')} tone="danger" onPress={remove} />
-      : <TextAction testID="offline-download" label={t(status ? 'layers.resume' : 'layers.download')} onPress={download} />;
-  return (
-    <>
-      <Card padded>
-        <Column gap={spacing.s14}>
-          <Row gap={spacing.s14}>
-            <Icon name="download" size={24} color={colors.accentText} />
-            <Column flex={1} gap={1}>
-              <Text weight="semibold">{t('layers.whole')}</Text>
-              <Text variant="small" tone="soft">{t('layers.wholeText')}</Text>
-            </Column>
-            {action}
-          </Row>
-          {status ? (
-            <>
-              <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}><View style={[styles.progress, { width: `${percent}%` }]} /></View>
-              <Text variant="small" weight="medium" numeric testID="offline-summary">{summary}</Text>
-            </>
-          ) : null}
-        </Column>
-      </Card>
-      {failed ? <Note kind="error" text={t('layers.failed')} /> : null}
-      <Text variant="small" tone="soft">{t('layers.note')}</Text>
-    </>
-  );
+  const { t } = useTranslation();
+  const navigation = useAppNavigation();
+  const { zones, ready, current } = useOfflineMap();
+  const size = Math.round(ready.reduce((sum, { id }) => sum + zones[id].sizeMb, 0));
+  const summary = current
+    ? t('layers.downloading', { name: MAP_ZONES.find(({ id }) => id === current)?.name, percent: Math.floor((zones[current]?.progress ?? 0) * 100) })
+    : ready.length ? t('layers.zonesReady', { count: ready.length, size }) : t('layers.zonesText');
+  return <Card><ListRow testID="open-zones" icon="download" title={t('layers.zones')} subtitle={summary} onPress={() => navigation.navigate('OfflineZones')} /></Card>;
 }
 
 /** Només surt quan hi ha butlletins vigents: a l'estiu no hi ha res per encendre. */
@@ -145,6 +116,4 @@ const sheet = themed((colors) => StyleSheet.create({
   layerText: { paddingTop: spacing.s10, paddingHorizontal: spacing.s8, paddingBottom: spacing.s8 },
   legend: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
   group: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cluster, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
-  progress: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
 }));

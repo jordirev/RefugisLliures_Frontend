@@ -15,7 +15,7 @@ import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } 
 import { ApiError } from '../../services/apiErrors';
 import { toISODate } from '../../utils/dates';
 import { withDownloads, type CopyStore } from '../downloads';
-import type { OfflineMapStatus, RefugeCopy, Repositories, SessionUser } from '../types';
+import type { OfflineZoneStatus, RefugeCopy, Repositories, SessionUser } from '../types';
 import * as seed from './seed';
 
 export const mockControl = { latency: 350, offline: false, hang: false, signedOut: false };
@@ -73,7 +73,7 @@ const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.
 
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
-let offlineMap: OfflineMapStatus | null = null;
+const offlineZones: Record<string, OfflineZoneStatus> = {};
 let pending: { email: string } | null = null;
 const listeners = new Set<(user: SessionUser | null) => void>();
 const setCurrent = (next: SessionUser | null) => {
@@ -156,6 +156,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     refreshToken: async () => (current ? 'mock-token' : null),
     changePassword: (password) => respond(() => checkPassword(password)),
+    createPassword: () => respond(() => undefined),
     changeEmail: (password) => respond(() => checkPassword(password)),
     isAdmin: async () => current !== null,
     usesPassword: () => true,
@@ -345,19 +346,20 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   offlineMap: {
     isAvailable: true,
-    status: async () => offlineMap,
-    async download(onProgress, signal) {
-      for (let progress = offlineMap?.progress ?? 0; progress <= 1; progress += 0.01) {
+    status: async () => ({ ...offlineZones }),
+    tileCount: () => 900,
+    async download(zoneId, onProgress, signal) {
+      for (let progress = offlineZones[zoneId]?.progress ?? 0; progress <= 1; progress += 0.02) {
         if (signal.aborted) return false;
-        offlineMap = { progress, isComplete: false, downloadedAt: now(), sizeMb: progress * 142 };
+        offlineZones[zoneId] = { progress, isComplete: false, downloadedAt: now(), sizeMb: progress * 41 };
         onProgress(progress);
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
-      offlineMap = { progress: 1, isComplete: true, downloadedAt: now(), sizeMb: 142 };
+      offlineZones[zoneId] = { progress: 1, isComplete: true, downloadedAt: now(), sizeMb: 41 };
       return true;
     },
-    async clear() {
-      offlineMap = null;
+    async remove(zoneId) {
+      delete offlineZones[zoneId];
     },
     readTile: async () => null,
     listRefuges: () => Promise.resolve(clone(db.refuges)),

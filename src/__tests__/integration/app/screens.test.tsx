@@ -22,6 +22,7 @@ const CASES: Case[] = [
   ['cerca', Map.SearchScreen, undefined, 'search-screen'],
   ['filtres', Map.FiltersScreen, undefined, 'filters-screen'],
   ['capes', Map.MapLayersScreen, undefined, 'layers-screen'],
+  ['baixar el mapa per zones', Map.OfflineZonesScreen, undefined, 'offline-zones'],
   ['fitxa', Refuge.RefugeScreen, { id: 'armena' }, 'refuge-screen'],
   ['fitxa, dubtes', Refuge.RefugeScreen, { id: 'armena', section: 'doubts' }, 'doubt-list'],
   ['qui hi va', Refuge.RefugeVisitsScreen, { id: 'armena' }, 'visits-screen'],

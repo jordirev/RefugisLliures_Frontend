@@ -12,7 +12,7 @@ import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
 /** Fitxa curta del refugi triat al mapa. */
-export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout: (height: number) => void }) {
+export function SelectionCard({ refuge }: { refuge: Location }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
@@ -22,7 +22,7 @@ export function SelectionCard({ refuge, onLayout }: { refuge: Location; onLayout
   const danger = useAvalancheRisk(refuge).zone?.level;
   const open = () => navigation.navigate('Refuge', { id: refuge.id });
   return (
-    <Animated.View key={refuge.id} testID="selection-card" onLayout={(event) => onLayout(event.nativeEvent.layout.height)} style={[styles.card, reduced ? null : enterMotion]}>
+    <Animated.View key={refuge.id} testID="selection-card" style={[styles.card, reduced ? null : enterMotion]}>
       <Press feedback="fade" accessibilityLabel={refuge.name} accessibilityHint={t('explore.viewRefuge')} onPress={open} style={styles.main}>
         <Photo source={cover} style={styles.image} transition={duration.color} />
         <Column gap={spacing.s4} flex={1}>

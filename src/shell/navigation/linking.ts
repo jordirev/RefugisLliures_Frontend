@@ -17,6 +17,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Search: 'cerca',
       Filters: 'filtres',
       MapLayers: 'capes',
+      OfflineZones: 'mapa-sense-connexio',
       Refuge: 'refugi/:id',
       RefugeVisits: 'refugi/:id/visites',
       ExperienceForm: 'refugi/:refugeId/experiencia',

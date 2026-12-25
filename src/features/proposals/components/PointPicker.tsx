@@ -87,9 +87,9 @@ export function PointPicker({ picker, kind, title, subtitle, closeIcon, closeLab
   const { top, bottom } = useScreenInsets();
   const { show } = useSnackbar();
   const { all, isOffline, userLocation, locate } = useExplorer();
-  const { status } = useOfflineMap();
+  const hasSavedMap = Object.keys(useOfflineMap().zones).length > 0;
   // Per situar un refugi cal veure el relleu
-  const layer = isOffline && status ? 'offline' : 'topo';
+  const layer = isOffline && hasSavedMap ? 'offline' : 'topo';
   const [panel, setPanel] = useState(240);
   const [header, setHeader] = useState(120);
   const [locating, setLocating] = useState(false);

@@ -24,14 +24,14 @@ jest.mock('../../../features/map/components/MapFrame', () => {
   };
 });
 
-import { ExplorerScreen, FiltersScreen, MapLayersScreen, SearchScreen } from '../../../features/map';
+import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../../features/map';
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
 import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 
 isolateTests();
 beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () => { throw new Error('El mapa encara no s\'ha pintat'); }; });
-const mapShown = () => screen.findByTestId('refuge-map', {}, WAIT);
+const mapShown = () => screen.findByTestId(/^(refuge|zone)-map$/, {}, WAIT);
 const emit = async (event: MapEvent) => { await mapShown(); await act(async () => { mockEmit(event); }); };
 const sent = (type: string) => mockSent.filter((command) => command.type === type);
 /** Filtres i mapa alhora: comparteixen l'estat com a l'app. */
@@ -65,10 +65,14 @@ describe('Mapa', () => {
     expect(pressed).toHaveLength(0);
     await emit({ type: 'select', id: 'armena' } as MapEvent);
     await screen.findByTestId('selection-card', {}, WAIT);
+    // Amb un refugi triat, els botons del mapa no hi són; en treure'l, tornen
+    const tools = () => screen.getByTestId('map-tools', { includeHiddenElements: true }).props;
+    expect(tools()).toMatchObject({ pointerEvents: 'none', accessibilityElementsHidden: true });
     let handled: unknown;
     await act(async () => { handled = pressed.at(-1)!(); });
     expect(handled).toBe(true);
     await gone('selection-card');
+    expect(tools()).toMatchObject({ pointerEvents: 'box-none', accessibilityElementsHidden: false });
     expect(pressed).toHaveLength(0);
   });
 
@@ -372,17 +376,30 @@ describe('Capes i mapa sense connexió', () => {
     expect(sent('points').at(-1).representation).toBe('heatmap');
   });
 
-  it('es baixa, es pot aturar, es reprèn i s\'elimina', async () => {
+  it('una zona es tria al mapa, es baixa, es pot aturar, es reprèn i s\'elimina', async () => {
     let finish: (done: boolean) => void = () => undefined;
-    const status = jest.spyOn(offlineMapRepository, 'status').mockResolvedValue({ progress: 0.4, isComplete: false, downloadedAt: null, sizeMb: 57 });
-    const download = jest.spyOn(offlineMapRepository, 'download').mockImplementation((onProgress, signal) => new Promise((resolve) => {
+    const partial = { progress: 0.4, isComplete: false, downloadedAt: null, sizeMb: 17 };
+    const status = jest.spyOn(offlineMapRepository, 'status').mockResolvedValue({ andorra: partial });
+    const download = jest.spyOn(offlineMapRepository, 'download').mockImplementation((_zone, onProgress, signal) => new Promise((resolve) => {
       onProgress(0.2); onProgress(0.2); onProgress(0.4);
       finish = resolve;
       signal.addEventListener('abort', () => resolve(false));
     }));
-    await renderScreen(MapLayersScreen);
+    await renderScreen(OfflineZonesScreen);
+    await emit({ type: 'ready' } as MapEvent);
+    await emit({ type: 'area', id: 'andorra' });
+    expect(screen.getByTestId('zone-name')).toHaveTextContent('Andorra');
+    expect(sent('areas').at(-1)).toMatchObject({ selected: 'andorra' });
     await press('offline-download');
+    expect(download.mock.calls[0][0]).toBe('andorra');
     expect(screen.getByTestId('offline-summary')).toHaveTextContent(/40/);
+    // Mentre una es baixa, una altra espera torn, i se'n pot desdir
+    await press('zone-next');
+    await press('offline-download');
+    expect(await seeText(t('layers.waiting'))).toBeTruthy();
+    await press('offline-stop');
+    expect(download).toHaveBeenCalledTimes(1);
+    await press('zone-previous');
     await press('offline-stop');
     await screen.findByTestId('offline-download', {}, WAIT);
     expect(screen.queryByText(t('layers.failed'))).toBeNull();
@@ -391,15 +408,15 @@ describe('Capes i mapa sense connexió', () => {
     await act(async () => { finish(false); });
     expect(await seeText(t('layers.failed'))).toBeTruthy();
     await press('offline-download');
-    status.mockResolvedValue({ progress: 1, isComplete: true, downloadedAt: '2026-12-01T10:00:00Z', sizeMb: 142 });
+    status.mockResolvedValue({ andorra: { progress: 1, isComplete: true, downloadedAt: '2026-12-01T10:00:00Z', sizeMb: 20 } });
     await act(async () => { finish(true); });
     await screen.findByTestId('offline-delete', {}, WAIT);
-    expect(download).toHaveBeenCalledTimes(3);
-    const clear = jest.spyOn(offlineMapRepository, 'clear');
-    status.mockResolvedValue(null);
+    expect(sent('areas').at(-1).areas.find((area: { id: string }) => area.id === 'andorra').state).toBe('ready');
+    const remove = jest.spyOn(offlineMapRepository, 'remove');
+    status.mockResolvedValue({});
     await press('offline-delete');
-    expect(clear).toHaveBeenCalled();
-    await gone('offline-summary');
+    expect(remove).toHaveBeenCalledWith('andorra');
+    await screen.findByTestId('offline-download', {}, WAIT);
   });
 });
 

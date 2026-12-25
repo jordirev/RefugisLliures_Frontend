@@ -135,6 +135,7 @@ jest.mock('firebase/auth', () => {
     updatePassword: jest.fn(),
     updateEmail: jest.fn(),
     reauthenticateWithCredential: jest.fn(),
+    linkWithCredential: jest.fn(),
     EmailAuthProvider: {
       credential: jest.fn(),
     },

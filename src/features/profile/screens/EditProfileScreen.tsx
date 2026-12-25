@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Avatar, Body, BusyIcon, Card, Column, Field, Fold, Footer, Header, ListRow, Note, Press, Rows, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -16,6 +18,7 @@ export function EditProfileScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'EditProfile'>>();
   const { show } = useSnackbar();
   const { firebaseUser, backendUser, updateUsername, refreshUserData } = useAuth();
   const { pick, upload, isPreparing } = useMediaUpload();
@@ -27,7 +30,7 @@ export function EditProfileScreen() {
   /** `undefined`: la foto no canvia. `null`: es treu. */
   const [photo, setPhoto] = useState<PreparedMediaFile | null | undefined>(undefined);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(!!params?.photo && !!current);
   const hasPhoto = photo ? true : photo === undefined && !!current;
 
   const choose = async () => {

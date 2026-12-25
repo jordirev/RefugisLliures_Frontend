@@ -12,6 +12,7 @@ import {
   updatePassword,
   updateEmail,
   reauthenticateWithCredential,
+  linkWithCredential,
   EmailAuthProvider,
   verifyBeforeUpdateEmail,
   fetchSignInMethodsForEmail
@@ -524,6 +525,19 @@ export class AuthService {
   }
 
   /**
+   * Afegeix una contrasenya a un compte que només entra amb Google. Torna a demanar el compte de Google i,
+   * a partir d'aquí, s'hi pot entrar de les dues maneres.
+   */
+  static async createPassword(newPassword: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      throw new Error('No hi ha cap usuari autenticat');
+    }
+    await AuthService.reauthenticate(user);
+    await linkWithCredential(user, EmailAuthProvider.credential(user.email, newPassword));
+  }
+
+  /**
    * Inicia el procés de canvi de correu electrònic de l'usuari actual
    * Requereix reautenticació amb la contrasenya actual
    * Envia un email de verificació al correu actual amb un enllaç per confirmar el canvi
@@ -539,8 +553,6 @@ export class AuthService {
       }
 
       const oldEmail = user.email;
-
-      console.log('Iniciant canvi de correu de:', oldEmail, 'a:', newEmail);
 
       // 1. Comprovar si el nou email ja existeix
       try {
@@ -568,7 +580,7 @@ export class AuthService {
       // 3. Enviar email de verificació ABANS de canviar l'email
       // L'email només es canviarà quan l'usuari faci clic a l'enllaç de verificació
       await verifyBeforeUpdateEmail(user, newEmail);
-      console.log('Email de verificació enviat. L\'email es canviarà quan l\'usuari verifiqui el nou correu:', newEmail);
+      console.log('Email de verificació enviat. L\'email es canviarà quan l\'usuari verifiqui el nou correu');
     } catch (error: any) {
       console.error('Error iniciant canvi de correu electrònic:', error);
       throw error;

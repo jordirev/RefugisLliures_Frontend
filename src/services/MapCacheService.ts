@@ -1,39 +1,20 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MAP_ZONES, WHOLE_MAP, type MapBounds } from '../config/mapZones';
 import { logApi } from './fetchWithLog';
 import { fetchAllRefuges } from './allRefuges';
 
-interface TileBounds {
-  north: number;
-  south: number;
-  east: number;
-  west: number;
-}
-
-interface TileCoord {
-  x: number;
-  y: number;
-  z: number;
-}
-
-interface CacheMetadata {
-  version: string;
-  downloadDate: string;
-  bounds: TileBounds;
-  minZoom: number;
-  maxZoom: number;
-  totalTiles: number;
-  downloadedTiles: number;
-  isComplete: boolean;
-  refugesCount?: number;
-}
+export interface TileCoord { x: number; y: number; z: number }
+/** Què hi ha baixat d'una zona. `done` compta les peces que ja són al telèfon. */
+export interface ZoneRecord { done: number; total: number; isComplete: boolean; downloadedAt: string | null }
+type ZoneRecords = Record<string, ZoneRecord>;
 
 interface BasicRefugeInfo {
   id: string;
   name: string;
   surname?: string | null;
   coord: { lat: number; long: number };
-  geohash?: string;
+  geohash?: string | null;
   type?: string;
   altitude?: number | null;
   places?: number | null;
@@ -42,333 +23,175 @@ interface BasicRefugeInfo {
   departement?: string | null;
 }
 
+/** De lluny, tots els Pirineus són poques peces i es comparteixen entre zones. De prop, només les de la zona. */
+const FAR = { min: 6, max: 9 };
+const NEAR = { min: 10, max: 14 };
+const BATCH = 5;
+const PAUSE_MS = 100;
+const nameOf = ({ z, x, y }: TileCoord) => `${z}_${x}_${y}.png`;
+
+/** Peces del mapa desades al telèfon, per zones. */
 export class MapCacheService {
   private static readonly CACHE_DIR = `${Paths.document.uri}map_cache/`;
-  private static readonly METADATA_KEY = 'map_cache_metadata';
+  private static readonly ZONES_KEY = 'map_cache_zones';
+  /** El que es desava quan només es podien baixar els Pirineus sencers. */
+  private static readonly WHOLE_KEY = 'map_cache_metadata';
   private static readonly REFUGES_KEY = 'map_cache_refuges';
   private static readonly TILE_SERVER = 'https://a.tile.opentopomap.org';
-  
-  // Bounds dels Pirineus (Espanya i França)
-  public static readonly PYRENEES_BOUNDS: TileBounds = {
-    north: 43.5,
-    south: 41.5,
-    east: 3.5,
-    west: -2.5
-  };
 
-  /**
-   * Inicialitza el directori de cache
-   */
-  static initializeCache(): void {
-    try {
-      const dir = new Directory(this.CACHE_DIR);
-      if (!dir.exists) {
-        dir.create({ intermediates: true });
-      }
-    } catch (error) {
-      logApi('ERROR', `Error initializing cache directory: ${error}`);
-      throw error;
-    }
-  }
-
-  /**
-   * Converteix coordenades geogràfiques a coordenades de tile
-   */
   static coordsToTile(lat: number, lon: number, zoom: number): TileCoord {
-    const x = Math.floor(((lon + 180) / 360) * Math.pow(2, zoom));
-    const y = Math.floor(
-      ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) *
-        Math.pow(2, zoom)
-    );
-    return { x, y, z: zoom };
+    const side = 2 ** zoom;
+    const angle = (lat * Math.PI) / 180;
+    return { x: Math.floor(((lon + 180) / 360) * side), y: Math.floor(((1 - Math.log(Math.tan(angle) + 1 / Math.cos(angle)) / Math.PI) / 2) * side), z: zoom };
   }
 
-  /**
-   * Obté la llista de tots els tiles necessaris per una àrea
-   */
-  static getTilesForBounds(bounds: TileBounds, minZoom: number, maxZoom: number): TileCoord[] {
+  static getTilesForBounds(bounds: MapBounds, minZoom: number, maxZoom: number): TileCoord[] {
     const tiles: TileCoord[] = [];
-    
     for (let z = minZoom; z <= maxZoom; z++) {
-      const topLeft = this.coordsToTile(bounds.north, bounds.west, z);
-      const bottomRight = this.coordsToTile(bounds.south, bounds.east, z);
-      
-      for (let x = topLeft.x; x <= bottomRight.x; x++) {
-        for (let y = topLeft.y; y <= bottomRight.y; y++) {
-          tiles.push({ x, y, z });
-        }
-      }
+      const from = this.coordsToTile(bounds.north, bounds.west, z);
+      const to = this.coordsToTile(bounds.south, bounds.east, z);
+      for (let x = from.x; x <= to.x; x++) for (let y = from.y; y <= to.y; y++) tiles.push({ x, y, z });
     }
-    
     return tiles;
   }
 
-  /**
-   * Descarrega un tile individual
-   */
-  static async downloadTile(tile: TileCoord): Promise<boolean> {
-    try {
-      const tileUrl = `${this.TILE_SERVER}/${tile.z}/${tile.x}/${tile.y}.png`;
-      const tilePath = `${this.CACHE_DIR}${tile.z}_${tile.x}_${tile.y}.png`;
-      
-      // Comprovar si ja existeix
-      const tileFile = new File(tilePath);
-      if (tileFile.exists) {
-        return true;
-      }
+  static tilesOfZone(zoneId: string): TileCoord[] {
+    const zone = MAP_ZONES.find(({ id }) => id === zoneId);
+    if (!zone) throw new Error(`Zona de mapa desconeguda: ${zoneId}`);
+    return [...this.getTilesForBounds(WHOLE_MAP, FAR.min, FAR.max), ...this.getTilesForBounds(zone.bounds, NEAR.min, NEAR.max)];
+  }
 
-      // Descarregar el tile
-      await File.downloadFileAsync(tileUrl, tileFile);
-      
-      // Verificar si la descàrrega ha estat exitosa
-      return tileFile.exists && tileFile.size > 0;
+  static getTileLocalPath(tile: TileCoord): string {
+    return `${this.CACHE_DIR}${nameOf(tile)}`;
+  }
+
+  static async downloadTile(tile: TileCoord): Promise<boolean> {
+    const file = new File(this.getTileLocalPath(tile));
+    try {
+      if (file.exists) return true;
+      await File.downloadFileAsync(`${this.TILE_SERVER}/${tile.z}/${tile.x}/${tile.y}.png`, file);
+      return file.exists && file.size > 0;
     } catch (error) {
       logApi('ERROR', `Error downloading tile ${tile.z}/${tile.x}/${tile.y}: ${error}`);
       return false;
     }
   }
 
-  /**
-   * Descarrega tots els tiles per una àrea amb callback de progrés
-   */
-  static async downloadTilesForArea(
-    bounds: TileBounds = this.PYRENEES_BOUNDS,
-    minZoom: number = 6,
-    maxZoom: number = 14,
-    onProgress?: (downloaded: number, total: number, percentage: number) => void,
-    onComplete?: (success: boolean) => void,
-    signal?: AbortSignal
-  ): Promise<boolean> {
-    try {
-      this.initializeCache();
-      
-      const tiles = this.getTilesForBounds(bounds, minZoom, maxZoom);
-      const totalTiles = tiles.length;
-      let downloadedTiles = 0;
-      let successfulDownloads = 0;
-
-  logApi('CACHE', `Starting download of ${totalTiles} tiles for zoom levels ${minZoom}-${maxZoom}`);
-
-      // Descarregar refugis primer
-      logApi('CACHE', 'Downloading refuges list...');
-      const refugesDownloaded = await this.downloadRefuges();
-      const refugesCount = refugesDownloaded ? (await this.getOfflineRefuges())?.length || 0 : 0;
-      logApi('CACHE', `Refuges downloaded: ${refugesCount}`);
-
-      // Crear metadata inicial
-      const metadata: CacheMetadata = {
-        version: '1.0.0',
-        downloadDate: new Date().toISOString(),
-        bounds,
-        minZoom,
-        maxZoom,
-        totalTiles,
-        downloadedTiles: 0,
-        isComplete: false,
-        refugesCount
-      };
-
-      await this.saveMetadata(metadata);
-
-      // Descarregar tiles en petits lots per evitar sobrecarregar
-      const batchSize = 5;
-      for (let i = 0; i < tiles.length && !signal?.aborted; i += batchSize) {
-        const batch = tiles.slice(i, i + batchSize);
-        
-        const batchPromises = batch.map(async (tile) => {
-          const success = await this.downloadTile(tile);
-          if (success) successfulDownloads++;
-          downloadedTiles++;
-          
-          // Actualitzar progrés
-          const percentage = (downloadedTiles / totalTiles) * 100;
-          onProgress?.(downloadedTiles, totalTiles, percentage);
-          
-          return success;
-        });
-
-        await Promise.all(batchPromises);
-
-        // Actualitzar metadata cada lot
-        metadata.downloadedTiles = downloadedTiles;
-        await this.saveMetadata(metadata);
-
-        // Petit delay per no sobrecarregar el servidor
-        await new Promise(resolve => setTimeout(resolve, 100));
+  /** Baixa les peces que faltin d'una zona. `true` si les té totes. */
+  static async downloadZone(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean> {
+    const tiles = this.tilesOfZone(zoneId);
+    const folder = new Directory(this.CACHE_DIR);
+    if (!folder.exists) folder.create({ intermediates: true });
+    const refugesSaved = await this.downloadRefuges();
+    let done = 0;
+    let seen = 0;
+    const record = (isComplete: boolean) => this.setZone(zoneId, { done, total: tiles.length, isComplete, downloadedAt: new Date().toISOString() });
+    await record(false);
+    for (let index = 0; index < tiles.length && !signal.aborted; index += BATCH) {
+      const batch = tiles.slice(index, index + BATCH);
+      const already = batch.every((tile) => new File(this.getTileLocalPath(tile)).exists);
+      done += (await Promise.all(batch.map((tile) => this.downloadTile(tile)))).filter(Boolean).length;
+      seen += batch.length;
+      onProgress(seen / tiles.length);
+      // Només s'espera pel servidor: en reprendre, el que ja hi és passa de seguida
+      if (!already) {
+        await record(false);
+        await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
       }
-
-      // Finalitzar
-      metadata.isComplete = successfulDownloads === totalTiles;
-      await this.saveMetadata(metadata);
-
-  logApi('CACHE', `Download complete: ${successfulDownloads}/${totalTiles} tiles downloaded`);
-      onComplete?.(metadata.isComplete);
-      
-      return metadata.isComplete;
-    } catch (error) {
-      logApi('ERROR', `Error downloading tiles: ${error}`);
-      onComplete?.(false);
-      return false;
     }
+    // Sense la llista de refugis el mapa sortiria buit: no es dona per acabada
+    const isComplete = done === tiles.length && refugesSaved;
+    await record(isComplete);
+    return isComplete;
   }
 
-  /**
-   * Comprova si un tile existeix en cache
-   */
-  static async hasTile(tile: TileCoord): Promise<boolean> {
-    const tilePath = `${this.CACHE_DIR}${tile.z}_${tile.x}_${tile.y}.png`;
-    return new File(tilePath).exists;
+  static async getZones(): Promise<ZoneRecords> {
+    const saved = await AsyncStorage.getItem(this.ZONES_KEY);
+    return saved ? JSON.parse(saved) : this.adoptWholeMap();
   }
 
-  /**
-   * Obté la ruta local d'un tile
-   */
-  static getTileLocalPath(tile: TileCoord): string {
-    return `${this.CACHE_DIR}${tile.z}_${tile.x}_${tile.y}.png`;
+  /** MB que ocupa cada zona. Les peces compartides compten a cadascuna. */
+  static async sizes(zoneIds: readonly string[]): Promise<Record<string, number>> {
+    const bytes = this.filesByName();
+    return Object.fromEntries(zoneIds.map((id) => [id, this.tilesOfZone(id).reduce((sum, tile) => sum + (bytes.get(nameOf(tile))?.size ?? 0), 0) / 1024 ** 2]));
   }
 
-  /**
-   * Obté la URL d'un tile (local si existeix, sinó online)
-   */
-  static async getTileUrl(tile: TileCoord): Promise<string> {
-    const hasLocal = await this.hasTile(tile);
-    if (hasLocal) {
-      return this.getTileLocalPath(tile);
+  /** Treu una zona, però no les peces que també són d'una altra de baixada. Amb l'última se'n va tot. */
+  static async removeZone(zoneId: string): Promise<void> {
+    const { [zoneId]: removed, ...rest } = await this.getZones();
+    if (!removed) return;
+    const others = Object.keys(rest);
+    if (!others.length) return this.clearCache();
+    const kept = new Set(others.flatMap((id) => this.tilesOfZone(id).map(nameOf)));
+    const files = this.filesByName();
+    for (const tile of this.tilesOfZone(zoneId)) {
+      if (!kept.has(nameOf(tile))) files.get(nameOf(tile))?.delete();
     }
-    return `${this.TILE_SERVER}/${tile.z}/${tile.x}/${tile.y}.png`;
+    await AsyncStorage.setItem(this.ZONES_KEY, JSON.stringify(rest));
   }
 
-  /**
-   * Guarda metadata de cache
-   */
-  static async saveMetadata(metadata: CacheMetadata): Promise<void> {
-    try {
-      await AsyncStorage.setItem(this.METADATA_KEY, JSON.stringify(metadata));
-    } catch (error) {
-      logApi('ERROR', `Error saving cache metadata: ${error}`);
-    }
-  }
-
-  /**
-   * Obté metadata de cache
-   */
-  static async getMetadata(): Promise<CacheMetadata | null> {
-    try {
-      const data = await AsyncStorage.getItem(this.METADATA_KEY);
-      return data ? JSON.parse(data) : null;
-    } catch (error) {
-      logApi('ERROR', `Error getting cache metadata: ${error}`);
-      return null;
-    }
-  }
-
-  /**
-   * Elimina tot el cache
-   */
   static async clearCache(): Promise<void> {
-    try {
-      const dir = new Directory(this.CACHE_DIR);
-      if (dir.exists) {
-        dir.delete();
-      }
-      await AsyncStorage.removeItem(this.METADATA_KEY);
-      await AsyncStorage.removeItem(this.REFUGES_KEY);
-  logApi('CACHE', 'Cache cleared successfully');
-    } catch (error) {
-      logApi('ERROR', `Error clearing cache: ${error}`);
-    }
+    const folder = new Directory(this.CACHE_DIR);
+    if (folder.exists) folder.delete();
+    await Promise.all([this.ZONES_KEY, this.WHOLE_KEY, this.REFUGES_KEY].map((key) => AsyncStorage.removeItem(key)));
   }
 
-  /**
-   * Obté l'estat del cache
-   */
-  static async getCacheStatus(): Promise<{
-    isInitialized: boolean;
-    metadata: CacheMetadata | null;
-    sizeInMB: number;
-  }> {
-    try {
-      const metadata = await this.getMetadata();
-      const dir = new Directory(this.CACHE_DIR);
-      const dirExists = dir.exists;
-      let sizeInMB = 0;
-
-      if (dirExists) {
-        // Calcular mida del directori sumant tots els fitxers
-        try {
-          for (const entry of dir.list()) {
-            if (entry instanceof File && entry.exists && entry.size) {
-              sizeInMB += entry.size;
-            }
-          }
-          sizeInMB = sizeInMB / (1024 * 1024);
-        } catch (error) {
-          logApi('ERROR', `Error calculating cache size: ${error}`);
-        }
-      }
-
-      return {
-        isInitialized: dirExists,
-        metadata,
-        sizeInMB
-      };
-    } catch (error) {
-      logApi('ERROR', `Error getting cache status: ${error}`);
-      return {
-        isInitialized: false,
-        metadata: null,
-        sizeInMB: 0
-      };
-    }
-  }
-
-  /**
-   * Descarrega la llista bàsica de tots els refugis
-   */
+  /** Desa el bàsic de cada refugi: el que cal per veure la fitxa curta i filtrar sense connexió. */
   static async downloadRefuges(): Promise<boolean> {
     try {
       const refuges = await fetchAllRefuges((url) => fetch(url));
-
-      // Extreure només la informació bàsica
-      const basicRefuges: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
+      const basic: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,
         surname: refuge.surname || null,
-        coord: {
-          lat: refuge.coord?.lat || 0,
-          long: refuge.coord?.long || 0
-        },
+        coord: { lat: refuge.coord?.lat || 0, long: refuge.coord?.long || 0 },
         geohash: refuge.geohash || null,
-        // El que cal per ensenyar la fitxa curta i filtrar sense connexió
         type: refuge.type,
         altitude: refuge.altitude,
         places: refuge.places,
         condition: refuge.condition,
         region: refuge.region,
-        departement: refuge.departement
+        departement: refuge.departement,
       }));
-
-      // Guardar a AsyncStorage
-      await AsyncStorage.setItem(this.REFUGES_KEY, JSON.stringify(basicRefuges));
-      logApi('CACHE', `Saved ${basicRefuges.length} refuges to offline cache`);
-      
+      await AsyncStorage.setItem(this.REFUGES_KEY, JSON.stringify(basic));
       return true;
     } catch (error) {
       logApi('ERROR', `Error downloading refuges: ${error}`);
-      return false;
+      // Si ja n'hi havia de desats, la zona nova també els pot fer servir
+      return (await this.getOfflineRefuges()) !== null;
     }
   }
 
-  /**
-   * Obté la llista de refugis descarregats offline
-   */
   static async getOfflineRefuges(): Promise<BasicRefugeInfo[] | null> {
-    try {
-      const data = await AsyncStorage.getItem(this.REFUGES_KEY);
-      return data ? JSON.parse(data) : null;
-    } catch (error) {
-      logApi('ERROR', `Error getting offline refuges: ${error}`);
-      return null;
+    const saved = await AsyncStorage.getItem(this.REFUGES_KEY);
+    return saved ? JSON.parse(saved) : null;
+  }
+
+  private static filesByName(): Map<string, File> {
+    const folder = new Directory(this.CACHE_DIR);
+    if (!folder.exists) return new Map();
+    return new Map(folder.list().filter((entry): entry is File => entry instanceof File).map((file) => [file.name, file]));
+  }
+
+  private static async setZone(zoneId: string, record: ZoneRecord): Promise<void> {
+    await AsyncStorage.setItem(this.ZONES_KEY, JSON.stringify({ ...(await this.getZones()), [zoneId]: record }));
+  }
+
+  /** Qui havia baixat els Pirineus sencers, o a mitges, no ha de tornar a començar: es mira quines zones ja té. */
+  private static async adoptWholeMap(): Promise<ZoneRecords> {
+    const whole = await AsyncStorage.getItem(this.WHOLE_KEY);
+    if (!whole) return {};
+    const files = this.filesByName();
+    const zones: ZoneRecords = {};
+    for (const { id, bounds } of MAP_ZONES) {
+      // Les de lluny no diuen res d'una zona: són les mateixes per a totes
+      if (!this.getTilesForBounds(bounds, NEAR.min, NEAR.max).some((tile) => files.has(nameOf(tile)))) continue;
+      const tiles = this.tilesOfZone(id);
+      const done = tiles.filter((tile) => files.has(nameOf(tile))).length;
+      zones[id] = { done, total: tiles.length, isComplete: done === tiles.length, downloadedAt: JSON.parse(whole).downloadDate ?? null };
     }
+    await AsyncStorage.setItem(this.ZONES_KEY, JSON.stringify(zones));
+    await AsyncStorage.removeItem(this.WHOLE_KEY);
+    return zones;
   }
 }

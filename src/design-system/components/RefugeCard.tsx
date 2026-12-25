@@ -34,9 +34,8 @@ export const RefugeCard = memo(function RefugeCard({ id, name, place, altitude, 
         <Row gap={spacing.s10} wrap style={styles.facts}>
           {altitude ? <Altitude text={altitude} /> : null}
           {places !== null ? <Places count={places} /> : null}
-          {condition !== null ? <ConditionLabel level={condition} /> : null}
+          <ConditionLabel level={condition} />
         </Row>
-        {condition === null ? <ConditionLabel level={null} /> : null}
         {extra ? <Text variant="small" weight="semibold" tone={extraTone}>{extra}</Text> : null}
       </Column>
     </>

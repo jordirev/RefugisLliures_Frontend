@@ -59,6 +59,8 @@ const light = {
   strike: palette.strike,
   photoBackground: palette.photo,
   scrim: alpha(palette.ink, 0.78),
+  /** Fons que deixa veure la pantalla de sota. */
+  veil: alpha(palette.ink, 0.6),
   onDarkControl: alpha(palette.white, 0.14),
   /** Grups de refugis al mapa. */
   cluster: palette.pine,

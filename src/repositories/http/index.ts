@@ -56,6 +56,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     reload: () => AuthService.reloadUser(),
     refreshToken: () => AuthService.getAuthToken(true),
     changePassword: (current, next) => AuthService.changePassword(current, next),
+    createPassword: (next) => AuthService.createPassword(next),
     changeEmail: (password, email) => AuthService.changeEmail(password, email),
     isAdmin: () => isUserAdmin(),
     usesPassword: () => AuthService.currentUserUsesPassword(),

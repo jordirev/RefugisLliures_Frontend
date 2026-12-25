@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Search: undefined;
   Filters: undefined;
   MapLayers: undefined;
+  OfflineZones: undefined;
   // Refugi
   Refuge: { id: string; section?: RefugeSection };
   RefugeVisits: { id: string; date?: string };
@@ -40,7 +41,8 @@ export type RootStackParamList = {
   // Perfil
   Notices: undefined;
   Settings: undefined;
-  EditProfile: undefined;
+  /** `photo`: s'hi entra per canviar la foto. */
+  EditProfile: { photo?: boolean } | undefined;
   ProfilePhoto: undefined;
   Language: undefined;
   Appearance: undefined;

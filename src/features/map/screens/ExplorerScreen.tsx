@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import Animated, { FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { TabParamList } from '../../../shell/navigation/types';
-import { IconButton, Screen, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
+import { IconButton, Screen, duration, easeOut, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAvalanches } from '../../shared/avalanches';
 import { ErrorState } from '../../shared/ErrorState';
@@ -16,25 +17,27 @@ import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
 import { useOfflineMap } from '../offlineMap';
 
+/** En tancar el refugi triat, la targeta baixa i s'esvaeix: més de pressa que quan entra. */
+const leave = FadeOutDown.duration(duration.pill).reduceMotion(ReduceMotion.System);
+
 /** Mapa i llista: dues vistes dels mateixos refugis, amb la mateixa cerca i els mateixos filtres. */
 export function ExplorerScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
-  const { width } = useWindowDimensions();
   const { tabBarBottom } = useScreenInsets();
   const { show } = useSnackbar();
   const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
   const colors = useColors();
   const { zones } = useAvalanches();
   const painted = useMemo(() => (showAvalanches ? zones.map(({ level, geometry }) => ({ color: level ? colors.avalanche[level].ground : null, geometry })) : undefined), [showAvalanches, zones, colors]);
-  const { status } = useOfflineMap();
+  const { zones: savedZones } = useOfflineMap();
+  const hasSavedMap = Object.keys(savedZones).length > 0;
   const focused = useIsFocused();
   const [locating, setLocating] = useState(false);
   const [userSeen, setUserSeen] = useState(false);
   const canHide = isLocated && userSeen;
-  const [cardHeight, setCardHeight] = useState(208);
 
   // Un mapa sense cap punt no diu res: si els filtres ho treuen tot, s'ensenya quin convé treure
   const nothingFound = !isLoading && results.length === 0 && activeFilters(filters).length > 0;
@@ -52,8 +55,6 @@ export function ExplorerScreen() {
   }, [choosing, select]));
   const aboveTabs = tabBarBottom + layout.tabBarHeight + spacing.s20 + 2;
   const cardBottom = tabBarBottom + layout.tabBarHeight + 18;
-  const wide = width >= 900;
-  const controlsBottom = selected && !wide ? cardBottom + cardHeight + 12 : aboveTabs;
 
   /** Un toc centra; quan ja se'l veu, un altre toc apaga la ubicació. Si el mapa s'ha mogut lluny, torna a centrar. */
   const findMe = async () => {
@@ -73,19 +74,16 @@ export function ExplorerScreen() {
     <Screen testID="explorer-screen">
       {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
       <View collapsable={false} style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
-        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && status ? 'offline' : layer} representation={representation} userLocation={userLocation} zones={painted} onUserSeen={setUserSeen} />
-        <View style={[styles.controls, { bottom: controlsBottom }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
-        {selected ? (
-          <>
-            {!wide ? <View style={[styles.credit, { bottom: controlsBottom }]}><Attribution layer={layer} /></View> : null}
-            <View style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} onLayout={setCardHeight} /></View>
-          </>
-        ) : (
+        <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && hasSavedMap ? 'offline' : layer} representation={representation} userLocation={userLocation} zones={painted} onUserSeen={setUserSeen} />
+        {/* Amb un refugi triat només hi ha el mapa i la targeta; en tancar-la, tot torna */}
+        <Animated.View testID="map-tools" style={[styles.tools, selected ? styles.hidden : null]} pointerEvents={selected ? 'none' : 'box-none'} accessibilityElementsHidden={!!selected} importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}>
+          <View style={[styles.controls, { bottom: aboveTabs }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
             <Attribution layer={layer} />
             <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
           </View>
-        )}
+        </Animated.View>
+        {selected ? <Animated.View exiting={leave} style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} /></Animated.View> : null}
       </View>
       {isList && focused ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
       {!isList ? <View style={styles.top} pointerEvents="box-none"><ExplorerTop /></View> : null}
@@ -100,7 +98,8 @@ const sheet = themed((colors) => StyleSheet.create({
   list: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
   controls: { position: 'absolute', right: layout.gutter, gap: spacing.s10 },
-  credit: { position: 'absolute', left: spacing.s10, right: 80, flexDirection: 'row' },
+  tools: { ...StyleSheet.absoluteFill, transitionProperty: 'opacity', transitionDuration: duration.color, transitionTimingFunction: easeOut } as any,
+  hidden: { opacity: 0 },
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
   bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },
   toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },

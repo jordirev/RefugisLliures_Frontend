@@ -36,6 +36,8 @@ export interface SessionRepository {
   reload(): Promise<void>;
   refreshToken(): Promise<string | null>;
   changePassword(current: string, next: string): Promise<void>;
+  /** Per a qui només entra amb Google: des d'aleshores també pot entrar amb contrasenya. */
+  createPassword(next: string): Promise<void>;
   changeEmail(password: string, email: string): Promise<void>;
   isAdmin(): Promise<boolean>;
   usesPassword(): boolean;
@@ -145,17 +147,20 @@ export interface LocationRepository {
   isAvailable(): Promise<boolean>;
 }
 
-export interface OfflineMapStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }
+export interface OfflineZoneStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }
 export interface OfflineMapRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
-  /** `null` si no s'ha baixat res. */
-  status(): Promise<OfflineMapStatus | null>;
-  /** Baixa el que falti. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
-  download(onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
-  clear(): Promise<void>;
+  /** Només les zones de `MAP_ZONES` de les quals hi ha alguna cosa baixada. */
+  status(): Promise<Record<string, OfflineZoneStatus>>;
+  /** Quantes imatges té una zona, per calcular-ne la mida. */
+  tileCount(zoneId: string): number;
+  /** Baixa el que falti d'una zona. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
+  download(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
+  remove(zoneId: string): Promise<void>;
   /** Peça del mapa com a `data:`, o `null` si no està baixada. */
   readTile(z: number, x: number, y: number): Promise<string | null>;
+  /** Els refugis de les zones baixades. */
   listRefuges(): Promise<Location[]>;
 }
 

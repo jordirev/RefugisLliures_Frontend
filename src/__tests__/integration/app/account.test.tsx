@@ -2,7 +2,7 @@
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
@@ -157,11 +157,57 @@ describe('Configuració, idioma i ajuda', () => {
     const marta = await userRepository.getById('marta');
     jest.spyOn(userRepository, 'getById').mockResolvedValue({ ...marta!, avatar_metadata: avatar } as any);
     await renderScreen(ProfilePhotoScreen);
-    const area = await screen.findByTestId('profile-photo-area', {}, WAIT);
-    await fireEvent(area, 'layout', { nativeEvent: { layout: { width: 400, height: 700 } } });
-    const label = t('profilePage.photoOf', { name: marta!.username });
-    if (avatar) expect(await screen.findByLabelText(label, {}, WAIT)).toBeTruthy();
-    else expect(screen.queryByLabelText(label)).toBeNull();
+    const photo = await screen.findByLabelText(t('profilePage.photoOf', { name: marta!.username }), {}, WAIT);
+    const initials = within(photo).queryByText(/^[A-Z]{1,2}$/);
+    if (avatar) expect(initials).toBeNull();
+    else expect(initials).toBeTruthy();
+  });
+
+  it('la foto ampliada es tanca tocant fora, i s\'edita amb la càmera o mantenint-la premuda', async () => {
+    await renderScreen(ProfilePhotoScreen);
+    await press('photo-large');
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    await press('photo-edit');
+    expect(mockNavigation.replace).toHaveBeenCalledWith('EditProfile', { photo: true });
+    await fireEvent(screen.getByTestId('photo-large'), 'longPress');
+    expect(mockNavigation.replace).toHaveBeenCalledTimes(2);
+    await press('photo-close');
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+  });
+
+  it('un compte de Google també veu el correu i la contrasenya, i se\'n pot crear una', async () => {
+    jest.spyOn(sessionRepository, 'usesPassword').mockReturnValue(false);
+    const create = jest.spyOn(sessionRepository, 'createPassword');
+    const settings = await renderScreen(SettingsScreen);
+    await press('open-email');
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ChangeEmail');
+    await press('open-password');
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ChangePassword');
+    await settings.unmount();
+    const email = await renderScreen(ChangeEmailScreen);
+    await press('email-create-password');
+    expect(mockNavigation.replace).toHaveBeenCalledWith('ChangePassword');
+    await email.unmount();
+    await renderScreen(ChangePasswordScreen);
+    await type('new-password', 'curta');
+    await press('create-password-submit');
+    expect(create).not.toHaveBeenCalled();
+    // Tirar enrere a Google no és cap error
+    create.mockRejectedValueOnce(new Error('LOGIN_CANCELLED'));
+    await type('new-password', 'NovaClau25!');
+    await press('create-password-submit');
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1), WAIT);
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    await press('create-password-submit');
+    expect(await seeText(t('newPass.saved'))).toBeTruthy();
+    expect(create).toHaveBeenLastCalledWith('NovaClau25!');
+  });
+
+  it('proposar un canvi obre un correu amb l\'assumpte propi', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    await renderScreen(SettingsScreen);
+    await press('suggest-change');
+    expect(openURL).toHaveBeenCalledWith(`mailto:refugislliuresapp@gmail.com?subject=${encodeURIComponent(t('prefs.suggestSubject'))}`);
   });
 
   it('el perfil i els avisos es pinten amb les dades del compte', async () => {
@@ -288,7 +334,7 @@ describe('Una sola opció oberta', () => {
   it('a termes i privacitat, obrir-ne una tanca la d\'abans, encara que sigui d\'una altra targeta', async () => {
     await renderScreen(TermsScreen);
     const rows = () => screen.getAllByTestId(/^legal-/).map((row) => row.props.accessibilityState.expanded);
-    const ids = screen.getAllByTestId(/^legal-/).map((row) => row.props.testID);
+    const ids = (await screen.findAllByTestId(/^legal-/, {}, WAIT)).map((row) => row.props.testID);
     await press(ids[0]);
     await press(ids.at(-1)!);
     expect(rows().filter(Boolean)).toHaveLength(1);
