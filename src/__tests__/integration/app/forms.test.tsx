@@ -278,6 +278,10 @@ describe('Reformes', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Renovation', { id: 'r1' });
     await press('create-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm');
+    // Les dues llistes són de costat: es passa de l'una a l'altra amb els botons o lliscant
+    expect(screen.getByTestId('renovation-pages')).toBeTruthy();
+    await press('renovation-list-mine');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
     await screen.unmount();
     await renderScreen(RenovationsScreen, { list: 'mine' });
     expect((await screen.findAllByText(new RegExp(`${t('reform.sectionOrganising')}|${t('reform.mineEmptyTitle')}`), {}, WAIT)).length).toBeGreaterThan(0);

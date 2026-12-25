@@ -3,6 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/renovations`): `RenovationsScreen`, `RenovationScreen` (visitant, apuntat i organitzador), `RenovationFormScreen`.
 - **Hooks**: `useRenovationDetail`.
+- «Totes» i «Les meves» es canvien amb els botons de dalt o lliscant (`SwipePages`), igual que a Desats.
 - El material és un sol text: cada línia surt com una fila. L'enllaç del grup s'accepta de qualsevol aplicació i avisa si no porta cap invitació (`renovationView.ts`). Compartir una reforma és una funció nova.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
