@@ -1,6 +1,8 @@
 /* Traços de 24×24 del disseny. Cada icona és una llista de [element, atributs]. */
 export const iconPaths = {
   map: [["path", {"d": "M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"}]],
+  // El mapa ple: els tres plecs per separat, perquè les línies del mig es continuïn veient
+  mapFilled: [["path", {"d": "M7.2 4.75 3 6.5v13l4.2-1.75zM10.8 4.9l2.4 1.2v13l-2.4-1.2zM16.8 6.25 21 4.5v13l-4.2 1.75z"}]],
   heart: [["path", {"d": "M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"}]],
   tools: [["path", {"d": "M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17l3 3 5.3-5.3a4 4 0 0 0 5.2-5.2L15 12l-3-3 2.5-2.5z"}]],
   user: [["circle", {"cx": 12, "cy": 8, "r": 4}], ["path", {"d": "M4.5 20a7.5 7.5 0 0 1 15 0"}]],

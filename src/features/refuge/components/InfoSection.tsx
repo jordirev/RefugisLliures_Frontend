@@ -174,7 +174,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
           <Column style={styles.sources}>
             <Text variant="small" tone="soft">{t('refugePage.source', { count: links.length })}</Text>
             <Row gap={spacing.s16} wrap style={styles.sourceLinks}>
-              {links.map((url) => <TextAction key={url} label={siteOf(url)} icon="external" onPress={() => Linking.openURL(url).catch(() => undefined)} />)}
+              {links.map((url) => <View key={url} style={styles.sourceLink}><TextAction label={siteOf(url)} icon="external" onPress={() => Linking.openURL(url).catch(() => undefined)} /></View>)}
             </Row>
           </Column>
         ) : null}
@@ -193,5 +193,7 @@ const sheet = themed((colors) => StyleSheet.create({
   disclaimer: { marginTop: -14 },
   sources: { marginTop: spacing.s12 },
   // Cada enllaç fa 44 punts d'alt perquè es pugui tocar bé: sense això quedaria lluny del seu títol
-  sourceLinks: { marginTop: -spacing.s8, rowGap: 0 },
+  sourceLinks: { marginTop: -spacing.s2, rowGap: 0 },
+  // I per això les línies es trepitgen una mica: la zona de sota comença just on acaba el text de sobre
+  sourceLink: { marginVertical: -spacing.s6 },
 }));
