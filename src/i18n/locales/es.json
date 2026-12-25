@@ -1307,7 +1307,9 @@
     "group": {
       "all": "Todos juntos",
       "town": "Por zonas",
-      "unknown": "Sin zona"
+      "unknown": "Sin zona",
+      "more": "Ver todos ({{count}})",
+      "less": "Ver menos"
     },
     "distance": "a {{km}} km",
     "layersButton": "Capas y mapas sin conexión",

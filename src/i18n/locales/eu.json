@@ -1311,7 +1311,9 @@
     "group": {
       "all": "Denak batera",
       "town": "Eremuka",
-      "unknown": "Eremurik gabe"
+      "unknown": "Eremurik gabe",
+      "more": "Ikusi guztiak ({{count}})",
+      "less": "Ikusi gutxiago"
     },
     "distance": "{{km}} km-ra",
     "layersButton": "Geruzak eta konexiorik gabeko mapak",

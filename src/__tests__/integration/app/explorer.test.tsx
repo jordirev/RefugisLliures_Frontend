@@ -231,6 +231,27 @@ describe('Llista', () => {
     expect(lines()).toEqual(['refuge-c', 'refuge-d', 'refuge-b', 'refuge-a']);
   });
 
+  // La llista només pinta les primeres files: cada cas té una sola zona
+  it.each([['abcdefg', 'abcde'], ['vwxyz', 'vwxyz']])('una zona amb «%s» n’ensenya «%s»', async (all, first) => {
+    const [base] = await refugeRepository.list();
+    jest.spyOn(refugeRepository, 'list').mockResolvedValue([...all].map((id) => ({ ...base, id, name: id, region: 'Aston' })));
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await screen.findByTestId(`refuge-${all[0]}`, {}, WAIT);
+    await press('sort');
+    await press('sort-name');
+    await press('group-town');
+    const shown = () => screen.getAllByTestId(/^refuge-(?!map|list)/).map((item) => item.props.testID.replace('refuge-', '')).join('');
+    await waitFor(() => expect(shown()).toBe(first), WAIT);
+    if (all === first) {
+      // Amb 5 justos no hi ha res més per veure
+      expect(screen.queryByTestId('more-Aston')).toBeNull();
+      return;
+    }
+    expect(screen.getByText(t('explore.group.more', { count: all.length }))).toBeTruthy();
+    await press('more-Aston');
+    await waitFor(() => expect(shown()).toBe(all), WAIT);
+  });
+
   it('per estat, altitud o places, de més a menys i al revés, i els que no en tenen sempre al final', async () => {
     const [base] = await refugeRepository.list();
     const made = (id: string, condition?: number, altitude?: number, places?: number) => ({ ...base, id, name: id, condition, altitude, places });

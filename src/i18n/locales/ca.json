@@ -1311,7 +1311,9 @@
     "group": {
       "all": "Tots junts",
       "town": "Per zones",
-      "unknown": "Sense zona"
+      "unknown": "Sense zona",
+      "more": "Veure’ls tots ({{count}})",
+      "less": "Veure’n menys"
     },
     "distance": "a {{km}} km",
     "layersButton": "Capes i mapes sense connexió",

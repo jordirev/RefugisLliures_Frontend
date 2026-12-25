@@ -1297,7 +1297,9 @@
     "group": {
       "all": "All together",
       "town": "By area",
-      "unknown": "No area"
+      "unknown": "No area",
+      "more": "See all ({{count}})",
+      "less": "See fewer"
     },
     "distance": "{{km}} km away",
     "layersButton": "Layers and offline maps",

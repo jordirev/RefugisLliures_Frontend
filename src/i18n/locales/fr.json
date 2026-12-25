@@ -1310,7 +1310,9 @@
     "group": {
       "all": "Tous ensemble",
       "town": "Par zone",
-      "unknown": "Sans zone"
+      "unknown": "Sans zone",
+      "more": "Tout voir ({{count}})",
+      "less": "Voir moins"
     },
     "distance": "à {{km}} km",
     "layersButton": "Calques et cartes hors connexion",

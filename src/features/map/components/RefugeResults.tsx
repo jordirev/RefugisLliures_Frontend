@@ -64,9 +64,15 @@ function ResultsHeader() {
 
 /** El títol d'una zona, entre els refugis de la llista. */
 interface AreaTitle { area: string; count: number }
-type Line = Location | AreaTitle;
+/** El botó que obre o plega una zona amb molts refugis. */
+interface AreaMore { more: string; count: number; isOpen: boolean }
+type Line = Location | AreaTitle | AreaMore;
 const isTitle = (line: Line): line is AreaTitle => 'area' in line;
-const keyOf = (line: Line) => (isTitle(line) ? `area-${line.area}` : line.id);
+const isMore = (line: Line): line is AreaMore => 'more' in line;
+const keyOf = (line: Line) => (isTitle(line) ? `area-${line.area}` : isMore(line) ? `more-${line.more}` : line.id);
+/** Refugis que s'ensenyen de cada zona abans de demanar-los tots. */
+const PER_AREA = 5;
+const NONE_OPEN: ReadonlySet<string> = new Set();
 
 function AreaHeader({ area, count }: AreaTitle) {
   return (
@@ -87,15 +93,31 @@ export function RefugeResults() {
   const refreshControl = usePullToReload(useReload(['refuges', 'list']));
   const { tabScrollEnd } = useScreenInsets();
   const open = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
+  const [openAreas, setOpenAreas] = useState(NONE_OPEN);
+  const toggleArea = useCallback((area: string) => setOpenAreas((current) => {
+    const next = new Set(current);
+    if (!next.delete(area)) next.add(area);
+    return next;
+  }), []);
   const lines = useMemo<readonly Line[]>(() => (byTown
-    ? groupByTown(results, sortBy === 'distance').flatMap(({ name, refuges }) => [{ area: name ?? t('explore.group.unknown'), count: refuges.length }, ...refuges])
-    : results), [byTown, results, sortBy, t]);
+    ? groupByTown(results, sortBy === 'distance').flatMap<Line>(({ name, refuges }) => {
+      const area = name ?? t('explore.group.unknown');
+      const count = refuges.length;
+      if (count <= PER_AREA) return [{ area, count }, ...refuges];
+      const isOpen = openAreas.has(area);
+      return [{ area, count }, ...(isOpen ? refuges : refuges.slice(0, PER_AREA)), { more: area, count, isOpen }];
+    })
+    : results), [byTown, results, sortBy, openAreas, t]);
   const renderItem = useCallback(({ item }: { item: Line }) => {
     if (isTitle(item)) return <AreaHeader {...item} />;
+    if (isMore(item)) {
+      const label = t(item.isOpen ? 'explore.group.less' : 'explore.group.more', { count: item.count, area: item.more });
+      return <Row style={styles.more}><TextAction testID={`more-${item.more}`} label={label} icon={item.isOpen ? 'chevronUp' : 'chevronDown'} onPress={() => toggleArea(item.more)} /></Row>;
+    }
     const km = userLocation ? Math.max(1, Math.round(distanceKm(userLocation, item.coord))) : null;
     const place = km === null ? placeOf(item) : [item.region || item.departement, t('explore.distance', { km })].filter(Boolean).join(', ');
     return <RefugeListItem refuge={item} place={place} onPress={open} withHeart />;
-  }, [open, t, userLocation]);
+  }, [open, t, toggleArea, userLocation]);
 
   if (isLoading) {
     return (
@@ -124,6 +146,7 @@ const styles = StyleSheet.create({
   headerRow: { minHeight: layout.touch },
   above: { zIndex: 2 },
   area: { paddingTop: spacing.s12, paddingHorizontal: spacing.s4 },
+  more: { justifyContent: 'center' },
   reverse: { marginLeft: -spacing.s8, marginRight: -spacing.s12 },
   menu: { position: 'absolute', right: 0, top: layout.touch, zIndex: 2 },
   gap: { height: spacing.s8 },
