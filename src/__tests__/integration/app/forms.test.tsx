@@ -44,6 +44,24 @@ describe('Proposar un refugi', () => {
     expect(screen.getByTestId('near-same')).toBeTruthy();
   });
 
+  it('dir que és un altre deixa al mapa: pel mateix no torna a preguntar, per un altre sí', async () => {
+    await renderScreen(RefugeFormScreen);
+    await place('42.5241', '0.3471');
+    await waitFor(() => expect(screen.getByTestId('refuge-armena')).toBeTruthy(), WAIT);
+    // Mentre pregunta, no es pot passar al pas següent
+    expect(screen.queryByTestId('place-here')).toBeNull();
+    await press('near-other');
+    expect(screen.queryByTestId('refuge-region')).toBeNull();
+    expect(screen.getByTestId('place-here')).toBeTruthy();
+    await place('42.5245', '0.3471');
+    expect(screen.queryByTestId('near-other')).toBeNull();
+    await place('42.5705', '0.3109');
+    expect(screen.getByTestId('refuge-neis')).toBeTruthy();
+    await press('near-other');
+    await press('place-here');
+    await waitFor(() => expect(screen.getByTestId('refuge-region')).toBeTruthy(), WAIT);
+  });
+
   it('si no es pot saber on soc, ho diu', async () => {
     jest.spyOn(locationRepository, 'getCurrent').mockResolvedValue(null);
     jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);

@@ -22,8 +22,8 @@ const FIELDS_BY_STEP: readonly (readonly DraftField[])[] = [['latitude', 'longit
 /** Més lluny d'això el municipi del refugi veí ja no diu res d'aquest. */
 const NEIGHBOUR_KM = 5;
 
-interface Saved { draft: RefugeDraft; comment: string; approximate: boolean; approximateAltitude: boolean; dismissedId: string | null }
-const NOTHING: Saved = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedId: null };
+interface Saved { draft: RefugeDraft; comment: string; approximate: boolean; approximateAltitude: boolean; dismissedIds: readonly string[] }
+const NOTHING: Saved = { draft: EMPTY_DRAFT, comment: '', approximate: false, approximateAltitude: false, dismissedIds: [] };
 // Sortir a mig fer no ha de costar tornar a escriure-ho: es guarda fins que s'envia o es tanca l'app
 let saved: Saved = NOTHING;
 
@@ -52,7 +52,7 @@ export function RefugeFormScreen() {
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
   const leaving = useRef(false);
   const sending = useRef(false);
-  const { draft, comment, approximate, approximateAltitude, dismissedId } = form;
+  const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
   const update = (next: Partial<Saved>) => setForm((current) => (saved = { ...current, ...next }));
   const set = (change: Partial<RefugeDraft>) => setForm((current) => (saved = { ...current, draft: { ...current.draft, ...change } }));
@@ -75,14 +75,13 @@ export function RefugeFormScreen() {
     if (hasErrors(found, FIELDS_BY_STEP[step])) setErrors(found);
     else goTo(step + 1);
   };
-  const placed = (nearId: string | null) => {
+  const placed = () => {
     const point = parseCoordinates(draft)!;
     const from = { latitude: point.lat, longitude: point.long };
     const [neighbour] = all.map((refuge) => ({ refuge, km: distanceKm(from, refuge.coord) })).filter(({ km, refuge }) => km < NEIGHBOUR_KM && (refuge.region || refuge.departement)).sort((a, b) => a.km - b.km);
     // Només s'omple el que ningú no ha escrit
     const fill = approximate || (!draft.region && !draft.departement);
     update({
-      dismissedId: nearId ?? dismissedId,
       approximate: fill && !!neighbour,
       draft: fill ? { ...draft, region: neighbour?.refuge.region ?? '', departement: neighbour?.refuge.departement ?? '' } : draft,
     });
@@ -128,7 +127,7 @@ export function RefugeFormScreen() {
   if (step === 0) {
     return (
       <Screen testID="refuge-form">
-        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedId={dismissedId} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
+        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedIds={dismissedIds} onOther={(id) => update({ dismissedIds: [...dismissedIds, id] })} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
       </Screen>
     );
   }

@@ -15,16 +15,18 @@ interface PlaceStepProps {
   draft: RefugeDraft;
   onChange: (change: Partial<RefugeDraft>) => void;
   steps: readonly StepItem[];
-  /** Refugi proper que ja s'ha dit que no és el mateix. */
-  dismissedId: string | null;
-  onNext: (nearId: string | null) => void;
+  /** Refugis propers que ja s'ha dit que no són el mateix: no es torna a preguntar per ells. */
+  dismissedIds: readonly string[];
+  /** No és el refugi proper. Es continua al mapa. */
+  onOther: (id: string) => void;
+  onNext: () => void;
   onSame: (refuge: Location) => void;
   /** Obre la fitxa del refugi proper per acabar de comprovar si és el mateix. */
   onOpen: (id: string) => void;
 }
 
-/** Pas 1: on és. Si ja hi ha un refugi a prop, es pregunta si és el mateix. */
-export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame, onOpen }: PlaceStepProps) {
+/** Pas 1: on és. Si ja hi ha un refugi a prop, es pregunta si és el mateix. Només «És aquí» passa al pas següent. */
+export function PlaceStep({ draft, onChange, steps, dismissedIds, onOther, onNext, onSame, onOpen }: PlaceStepProps) {
   const colors = useColors();
   const { t } = useTranslation();
   const { all } = useExplorer();
@@ -33,11 +35,11 @@ export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame,
   const near = useMemo(() => {
     if (!coordinates || !touched) return null;
     const from = { latitude: coordinates.lat, longitude: coordinates.long };
-    const [closest] = all.map((refuge) => ({ refuge, km: distanceKm(from, refuge.coord) })).filter(({ km }) => km < NEAR_KM).sort((a, b) => a.km - b.km);
-    return closest && closest.refuge.id !== dismissedId ? closest : null;
+    const [closest] = all.map((refuge) => ({ refuge, km: distanceKm(from, refuge.coord) })).filter(({ km, refuge }) => km < NEAR_KM && !dismissedIds.includes(refuge.id)).sort((a, b) => a.km - b.km);
+    return closest ?? null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, coordinates?.lat, coordinates?.long, dismissedId, touched]);
-  const next = () => { if (check()) onNext(near?.refuge.id ?? null); };
+  }, [all, coordinates?.lat, coordinates?.long, dismissedIds, touched]);
+  const next = () => { if (check()) onNext(); };
 
   return (
     <PointPicker
@@ -58,7 +60,7 @@ export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame,
       {near ? (
         <Column gap={spacing.s10}>
           <Button testID="near-same" label={t('newRefuge.nearYes')} onPress={() => onSame(near.refuge)} />
-          <Button testID="near-other" kind="secondary" label={t('newRefuge.nearNo')} onPress={next} />
+          <Button testID="near-other" kind="secondary" label={t('newRefuge.nearNo')} onPress={() => onOther(near.refuge.id)} />
         </Column>
       ) : <Button testID="place-here" label={t('newRefuge.here')} onPress={next} />}
     </PointPicker>
