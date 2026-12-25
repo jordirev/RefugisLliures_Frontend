@@ -19,10 +19,12 @@ interface PlaceStepProps {
   dismissedId: string | null;
   onNext: (nearId: string | null) => void;
   onSame: (refuge: Location) => void;
+  /** Obre la fitxa del refugi proper per acabar de comprovar si és el mateix. */
+  onOpen: (id: string) => void;
 }
 
 /** Pas 1: on és. Si ja hi ha un refugi a prop, es pregunta si és el mateix. */
-export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame }: PlaceStepProps) {
+export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame, onOpen }: PlaceStepProps) {
   const colors = useColors();
   const { t } = useTranslation();
   const { all } = useExplorer();
@@ -49,7 +51,7 @@ export function PlaceStep({ draft, onChange, steps, dismissedId, onNext, onSame 
       notice={near ? (
         <Column gap={spacing.s10}>
           <Row gap={spacing.s10}><Icon name="warning" size={22} color={colors.warning} /><Text variant="card" style={styles.flex}>{t('newRefuge.nearTitle', { distance: Math.max(10, Math.round(near.km * 100) * 10) })}</Text></Row>
-          <RefugeListItem refuge={near.refuge} />
+          <RefugeListItem refuge={near.refuge} onPress={onOpen} right={<Icon name="chevronRight" size={20} color={colors.textSoft} />} />
         </Column>
       ) : null}
     >

@@ -128,7 +128,7 @@ export function RefugeFormScreen() {
   if (step === 0) {
     return (
       <Screen testID="refuge-form">
-        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedId={dismissedId} onNext={placed} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
+        <PlaceStep draft={draft} onChange={set} steps={steps} dismissedId={dismissedId} onNext={placed} onOpen={(id) => navigation.navigate('Refuge', { id })} onSame={(refuge) => { leaving.current = true; navigation.replace('EditRefuge', { id: refuge.id }); }} />
       </Screen>
     );
   }

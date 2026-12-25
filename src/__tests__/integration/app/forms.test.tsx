@@ -33,6 +33,17 @@ describe('Proposar un refugi', () => {
     expect(mockNavigation.replace).toHaveBeenCalledWith('EditRefuge', { id: 'armena' });
   });
 
+  it('la targeta del refugi proper obre la seva fitxa sense deixar el formulari', async () => {
+    await renderScreen(RefugeFormScreen);
+    await place('42,5241', '0,3471');
+    await press('refuge-armena');
+    // Amb navigate i no replace, enrere torna aquí amb el punt posat
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'armena' });
+    expect(mockNavigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('latitude').props.value).toBe('42.5241');
+    expect(screen.getByTestId('near-same')).toBeTruthy();
+  });
+
   it('si no es pot saber on soc, ho diu', async () => {
     jest.spyOn(locationRepository, 'getCurrent').mockResolvedValue(null);
     jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue(null);
