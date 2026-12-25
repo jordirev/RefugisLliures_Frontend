@@ -1398,7 +1398,9 @@
     "offlineTitle": "Pas de réseau.",
     "offlineText": "Tu utilises la carte téléchargée. Ce que tu écris sera envoyé au retour du réseau.",
     "offlineNoMap": "Tu n’as téléchargé aucune carte. Ce que tu écris sera envoyé au retour du réseau.",
-    "queued": "Enregistré sur le téléphone. Envoyé dès qu’il y aura du réseau.",
+    "offlineNoSession": "Tu n’es pas connecté à ton compte. Ce que tu écris sera envoyé quand tu t’y connecteras.",
+    "queued": "Enregistré sur le téléphone. Ça partira tout seul dès qu’il y aura du réseau.",
+    "queuedNoSession": "Enregistré sur le téléphone. Ça partira quand tu te connecteras à ton compte.",
     "errorRefuges": "Impossible de charger les refuges",
     "errorRefuge": "Impossible de charger le refuge",
     "errorRenovations": "Impossible de charger les travaux",
@@ -2004,15 +2006,6 @@
   },
   "propose": {
     "mine": "Mes propositions",
-    "queue": {
-      "waiting": "À envoyer",
-      "waitingText": "Il est seulement sur ton téléphone. Il partira tout seul dès que tu auras du réseau.",
-      "failed": "Envoi impossible",
-      "failedText": "Il reste enregistré sur ton téléphone. Vérifie-le et renvoie-le.",
-      "review": "Le vérifier",
-      "discard": "Supprimer",
-      "discarded": "Refuge supprimé"
-    },
     "manage": "Propositions",
     "admin": "Administration",
     "filter": {
@@ -2265,5 +2258,38 @@
     "degrees": "en degrés, minutes et secondes",
     "newest": "Les {{shown}} plus récentes sur {{total}}.",
     "asOf": "Données du {{date}}."
+  },
+  "unsent": {
+    "title": "À envoyer",
+    "waiting": "Attend le réseau",
+    "waitingText": "C’est seulement sur ton téléphone. Ça partira tout seul dès qu’il y aura du réseau.",
+    "failed": "Envoi impossible",
+    "failedText": "C’est toujours enregistré sur ton téléphone.",
+    "retry": "Réessayer",
+    "sendNow": "Envoyer maintenant",
+    "review": "Le vérifier",
+    "discard": "Supprimer",
+    "discarded": "Supprimé",
+    "countWaiting_one": "{{count}} élément attend le réseau",
+    "countWaiting_other": "{{count}} éléments attendent le réseau",
+    "countFailed_one": "{{count}} élément n’a pas pu être envoyé",
+    "countFailed_other": "{{count}} éléments n’ont pas pu être envoyés",
+    "notice_one": "Un élément n’a pas pu être envoyé. Il est dans Profil, « À envoyer ».",
+    "notice_other": "{{count}} éléments n’ont pas pu être envoyés. Ils sont dans Profil, « À envoyer ».",
+    "visitText_one": "Nuit du {{date}}, {{count}} personne",
+    "visitText_other": "Nuit du {{date}}, {{count}} personnes",
+    "emptyTitle": "Tout est envoyé",
+    "emptyText": "Ce que tu écris sans réseau apparaîtra ici jusqu’à l’envoi.",
+    "kind": {
+      "doubt": "Question",
+      "answer": "Réponse",
+      "experience": "Expérience",
+      "visit": "Nuit au refuge",
+      "visited": "Refuge visité",
+      "favourite": "Ajouter aux favoris",
+      "unfavourite": "Retirer des favoris",
+      "correction": "Correction de la fiche",
+      "refuge": "Nouveau refuge"
+    }
   }
 }

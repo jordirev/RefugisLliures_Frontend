@@ -11,6 +11,8 @@ import { LINK_ALREADY_USED_CODE } from '../../../repositories';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { ErrorState } from '../../shared/ErrorState';
+import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { CorrectionRow } from '../components/CorrectionRow';
@@ -28,6 +30,7 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
   const { mutateAsync: propose } = useUpdateRefugeProposal();
   const [original] = useState(() => draftOf(refuge));
   const [draft, setDraft] = useState(original);
@@ -79,6 +82,13 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
     setCommentError(missing > 0 ? t('editRefugePage.seenShort', { count: missing }) : null);
     return !wrong && changed.length > 0 && missing <= 0;
   };
+  /** La proposta, o `null` si s'ha desat per enviar-la després. */
+  const send = async () => {
+    const correction = { refugeId: refuge.id, payload: correctionOf(original, draft), comment: comment.trim() };
+    let proposal: { id: string } | null = null;
+    const state = await sendOrQueue({ kind: 'correction', ...correction }, async () => { proposal = await propose(correction); });
+    return state === 'sent' ? proposal : null;
+  };
   const editors: Record<Section, React.ReactNode> = {
     name: <Field label={t('propose.field.name')} maxLength={LIMITS.name} {...text('name')} />,
     place: <><Field label={t('propose.field.region')} maxLength={LIMITS.place} {...text('region')} /><Field label={t('propose.field.departement')} maxLength={LIMITS.place} {...text('departement')} /></>,
@@ -129,9 +139,13 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
           testID="correct-submit"
           label={t('editRefugePage.submit')}
           validate={validate}
-          action={() => propose({ refugeId: refuge.id, payload: correctionOf(original, draft), comment: comment.trim() })}
+          action={send}
           errorText={(error) => (error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
-          onDone={(proposal) => { show(t('propose.sent')); navigation.replace('Proposal', { id: (proposal as { id: string }).id }); }}
+          onDone={(proposal: { id: string } | null) => {
+            show(proposal ? t('propose.sent') : queuedText);
+            if (proposal) navigation.replace('Proposal', { id: proposal.id });
+            else navigation.replace('MyProposals');
+          }}
         />
       </Footer>
     </>

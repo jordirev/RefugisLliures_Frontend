@@ -1,5 +1,6 @@
 export { ProfileScreen } from './screens/ProfileScreen';
 export { ProfilePhotoScreen } from './screens/ProfilePhotoScreen';
+export { UnsentScreen } from './screens/UnsentScreen';
 export { NoticesScreen } from './screens/NoticesScreen';
 export { SettingsScreen } from './screens/SettingsScreen';
 export { EditProfileScreen } from './screens/EditProfileScreen';

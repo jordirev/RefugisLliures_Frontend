@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
-import { Logo, SnackbarHost, layout, useScreenInsets, themed, useThemed } from '../../design-system';
+import { Logo, SnackbarHost, layout, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
-import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen } from '../../features/profile';
+import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
+import { useTranslation } from '../../hooks/useTranslation';
+import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
 import { linking } from './linking';
 import { TabsNavigator } from './TabsNavigator';
@@ -25,10 +27,23 @@ function Splash() {
   return <View style={styles.splash}><Logo width={150} /></View>;
 }
 
+/** En enviar el que hi havia pendent: els preferits i visitats es tornen a llegir, i si res ha fallat, es diu. */
+function useOutboxNews(refresh: () => Promise<void>) {
+  const { t } = useTranslation();
+  const { show } = useSnackbar();
+  const latest = useRef(refresh);
+  useEffect(() => { latest.current = refresh; });
+  useEffect(() => onOutboxFlushed(({ sent, failed }) => {
+    if (sent) void latest.current();
+    if (failed) show(t('unsent.notice', { count: failed }), undefined, 'warning');
+  }), [show, t]);
+}
+
 function useSessionStage() {
   const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode, refreshUserData } = useAuth();
   useReconnect(isOfflineMode, exitOfflineMode);
   useReconnect(isAuthenticated, refreshUserData);
+  useOutboxNews(refreshUserData);
   if (isLoading) return 'loading';
   if (isOfflineMode) return 'app';
   if (!isAuthenticated) return 'entry';
@@ -75,6 +90,7 @@ export function RootNavigator() {
             <Stack.Screen name="Renovation" component={RenovationScreen} />
             <Stack.Screen name="RenovationForm" component={RenovationFormScreen} />
             <Stack.Screen name="Notices" component={NoticesScreen} />
+            <Stack.Screen name="Unsent" component={UnsentScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
             <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: styles.clear }} />

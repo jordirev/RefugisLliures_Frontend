@@ -8,6 +8,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { sessionRepository } from '../../../repositories';
 import { authErrorText } from '../../../utils/authErrors';
+import { forgetAccount } from '../../shared/outbox';
 import { useProfileSummary } from '../useProfileSummary';
 import { isWrongPassword } from '../wrongPassword';
 
@@ -47,7 +48,8 @@ function Before() {
 function Confirm() {
   const colors = useColors();
   const { t } = useTranslation();
-  const { deleteAccount } = useAuth();
+  const { deleteAccount, firebaseUser } = useAuth();
+  const uid = firebaseUser?.uid;
   const hasPassword = sessionRepository.usesPassword();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +58,10 @@ function Confirm() {
     const next = hasPassword && !password ? t('changeMail.passwordRequired') : null;
     setError(next);
     return !next;
+  };
+  const remove = async () => {
+    await deleteAccount(hasPassword ? password : undefined);
+    if (uid) await forgetAccount(uid);
   };
   return (
     <Screen testID="delete-confirm">
@@ -78,7 +84,7 @@ function Confirm() {
           kind="danger"
           label={t('removeAccount.title')}
           validate={validate}
-          action={() => deleteAccount(hasPassword ? password : undefined)}
+          action={remove}
           errorText={(failure) => {
             if (!isWrongPassword(failure)) return authErrorText(t)(failure);
             setError(t('changeMail.wrongPassword'));

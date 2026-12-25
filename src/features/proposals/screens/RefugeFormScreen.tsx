@@ -13,6 +13,7 @@ import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
 import { distanceKm } from '../../shared/refugeView';
 import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { DataFields } from '../components/DataFields';
@@ -45,6 +46,7 @@ export function RefugeFormScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeForm'>>();
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
   // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
@@ -185,7 +187,7 @@ export function RefugeFormScreen() {
         {back}
         <View style={styles.flex}>
           {step < 4 ? <Button testID="refuge-next" label={t('newRefuge.next')} onPress={goNext} /> : (
-            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={(state) => { keep(NOTHING); leaving.current = true; show(t(state === 'queued' ? 'state.queued' : 'propose.sent')); navigation.popTo('MyProposals'); }} />
+            <SubmitButton testID="refuge-submit" label={t('newRefuge.submit')} validate={validate} action={send} errorText={errorText} onDone={(state) => { keep(NOTHING); leaving.current = true; show(state === 'queued' ? queuedText : t('propose.sent')); navigation.popTo('MyProposals'); }} />
           )}
         </View>
       </Footer>

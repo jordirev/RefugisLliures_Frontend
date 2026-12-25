@@ -1395,7 +1395,9 @@
     "offlineTitle": "Sin cobertura.",
     "offlineText": "Usas el mapa descargado. Lo que escribas se enviará cuando vuelvas a tener.",
     "offlineNoMap": "No has descargado ningún mapa. Lo que escribas se enviará cuando vuelvas a tener cobertura.",
-    "queued": "Guardado en el teléfono. Se enviará cuando tengas cobertura.",
+    "offlineNoSession": "Sin sesión. Lo que escribas se enviará cuando entres con tu cuenta.",
+    "queued": "Guardado en el teléfono. Se enviará solo cuando haya conexión.",
+    "queuedNoSession": "Guardado en el teléfono. Se enviará cuando entres con tu cuenta.",
     "errorRefuges": "No hemos podido cargar los refugios",
     "errorRefuge": "No hemos podido cargar el refugio",
     "errorRenovations": "No hemos podido cargar las reformas",
@@ -2001,15 +2003,6 @@
   },
   "propose": {
     "mine": "Mis propuestas",
-    "queue": {
-      "waiting": "Por enviar",
-      "waitingText": "Solo está en tu móvil. Se enviará solo cuando tengas conexión.",
-      "failed": "No se ha podido enviar",
-      "failedText": "Sigue guardado en tu móvil. Revísalo y vuelve a enviarlo.",
-      "review": "Revisarlo",
-      "discard": "Descartar",
-      "discarded": "Refugio descartado"
-    },
     "manage": "Propuestas",
     "admin": "Administración",
     "filter": {
@@ -2262,5 +2255,38 @@
     "degrees": "en grados, minutos y segundos",
     "newest": "Las {{shown}} más nuevas de {{total}}.",
     "asOf": "Datos del {{date}}."
+  },
+  "unsent": {
+    "title": "Por enviar",
+    "waiting": "Espera conexión",
+    "waitingText": "Solo está en tu móvil. Se enviará solo cuando haya conexión.",
+    "failed": "No se ha podido enviar",
+    "failedText": "Sigue guardado en tu móvil.",
+    "retry": "Volver a probar",
+    "sendNow": "Enviar ahora",
+    "review": "Revisarlo",
+    "discard": "Descartar",
+    "discarded": "Descartado",
+    "countWaiting_one": "{{count}} cosa espera conexión",
+    "countWaiting_other": "{{count}} cosas esperan conexión",
+    "countFailed_one": "{{count}} cosa no se ha podido enviar",
+    "countFailed_other": "{{count}} cosas no se han podido enviar",
+    "notice_one": "Una cosa no se ha podido enviar. Está en Perfil, «Por enviar».",
+    "notice_other": "{{count}} cosas no se han podido enviar. Están en Perfil, «Por enviar».",
+    "visitText_one": "Noche del {{date}}, {{count}} persona",
+    "visitText_other": "Noche del {{date}}, {{count}} personas",
+    "emptyTitle": "Todo enviado",
+    "emptyText": "Lo que escribas sin conexión saldrá aquí hasta que se envíe.",
+    "kind": {
+      "doubt": "Duda",
+      "answer": "Respuesta",
+      "experience": "Experiencia",
+      "visit": "Noche en el refugio",
+      "visited": "Refugio visitado",
+      "favourite": "Añadir a favoritos",
+      "unfavourite": "Quitar de favoritos",
+      "correction": "Corrección de la ficha",
+      "refuge": "Refugio nuevo"
+    }
   }
 }

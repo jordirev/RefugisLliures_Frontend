@@ -118,7 +118,7 @@ export function SavedScreen() {
     }
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
-    if (query.isError && !query.data) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
+    if (query.isError && !query.data && !(isFavourites && favourites.items.length)) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
     if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (

@@ -11,6 +11,8 @@ import { ErrorState } from '../../shared/ErrorState';
 import { useReload } from '../../shared/useReload';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useAuthor } from '../../shared/useAuthor';
+import { UnsentCards } from '../../shared/UnsentCards';
+import { useQueuedText, useUnsent } from '../../shared/useUnsent';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { AuthorLine, MenuFold, useContentMenu } from './ContentCard';
 
@@ -84,6 +86,8 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const { t } = useTranslation();
   const { bottom } = useScreenInsets();
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
+  const pending = useUnsent((job) => (job.kind === 'doubt' || job.kind === 'answer') && job.refugeId === refugeId);
   const { data, isLoading, isError, refetch } = useDoubts(refugeId);
   const refreshControl = usePullToReload(useReload(['doubts', 'refuge', refugeId]));
   const { hidden } = useUndoableRemoval();
@@ -110,7 +114,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       onDone: () => {
         setText('');
         setReplyTo(null);
-        if (result === 'queued') show(t('state.queued'));
+        if (result === 'queued') show(queuedText);
       },
     });
   };
@@ -127,7 +131,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       {isError && !data ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
         <Column gap={spacing.s10} flex={1} style={styles.list}><Skeleton width="100%" height={170} rounded={radius.card} /><Skeleton width="100%" height={140} rounded={radius.card} /></Column>
       ) : (
-        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListEmptyComponent={<EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListHeaderComponent={pending.length ? <View style={styles.pending}><UnsentCards items={pending} /></View> : null} ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
       )}
       <Column gap={spacing.s8} style={[styles.composer, { paddingBottom: bottom - 2 }]}>
         <SubmitError />
@@ -148,6 +152,7 @@ const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s16, paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   gap: { height: spacing.s10 },
+  pending: { marginBottom: spacing.s10 },
   question: { paddingTop: spacing.s16, paddingHorizontal: spacing.s16, paddingBottom: spacing.s12 },
   message: { lineHeight: 24 },
   actions: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s14 },

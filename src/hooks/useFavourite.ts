@@ -2,7 +2,11 @@ import { useCallback, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useAddFavouriteRefuge, useRemoveFavouriteRefuge } from './useUsersQuery';
 
-export default function useFavourite(refugeId?: string) {
+/** Com s'envia el canvi. Per defecte, directament; qui ho crida pot desar-ho si no hi ha connexió. */
+export type DeliverFavourite = (on: boolean, send: () => Promise<unknown>) => Promise<unknown>;
+const directly: DeliverFavourite = (_on, send) => send();
+
+export default function useFavourite(refugeId?: string, deliver: DeliverFavourite = directly) {
   const { firebaseUser, favouriteRefugeIds, setFavouriteRefugeIds } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   
@@ -34,13 +38,13 @@ export default function useFavourite(refugeId?: string) {
     try {
       if (currentlyFavourite) {
         console.log('[useFavourite] Removing refuge from favourites:', refugeId);
-        await removeFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
+        await deliver(false, () => removeFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId }));
         
         // Update context
         setFavouriteRefugeIds((ids) => ids.filter((id) => id !== refugeId));
       } else {
         console.log('[useFavourite] Adding refuge to favourites:', refugeId);
-        await addFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId });
+        await deliver(true, () => addFavouriteMutation.mutateAsync({ uid: firebaseUser.uid, refugeId }));
         
         // Sobre la llista del moment: tocar dos cors seguits no en pot perdre cap
         setFavouriteRefugeIds((ids) => (ids.includes(refugeId) ? ids : [...ids, refugeId]));
@@ -56,7 +60,7 @@ export default function useFavourite(refugeId?: string) {
     } finally {
       setIsProcessing(false);
     }
-  }, [refugeId, favouriteRefugeIds, firebaseUser, addFavouriteMutation, removeFavouriteMutation, isProcessing, setFavouriteRefugeIds]);
+  }, [refugeId, favouriteRefugeIds, firebaseUser, addFavouriteMutation, removeFavouriteMutation, deliver, isProcessing, setFavouriteRefugeIds]);
   
   return { isFavourite, toggleFavourite, isProcessing };
 }

@@ -39,6 +39,7 @@ const CASES: Case[] = [
   ['organitzar una reforma', Renovations.RenovationFormScreen, undefined, 'renovation-form'],
   ['perfil', Profile.ProfileScreen, undefined, 'profile-screen'],
   ['avisos', Profile.NoticesScreen, undefined, 'notices-screen'],
+  ['per enviar', Profile.UnsentScreen, undefined, 'unsent-screen'],
   ['configuració', Profile.SettingsScreen, undefined, 'settings-screen'],
   ['foto de perfil', Profile.ProfilePhotoScreen, undefined, 'profile-photo'],
   ['editar el perfil', Profile.EditProfileScreen, undefined, 'edit-profile'],

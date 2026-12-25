@@ -7,6 +7,9 @@
  * decideixi pel codi i mai pel text del missatge (vegeu docs/GOTCHAS.md).
  */
 
+/** El missatge no ha arribat al servidor, o no se sap si hi ha arribat. */
+export const NO_NETWORK_CODE = 'network';
+
 /**
  * Error d'API amb codi i status HTTP
  */

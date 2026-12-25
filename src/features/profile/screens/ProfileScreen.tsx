@@ -6,6 +6,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { RefugeListItem } from '../../shared/RefugeListItem';
+import { useUnsent } from '../../shared/useUnsent';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
 
@@ -18,6 +19,8 @@ export function ProfileScreen() {
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
   const { user, stats, proposals, lastRefuges, offline } = useProfileSummary();
   const { notices, unseen } = useNotices();
+  const pending = useUnsent();
+  const failed = pending.filter((item) => item.failed).length;
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
   const proposalText = [proposals?.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals?.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
@@ -55,6 +58,7 @@ export function ProfileScreen() {
           {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
           <Card>
             <Rows>
+              {pending.length ? <ListRow testID="open-unsent" icon={failed ? 'warning' : 'clock'} title={t('unsent.title')} subtitle={failed ? t('unsent.countFailed', { count: failed }) : t('unsent.countWaiting', { count: pending.length })} onPress={() => navigation.navigate('Unsent')} /> : null}
               <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />
               {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>

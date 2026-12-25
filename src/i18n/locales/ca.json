@@ -1399,7 +1399,9 @@
     "offlineTitle": "Sense cobertura.",
     "offlineText": "Fas servir el mapa baixat. El que escriguis s’enviarà quan en tornis a tenir.",
     "offlineNoMap": "No has baixat cap mapa. El que escriguis s’enviarà quan tornis a tenir cobertura.",
-    "queued": "Desat al telèfon. S’enviarà quan tinguis cobertura.",
+    "offlineNoSession": "Sense sessió. El que escriguis s’enviarà quan entris amb el teu compte.",
+    "queued": "Desat al telèfon. S’enviarà sol quan hi hagi connexió.",
+    "queuedNoSession": "Desat al telèfon. S’enviarà quan entris amb el teu compte.",
     "errorRefuges": "No hem pogut carregar els refugis",
     "errorRefuge": "No hem pogut carregar el refugi",
     "errorRenovations": "No hem pogut carregar les reformes",
@@ -2005,15 +2007,6 @@
   },
   "propose": {
     "mine": "Les meves propostes",
-    "queue": {
-      "waiting": "Per enviar",
-      "waitingText": "Només és al teu mòbil. S’enviarà sol quan tinguis connexió.",
-      "failed": "No s’ha pogut enviar",
-      "failedText": "Continua desat al teu mòbil. Revisa’l i torna’l a enviar.",
-      "review": "Revisar-lo",
-      "discard": "Descartar",
-      "discarded": "Refugi descartat"
-    },
     "manage": "Propostes",
     "admin": "Administració",
     "filter": {
@@ -2266,5 +2259,38 @@
     "degrees": "en graus, minuts i segons",
     "newest": "Les {{shown}} més noves de {{total}}.",
     "asOf": "Dades del {{date}}."
+  },
+  "unsent": {
+    "title": "Per enviar",
+    "waiting": "Espera connexió",
+    "waitingText": "Només és al teu mòbil. S’enviarà sol quan hi hagi connexió.",
+    "failed": "No s’ha pogut enviar",
+    "failedText": "Continua desat al teu mòbil.",
+    "retry": "Tornar-ho a provar",
+    "sendNow": "Enviar ara",
+    "review": "Revisar-lo",
+    "discard": "Descartar",
+    "discarded": "Descartat",
+    "countWaiting_one": "{{count}} cosa espera connexió",
+    "countWaiting_other": "{{count}} coses esperen connexió",
+    "countFailed_one": "{{count}} cosa no s’ha pogut enviar",
+    "countFailed_other": "{{count}} coses no s’han pogut enviar",
+    "notice_one": "Una cosa no s’ha pogut enviar. És a Perfil, «Per enviar».",
+    "notice_other": "{{count}} coses no s’han pogut enviar. Són a Perfil, «Per enviar».",
+    "visitText_one": "Nit del {{date}}, {{count}} persona",
+    "visitText_other": "Nit del {{date}}, {{count}} persones",
+    "emptyTitle": "Tot enviat",
+    "emptyText": "El que escriguis sense connexió sortirà aquí fins que s’enviï.",
+    "kind": {
+      "doubt": "Dubte",
+      "answer": "Resposta",
+      "experience": "Experiència",
+      "visit": "Nit al refugi",
+      "visited": "Refugi visitat",
+      "favourite": "Afegir a preferits",
+      "unfavourite": "Treure de preferits",
+      "correction": "Correcció de la fitxa",
+      "refuge": "Refugi nou"
+    }
   }
 }
