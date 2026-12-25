@@ -111,7 +111,7 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
       data={experiences}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <ExperienceCard experience={item} refugeId={refuge.id} />}
-      ListHeaderComponent={experiences.length || pending.length ? <View style={styles.header}>{experiences.length ? <Summary refuge={refuge} experiences={experiences} /> : null}<UnsentCards items={pending} /></View> : null}
+      ListHeaderComponent={experiences.length || pending.length ? <View style={styles.header}>{experiences.length ? <Summary refuge={refuge} experiences={experiences} /> : null}<UnsentCards atRefuge items={pending} /></View> : null}
       ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('experience.emptyTitle')} text={t('experience.emptyText')} />}
       ItemSeparatorComponent={Gap}
       contentContainerStyle={styles.list}

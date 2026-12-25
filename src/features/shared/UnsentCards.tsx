@@ -10,14 +10,14 @@ import { useKnownRefuge } from './useKnownRefuge';
 
 const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfavourite' : job.kind);
 
-function UnsentCard({ item: { id, job, failed, error } }: { item: Unsent }) {
+function UnsentCard({ item: { id, job, failed, error }, atRefuge }: { item: Unsent; atRefuge: boolean }) {
   const colors = useColors();
   const { t, i18n } = useTranslation();
   const { show } = useSnackbar();
   const navigation = useAppNavigation();
   const offline = useIsOffline();
   const { refuge } = useKnownRefuge(job.kind === 'refuge' ? undefined : job.refugeId, { summary: true });
-  const title = job.kind === 'refuge' ? job.form.draft.name.trim() : refuge?.name;
+  const title = job.kind === 'refuge' ? job.form.draft.name.trim() : atRefuge ? null : refuge?.name;
   const written = 'message' in job ? job.message : 'comment' in job ? job.comment : job.kind === 'experience' ? job.input.comment : null;
   const day = 'date' in job ? formatLongDate(job.date, i18n.language) : null;
   const text = day && job.kind === 'visit' ? t('unsent.visitText', { date: day, count: job.people }) : day ?? written;
@@ -48,7 +48,7 @@ function UnsentCard({ item: { id, job, failed, error } }: { item: Unsent }) {
   );
 }
 
-/** El que només és al telèfon: espera la connexió o no s'ha pogut enviar. */
-export function UnsentCards({ items }: { items: readonly Unsent[] }) {
-  return <>{items.map((item) => <UnsentCard key={item.id} item={item} />)}</>;
+/** El que només és al telèfon: espera la connexió o no s'ha pogut enviar. `atRefuge`: ja som a la fitxa, el nom no cal. */
+export function UnsentCards({ items, atRefuge = false }: { items: readonly Unsent[]; atRefuge?: boolean }) {
+  return <>{items.map((item) => <UnsentCard key={item.id} item={item} atRefuge={atRefuge} />)}</>;
 }
