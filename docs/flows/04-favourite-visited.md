@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/saved`): `SavedScreen` (Preferits, Visitats i Baixats). Es passa d'una a l'altra amb els botons o lliscant.
 - **Hooks**: `useSavedLists`, `features/shared/useSavedRefuge`.
-- Tocar el cor canvia a l'instant; si el servidor falla, torna enrere i ho diu. En treure un refugi de la llista surt «Desfer» (`useRestoreSaved`).
+- Tocar el cor canvia a l'instant; si el servidor falla, torna enrere i ho diu. **Sense connexió** es queda canviat i s'envia després ([bústia de sortida](../ARCHITECTURE.md#sense-connexió)): marcar i desmarcar abans d'enviar-ho no envia res. Els preferits baixats surten a la llista encara que el servidor no respongui. En treure un refugi de la llista surt «Desfer» (`useRestoreSaved`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

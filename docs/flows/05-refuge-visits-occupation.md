@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `RefugeVisitsScreen` i la setmana de la fitxa (`WeekStrip`).
 - **Hooks**: `useRefugeSheet`.
-- El calendari és el mateix component (`Calendar`) que a les reformes. Sense cobertura, l'avís de visita es desa i s'envia després (`features/shared/outbox.ts`).
+- El calendari és el mateix component (`Calendar`) que a les reformes. Sense cobertura, apuntar-se o canviar quants hi van es desa i s'envia després ([bústia de sortida](../ARCHITECTURE.md#sense-connexió)). Desdir-se necessita connexió.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

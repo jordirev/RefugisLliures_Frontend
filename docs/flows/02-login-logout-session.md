@@ -87,6 +87,7 @@ sequenceDiagram
 - **Logout**: `SettingsScreen.tsx:179-204` → `AuthService.logout` = `signOut(auth)` (`AuthService.ts:208-216`); el listener buida l'estat del context (`AuthContext.tsx:102-107`).
 - **Token**: `apiClient` (`src/services/apiClient.ts:36-79`) afegeix el Bearer i, en 401, força refresc i reintenta **una** vegada.
 - **Admin**: `isUserAdmin()` llegeix `getIdTokenResult().claims.role === 'admin'` (`src/utils/authUtils.ts:7-24`); únic consumidor: `SettingsScreen.tsx:32-38` (mostra l'accés a gestió de propostes).
+- **Sense connexió**, si la sessió és oberta s'entra amb el mateix compte de l'últim cop. Si s'havia tancat, «Entrar sense connexió» entra sense sessió, i el que s'escriu queda a nom de l'últim compte (`@refugis_last_uid`): s'envia quan aquest compte torna a entrar, no un altre **[FET]**.
 - **Mode offline**: `enterOfflineMode`/`exitOfflineMode` (`AuthContext.tsx:221-239`) deixen entrar a `AppNavigator` sense usuari.
 
 ## Gotchas i bugs

@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `ExperienceFormScreen` i `ExperiencesSection`.
 - **Hooks**: `useRefugeSheet`.
-- La data de la visita és `visited_on` (AAAA-MM-DD), a l'experiència i al refugi visitat. En editar una experiència antiga sense data, el camp surt buit i no s'envia fins que algú el tria. Publicar no marca el refugi com a visitat al servidor: ho fa l'app amb `POST /users/{uid}/visited-refuges/`, i sense cobertura totes dues coses van a la bústia de sortida (`outbox.ts`).
+- La data de la visita és `visited_on` (AAAA-MM-DD), a l'experiència i al refugi visitat. En editar una experiència antiga sense data, el camp surt buit i no s'envia fins que algú el tria. Publicar no marca el refugi com a visitat al servidor: ho fa l'app amb `POST /users/{uid}/visited-refuges/`, i sense cobertura totes dues coses van a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). Les fotos i els vídeos no s'hi poden desar: amb fotos triades, si la connexió cau surt un error i no es perd res del formulari.
 - Les fotos s'ordenen arrossegant-les, com al [flux 9](09-refuge-photos-gallery.md).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
