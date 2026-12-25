@@ -20,7 +20,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
 import { createUploadTask, FileSystemUploadType } from 'expo-file-system/legacy';
 import { apiPost } from './apiClient';
-import { ApiError, extractApiErrorCode, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
+import { ApiError, extractApiErrorCode, isRetriable, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
@@ -85,10 +85,6 @@ export const CONFIRM_FAILURE_REASONS = [
   'processing_error',
   'moderation_blocked',
 ] as const;
-
-/** Motius que es resolen tornant-hi: el fitxer no té cap problema. */
-const RETRIABLE_REASONS = ['put_failed', 'missing_object', 'retry_later'];
-export const isRetriable = ({ reason }: { reason: string }) => RETRIABLE_REASONS.includes(reason);
 
 /* ------------------------------------------------------------------ */
 /* Tipus                                                               */

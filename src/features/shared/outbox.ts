@@ -254,6 +254,8 @@ async function flushAll(client: QueryClient): Promise<number> {
       const now = await read();
       const entries = [...now.flatMap((item) => (item.id !== entry.id ? [item] : change ? [{ ...item, uid, ...change }] : [])), ...added];
       await write(entries);
+      // Si no ha arribat no s'esborra res: potser l'han descartat mentrestant i ho volen desfer
+      if (!step) return;
       const inUse = new Set(allFiles(entries).map((file) => file.uri));
       mediaRepository.release(filesOf(entry.job).filter((file) => !inUse.has(file.uri)));
     });

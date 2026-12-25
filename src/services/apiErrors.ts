@@ -107,3 +107,7 @@ export async function buildApiError(
     fallbackMessage;
   return new ApiError(message, code || defaultCode, response.status, data);
 }
+
+/** Motius pels quals un fitxer no s'ha publicat i que es resolen tornant-hi: el fitxer no té cap problema. */
+const RETRIABLE_REASONS = ['put_failed', 'missing_object', 'retry_later'];
+export const isRetriable = ({ reason }: { reason: string }) => RETRIABLE_REASONS.includes(reason);

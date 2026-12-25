@@ -307,7 +307,7 @@ const remote: Omit<Repositories, 'downloads'> = {
         if (target === 'avatar') userOf(seed.ME).avatar_metadata = uploaded[0];
         else if (refugeId) refugeOf(refugeId).images_metadata = [...uploaded, ...(refugeOf(refugeId).images_metadata ?? [])];
         const experience = db.experiences.find((item) => item.id === experienceId);
-        if (experience) experience.images_metadata = [...(experience.images_metadata ?? []), ...uploaded];
+        if (experience) experience.images_metadata = [...uploaded, ...(experience.images_metadata ?? [])];
         return { uploaded, failed: [] };
       }),
     keep: async (files) => [...files],

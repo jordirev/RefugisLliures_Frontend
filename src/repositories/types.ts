@@ -13,7 +13,7 @@ import type { CreateRenovationRequest, UpdateRenovationRequest } from '../servic
 import type { MediaUploadResult, PickedAsset, PreparedMediaFile, UploadFilesParams } from '../services/MediaUploadService';
 import type { UserUpdateData } from '../services/UsersService';
 
-export type { PreparedMediaFile } from '../services/MediaUploadService';
+export type { MediaUploadResult, PreparedMediaFile } from '../services/MediaUploadService';
 
 /** La part de l'usuari de Firebase que fa servir l'app. */
 export interface SessionUser {
