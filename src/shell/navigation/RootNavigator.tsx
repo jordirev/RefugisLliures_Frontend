@@ -9,7 +9,7 @@ import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
 import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
-import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../features/proposals';
+import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
 import { useReconnect } from '../../features/shared/useConnectivity';
 import { linking } from './linking';
@@ -88,6 +88,7 @@ export function RootNavigator() {
             <Stack.Screen name="RejectProposal" component={RejectProposalScreen} />
             <Stack.Screen name="RefugeForm" component={RefugeFormScreen} />
             <Stack.Screen name="EditRefuge" component={EditRefugeScreen} />
+            <Stack.Screen name="RefugePoint" component={RefugePointScreen} />
             <Stack.Screen name="DeleteRefuge" component={DeleteRefugeScreen} />
             <Stack.Screen name="Reports" component={ReportsScreen} />
             <Stack.Screen name="ReviewReport" component={ReviewReportScreen} />

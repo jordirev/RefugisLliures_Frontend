@@ -2056,6 +2056,8 @@
     "autofillAltitude": "Hem omplert l’altitud segons el punt del mapa. És aproximada: comprova-la."
   },
   "editRefugePage": {
+    "pickOnMap": "Triar al mapa",
+    "pointTitle": "On és el refugi?",
     "title": "Corregir",
     "intro_zero": "Toca la dada que estigui malament.",
     "intro_one": "Toca la dada que estigui malament. Has canviat {{count}} dada.",

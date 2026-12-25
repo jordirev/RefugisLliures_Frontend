@@ -121,6 +121,17 @@ describe('Corregir un refugi', () => {
     expect(payload).not.toHaveProperty('name');
   });
 
+  it('el mapa s\'obre on és ara, i el punt triat s\'envia com a canvi', async () => {
+    const propose = jest.spyOn(proposalRepository, 'proposeUpdate');
+    await renderScreen(EditRefugeScreen, { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+    expect((await screen.findByTestId('correct-latitude-input', {}, WAIT)).props.value).toBe('42.53000');
+    await press('correct-coord-map');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugePoint', { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+    await type('correct-comment', SEEN);
+    await press('correct-submit');
+    await waitFor(() => expect(propose).toHaveBeenCalledWith('armena', { coord: { lat: 42.53, long: 0.35 } }, SEEN), WAIT);
+  });
+
   it('un valor impossible obre el camp i diu què hi falla', async () => {
     await renderScreen(EditRefugeScreen, { id: 'aula' });
     await press('correct-coord');

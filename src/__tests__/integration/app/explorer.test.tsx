@@ -24,7 +24,7 @@ jest.mock('../../../features/map/components/MapFrame', () => {
 });
 
 import { ExplorerScreen, FiltersScreen, MapLayersScreen, SearchScreen } from '../../../features/map';
-import { RefugeFormScreen } from '../../../features/proposals';
+import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
 import { locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 
@@ -179,6 +179,32 @@ describe('Situar un refugi nou', () => {
     expect(screen.getByTestId('latitude').props.value).toBe('42.90001');
     await press('pick-locate');
     await waitFor(() => expect(sent('view').at(-1)).toMatchObject({ lat: 42.5255 }), WAIT);
+  });
+});
+
+describe('Corregir on és un refugi', () => {
+  const armena = { id: 'armena', latitude: '42.52408', longitude: '0.34708' };
+
+  it('s\'obre on és ara i torna el punt triat a la correcció', async () => {
+    await renderScreen(RefugePointScreen, armena);
+    await mapShown();
+    await emit({ type: 'ready' } as MapEvent);
+    expect(mockOptions).toMatchObject({ picker: true, view: { lat: 42.52408, lng: 0.34708, zoom: 15 } });
+    // El mapa arrodoneix en obrir-se: encara no s'ha triat res
+    await emit({ type: 'move', lat: 42.524083, lng: 0.347077 } as MapEvent);
+    expect(screen.getByTestId('latitude').props.value).toBe('42.52408');
+    await press('point-here');
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+    await emit({ type: 'move', lat: 42.53, lng: 0.35 } as MapEvent);
+    await press('point-here');
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('EditRefuge', { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+  });
+
+  it('unes coordenades amb pocs decimals també s\'obren al lloc', async () => {
+    await renderScreen(RefugePointScreen, { ...armena, latitude: '42.5', longitude: '0.3' });
+    await mapShown();
+    expect(mockOptions).toMatchObject({ view: { lat: 42.5, lng: 0.3, zoom: 15 } });
   });
 });
 

@@ -2042,6 +2042,8 @@
     "autofillAltitude": "We filled in the altitude from the point on the map. It’s approximate: check it."
   },
   "editRefugePage": {
+    "pickOnMap": "Choose on the map",
+    "pointTitle": "Where is the refuge?",
     "title": "Correct",
     "intro_zero": "Tap whatever is wrong.",
     "intro_one": "Tap whatever is wrong. You’ve changed {{count}} thing.",

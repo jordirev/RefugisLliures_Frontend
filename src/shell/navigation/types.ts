@@ -54,7 +54,9 @@ export type RootStackParamList = {
   Proposal: { id: string; review?: boolean };
   RejectProposal: { id: string };
   RefugeForm: { step?: string } | undefined;
-  EditRefuge: { id: string };
+  /** `latitude` i `longitude` arriben del mapa, quan s'hi ha triat un punt. */
+  EditRefuge: { id: string; latitude?: string; longitude?: string };
+  RefugePoint: { id: string; latitude: string; longitude: string };
   DeleteRefuge: { id: string };
   Reports: undefined;
   ReviewReport: { id: string };

@@ -2055,6 +2055,8 @@
     "autofillAltitude": "Nous avons rempli l’altitude d’après le point sur la carte. Elle est approximative : vérifie-la."
   },
   "editRefugePage": {
+    "pickOnMap": "Choisir sur la carte",
+    "pointTitle": "Où se trouve le refuge ?",
     "title": "Corriger",
     "intro_zero": "Touche la donnée erronée.",
     "intro_one": "Touche la donnée erronée. Tu as modifié {{count}} donnée.",

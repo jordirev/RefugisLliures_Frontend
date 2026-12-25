@@ -2056,6 +2056,8 @@
     "autofillAltitude": "Altitudea maparen puntuaren arabera bete dugu. Gutxi gorabeherakoa da: egiaztatu."
   },
   "editRefugePage": {
+    "pickOnMap": "Aukeratu mapan",
+    "pointTitle": "Non dago aterpea?",
     "title": "Zuzendu",
     "intro_zero": "Sakatu gaizki dagoen datua.",
     "intro_one": "Sakatu gaizki dagoen datua. Datu {{count}} aldatu duzu.",

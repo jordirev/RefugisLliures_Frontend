@@ -43,6 +43,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       RejectProposal: 'proposta/:id/rebutjar',
       RefugeForm: 'refugi-nou',
       EditRefuge: 'refugi/:id/editar',
+      RefugePoint: 'refugi/:id/editar/mapa',
       DeleteRefuge: 'refugi/:id/eliminar',
       Reports: 'denuncies',
       ReviewReport: 'denuncia/:id',

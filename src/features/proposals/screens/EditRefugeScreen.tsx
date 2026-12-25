@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Card, Field, Footer, Header, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Card, Field, Footer, Header, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar } from '../../../design-system';
 import { useUpdateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
@@ -16,7 +16,7 @@ import { AmenityPicker } from '../components/AmenityPicker';
 import { CorrectionRow } from '../components/CorrectionRow';
 import { KindPicker } from '../components/KindPicker';
 import { PlacesStepper } from '../components/PlacesStepper';
-import { correctionOf, draftErrors, draftOf, hasErrors, isChanged, LIMITS, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
+import { correctionOf, draftErrors, draftOf, hasErrors, isChanged, LIMITS, parseCoordinates, type DraftErrors, type DraftField, type RefugeDraft } from '../refugeDraft';
 
 type Section = 'name' | 'place' | 'coord' | 'type' | 'altitude' | 'places' | 'amenities' | 'description' | 'links';
 const FIELDS: Record<Section, readonly DraftField[]> = {
@@ -24,7 +24,7 @@ const FIELDS: Record<Section, readonly DraftField[]> = {
 };
 const SECTIONS = Object.keys(FIELDS) as Section[];
 
-function Correction({ refuge }: { refuge: Location }) {
+function Correction({ refuge, picked }: { refuge: Location; picked: RootStackParamList['EditRefuge'] }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
@@ -37,6 +37,19 @@ function Correction({ refuge }: { refuge: Location }) {
   const [commentError, setCommentError] = useState<string | null>(null);
   const [nothing, setNothing] = useState(false);
   const set = (change: Partial<RefugeDraft>) => { setNothing(false); setDraft((current) => ({ ...current, ...change })); };
+  // Cada cop que es torna del mapa els paràmetres són un objecte nou, encara que el punt sigui el mateix
+  useEffect(() => {
+    if (!picked.latitude || !picked.longitude) return;
+    const { latitude, longitude } = picked;
+    setNothing(false);
+    setDraft((current) => ({ ...current, latitude, longitude }));
+    setErrors((current) => ({ ...current, latitude: undefined, longitude: undefined }));
+    setOpen('coord');
+  }, [picked]);
+  const pickOnMap = () => {
+    const { latitude, longitude } = parseCoordinates(draft) ? draft : original;
+    navigation.navigate('RefugePoint', { id: refuge.id, latitude, longitude });
+  };
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `correct-${field}-input` });
   const changed = SECTIONS.filter((section) => isChanged(original, draft, FIELDS[section]));
 
@@ -68,10 +81,13 @@ function Correction({ refuge }: { refuge: Location }) {
     name: <Field label={t('propose.field.name')} maxLength={LIMITS.name} {...text('name')} />,
     place: <><Field label={t('propose.field.departement')} maxLength={LIMITS.place} {...text('departement')} /><Field label={t('propose.field.region')} maxLength={LIMITS.place} {...text('region')} /></>,
     coord: (
-      <Row gap={spacing.s12} align="flex-start">
-        <View style={styles.half}><Field label={t('newRefuge.latitude')} keyboardType="numbers-and-punctuation" {...text('latitude')} /></View>
-        <View style={styles.half}><Field label={t('newRefuge.longitude')} keyboardType="numbers-and-punctuation" {...text('longitude')} /></View>
-      </Row>
+      <>
+        <Button testID="correct-coord-map" kind="secondary" icon="map" label={t('editRefugePage.pickOnMap')} onPress={pickOnMap} />
+        <Row gap={spacing.s12} align="flex-start">
+          <View style={styles.half}><Field label={t('newRefuge.latitude')} keyboardType="numbers-and-punctuation" {...text('latitude')} /></View>
+          <View style={styles.half}><Field label={t('newRefuge.longitude')} keyboardType="numbers-and-punctuation" {...text('longitude')} /></View>
+        </Row>
+      </>
     ),
     type: <KindPicker value={draft.kind} onChange={(kind) => set({ kind })} />,
     altitude: <Field label={t('newRefuge.altitude')} inputMode="numeric" maxLength={4} {...text('altitude')} />,
@@ -127,7 +143,7 @@ export function EditRefugeScreen() {
   return (
     <Screen testID="edit-refuge">
       <Header title={t('editRefugePage.title')} subtitle={refuge?.name} />
-      {refuge ? <Correction refuge={refuge} /> : isError ? <ErrorState title={t('state.errorRefuge')} onRetry={() => retry()} /> : <Body><Skeleton width="100%" height={420} rounded={radius.card} /></Body>}
+      {refuge ? <Correction refuge={refuge} picked={params} /> : isError ? <ErrorState title={t('state.errorRefuge')} onRetry={() => retry()} /> : <Body><Skeleton width="100%" height={420} rounded={radius.card} /></Body>}
     </Screen>
   );
 }
