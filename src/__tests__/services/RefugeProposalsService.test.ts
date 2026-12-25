@@ -35,10 +35,9 @@ const mockProposalDTO = {
 
 // Mock location data with coord for create proposals
 const mockLocation = {
+  id: 'new-refuge',
   name: 'New Refuge',
   coord: { lat: 42.5, long: 1.5 },
-  latitude: 42.5,
-  longitude: 1.5,
   altitude: 2000,
   region: 'Pyrenees',
 };
@@ -141,7 +140,7 @@ describe('RefugeProposalsService', () => {
         status: 400,
         statusText: 'Bad Request',
         json: async () => { throw new Error('Parse error'); },
-      } as Response);
+      } as unknown as Response);
 
       await expect(RefugeProposalsService.proposalCreateRefuge(mockLocation))
         .rejects.toThrow('Error 400: Bad Request');

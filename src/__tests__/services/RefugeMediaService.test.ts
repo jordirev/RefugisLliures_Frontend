@@ -122,7 +122,7 @@ describe('RefugeMediaService', () => {
         status: 400,
         statusText: 'Bad Request',
         json: async () => { throw new Error('Parse error'); },
-      } as Response);
+      } as unknown as Response);
 
       await expect(RefugeMediaService.getRefugeMedia('refuge-1'))
         .rejects.toThrow('Error 400: Bad Request');

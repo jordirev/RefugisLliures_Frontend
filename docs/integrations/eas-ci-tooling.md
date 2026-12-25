@@ -18,6 +18,7 @@
 
 ## GitHub Actions (`.github/workflows/main.yml`)
 Push/PR a `main`, `develop`; Node 22: `npm ci` → `npm run test:coverage -- -u` → `npm run test:e2e` (emulador d'Auth) → Codecov (`coverage/lcov.info`) → SonarQube (`sonarcloud.io`).
+- El token del flux només pot llegir el codi (`permissions: contents: read`) i les accions estan fixades per SHA: en actualitzar-ne una, canvia el SHA i el comentari de versió **[FET]**.
 - **`-u` actualitza els snapshots a CI** → els tests de snapshot **mai fallen** a CI **[FET]** (L33).
 
 ## SonarCloud (`sonar-project.properties`)

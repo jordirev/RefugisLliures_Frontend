@@ -70,6 +70,11 @@ Nom obligatori (≤100 al formulari; el backend admet 255); lat/long amb ≥3 de
 - **Aprovar, 409**: per `code`: `link_already_used` (enllaç d'un altre refugi; la proposta continua pendent), `refuge_not_found` (el refugi s'ha esborrat entretant) i, sense codi, proposta ja revisada (`already_reviewed`, missatge per defecte). `ProposalDetailScreen` mostra `proposals.errors.linkAlreadyUsed` / `refugeNotFound`.
 - **`creator_uid` `'unknown'`** (usuari esborrat): no es consulta l'usuari; el detall i la targeta mostren "Usuari desconegut" (amb el comentari si n'hi ha). `comment` pot ser `null`.
 
+## Revisió (`ProposalScreen`, `RejectProposalScreen`)
+- `payload` es comprova en arribar (`services/mappers/proposalFields.ts`): els camps desconeguts o d'un altre tipus s'aparten a `unreadable_fields`, i la revisió n'avisa.
+- També avisa dels camps de la proposta que algú altre ha canviat al refugi des que es va enviar i que aprovar-la tornaria a canviar (`outdatedFieldsOf`). Els equipaments i els enllaços no hi surten: el backend només n'aplica el que l'autor va canviar i conserva la resta.
+- S'aprova i es rebutja l'id de la proposta que es veu. Rebutjar només s'ofereix a un admin i si encara està pendent.
+
 ## Gotchas i bugs
 - **Errors mostrats com a èxit**: a `RefugeForm.tsx:515-541`, qualsevol error amb "coord" al missatge mostra l'alerta d'**èxit** i torna enrere; un 400 del backend de tipus "Dades invàlides: coord: ..." es reportaria com a èxit **[FET]**. El mateix patró silencia errors a `AppNavigator.tsx:98-108` **[FET segons informe]**.
 - **Hook condicional**: `isAdminMode ? useProposals(...) : useMyProposals(...)` (`ProposalsScreen.tsx:66-68`) **[FET]**.

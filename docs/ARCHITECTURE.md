@@ -21,7 +21,7 @@
 
 ## 2. Estructura
 ```
-index.js                substitueix global.fetch per fetchWithLog i registra App
+index.js                en desenvolupament, substitueix global.fetch per fetchWithLog; registra App
 App.js                  exporta src/shell/App
 app.config.js           config Expo + injecció de Firebase (extra) i google-services.json
 src/
@@ -66,7 +66,7 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 - **Una sola pila** (`src/shell/navigation/RootNavigator.tsx`) amb tres etapes segons la sessió: entrada, confirmar l'edat i app. No hi ha overlays per estat ni finestres emergents: cada cosa és una pantalla i «enrere» sempre hi funciona.
 - **Pestanyes**: Mapa, Desats, Reformes i Perfil (`TabsNavigator.tsx`).
 - **Rutes i paràmetres**: `RootStackParamList` a `navigation/types.ts`. A les pantalles, `useAppNavigation()`.
-- **Adreces**: `navigation/linking.ts`; al web cada pantalla es pot obrir directament.
+- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte; al web cada pantalla es pot obrir directament.
 - React Navigation 7: `navigate` a una ruta que ja és a la pila no torna enrere; usa `popTo(...)`.
 - Bloqueig d'«enrere»: `usePreventRemove` mentre s'espera el servidor i entre els passos de «Refugi nou».
 
@@ -101,7 +101,7 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **Noms**: pantalles `XScreen.tsx` amb export amb nom; serveis `XService` classe estàtica; hooks `useX` / `useXQuery.ts`; DTO `XDTO`; mapper `mapXFromDTO`.
 - **Models** mantenen snake_case del backend (`creator_uid`, `ini_date`); el refugi és `Location`.
 - **Missatges**: `useSnackbar()`; els errors d'un formulari, al costat del camp. Cap finestra emergent.
-- **Logs**: `console.log/error` abundants; `fetchWithLog` registra totes les peticions.
+- **Logs**: només en desenvolupament (`fetchWithLog` hi registra totes les peticions); `shell/quietRelease.ts` els fa callar a l'app publicada.
 - **Estils**: només tokens ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)).
 
 ## 8. Excepcions al patró [FET]
@@ -125,7 +125,7 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 Llista completa: [GOTCHAS.md](GOTCHAS.md). Top 5:
 1. No retornis `null` en errors dels serveis: llança, o les mutacions no faran rollback.
 2. No cridis serveis de mutació des de la UI sense hook: perdràs les invalidacions.
-3. Buida la cache de React Query en canviar d'usuari (avui no es fa).
+3. La cache de React Query es buida en canviar de compte; el que desis en un altre lloc l'has de netejar tu.
 4. No confiïs en comprovacions de propietat/admin de la UI: el backend és qui autoritza (i té forats, vegeu docs del backend).
 5. Afegeix cada text a les quatre locales.
 

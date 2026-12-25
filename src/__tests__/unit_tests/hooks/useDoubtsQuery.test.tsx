@@ -40,14 +40,14 @@ jest.mock('../../../services/mappers/DoubtMapper', () => ({
   mapDoubtFromDTO: jest.fn((dto) => ({
     id: dto.id,
     refuge_id: dto.refuge_id,
-    text: dto.text,
+    message: dto.message,
     creator_uid: dto.creator_uid,
     answers_count: dto.answers_count || 0,
     answers: dto.answers || [],
   })),
   mapAnswerFromDTO: jest.fn((dto) => ({
     id: dto.id,
-    text: dto.text,
+    message: dto.message,
     creator_uid: dto.creator_uid,
     created_at: dto.created_at,
   })),
@@ -59,17 +59,17 @@ describe('useDoubtsQuery Hooks', () => {
   const mockDoubtDTO = {
     id: 'doubt-1',
     refuge_id: 'refuge-1',
-    text: 'Quin és el millor camí?',
+    message: 'Quin és el millor camí?',
     creator_uid: 'user-123',
     answers_count: 2,
     answers: [
-      { id: 'answer-1', text: 'Pel nord', creator_uid: 'user-456', created_at: '2025-01-01' },
+      { id: 'answer-1', message: 'Pel nord', creator_uid: 'user-456', created_at: '2025-01-01' },
     ],
   };
 
   const mockAnswerDTO = {
     id: 'answer-new',
-    text: 'Nova resposta',
+    message: 'Nova resposta',
     creator_uid: 'user-789',
     created_at: '2025-01-02',
   };
@@ -113,7 +113,7 @@ describe('useDoubtsQuery Hooks', () => {
 
       expect(DoubtsService.getDoubtsByRefuge).toHaveBeenCalledWith('refuge-1');
       expect(result.current.data).toHaveLength(1);
-      expect(result.current.data?.[0].text).toBe('Quin és el millor camí?');
+      expect(result.current.data?.[0].message).toBe('Quin és el millor camí?');
     });
 
     it('no hauria de fer fetch si no hi ha refugeId', async () => {
@@ -168,13 +168,13 @@ describe('useDoubtsQuery Hooks', () => {
       await act(async () => {
         await result.current.mutateAsync({
           refuge_id: 'refuge-1',
-          text: 'Nou dubte',
+          message: 'Nou dubte',
         });
       });
 
       expect(DoubtsService.createDoubt).toHaveBeenCalledWith({
         refuge_id: 'refuge-1',
-        text: 'Nou dubte',
+        message: 'Nou dubte',
       });
     });
 
@@ -191,7 +191,7 @@ describe('useDoubtsQuery Hooks', () => {
       });
 
       // Ara creem un nou dubte
-      const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-1', text: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
+      const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-1', message: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
       const { result: createResult } = await renderHook(() => useCreateDoubt(), {
@@ -201,7 +201,7 @@ describe('useDoubtsQuery Hooks', () => {
       await act(async () => {
         await createResult.current.mutateAsync({
           refuge_id: 'refuge-1',
-          text: 'Nou dubte',
+          message: 'Nou dubte',
         });
       });
 
@@ -224,7 +224,7 @@ describe('useDoubtsQuery Hooks', () => {
         try {
           await result.current.mutateAsync({
             refuge_id: 'refuge-1',
-            text: 'Nou dubte',
+            message: 'Nou dubte',
           });
         } catch (error) {
           thrownError = error as Error;
@@ -355,8 +355,8 @@ describe('useDoubtsQuery Hooks', () => {
       const doubtWithAnswers = {
         ...mockDoubtDTO,
         answers: [
-          { id: 'answer-1', text: 'Resposta 1', creator_uid: 'user-1', created_at: '2025-01-01' },
-          { id: 'answer-2', text: 'Resposta 2', creator_uid: 'user-2', created_at: '2025-01-02' },
+          { id: 'answer-1', message: 'Resposta 1', creator_uid: 'user-1', created_at: '2025-01-01' },
+          { id: 'answer-2', message: 'Resposta 2', creator_uid: 'user-2', created_at: '2025-01-02' },
         ],
         answers_count: 2,
       };
@@ -505,7 +505,7 @@ describe('useDoubtsQuery Hooks', () => {
       // Primer carreguem dubtes existents amb una resposta
       const doubtWithAnswer = {
         ...mockDoubtDTO,
-        answers: [{ id: 'answer-1', text: 'Resposta original', creator_uid: 'user-1', created_at: '2025-01-01' }],
+        answers: [{ id: 'answer-1', message: 'Resposta original', creator_uid: 'user-1', created_at: '2025-01-01' }],
         answers_count: 1,
       };
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([doubtWithAnswer]);
@@ -566,7 +566,7 @@ describe('useDoubtsQuery Hooks', () => {
 
   describe('useCreateDoubt - cache edge cases', () => {
     it('hauria de crear cache nova si no existeix', async () => {
-      const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-no-cache', text: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
+      const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-no-cache', message: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
       const { result } = await renderHook(() => useCreateDoubt(), {
@@ -576,7 +576,7 @@ describe('useDoubtsQuery Hooks', () => {
       await act(async () => {
         await result.current.mutateAsync({
           refuge_id: 'refuge-no-cache',
-          text: 'Nou dubte',
+          message: 'Nou dubte',
         });
       });
 
@@ -585,7 +585,7 @@ describe('useDoubtsQuery Hooks', () => {
         const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-no-cache']);
         expect(cachedData).toBeDefined();
         expect(cachedData).toHaveLength(1);
-        expect(cachedData?.[0].text).toBe('Nou dubte');
+        expect(cachedData?.[0].message).toBe('Nou dubte');
       });
     });
   });

@@ -6,7 +6,7 @@
 ## Redisseny (desembre 2026)
 Les files d'aquest document que citen `src/screens` o `src/components` parlen de codi esborrat; es conserven per saber què s'havia trobat.
 
-Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta).
+Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta). També **A7** (la cache es buida quan canvia el compte), **B2** (l'app publicada no registra res) i **B11**.
 
 | # | Deute nou | On | Severitat |
 |---|---|---|---|

@@ -167,6 +167,8 @@ export const flush = (client: QueryClient) =>
     // El que va escriure un altre compte espera que aquest compte torni, i el que ha fallat, que algú el revisi
     const mine = uid ? entries.filter((entry) => (entry.uid === uid || !entry.uid) && !entry.failed) : [];
     for (const entry of mine) {
+      // La sessió pot canviar mentre s'envia l'anterior: la resta espera que aquest compte torni
+      if (signedIn() !== uid) break;
       const update = (change: Partial<Entry>) => entries.map((item) => (item.id === entry.id ? { ...item, uid, ...change } : item));
       let isCut = false;
       try {

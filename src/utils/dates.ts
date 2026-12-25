@@ -25,9 +25,16 @@ export const toISODate = (date: Date) => `${date.getFullYear()}-${pad(date.getMo
 /** El dia d'un moment, segons el rellotge del telèfon: a la una de la matinada, a UTC encara és ahir. */
 export const localDay = (moment: string) => toISODate(new Date(moment));
 /** Dia de calendari sense hora: a migdia UTC cap fus horari el canvia de dia. */
-export const parseDay = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+export const parseDay = (iso: string) => new Date(`${String(iso ?? '').slice(0, 10)}T12:00:00Z`);
+const isValid = (date: Date) => !Number.isNaN(date.getTime());
+/** Un dia que existeix, en format AAAA-MM-DD. */
+export const isDay = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseDay(value)) && parseDay(value).toISOString().startsWith(value);
+/** Una data que no ho és no ha de fer petar la pantalla: `Intl` llança, i aquí surt un text buit. */
+const print = (locale: string, options: Intl.DateTimeFormatOptions, date: Date) => (isValid(date) ? formatter(locale, options).format(date) : '');
 export const addDays = (iso: string, days: number) => {
   const date = parseDay(iso);
+  if (!isValid(date)) return iso;
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 };
@@ -53,13 +60,13 @@ export const formatMonth = (year: number, month: number, locale: string) =>
 /** «Desembre 2026», a partir de `2026-12`. */
 export const formatMonthOf = (month: string, locale: string) => formatMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, locale);
 /** «12 de desembre». */
-export const formatDay = (iso: string, locale: string) => tidy(formatter(locale, { day: 'numeric', month: 'long' }).format(parseDay(iso)));
+export const formatDay = (iso: string, locale: string) => tidy(print(locale, { day: 'numeric', month: 'long' }, parseDay(iso)));
 /** «12 de desembre de 2026». */
-export const formatLongDate = (iso: string, locale: string) => tidy(formatter(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseDay(iso))).replace(' del ', ' de ');
+export const formatLongDate = (iso: string, locale: string) => tidy(print(locale, { day: 'numeric', month: 'long', year: 'numeric' }, parseDay(iso))).replace(' del ', ' de ');
 /** «dissabte 23 de gener», sense coma. */
-export const formatWeekday = (iso: string, locale: string) => formatter(locale, { weekday: 'long' }).format(parseDay(iso));
-export const formatShortMonth = (iso: string, locale: string) => formatter(locale, { month: 'short' }).format(parseDay(iso)).replace(/^(de |d['’])/, '');
-export const formatMonthYear = (iso: string, locale: string) => tidy(formatter(locale, { month: 'long', year: 'numeric' }).format(parseDay(iso))).replace(' del ', ' de ');
+export const formatWeekday = (iso: string, locale: string) => print(locale, { weekday: 'long' }, parseDay(iso));
+export const formatShortMonth = (iso: string, locale: string) => print(locale, { month: 'short' }, parseDay(iso)).replace(/^(de |d['’])/, '');
+export const formatMonthYear = (iso: string, locale: string) => tidy(print(locale, { month: 'long', year: 'numeric' }, parseDay(iso))).replace(' del ', ' de ');
 export const dayOfMonth = (iso: string) => parseDay(iso).getUTCDate();
 export { capitalize };
 
@@ -67,6 +74,7 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /** «fa 20 h», «fa 2 dies» i, a partir d'una setmana, la data. */
 export function formatRelative(iso: string, locale: string, t: Translate, now: Date = new Date()): string {
+  if (!isValid(parseDay(iso))) return '';
   const hasTime = iso.length > 10;
   const then = hasTime ? new Date(iso) : parseDay(iso);
   const hours = Math.floor((now.getTime() - then.getTime()) / 3_600_000);
@@ -81,6 +89,7 @@ export function formatRelative(iso: string, locale: string, t: Translate, now: D
 
 /** «Fa 11 dies», «Fa 3 mesos»: per saber si una informació és recent. */
 export function formatAge(iso: string, t: Translate, now: Date = new Date()): string {
+  if (!isValid(parseDay(iso))) return '';
   const days = Math.max(0, daysBetween(iso, toISODate(now)));
   if (days === 0) return capitalize(t('time.today'));
   if (days < 60) return capitalize(t('time.days', { count: days }));

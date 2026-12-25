@@ -70,18 +70,16 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockDoubtDTO = {
   id: 'doubt-1',
   refuge_id: 'refuge-1',
-  user_uid: 'user-123',
-  username: 'TestUser',
+  creator_uid: 'user-123',
   message: 'Test doubt message',
   created_at: '2024-01-15T10:00:00Z',
+  answers_count: 0,
   answers: [],
 };
 
 const mockAnswerDTO = {
   id: 'answer-1',
-  doubt_id: 'doubt-1',
-  user_uid: 'user-456',
-  username: 'Answerer',
+  creator_uid: 'user-456',
   message: 'Test answer message',
   parent_answer_id: null,
   created_at: '2024-01-15T11:00:00Z',

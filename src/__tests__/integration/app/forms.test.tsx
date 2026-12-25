@@ -276,6 +276,14 @@ describe('Revisar propostes', () => {
     expect(await seeText(t('propose.alreadyReviewed'))).toBeTruthy();
   });
 
+  it('una que no hi és, o que ja està resolta, no es pot rebutjar', async () => {
+    const reject = jest.spyOn(proposalRepository, 'reject');
+    await renderScreen(RejectProposalScreen, { id: 'p6/approve/?' });
+    expect(await seeText(t('propose.gone'))).toBeTruthy();
+    expect(screen.queryByTestId('reject-submit')).toBeNull();
+    expect(reject).not.toHaveBeenCalled();
+  });
+
   it('rebutjar-la demana el motiu', async () => {
     const reject = jest.spyOn(proposalRepository, 'reject');
     await renderScreen(RejectProposalScreen, { id: 'p6' });

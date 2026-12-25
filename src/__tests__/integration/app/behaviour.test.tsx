@@ -139,6 +139,17 @@ describe('Denúncies de textos', () => {
     expect(screen.getByTestId('review-m1')).toBeTruthy();
   });
 
+  it('una denúncia més nova no amaga el que deia una d\'anterior, i s\'hi arriba des de qualsevol', async () => {
+    const [newest, , other] = await moderationRepository.listTextReports('pending');
+    const older = { ...newest, id: 't0', text: 'Una amenaça.', reason: 'other', details: 'Mireu què deia', created_at: '2020-01-01T00:00:00Z' };
+    jest.spyOn(moderationRepository, 'listTextReports').mockResolvedValue([newest, older, other]);
+    await renderScreen(ReviewTextScreen, { id: 't0' });
+    expect(await screen.findByText('Una amenaça.', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText(newest.text)).toBeTruthy();
+    expect(screen.getByText('Mireu què deia')).toBeTruthy();
+    expect(screen.getByText(newest.details!)).toBeTruthy();
+  });
+
   it('avisa del que s\'esborrarà, i explica per què no es pot resoldre encara', async () => {
     jest.spyOn(moderationRepository, 'resolveTextReport').mockRejectedValue(Object.assign(new Error('x'), { code: 'media_review_pending', status: 409 }));
     await renderScreen(ReviewTextScreen, { id: 't1' });

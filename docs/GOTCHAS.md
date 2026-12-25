@@ -19,7 +19,8 @@
 3. **NO fixis `Content-Type` amb `FormData`**: deixa que RN posi el boundary. Per a fotos/vídeos **no** facis multipart: usa `useMediaUpload` (URL PUT prefirmada).
 3b. **El PUT a la URL prefirmada de R2 no ha de passar per `apiClient`** ni portar `Authorization`; envia exactament les `headers` de l'intent (el `Content-Type` i la mida estan signats) (`MediaUploadService.putFile`) **[FET]**.
 4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
-5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
+5. `fetchWithLog` només registra en desenvolupament; a l'app publicada passa la petició tal qual i `src/shell/quietRelease.ts` fa callar `console` **[FET]**. Tot i així, no escriguis correus ni respostes senceres al registre.
+5b. **NO posis un id tal qual dins d'una adreça**: `pathId(id)`, i `pathSegment(clau)` per a les claus de fitxer (`src/services/apiPath.ts`). Un id pot venir d'un enllaç que ha escrit algú altre **[FET]**.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
 
 6b. Si el servidor rebutja un token acabat de refrescar, `rejectedSession.ts` ho recorda i `apiClient` no torna a refrescar ni React Query a reintentar (`queryClient.ts`). Un compte d'un altre projecte de Firebase feia desenes de peticions **[FET]**.
@@ -29,7 +30,7 @@
 8. Crida `mutate()` amb el **tipus exacte** que espera `mutationFn` (bug resolt a `useDeleteRenovation`: ara es passa `{ id, refugeId }`) **[FET]**.
 9. Usa el registre `queryKeys` (`src/config/queryClient.ts`); claus divergents dupliquen dades. (`PhotoViewerModal` ja usa `useUser` → `['users','detail',uid]`.)
 10. **NO facis `.sort()` in-place** sobre arrays que vénen de la cache o de props (`useUsersQuery.ts:391`, `useRefugesQuery.ts:46`) **[FET]**.
-11. En canviar d'usuari, la cache **no es buida** (cap `queryClient.clear()` a `src/`) **[FET]**: si afegeixes dades per usuari, inclou l'`uid` a la clau.
+11. Quan canvia el compte, `AuthContext` buida tota la cache **[FET]**. El que desis fora de React Query (AsyncStorage, variables de mòdul) no: posa l'`uid` a la clau i neteja-ho a `src/shell/sessionCleanup.ts` o a `features/shared/accountData.ts`.
 12. Si una mutació canvia comptadors de l'usuari al backend (fotos, experiències, renovations), invalida `['users','detail']`.
 
 ## React / hooks
@@ -41,6 +42,7 @@
 
 ## Auth i seguretat
 17. La UI **no és una barrera de seguretat**: botons d'eliminar/editar i el mode admin depenen de comparacions locals de `uid` i de paràmetres de ruta. El backend és qui autoritza **[FET]**.
+17b. Una pantalla que aprova, rebutja o esborra envia l'id del que **ensenya**, no el de la ruta, i les d'administració no pinten res de la cache fins que `useAdminState()` diu que és admin **[FET]**.
 18. La sessió Firebase **és persistent** (Keystore/Keychain via `secureAuthStorage`): no guardis tokens ni contrasenyes en cap altre lloc; les accions sensibles han de reautenticar (vegeu `AuthService.deleteAccount`).
 19. `isUserAdmin()` no força refresc del token: un rol nou no es veu immediatament **[FET]**.
 20. **NO llegeixis ni imprimeixis** `.env`, `google-services.json` ni `GoogleService-Info.plist`. Només s'esmenten noms de variables (`.env.example`).
@@ -64,7 +66,7 @@
 33. Mostra `<RightsDeclarationModal {...rightsModalProps} />` a qualsevol pantalla que usi `useMediaUpload`; si no, la promesa de `pickMedia` queda penjada esperant la declaració **[FET]**.
 34. Un `<Modal>` sempre queda per sobre de la pila: **tanca'l abans de `navigate`** (p. ex. visor → `ReportMedia`). Les rutes que han de tapar els overlays d'`AppNavigator` s'han d'afegir a `ROUTES_ABOVE_OVERLAYS` **[FET]**.
 35. Renderitza mitjans amb `MediaImage`/`MediaThumbnail` (expo-image, `cacheKey` = clau R2, `blurhash`): una `Image` amb la URL prefirmada no aprofita mai la cache perquè la URL canvia **[FET]**.
-36. `react-native-compressor` és un mòdul natiu: requereix build EAS/dev client; el codi el carrega amb `require` i, si falla, puja el vídeo original **[FET]**. Als tests està mockejat a `jest.setup.js` (també `expo-image`, `expo-image-manipulator`, `expo-image-picker`).
+36. `react-native-compressor` és un mòdul natiu: requereix build EAS/dev client; el codi el carrega amb `require` i, si no hi és, puja el vídeo original. Si la compressió d'una foto o d'un vídeo falla, el fitxer **no es puja**: l'original pot dur la ubicació **[FET]**. Als tests està mockejat a `jest.setup.js` (també `expo-image`, `expo-image-manipulator`, `expo-image-picker`).
 37. Els codis d'error (`age_not_confirmed`, `user_blocked`, `not_owner`, `underage`, `expelled`) es llegeixen de l'`ApiError.code`, mai del text **[FET]**. Les escriptures de visites, reformes i dubtes (`POST`/`PATCH`) poden respondre 403 amb `user_blocked`/`age_not_confirmed`: el servei ha de llançar `ApiError` (`buildApiError`) i la UI usar `getContentErrorMessage` (`src/utils/apiErrorMessage.ts`) en lloc de `error.message` **[FET]**.
 37b. `RenovationDTO.group_link` és **opcional**: el backend l'omet a qui no és creador/participant/admin i a les reformes d'un creador esborrat. No facis `.trim()`/`.startsWith()` sense comprovar-lo **[FET]**.
 

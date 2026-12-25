@@ -80,7 +80,7 @@ describe('ExperienceService', () => {
         json: async () => ({ error: 'El refuge_id és requerit' }),
       } as Response);
 
-      await expect(ExperienceService.getExperiencesByRefuge(''))
+      await expect(ExperienceService.getExperiencesByRefuge('r1'))
         .rejects.toThrow('El refuge_id és requerit');
     });
 

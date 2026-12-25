@@ -95,7 +95,6 @@ export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
     };
   } catch (error) {
     console.error('[RefugiMapper] Error mapping refuge:', refugiDTO?.id || 'unknown', error);
-    console.error('[RefugiMapper] DTO:', JSON.stringify(refugiDTO));
     throw error;
   }
 }

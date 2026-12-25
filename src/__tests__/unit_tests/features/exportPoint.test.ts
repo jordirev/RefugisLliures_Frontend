@@ -15,6 +15,7 @@ it('el GPX i el KML porten el punt, i el text no pot trencar el fitxer', () => {
   expect(buildGpx(refuge)).toContain('<wpt lat="42.5" lon="0.3">\n    <ele>1860</ele>');
   expect(buildKml(refuge)).toContain('<coordinates>0.3,42.5,1860</coordinates>');
   for (const text of [buildGpx(refuge), buildKml(refuge)]) expect(text).toContain(']]]]><![CDATA[>');
+  expect(buildKml(refuge)).toContain('&lt;coll&gt;');
   const unknown = { ...refuge, altitude: undefined, description: undefined } as Location;
   expect(buildGpx(unknown)).not.toContain('<ele>');
   expect(buildKml(unknown)).toContain('0.3,42.5,0');

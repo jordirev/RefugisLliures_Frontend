@@ -2039,6 +2039,7 @@
     "at": "{{altitude}}, a {{place}}",
     "field": {
       "name": "Nom",
+      "surname": "Altre nom",
       "coord": "Coordenades",
       "altitude": "Altitud",
       "places": "Places",
@@ -2082,6 +2083,8 @@
     "rejected": "Proposta rebutjada",
     "alreadyReviewed": "Algú ja l’ha revisada",
     "gone": "No trobem aquesta proposta",
+    "unreadable": "Aquesta proposta porta dades que l’app no sap ensenyar: {{fields}}. Comprova-les abans d’aprovar-la.",
+    "outdated": "El refugi ha canviat des que es va enviar la proposta. Si l’aproves, també es tornarà a canviar: {{fields}}.",
     "rejectTitle": "Rebutjar la proposta",
     "rejectReasons": {
       "unverified": "No es pot comprovar",
@@ -2228,6 +2231,7 @@
         "answer": "També s’esborraran les respostes que en pengen."
       },
       "edited": "L’autor l’ha canviat després. Ara diu:",
+      "older": "En una altra denúncia deia:",
       "deleted": "Aquest text ja no existeix.",
       "unavailable": "El text ja no està disponible."
     },

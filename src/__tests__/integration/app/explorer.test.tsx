@@ -28,6 +28,7 @@ import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, Sea
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
 import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
+import { ME } from '../../../repositories/mock/seed';
 
 isolateTests();
 beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () => { throw new Error('El mapa encara no s\'ha pintat'); }; });
@@ -354,15 +355,20 @@ describe('Cerca', () => {
   });
 
   it('la creu d’una cerca recent només treu aquella, i no la busca', async () => {
-    await AsyncStorage.setItem('@refugis_map_preferences', JSON.stringify({ recent: ['Seira', 'Benasque'] }));
+    const mine = `@refugis_recent_searches:${ME}`;
+    await AsyncStorage.setItem(mine, JSON.stringify(['Seira', 'Benasque']));
+    // La llista d'abans no deia de quin compte era
+    await AsyncStorage.setItem('@refugis_map_preferences', JSON.stringify({ recent: ['Bielsa'] }));
     await renderScreen(SearchAndMap);
     await screen.findByTestId('recent-Seira', {}, WAIT);
+    expect(screen.queryByTestId('recent-Bielsa')).toBeNull();
     await press('remove-recent-Seira');
     expect(screen.queryByTestId('recent-Seira')).toBeNull();
     expect(screen.getByTestId('recent-Benasque')).toBeTruthy();
     expect(screen.getByTestId('search-input').props.value).toBe('');
     // En tornar a obrir l'app continua fora
-    expect(JSON.parse((await AsyncStorage.getItem('@refugis_map_preferences'))!).recent).toEqual(['Benasque']);
+    expect(JSON.parse((await AsyncStorage.getItem(mine))!)).toEqual(['Benasque']);
+    expect(await AsyncStorage.getItem('@refugis_map_preferences')).not.toContain('Bielsa');
   });
 });
 

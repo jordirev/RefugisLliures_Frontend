@@ -236,6 +236,8 @@ export interface RefugeProposal {
   refuge_snapshot: Location | null;
   action: RefugeProposalAction;
   payload: any; // Raw payload map to distinguish between deleted and missing fields
+  /** Camps que l'app no coneix o que no són del tipus que toca: qui la revisa no els veu */
+  unreadable_fields?: string[];
   comment: string | null;
   status: RefugeProposalStatus;
   creator_uid: string;

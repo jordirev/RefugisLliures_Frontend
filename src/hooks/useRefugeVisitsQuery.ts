@@ -2,7 +2,7 @@
  * React Query hooks for Refuge Visits API
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { visitRepository } from '../repositories';
 import type { 
   CreateRefugeVisitRequest, 
@@ -37,6 +37,11 @@ export function useUserVisits(uid: string | undefined, wanted = true) {
     },
     enabled: !!uid && wanted,
   });
+}
+
+/** Una llista demanada abans d'apuntar-s'hi encara no ho sap: es descarta i es torna a demanar. */
+function replaceStaleFetch(queryClient: QueryClient, queryKey: string[]) {
+  if (queryClient.isFetching({ queryKey })) void queryClient.invalidateQueries({ queryKey });
 }
 
 /**
@@ -76,6 +81,7 @@ export function useCreateRefugeVisit() {
           return [...oldData, newVisit].sort((a, b) => a.date.localeCompare(b.date));
         }
       });
+      replaceStaleFetch(queryClient, queryKey);
       
       // Also invalidate user visits to refresh them on next access
       void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
@@ -111,6 +117,7 @@ export function useUpdateRefugeVisit() {
         // Find and update the existing visit
         return oldData.map(v => v.date === updatedVisit.date ? updatedVisit : v);
       });
+      replaceStaleFetch(queryClient, queryKey);
       
       // Also invalidate user visits to refresh them on next access
       void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });

@@ -8,6 +8,7 @@ import {
   ExperienceUpdateResponseDTO,
   ExperienceDeleteResponseDTO
 } from './dto/ExperienceDTO';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -70,7 +71,7 @@ export class ExperienceService {
    */
   static async getExperiencesByRefuge(refugeId: string): Promise<ExperienceDTO[]> {
     try {
-      const url = `${API_BASE_URL}/experiences/?refuge_id=${refugeId}`;
+      const url = `${API_BASE_URL}/experiences/?refuge_id=${pathId(refugeId)}`;
       const response = await apiGet(url);
       
       if (response.status === 400) {
@@ -169,7 +170,7 @@ export class ExperienceService {
     request: UpdateExperienceRequest
   ): Promise<ExperienceUpdateResponseDTO> {
     try {
-      const url = `${API_BASE_URL}/experiences/${experienceId}/`;
+      const url = `${API_BASE_URL}/experiences/${pathId(experienceId)}/`;
       
       assertValidCondition(request.condition);
       const body: { comment?: string; condition: number; visited_on?: string } = { condition: request.condition };
@@ -232,7 +233,7 @@ export class ExperienceService {
    */
   static async deleteExperience(experienceId: string): Promise<void> {
     try {
-      const url = `${API_BASE_URL}/experiences/${experienceId}/`;
+      const url = `${API_BASE_URL}/experiences/${pathId(experienceId)}/`;
       const response = await apiClient(url, {
         method: 'DELETE',
       });

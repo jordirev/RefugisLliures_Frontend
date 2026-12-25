@@ -52,18 +52,18 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockUser = {
   uid: 'user-123',
   username: 'TestUser',
-  email: 'test@example.com',
-  avatar: 'https://example.com/avatar.jpg',
+  language: 'ca',
   favourite_refuges: ['refuge-1', 'refuge-2'],
   visited_refuges: ['refuge-3'],
+  num_shared_experiences: 0,
+  num_renovated_refuges: 0,
+  created_at: '2024-01-01T00:00:00Z',
 };
 
 const mockRefuge = {
   id: 'refuge-1',
   name: 'Test Refuge',
-  coord: '42.0,2.0',
-  latitude: 42.0,
-  longitude: 2.0,
+  coord: { lat: 42.0, long: 2.0 },
   altitude: 1500,
 };
 
@@ -72,9 +72,7 @@ const mockRefugesList = [
   {
     id: 'refuge-2',
     name: 'Test Refuge 2',
-    coord: '42.5,2.5',
-    latitude: 42.5,
-    longitude: 2.5,
+    coord: { lat: 42.5, long: 2.5 },
     altitude: 2000,
   },
 ];

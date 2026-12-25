@@ -2,7 +2,7 @@
 import type { ConditionLevel, IconName, ProposalStatusTone } from '../../design-system';
 import type { Location, RefugeProposal } from '../../models';
 import { formatAltitude, formatCoordinate } from '../../utils/numbers';
-import { AMENITIES, kindOf, placeOf } from '../shared/refugeView';
+import { AMENITIES, kindOf, placeOf, type AmenityKey } from '../shared/refugeView';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 export interface Change {
@@ -21,6 +21,7 @@ export const statusOf = (proposal: RefugeProposal): ProposalStatusTone => propos
 
 const FIELDS: readonly { key: keyof Location; icon: IconName; long?: boolean }[] = [
   { key: 'name', icon: 'edit' },
+  { key: 'surname', icon: 'edit' },
   { key: 'type', icon: 'mountain' },
   { key: 'condition', icon: 'check' },
   { key: 'altitude', icon: 'chevronUp' },
@@ -43,6 +44,9 @@ function valueText(key: keyof Location, data: any, locale: string, t: Translate)
   return String(value);
 }
 
+const FEATURES: readonly { key: AmenityKey; icon: IconName }[] = [...AMENITIES, { key: 'manque_un_mur', icon: 'brokenWall' }];
+const featureLabel = (key: AmenityKey, t: Translate) => (key === 'manque_un_mur' ? t('propose.field.brokenWall') : t(`amenities.${key}`));
+
 /** Canvis d'una correcció, o totes les dades si el refugi és nou. */
 export function changesOf(proposal: RefugeProposal, locale: string, t: Translate): Change[] {
   const { payload, refuge_snapshot: before, action } = proposal;
@@ -51,15 +55,29 @@ export function changesOf(proposal: RefugeProposal, locale: string, t: Translate
     key, icon, long, label: t(`propose.field.${key}`), before: valueText(key, before, locale, t), after: valueText(key, payload, locale, t),
   }));
   const info = payload.info_comp ?? {};
-  for (const { key, icon } of [...AMENITIES, { key: 'manque_un_mur' as const, icon: 'brokenWall' as IconName }]) {
+  for (const { key, icon } of FEATURES) {
     if (!(key in info)) continue;
     const had = !!before?.info_comp?.[key];
     const has = !!info[key];
     if (action === 'update' ? had !== has : has) {
-      changes.push({ key, icon, label: key === 'manque_un_mur' ? t('propose.field.brokenWall') : t(`amenities.${key}`), before: t(had ? 'propose.yes' : 'propose.no'), after: t(has ? 'propose.yes' : 'propose.no'), toggle: has ? 'added' : 'removed' });
+      changes.push({ key, icon, label: featureLabel(key, t), before: t(had ? 'propose.yes' : 'propose.no'), after: t(has ? 'propose.yes' : 'propose.no'), toggle: has ? 'added' : 'removed' });
     }
   }
   return changes;
+}
+
+/**
+ * Dades del refugi que algú ha canviat després que s'enviés la proposta i que aprovar-la tornaria a canviar.
+ * Els equipaments i els enllaços no s'hi miren: el servidor només n'aplica el que l'autor va canviar. La descripció
+ * tampoc: el servidor la dona traduïda i sempre semblaria una altra.
+ */
+export function outdatedFieldsOf({ action, payload, refuge_snapshot: before }: RefugeProposal, current: Location, locale: string, t: Translate): string[] {
+  if (action !== 'update' || !payload || !before) return [];
+  return FIELDS.filter(({ key }) => {
+    if (key === 'description' || key === 'links' || !(key in payload)) return false;
+    const now = valueText(key, current, locale, t);
+    return now !== valueText(key, before, locale, t) && now !== valueText(key, payload, locale, t);
+  }).map(({ key }) => t(`propose.field.${key}`));
 }
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);

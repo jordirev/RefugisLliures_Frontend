@@ -7,4 +7,4 @@ export function formatNumber(value: number, locale: string): string {
 
 export const formatAltitude = (metres: number, locale: string) => `${formatNumber(metres, locale)} m`;
 /** Coordenada amb cinc decimals, prou per trobar una cabana (1 m). */
-export const formatCoordinate = (value: number) => value.toFixed(5);
+export const formatCoordinate = (value: number) => Number(value).toFixed(5);

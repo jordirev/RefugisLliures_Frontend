@@ -126,7 +126,7 @@ describe('Configuració, idioma i ajuda', () => {
   it('un compte protegit no veu el botó d\'eliminar-lo', async () => {
     const isProtected = jest.spyOn(PROTECTED_ACCOUNT_UIDS, 'has').mockImplementation((uid) => uid === 'marta');
     await renderScreen(SettingsScreen);
-    expect(screen.getByTestId('sign-out')).toBeTruthy();
+    expect(await screen.findByTestId('sign-out')).toBeTruthy();
     expect(screen.queryByTestId('open-delete-account')).toBeNull();
     isProtected.mockRestore();
   });
@@ -299,6 +299,19 @@ describe('Registrar-se', () => {
     await press('signup-submit');
     await waitFor(() => expect(mockNavigation.navigate).toHaveBeenCalledWith('VerifyEmail', { email: 'nova@exemple.com' }), WAIT);
     expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'nova@exemple.com', username: 'Marta Soler' }));
+  });
+
+  it('si s\'obre directament pel segon pas, torna al primer a demanar el que falta', async () => {
+    const signUp = jest.spyOn(sessionRepository, 'signUp');
+    await renderScreen(SignUpScreen, { step: '2' });
+    await type('signup-email', 'nova@exemple.com');
+    await type('signup-password', 'NovaClau25!');
+    await press('signup-submit');
+    expect(await screen.findByTestId('signup-username', {}, WAIT)).toBeTruthy();
+    expect(signUp).not.toHaveBeenCalled();
+    // El que ja hi havia escrit es conserva
+    await fillFirst();
+    expect(screen.getByTestId('signup-email').props.value).toBe('nova@exemple.com');
   });
 
   it('explica els errors del servidor sense perdre el formulari', async () => {

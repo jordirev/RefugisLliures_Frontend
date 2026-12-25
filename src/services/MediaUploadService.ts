@@ -339,9 +339,9 @@ export class MediaUploadService {
         uri = await compressor.Video.compress(asset.uri, { compressionMethod: 'auto' });
         contentType = 'video/mp4';
       } catch (error) {
-        console.warn('[MediaUploadService] No s\'ha pogut comprimir el vídeo, es puja l\'original', error);
-        uri = asset.uri;
-        contentType = originalContentType;
+        // L'original pot dur la ubicació a dins: no es puja sense que qui l'envia ho sàpiga
+        console.warn('[MediaUploadService] No s\'ha pogut comprimir el vídeo', error);
+        throw new MediaUploadError('No s\'ha pogut preparar el vídeo', 'compression_failed');
       }
     }
 
@@ -374,21 +374,9 @@ export class MediaUploadService {
       return asset.takenAt ? { ...image, takenAt: asset.takenAt } : image;
     } catch (error) {
       if (error instanceof MediaUploadError) throw error;
-      // Si el manipulador falla (p. ex. format no suportat al dispositiu), es puja l'original
-      console.warn('[MediaUploadService] Error comprimint la imatge, es puja l\'original', error);
-      const size = await getFileSize(asset.uri, asset.fileSize);
-      if (size > MAX_IMAGE_BYTES) {
-        throw new MediaUploadError('La imatge és massa gran', 'too_large');
-      }
-      return {
-        uri: asset.uri,
-        contentType: validation.contentType,
-        size,
-        mediaType: 'image',
-        width: asset.width || undefined,
-        height: asset.height || undefined,
-        ...(asset.takenAt ? { takenAt: asset.takenAt } : null),
-      };
+      // Comprimir-la també en treu la ubicació. Si falla no es puja l'original: portaria on es va fer la foto
+      console.warn('[MediaUploadService] Error comprimint la imatge', error);
+      throw new MediaUploadError('No s\'ha pogut preparar la imatge', 'compression_failed');
     }
   }
 

@@ -6,7 +6,7 @@
 - `useMediaUpload` ara torna `{ pick, upload, progress, isPreparing, isUploading }` i no ensenya cap avís: `pick` diu quins fitxers s'han rebutjat i per què. La declaració de drets és el text de sobre del botó, i `upload` en deixa constància abans d'enviar res.
 - **Data de les fotos**: la galeria, el visor i el PDF de la fitxa fan servir `photoDate` (`photoGroups.ts`): quan es va fer la foto (`taken_at`) i, si no se sap o és posterior a la pujada, quan va arribar a l'app (`uploaded_at`).
 - **Fotos importades**: si `external_source_url` és d'una web de la llista de `components/SourceTag.tsx`, la foto porta una etiqueta amb el nom de la web, que obre la pàgina del refugi. Al visor substitueix l'autor.
-- **Denúncies** (`src/features/moderation`): una sola llista de fotos i textos (`useReportQueue`), que es revisen a `ReviewReportScreen` i `ReviewTextScreen` amb el mateix formulari (`DecisionForm`). Les de textos van per `TextModerationService`: `POST /text-reports/`, `GET` i `PATCH /admin/text-reports/`. Els errors es distingeixen pel codi (`own_content`, `already_reported`, `already_resolved`, `media_review_pending`). Retirar un text l'esborra amb tot el que en penja, i la pantalla ho avisa.
+- **Denúncies** (`src/features/moderation`): una sola llista de fotos i textos (`useReportQueue`), que es revisen a `ReviewReportScreen` i `ReviewTextScreen` amb el mateix formulari (`DecisionForm`). Les de textos van per `TextModerationService`: `POST /text-reports/`, `GET` i `PATCH /admin/text-reports/`. Els errors es distingeixen pel codi (`own_content`, `already_reported`, `already_resolved`, `media_review_pending`). Totes les denúncies d'un mateix text es resolen de cop: `ReviewTextScreen` n'ensenya totes les versions i tots els motius. Les fotos i els vídeos denunciats es veuen sencers. Retirar un text l'esborra amb tot el que en penja, i la pantalla ho avisa.
 - **Ordre**: es manté premuda una foto i s'arrossega (`MediaTiles`); amb lector de pantalla hi ha «Moure-la abans» i «Moure-la després». El servidor ensenya primer l'última que desa: `uploadFiles` les confirma a l'inrevés perquè la primera triada surti la primera.
 - **Condicions** per publicar: plegades dins d'un desplegable, sobre el botó.
 - Triar fotos no demana cap permís: es fa amb el selector del sistema.
@@ -34,7 +34,7 @@
 - Picker (`expo-image-picker`): `mediaTypes: ['images','videos']` (avatar: `['images']`), màx. 10, `videoMaxDuration: 60`, `quality: 1`.
 - `MediaUploadService.validateAsset`: MIME **i** extensió han de ser a la llista (`jpeg/jpg/png/webp/heic/heif`, `mp4/mov(quicktime)/webm`) i ser de la mateixa categoria; si no hi ha cap dels dos, es rebutja. Els rebutjats es resumeixen en un avís (`media.errors.rejectedTitle`) i **no s'envien mai**.
 - Imatges: `expo-image-manipulator` → costat llarg ≤ 2048 px, WebP q 0.8 (`image/webp`); > 15 MB → `too_large`.
-- Vídeos: `react-native-compressor` (`Video.compress`, H.264/MP4) si el mòdul natiu hi és; > 60 s → `too_long` (sense comprimir); > 50 MB després de comprimir → `too_large`. Sense mòdul natiu (Expo Go/web) es puja l'original si compleix els límits.
+- Vídeos: `react-native-compressor` (`Video.compress`, H.264/MP4) si el mòdul natiu hi és; > 60 s → `too_long` (sense comprimir); > 50 MB després de comprimir → `too_large`. Sense mòdul natiu (Expo Go/web) es puja l'original si compleix els límits. Si la compressió d'una foto o d'un vídeo falla, no es puja (`compression_failed`): l'original pot dur la ubicació a dins.
 
 ## Diagrama — pujar
 

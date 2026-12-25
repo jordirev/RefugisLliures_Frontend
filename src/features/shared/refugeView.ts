@@ -22,7 +22,7 @@ export const KINDS: readonly RefugeKind[] = ['open', 'orri', 'emergency', 'sheph
 const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 export const searchable = normalize;
 
-export const kindOf = (type?: string | null): RefugeKind => KIND_BY_TYPE[normalize(type ?? '')] ?? 'open';
+export const kindOf = (type?: string | null): RefugeKind => KIND_BY_TYPE[typeof type === 'string' ? normalize(type) : ''] ?? 'open';
 
 /** L'estat ve com a mitjana de les valoracions: s'arrodoneix, i sense valoracions no n'hi ha. */
 export const conditionOf = (refuge: Pick<Location, 'condition'>): ConditionLevel | null =>

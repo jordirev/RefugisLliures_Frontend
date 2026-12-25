@@ -20,10 +20,13 @@ export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
 const PREFERENCES_KEY = '@refugis_map_preferences';
 const MAX_RECENT = 5;
-interface Preferences { layer: MapLayer; representation: Representation; recent: string[]; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean; /** Zones d'allaus pintades al mapa. */ showAvalanches: boolean }
-const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', recent: [], showMe: true, showAvalanches: false };
+const recentKey = (uid: string) => `@refugis_recent_searches:${uid}`;
+interface Preferences { layer: MapLayer; representation: Representation; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean; /** Zones d'allaus pintades al mapa. */ showAvalanches: boolean }
+const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', showMe: true, showAvalanches: false };
 
 interface ExplorerValue extends Preferences {
+  /** Últimes cerques d'aquest compte. */
+  recent: readonly string[];
   isOffline: boolean;
   all: readonly Location[];
   results: readonly Location[];
@@ -74,7 +77,8 @@ async function listOffline() {
 
 /** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isOfflineMode } = useAuth();
+  const { firebaseUser, isAuthenticated, isOfflineMode } = useAuth();
+  const uid = firebaseUser?.uid;
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
@@ -88,10 +92,27 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const [isLocated, setIsLocated] = useState(false);
   const request = useRef(0);
   const [preferences, setPreferences] = useState(DEFAULTS);
+  const [recent, setRecent] = useState<readonly string[]>([]);
+  const lastUid = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    // Diuen on vol anar algú: són de cada compte, i en sortir s'esborren del telèfon
+    const previous = lastUid.current;
+    lastUid.current = uid;
+    setRecent([]);
+    if (previous && previous !== uid) AsyncStorage.removeItem(recentKey(previous)).catch(() => undefined);
+    if (!uid) return undefined;
+    let stale = false;
+    AsyncStorage.getItem(recentKey(uid)).then((saved) => { if (saved && !stale) setRecent(JSON.parse(saved)); }).catch(() => undefined);
+    return () => { stale = true; };
+  }, [uid]);
 
   useEffect(() => {
     AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => {
-      const stored: Preferences = saved ? { ...DEFAULTS, ...JSON.parse(saved) } : DEFAULTS;
+      // Abans les cerques recents es desaven aquí, sense dir de qui eren
+      const { recent: shared, ...own } = saved ? JSON.parse(saved) : {} as { recent?: unknown };
+      const stored: Preferences = { ...DEFAULTS, ...own };
+      if (shared) AsyncStorage.setItem(PREFERENCES_KEY, JSON.stringify(stored)).catch(() => undefined);
       if (saved) setPreferences(stored);
       return stored.showMe;
     }, () => DEFAULTS.showMe).then((showMe) => {
@@ -183,14 +204,19 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const results = useMemo(() => sorter(sortBy, isReversed, userLocation), [sorter, sortBy, isReversed, userLocation]);
   const selected = useMemo(() => all.find((refuge) => refuge.id === selectedId) ?? null, [all, selectedId]);
 
+  const saveRecent = useCallback((next: readonly string[]) => {
+    setRecent(next);
+    if (uid) AsyncStorage.setItem(recentKey(uid), JSON.stringify(next)).catch(() => undefined);
+  }, [uid]);
+
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
+    ...preferences, recent, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
-    addRecent: (query) => update({ recent: [query, ...preferences.recent.filter((item) => item !== query)].slice(0, MAX_RECENT) }),
-    removeRecent: (query) => update({ recent: preferences.recent.filter((item) => item !== query) }),
-  }), [preferences, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
+    addRecent: (query) => saveRecent([query, ...recent.filter((item) => item !== query)].slice(0, MAX_RECENT)),
+    removeRecent: (query) => saveRecent(recent.filter((item) => item !== query)),
+  }), [preferences, recent, saveRecent, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

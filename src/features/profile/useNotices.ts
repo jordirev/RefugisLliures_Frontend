@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { useModerationNotices } from '../../hooks/useMediaModerationQuery';
 import type { ModerationNotice } from '../../models';
+import { seenNoticesKey } from '../shared/accountData';
 import { useUnsent } from '../shared/useUnsent';
 
 const NONE: ModerationNotice[] = [];
@@ -14,7 +15,7 @@ export function useNotices() {
   const uid = firebaseUser?.uid;
   const queryClient = useQueryClient();
   const { data: notices = NONE, isLoading } = useModerationNotices(uid);
-  const storageKey = `seen-notices:${uid}`;
+  const storageKey = seenNoticesKey(uid);
   const { data: seen } = useQuery({
     queryKey: ['users', uid, 'seenNotices'],
     queryFn: async () => JSON.parse((await AsyncStorage.getItem(storageKey)) ?? '[]') as string[],

@@ -11,7 +11,7 @@ import {
   useDeleteRefugeProposal,
 } from '../../hooks/useProposalsQuery';
 import { RefugeProposalsService } from '../../services/RefugeProposalsService';
-import { RefugeProposalStatus, RefugeProposalType } from '../../models';
+import { RefugeProposal } from '../../models';
 
 // Mock the RefugeProposalsService
 jest.mock('../../services/RefugeProposalsService');
@@ -42,26 +42,23 @@ const createWrapper = (queryClient: QueryClient) => {
 };
 
 // Mock proposal data
-const mockProposal = {
+const mockProposal: RefugeProposal = {
   id: 'proposal-1',
-  type: 'create' as RefugeProposalType,
-  status: 'pending' as RefugeProposalStatus,
-  refugeId: null,
-  proposedBy: {
-    id: 'user-1',
-    name: 'Test User',
-    email: 'test@example.com',
-  },
+  action: 'create',
+  status: 'pending',
+  refuge_id: null,
+  refuge_snapshot: null,
+  creator_uid: 'user-1',
   payload: {
     name: 'Test Refuge',
-    latitude: 42.0,
-    longitude: 2.0,
+    coord: { lat: 42.0, long: 2.0 },
     altitude: 1500,
     region: 'Pyrenees',
   },
   comment: 'Test comment',
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
+  created_at: '2024-01-15T10:00:00Z',
+  reviewer_uid: null,
+  reviewed_at: null,
 };
 
 describe('useProposals', () => {
@@ -315,9 +312,9 @@ describe('useCreateRefugeProposal', () => {
     });
 
     const payload = {
+      id: 'new-refuge',
       name: 'New Refuge',
-      latitude: 42.5,
-      longitude: 1.5,
+      coord: { lat: 42.5, long: 1.5 },
       altitude: 2000,
       region: 'Pyrenees',
     };
@@ -337,9 +334,9 @@ describe('useCreateRefugeProposal', () => {
     });
 
     const payload = {
+      id: 'new-refuge',
       name: 'New Refuge',
-      latitude: 42.5,
-      longitude: 1.5,
+      coord: { lat: 42.5, long: 1.5 },
       altitude: 2000,
       region: 'Pyrenees',
     };
@@ -361,7 +358,7 @@ describe('useCreateRefugeProposal', () => {
     await expect(
       act(async () => {
         await result.current.mutateAsync({ 
-          payload: { name: 'Test', latitude: 0, longitude: 0, altitude: 0, region: '' } 
+          payload: { id: 'test', name: 'Test', coord: { lat: 0, long: 0 }, altitude: 0, region: '' } 
         });
       })
     ).rejects.toThrow('Validation error');

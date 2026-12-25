@@ -587,7 +587,6 @@ export class AuthService {
       // 3. Enviar email de verificació ABANS de canviar l'email
       // L'email només es canviarà quan l'usuari faci clic a l'enllaç de verificació
       await verifyBeforeUpdateEmail(user, newEmail);
-      console.log('Email de verificació enviat. L\'email es canviarà quan l\'usuari verifiqui el nou correu');
     } catch (error: any) {
       console.error('Error iniciant canvi de correu electrònic:', error);
       throw error;

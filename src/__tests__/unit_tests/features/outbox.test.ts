@@ -44,6 +44,24 @@ describe('Bústia de sortida', () => {
     await flush(client);
     expect(await pendingCount()).toBe(1);
   });
+  it('si el compte canvia a mig enviar, la resta espera', async () => {
+    await enqueue(doubt('1'));
+    await enqueue(doubt('2'));
+    create.mockImplementationOnce(async () => { as('pau'); return {}; });
+    expect(await flush(client)).toBe(1);
+    expect(create).toHaveBeenCalledTimes(1);
+    as('marta');
+    expect(await pendingCount()).toBe(1);
+  });
+  it('en esborrar un compte només se\'n va el seu', async () => {
+    await enqueue(doubt('de la Marta'));
+    as('pau');
+    await enqueue(doubt('d\'en Pau'));
+    await forgetAccount('marta');
+    expect(await flush(client)).toBe(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ message: 'd\'en Pau' }));
+    expect(await pendingCount()).toBe(0);
+  });
   it('un error del servidor es reintenta fins a cinc vegades; un rebuig, cap. En tots dos casos es queda, marcat, i es pot tornar a enviar', async () => {
     const news = jest.fn();
     const stop = onOutboxFlushed(news);

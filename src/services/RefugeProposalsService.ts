@@ -12,6 +12,7 @@ import { mapRefugeProposalFromDTO, mapRefugeProposalsFromDTO } from './mappers/R
 import { mapPartialRefugiToDTO } from './mappers/RefugiMapper';
 import { apiGet, apiPost } from './apiClient';
 import { ApiError, CONTENT_WRITE_ERROR_CODES, extractApiErrorCode } from './apiErrors';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 import { ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
 
@@ -241,7 +242,7 @@ export class RefugeProposalsService {
    */
   static async approveProposal(proposalId: string): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/refuges-proposals/${proposalId}/approve/`;
+      const url = `${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/approve/`;
       const response = await apiPost(url, {});
       
       if (!response.ok) {
@@ -294,7 +295,7 @@ export class RefugeProposalsService {
     reason?: string
   ): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/refuges-proposals/${proposalId}/reject/`;
+      const url = `${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/reject/`;
       const body: RefugeProposalRejectDTO = reason ? { reason } : {};
       
       const response = await apiPost(url, body);
