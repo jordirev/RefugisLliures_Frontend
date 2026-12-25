@@ -1638,6 +1638,9 @@
     }
   },
   "downloads": {
+    "count": "{{used}} refuges sur {{max}}",
+    "full": "Tu as déjà {{max}} refuges téléchargés, le maximum",
+    "fullText": "Retires-en un dans « Favoris » pour télécharger celui-ci.",
     "title": "Téléchargés",
     "save": "Le télécharger pour le voir hors connexion",
     "saveText": "Les informations, les expériences, les questions et les 10 photos les plus récentes",

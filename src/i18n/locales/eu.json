@@ -1639,6 +1639,9 @@
     }
   },
   "downloads": {
+    "count": "{{used}} aterpe {{max}}tik",
+    "full": "{{max}} aterpe dituzu deskargatuta, gehienekoa",
+    "fullText": "Kendu bat gordetakoetatik hau deskargatzeko.",
     "title": "Deskargatuak",
     "save": "Deskargatu konexiorik gabe ikusteko",
     "saveText": "Informazioa, esperientziak, zalantzak eta 10 argazki berrienak",

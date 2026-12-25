@@ -90,7 +90,14 @@ export function SavedScreen() {
   const content = (kind: SavedList) => {
     if (kind === 'downloaded') {
       if (downloads.isLoading) return <SkeletonCards count={4} />;
-      if (downloads.copies.length) return <DownloadedList copies={downloads.copies} onOpen={open} onRemove={downloads.remove} />;
+      if (downloads.copies.length) {
+        return (
+          <>
+            <Text variant="small" tone="soft" numeric>{t('downloads.count', { used: downloads.copies.length, max: downloads.limit })}</Text>
+            <DownloadedList copies={downloads.copies} onOpen={open} onRemove={downloads.remove} />
+          </>
+        );
+      }
       return (
         <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
           <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />

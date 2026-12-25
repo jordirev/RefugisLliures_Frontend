@@ -1625,6 +1625,9 @@
     }
   },
   "downloads": {
+    "count": "{{used}} of {{max}} huts",
+    "full": "You already have {{max}} huts downloaded, the maximum",
+    "fullText": "Remove one from Saved to download this one.",
     "title": "Downloaded",
     "save": "Download it to view offline",
     "saveText": "Its details, experiences, questions and the 10 newest photos",

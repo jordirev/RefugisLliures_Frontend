@@ -53,9 +53,13 @@ function InsideSection({ refuge }: { refuge: Location }) {
 /** Baixar el refugi sencer, per veure'l sense connexió. Un cop baixat, la mateixa fila el treu. */
 function OfflineRow({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
-  const { copy, isDownloading, download, remove } = useDownload(refuge);
+  const navigation = useAppNavigation();
+  const { copy, isDownloading, download, remove, isFull, limit } = useDownload(refuge);
   if (copy) {
     return <ListRow testID="remove-offline" icon="check" title={t('downloads.saved')} subtitle={isDownloading ? t('downloads.updating') : t('downloads.savedText', { date: formatDay(localDay(copy.savedAt), i18n.language) })} right="trash" onPress={remove} />;
+  }
+  if (isFull && !isDownloading) {
+    return <ListRow testID="downloads-full" icon="download" title={t('downloads.full', { max: limit })} subtitle={t('downloads.fullText')} onPress={() => navigation.navigate('Tabs', { screen: 'Saved', params: { list: 'downloaded' } })} />;
   }
   return <ListRow testID="save-offline" icon="download" title={t('downloads.save')} subtitle={t(isDownloading ? 'downloads.saving' : 'downloads.saveText')} right={null} onPress={isDownloading ? undefined : download} />;
 }

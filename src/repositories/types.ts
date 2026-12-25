@@ -160,6 +160,8 @@ export interface RefugeCopy { refuge: Location; experiences: Experience[]; doubt
 export interface DownloadRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
+  /** Quants se'n poden tenir alhora. */
+  limit: number;
   /** Del més nou al més vell. */
   list(): Promise<RefugeCopy[]>;
   /** Baixa el refugi, o posa al dia la còpia que ja hi hagi. */

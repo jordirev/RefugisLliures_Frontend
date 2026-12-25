@@ -1639,6 +1639,9 @@
     }
   },
   "downloads": {
+    "count": "{{used}} de {{max}} refugis",
+    "full": "Ja tens {{max}} refugis baixats, el màxim",
+    "fullText": "Treu-ne algun de Desats per poder baixar aquest.",
     "title": "Baixats",
     "save": "Baixar-lo per veure’l sense connexió",
     "saveText": "La informació, les experiències, els dubtes i les 10 fotos més noves",

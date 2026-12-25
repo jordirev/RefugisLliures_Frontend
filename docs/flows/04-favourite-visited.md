@@ -61,6 +61,7 @@ sequenceDiagram
 ## Baixats: un refugi sencer sense connexió
 - **Baixar**: fitxa › «Baixar el refugi» › «Baixar-lo per veure'l sense connexió» (`OfflineRow`, `InfoSection.tsx`). La mateixa fila el treu. A Desats › Baixats, el treu la paperera. Es pot desfer durant 5 s (`useUndoableRemoval`).
 - **Què es desa** (`RefugeCopy`): fitxa, experiències, dubtes i les 10 fotos més noves (`COPY_PHOTOS`), sense vídeos. No es desa qui hi va ni el nom dels autors.
+- **Límit**: 20 refugis (`MAX_COPIES`), uns 200 MB com a molt. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
 - **On**: `<documents>/refugis-baixats/<id>/`, amb les fotos i un `refuge.json` que s'escriu l'últim (`repositories/http/deviceCopies.ts`). És del telèfon i no del compte: no s'esborra en tancar la sessió.
 - **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la es torna a demanar tot (`App.tsx`).
 - **Es posa al dia** sola en obrir la fitxa amb connexió si té més d'un dia.

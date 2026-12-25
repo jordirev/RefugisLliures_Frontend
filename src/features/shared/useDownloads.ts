@@ -25,7 +25,7 @@ export function useDownloads() {
     });
   }, [client, remove, t]);
   const copies = (query.data ?? NONE).filter((copy) => !hidden.has(removalId(copy.refuge.id)));
-  return { ...query, isAvailable: downloadRepository.isAvailable, copies, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
+  return { ...query, isAvailable: downloadRepository.isAvailable, copies, limit: downloadRepository.limit, isFull: copies.length >= downloadRepository.limit, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
 }
 
 /** Baixar un refugi i treure'l. La baixada continua encara que se surti de la pantalla. */
@@ -35,7 +35,7 @@ export function useDownload(refuge: Location) {
   const { show } = useSnackbar();
   const client = useQueryClient();
   const offline = useIsOffline();
-  const { copies, isAvailable, remove, isLeaving, restore } = useDownloads();
+  const { copies, isAvailable, limit, isFull, remove, isLeaving, restore } = useDownloads();
   const copy = copies.find((item) => item.refuge.id === id) ?? null;
   const isDownloading = useIsMutating({ mutationKey: [...KEY, id] }) > 0;
   const { mutateAsync } = useMutation({
@@ -54,9 +54,10 @@ export function useDownload(refuge: Location) {
   }, [mutateAsync, offline, savedAt]);
 
   const download = () => {
+    if (isFull) return;
     // S'acaba de treure i encara és al telèfon: només cal deixar-la on era
     if (isLeaving(id)) return restore(id);
     mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
   };
-  return { isAvailable, copy, isDownloading, offline, download, remove: () => remove(refuge) };
+  return { isAvailable, copy, limit, isFull, isDownloading, offline, download, remove: () => remove(refuge) };
 }

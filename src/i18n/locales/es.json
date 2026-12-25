@@ -1635,6 +1635,9 @@
     }
   },
   "downloads": {
+    "count": "{{used}} de {{max}} refugios",
+    "full": "Ya tienes {{max}} refugios descargados, el máximo",
+    "fullText": "Quita alguno de Guardados para poder descargar este.",
     "title": "Descargados",
     "save": "Descargarlo para verlo sin conexión",
     "saveText": "La información, las experiencias, las dudas y las 10 fotos más nuevas",

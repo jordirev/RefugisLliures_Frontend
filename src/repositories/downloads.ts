@@ -20,6 +20,8 @@ export interface CopyStore {
 
 /** Les fotos ocupen gairebé tot l'espai d'una còpia: només les més noves, i cap vídeo. */
 export const COPY_PHOTOS = 10;
+/** Amb les fotos, una còpia pot arribar a uns 10 MB: el conjunt no passa d'uns 200. */
+export const MAX_COPIES = 20;
 /** Amb molt mala cobertura, una petició pot trigar minuts. Si hi ha còpia, no cal esperar-la. */
 const PATIENCE_MS = 8000;
 
@@ -63,6 +65,7 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
 
   const downloads: DownloadRepository = {
     isAvailable: store.isAvailable,
+    limit: MAX_COPIES,
     list: async () => (await store.readAll()).sort((a, b) => b.savedAt.localeCompare(a.savedAt)),
     async save(id) {
       const [refuge, experiences, doubts, media] = await Promise.all([

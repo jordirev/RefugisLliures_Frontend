@@ -52,3 +52,15 @@ it('sense connexió, Desats obre els baixats i se\'n pot treure un, o desfer-ho'
   await act(async () => undefined);
   expect(await downloadRepository.list()).toHaveLength(1);
 });
+
+it('amb el màxim de baixats no en baixa cap més, i porta a treure\'n algun', async () => {
+  await downloadRepository.save('armena');
+  const limit = downloadRepository.limit;
+  downloadRepository.limit = 1;
+  await renderScreen(RefugeScreen, { id: 'aula' });
+  await press('refuge-more');
+  await press('downloads-full');
+  expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Saved', params: { list: 'downloaded' } });
+  expect(await downloadRepository.list()).toHaveLength(1);
+  downloadRepository.limit = limit;
+});
