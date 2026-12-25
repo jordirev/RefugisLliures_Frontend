@@ -1820,7 +1820,6 @@
     "notices": "Moderation notices",
     "noticesNew_one": "{{count}} new notice",
     "noticesNew_other": "{{count}} new notices",
-    "noticesNone": "No notices",
     "noticesOld_one": "{{count}} notice",
     "noticesOld_other": "{{count}} notices",
     "lastRefuges": "Latest huts",

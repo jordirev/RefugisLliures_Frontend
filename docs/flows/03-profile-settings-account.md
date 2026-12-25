@@ -2,6 +2,7 @@
 
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/profile`): `ProfileScreen`, `ProfilePhotoScreen` (en tocar la foto; amb dos dits s'amplia més), `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
+- «Avisos de moderació» només surt al perfil si n'hi ha algun, vist o no.
 - **Hooks**: `useProfileSummary`, `useNotices`.
 - L'avatar es canvia des d'«Editar el perfil», sense retall previ. Canviar d'idioma torna a demanar els refugis, perquè les descripcions arriben traduïdes (`Accept-Language` a `apiClient`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.

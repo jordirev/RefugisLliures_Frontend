@@ -1830,7 +1830,6 @@
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso nuevo",
     "noticesNew_other": "{{count}} avisos nuevos",
-    "noticesNone": "Ningún aviso",
     "noticesOld_one": "{{count}} aviso",
     "noticesOld_other": "{{count}} avisos",
     "lastRefuges": "Últimos refugios",

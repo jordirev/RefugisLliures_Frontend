@@ -21,7 +21,7 @@ export function ProfileScreen() {
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
   const proposalText = [proposals.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
-  const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : notices.length ? t('profilePage.noticesOld', { count: notices.length }) : t('profilePage.noticesNone');
+  const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : t('profilePage.noticesOld', { count: notices.length });
   return (
     <Screen testID="profile-screen">
       <LightStatusBar />
@@ -55,7 +55,7 @@ export function ProfileScreen() {
           <Card>
             <Rows>
               <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />
-              <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} />
+              {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>
           </Card>
           {lastRefuges.length ? (

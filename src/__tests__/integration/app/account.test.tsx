@@ -2,13 +2,13 @@
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
-import { mediaRepository, sessionRepository, userRepository } from '../../../repositories';
+import { mediaRepository, sessionRepository, userRepository, moderationRepository } from '../../../repositories';
 
 isolateTests();
 const PASSWORD = 'Refugi24!';
@@ -172,6 +172,20 @@ describe('Configuració, idioma i ajuda', () => {
     await screen.unmount();
     await renderScreen(NoticesScreen);
     expect(await screen.findByTestId('notices-screen', {}, WAIT)).toBeTruthy();
+  });
+
+  it('els avisos de moderació només surten al perfil si n\'hi ha algun', async () => {
+    const list = jest.spyOn(moderationRepository, 'listNotices');
+    const { unmount } = await renderScreen(ProfileScreen);
+    expect(await screen.findByTestId('open-notices', {}, WAIT)).toBeTruthy();
+    await unmount();
+    list.mockClear();
+    list.mockResolvedValue([]);
+    await renderScreen(ProfileScreen);
+    await waitFor(() => expect(list).toHaveBeenCalled(), WAIT);
+    await screen.findByTestId('open-my-proposals', {}, WAIT);
+    await act(async () => undefined);
+    expect(screen.queryByTestId('open-notices')).toBeNull();
   });
 });
 

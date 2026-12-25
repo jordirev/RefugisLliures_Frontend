@@ -1833,7 +1833,6 @@
     "notices": "Avis de modération",
     "noticesNew_one": "{{count}} nouvel avis",
     "noticesNew_other": "{{count}} nouveaux avis",
-    "noticesNone": "Aucun avis",
     "noticesOld_one": "{{count}} avis",
     "noticesOld_other": "{{count}} avis",
     "lastRefuges": "Derniers refuges",
