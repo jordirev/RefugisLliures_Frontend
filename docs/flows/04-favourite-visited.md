@@ -17,7 +17,7 @@
 | Capa | Fitxer |
 |---|---|
 | Entrades UI | `src/screens/RefugeDetailScreen.tsx:133,280-288`, `src/components/RefugeCard.tsx:30,56-62`, `src/components/RefugeBottomSheet.tsx:58,103-109` (preferit); `src/components/QuickActionsMenu.tsx:72,139-145` (visitat) |
-| Hooks de toggle | `src/hooks/useFavourite.ts`, `src/hooks/useVisited.ts` |
+| Hooks de toggle | `src/hooks/useFavourite.ts`; visitat: `src/features/shared/useSavedRefuge.ts` |
 | Mutacions/queries | `src/hooks/useUsersQuery.ts` (add/remove favourite 56-192, visited 217-353, llistes 38-49) |
 | Servei | `src/services/UsersService.ts:166-356` |
 | Llista | `src/screens/FavoritesScreen.tsx` |
@@ -54,11 +54,9 @@ sequenceDiagram
 ```
 
 ## Gotchas i bugs
-- **Fallades reportades com a èxit**: tots els mètodes de llistes de `UsersService` retornen `null`/`false` en error en lloc de llançar → els `onError` (rollback) no s'executen i `useFavourite`/`useVisited` actualitzen el context igualment **[FET]** (`UsersService.ts:209-227,245-255,309-327,345-355`; `useFavourite.ts:40,47`; `useVisited.ts:40,47`).
-- **Closure obsoleta**: `setFavouriteRefugeIds([...favouriteRefugeIds, id])` amb l'array capturat; dos toggles ràpids en targetes diferents poden perdre un canvi **[INFERÈNCIA]**. Cal `setState` funcional.
+- `UsersService` retorna `null`/`false` quan el servidor respon amb error; el repositori HTTP ho converteix en error (`orFail`) i la llista torna com estava **[FET]**.
 - Errors silenciosos a `RefugeCard`, `RefugeBottomSheet` i `QuickActionsMenu` **[FET]**.
 - `mapperUserRefugiInfoDTO` llança si falta `coord` (`src/services/mappers/RefugiMapper.ts:132-147`) i el servei ho converteix en `null` **[FET]**.
-- `src/hooks/index.ts:7-8` fa `export *` de mòduls amb només `export default` → no reexporta `useFavourite`/`useVisited` **[FET]**.
 - `AppNavigator.handleToggleFavorite` és un no-op (`src/components/AppNavigator.tsx:58-68`) **[FET]**.
 
 ## Baixats: un refugi sencer sense connexió

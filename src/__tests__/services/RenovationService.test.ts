@@ -102,34 +102,6 @@ describe('RenovationService', () => {
     });
   });
 
-  describe('getRenovationsByRefugeId', () => {
-    it('should fetch renovations for a refuge', async () => {
-      mockedApiGet.mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => [mockRenovationDTO],
-      } as Response);
-
-      const result = await RenovationService.getRenovationsByRefugeId('refuge-1');
-
-      expect(result).toEqual([mockRenovationDTO]);
-      expect(mockedApiGet).toHaveBeenCalledWith(
-        `${API_BASE_URL}/refuges/refuge-1/renovations/`
-      );
-    });
-
-    it('should throw error on failure', async () => {
-      mockedApiGet.mockResolvedValue({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error',
-      } as Response);
-
-      await expect(RenovationService.getRenovationsByRefugeId('refuge-1'))
-        .rejects.toThrow("No s'han pogut carregar les renovations del refugi");
-    });
-  });
-
   describe('createRenovation', () => {
     const createRequest = {
       refuge_id: 'refuge-1',
@@ -202,7 +174,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(updatedRenovation);
       expect(mockedApiPatch).toHaveBeenCalledWith(
-        `${API_BASE_URL}/renovations/renovation-1/?id=renovation-1`,
+        `${API_BASE_URL}/renovations/renovation-1/`,
         { description: 'Updated' }
       );
     });

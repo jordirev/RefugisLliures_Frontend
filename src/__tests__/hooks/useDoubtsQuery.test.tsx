@@ -10,7 +10,6 @@ import {
   useCreateDoubt,
   useDeleteDoubt,
   useCreateAnswer,
-  useCreateAnswerReply,
   useDeleteAnswer,
 } from '../../hooks/useDoubtsQuery';
 import { DoubtsService } from '../../services/DoubtsService';
@@ -272,62 +271,6 @@ describe('useCreateAnswer', () => {
       act(async () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
-          refugeId: 'refuge-1',
-          request: { message: 'Test' },
-        });
-      })
-    ).rejects.toThrow('Failed to create');
-  });
-});
-
-describe('useCreateAnswerReply', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should create a reply to an answer', async () => {
-    const replyDTO = { ...mockAnswerDTO, id: 'answer-2', parent_answer_id: 'answer-1' };
-    mockedService.createAnswerReply.mockResolvedValue(replyDTO);
-
-    const { result } = await renderHook(() => useCreateAnswerReply(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await act(async () => {
-      await result.current.mutateAsync({
-        doubtId: 'doubt-1',
-        parentAnswerId: 'answer-1',
-        refugeId: 'refuge-1',
-        request: { message: 'Test reply' },
-      });
-    });
-
-    expect(mockedService.createAnswerReply).toHaveBeenCalledWith(
-      'doubt-1',
-      'answer-1',
-      { message: 'Test reply' }
-    );
-  });
-
-  it('should handle error when creating reply', async () => {
-    mockedService.createAnswerReply.mockRejectedValue(new Error('Failed to create'));
-
-    const { result } = await renderHook(() => useCreateAnswerReply(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync({
-          doubtId: 'doubt-1',
-          parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
           request: { message: 'Test' },
         });

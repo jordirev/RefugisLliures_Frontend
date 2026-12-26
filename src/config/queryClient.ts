@@ -59,7 +59,6 @@ export const queryKeys = {
   // Users
   users: ['users'] as const,
   user: (uid: string) => ['users', 'detail', uid] as const,
-  currentUser: ['users', 'current'] as const,
   favouriteRefuges: (uid: string) => ['users', uid, 'favouriteRefuges'] as const,
   visitedRefuges: (uid: string) => ['users', uid, 'visitedRefuges'] as const,
   
@@ -67,7 +66,6 @@ export const queryKeys = {
   renovations: ['renovations'] as const,
   renovationsList: () => ['renovations', 'list'] as const,
   renovation: (id: string) => ['renovations', 'detail', id] as const,
-  userRenovations: (uid: string) => ['renovations', 'user', uid] as const,
   refugeRenovations: (refugeId: string) => ['renovations', 'refuge', refugeId] as const,
   
   // Proposals
@@ -76,7 +74,6 @@ export const queryKeys = {
     filters ? ['proposals', 'list', filters] : ['proposals', 'list'] as const,
   myProposals: (status?: string) => 
     status ? ['proposals', 'my', status] : ['proposals', 'my'] as const,
-  proposal: (id: string) => ['proposals', 'detail', id] as const,
 
   // Media (fotos i vídeos)
   refugeMedia: (refugeId: string) => ['refugeMedia', refugeId] as const,

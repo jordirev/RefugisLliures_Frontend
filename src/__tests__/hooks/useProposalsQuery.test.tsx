@@ -85,7 +85,7 @@ describe('useProposals', () => {
     });
 
     expect(result.current.data).toEqual([mockProposal]);
-    expect(mockedService.listProposals).toHaveBeenCalledWith(undefined, undefined);
+    expect(mockedService.listProposals).toHaveBeenCalledWith(undefined);
   });
 
   it('should fetch proposals with status filter', async () => {
@@ -99,21 +99,7 @@ describe('useProposals', () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(mockedService.listProposals).toHaveBeenCalledWith('pending', undefined);
-  });
-
-  it('should fetch proposals with refugeId filter', async () => {
-    mockedService.listProposals.mockResolvedValue([mockProposal]);
-
-    const { result } = await renderHook(() => useProposals(undefined, 'refuge-1'), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(mockedService.listProposals).toHaveBeenCalledWith(undefined, 'refuge-1');
+    expect(mockedService.listProposals).toHaveBeenCalledWith('pending');
   });
 
   it('should handle error', async () => {
@@ -155,21 +141,7 @@ describe('useMyProposals', () => {
     });
 
     expect(result.current.data).toEqual([mockProposal]);
-    expect(mockedService.listMyProposals).toHaveBeenCalledWith(undefined);
-  });
-
-  it('should fetch user proposals with status filter', async () => {
-    mockedService.listMyProposals.mockResolvedValue([mockProposal]);
-
-    const { result } = await renderHook(() => useMyProposals('approved'), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(mockedService.listMyProposals).toHaveBeenCalledWith('approved');
+    expect(mockedService.listMyProposals).toHaveBeenCalledWith();
   });
 });
 
@@ -207,13 +179,11 @@ describe('useApproveProposal', () => {
     });
 
     await act(async () => {
-      const response = await result.current.mutateAsync({ 
+      await result.current.mutateAsync({ 
         proposalId: 'proposal-1', 
         proposalType: 'delete',
         refugeId: 'refuge-1'
       });
-      expect(response.proposalType).toBe('delete');
-      expect(response.refugeId).toBe('refuge-1');
     });
 
     expect(mockedService.approveProposal).toHaveBeenCalledWith('proposal-1');

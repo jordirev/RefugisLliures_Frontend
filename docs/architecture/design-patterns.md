@@ -90,7 +90,7 @@ Funcions pures DTO → model a `src/services/mappers/` (`mapRefugiFromDTO`, `map
 
 ```mermaid
 sequenceDiagram
-    participant Hook as RefugisService.getRefugis
+    participant Hook as RefugisService.getAllRefugis
     participant Mapper as RefugiMapper
     participant Coord as mapCoordFromDTO
     participant Info as mapInfoCompFromDTO
@@ -126,7 +126,7 @@ sequenceDiagram
 ```
 
 ### 9. Custom hook
-Lògica reutilitzable a `src/hooks/`: `useRefugesQuery`, `useProposalsQuery`, `useRenovationsQuery`, `useDoubtsQuery`, `useExperiencesQuery`, `useUsersQuery`, `useFavourite`, `useVisited`, `useTranslation`.
+Lògica reutilitzable a `src/hooks/`: `useRefugesQuery`, `useProposalsQuery`, `useRenovationsQuery`, `useDoubtsQuery`, `useExperiencesQuery`, `useUsersQuery`, `useFavourite`, `useTranslation`.
 
 ```mermaid
 sequenceDiagram
@@ -152,25 +152,25 @@ sequenceDiagram
 
 ### 10. Facade
 Interfície simple sobre subsistemes complexos:
-- `apiClient` (`apiGet/apiPost/apiPatch/apiPut/apiDelete`): token, capçaleres, JSON i reintent en 401.
+- `apiClient` (`apiGet/apiPost/apiPatch/apiDelete`): token, capçaleres, JSON i reintent en 401.
 - `AuthService`: totes les operacions de Firebase Auth i Google Sign-In.
 
 ```mermaid
 sequenceDiagram
     participant S as RefugisService
     participant AC as apiClient (facade)
-    participant AS as AuthService
+    participant AT as authToken
     participant FL as fetchWithLog
     participant BE as Backend
 
     S->>AC: apiGet(url)
-    AC->>AS: getAuthToken()
-    AS-->>AC: token
+    AC->>AT: getAuthToken()
+    AT-->>AC: token
     AC->>FL: fetch amb Authorization: Bearer
     FL->>BE: petició
     BE-->>FL: resposta
     alt 401
-        AC->>AS: getAuthToken(true)
+        AC->>AT: getAuthToken(true)
         AC->>FL: reintent únic
         FL->>BE: petició
     end
@@ -236,7 +236,7 @@ Compte: actiu també en producció i llegeix el cos de totes les respostes ([TEC
 
 ### 15. Optimistic update
 La UI canvia abans de la confirmació del servidor i es reverteix si falla:
-- `useFavourite` / `useVisited` (estat local optimista) i `useAddFavouriteRefuge`… a `useUsersQuery.ts` (`onMutate` amb snapshot, `onError` amb rollback).
+- `useFavourite` (estat local optimista) i `useAddFavouriteRefuge`… a `useUsersQuery.ts` (`onMutate` amb snapshot, `onError` amb rollback).
 - `useApproveProposal` / `useRejectProposal` a `useProposalsQuery.ts`.
 - Dubtes i experiències: escriuen a la cache a `onSuccess` (no són optimistes tot i que els comentaris ho diguin) **[FET]**.
 
@@ -290,5 +290,5 @@ SafeAreaProvider
 | Disseny | Singleton | `queryClient.ts`, `i18n/`, `firebase.ts` |
 | Disseny | Strategy | `i18n/locales/`, capes i representacions del mapa |
 | Disseny | Decorator | `fetchWithLog.ts`, `apiClient.ts` |
-| Disseny | Optimistic update | `useFavourite`, `useVisited`, `useUsersQuery`, `useProposalsQuery` |
+| Disseny | Optimistic update | `useFavourite`, `useUsersQuery`, `useProposalsQuery` |
 | Disseny | Composite | navegació i providers |

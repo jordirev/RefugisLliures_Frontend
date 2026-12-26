@@ -8,8 +8,8 @@ export function useProposal(id: string, review = false) {
   const admin = useAdminState();
   const isAdmin = admin === true;
   const { firebaseUser } = useAuth();
-  const mine = useMyProposals(undefined, !review);
-  const all = useProposals(undefined, undefined, isAdmin);
+  const mine = useMyProposals(!review);
+  const all = useProposals(undefined, isAdmin);
   // Sense ser admin no es mira ni la còpia desada
   const everyone = isAdmin ? all.data : undefined;
   const proposal = mine.data?.find((item) => item.id === id) ?? everyone?.find((item) => item.id === id) ?? null;

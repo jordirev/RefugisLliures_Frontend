@@ -5,7 +5,7 @@ import { useCreateAnswer, useCreateDoubt, useDeleteAnswer, useDeleteDoubt, useDo
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Answer, Doubt } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatRelative } from '../../../utils/dates';
 import { ErrorState } from '../../shared/ErrorState';
 import { useReload } from '../../shared/useReload';
@@ -113,7 +113,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
         ? await sendOrQueue({ kind: 'answer', refugeId, doubtId: replyTo.id, message }, () => createAnswer({ doubtId: replyTo.id, refugeId, request: { message } }))
         : await sendOrQueue({ kind: 'doubt', refugeId, message }, () => createDoubt({ refuge_id: refugeId, message }));
     }, {
-      errorText: (error) => getContentErrorMessage(error, t, 'ds.submitFailed').message,
+      errorText: (error) => submitErrorText(error, t),
       onDone: () => {
         setText('');
         setReplyTo(null);

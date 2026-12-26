@@ -6,7 +6,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Avatar, Body, Button, Card, Column, Footer, Header, ListRow, Note, Row, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useAuthor } from '../../shared/useAuthor';
@@ -93,7 +93,7 @@ export function ProposalScreen() {
               testID="approve-proposal"
               label={t('propose.approve')}
               action={() => approve(proposal)}
-              errorText={(error) => (error?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
+              errorText={(error) => (error?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : submitErrorText(error, t))}
               onDone={() => { show(t('propose.approved')); navigation.popTo('ManageProposals'); }}
             />
           </View>

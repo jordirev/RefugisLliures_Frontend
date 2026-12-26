@@ -47,8 +47,6 @@ export interface ImageMetadataDTO {
   external_source_url?: string | null;
 }
 
-/** Àlies amb el nom del contracte d'API */
-export type MediaItemDTO = ImageMetadataDTO;
 
 /**
  * DTO per a un refugi individual (resposta completa)

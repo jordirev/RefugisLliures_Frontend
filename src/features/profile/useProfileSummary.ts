@@ -11,7 +11,7 @@ import { useIsOffline } from '../shared/useConnectivity';
 export function useProfileSummary() {
   const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds } = useAuth();
   const uid = firebaseUser?.uid;
-  const { data: proposals } = useMyProposals(undefined, !!uid);
+  const { data: proposals } = useMyProposals(!!uid);
   const { data: renovations } = useRenovations();
   // El de la sessió és del moment d'entrar; aquest es torna a demanar quan es publica o s'elimina alguna cosa
   const { data: fresh } = useUser(uid);

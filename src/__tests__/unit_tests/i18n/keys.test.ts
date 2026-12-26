@@ -15,8 +15,6 @@ const flatten = (node: object, prefix = ''): string[] =>
 const base = (key: string) => key.replace(/_(zero|one|two|few|many|other)$/, '');
 const keysOf = (locale: object) => new Set(flatten(locale).map(base));
 const known = keysOf(ca);
-// Seccions de la interfície anterior: les pantalles noves no les fan servir
-const isCurrent = (key: string) => !/^(visited|refuge|createRefuge|profile\.stats)\./.test(key);
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
@@ -27,8 +25,8 @@ const SRC = join(__dirname, '../../..');
 describe('Textos', () => {
   it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu], ['gl', gl], ['oc', oc], ['pt', pt]])('%s té les mateixes claus que el català', (_name, locale) => {
     const other = keysOf(locale);
-    expect([...known].filter((key) => isCurrent(key) && !other.has(key))).toEqual([]);
-    expect([...other].filter((key) => isCurrent(key) && !known.has(key))).toEqual([]);
+    expect([...known].filter((key) => !other.has(key))).toEqual([]);
+    expect([...other].filter((key) => !known.has(key))).toEqual([]);
   });
 
   // Un text amb una variable de menys amaga una dada, i amb una de més ensenya «{{nom}}»
@@ -36,7 +34,7 @@ describe('Textos', () => {
     const variables = (text: string) => [...String(text).matchAll(/\{\{\s*(\w+)/g)].map((match) => match[1]).sort().join();
     const read = (source: object, key: string) => key.split('.').reduce<any>((node, part) => node?.[part], source);
     // El singular pot dir «un» en lletres o amb la xifra
-    const wrong = flatten(ca).filter((key) => !key.endsWith('_one') && isCurrent(key) && read(locale, key) !== undefined && variables(read(ca, key)) !== variables(read(locale, key)));
+    const wrong = flatten(ca).filter((key) => !key.endsWith('_one') && read(locale, key) !== undefined && variables(read(ca, key)) !== variables(read(locale, key)));
     expect(wrong).toEqual([]);
   });
 

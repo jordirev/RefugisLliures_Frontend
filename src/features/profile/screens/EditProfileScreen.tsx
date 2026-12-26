@@ -9,7 +9,7 @@ import { getFailureReasonKey, getUploadErrorKey, UPLOAD_TIMEOUT_MS, useMediaUplo
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useDeleteAvatar } from '../../../hooks/useUsersQuery';
 import type { PreparedMediaFile } from '../../../repositories';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { usernameError } from '../../shared/validation';
 
 /** Nom i foto. Res no s'envia fins que es desa, també la foto. */
@@ -79,7 +79,7 @@ export function EditProfileScreen() {
         <SubmitError />
       </Body>
       <Footer vertical note={photo ? t('experience.form.rights') : undefined}>
-        <SubmitButton testID="save-profile" label={t('editProfilePage.save')} validate={validate} action={save} timeoutMs={photo ? UPLOAD_TIMEOUT_MS : undefined} errorText={(error) => error?.text ?? getContentErrorMessage(error, t, 'ds.submitFailed').message} onDone={() => { show(t('editProfilePage.saved')); navigation.goBack(); }} />
+        <SubmitButton testID="save-profile" label={t('editProfilePage.save')} validate={validate} action={save} timeoutMs={photo ? UPLOAD_TIMEOUT_MS : undefined} errorText={(error) => error?.text ?? submitErrorText(error, t)} onDone={() => { show(t('editProfilePage.saved')); navigation.goBack(); }} />
       </Footer>
     </Screen>
   );

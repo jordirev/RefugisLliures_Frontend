@@ -3,7 +3,6 @@ import useFavourite from '../../hooks/useFavourite';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAddFavouriteRefuge, useAddVisitedRefuge } from '../../hooks/useUsersQuery';
 import { capabilities } from '../../repositories';
-import useVisited from '../../hooks/useVisited';
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import { sendOrQueue } from './sendOrQueue';
@@ -43,8 +42,8 @@ export function useRestoreSaved() {
 export function useVisitedRefuge(refugeId: string) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
-  const { firebaseUser, setVisitedRefugeIds } = useAuth();
-  const { isVisited } = useVisited(refugeId);
+  const { firebaseUser, visitedRefugeIds, setVisitedRefugeIds } = useAuth();
+  const isVisited = visitedRefugeIds.includes(refugeId);
   const { mutateAsync: add } = useAddVisitedRefuge();
   const uid = firebaseUser?.uid;
   const mark = useCallback((date: string) => {

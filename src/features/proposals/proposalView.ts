@@ -2,7 +2,7 @@
 import type { ConditionLevel, IconName, ProposalStatusTone } from '../../design-system';
 import type { Location, RefugeProposal } from '../../models';
 import { formatAltitude, formatCoordinate } from '../../utils/numbers';
-import { AMENITIES, kindOf, placeOf, type AmenityKey } from '../shared/refugeView';
+import { AMENITIES, kindOf, type AmenityKey } from '../shared/refugeView';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 export interface Change {
@@ -100,4 +100,3 @@ export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate
 }
 
 export const nameOf = (proposal: RefugeProposal): string => proposal.refuge_snapshot?.name ?? proposal.payload?.name ?? '';
-export const placeOfProposal = (proposal: RefugeProposal) => placeOf(proposal.refuge_snapshot ?? proposal.payload ?? {});

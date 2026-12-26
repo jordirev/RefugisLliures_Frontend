@@ -17,6 +17,7 @@ import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
 import { AvalancheCard } from './AvalancheCard';
 import { StaticMap } from './StaticMap';
+import { linesOf } from '../../../utils/lines';
 
 function WeekSection({ refuge, week, today }: { refuge: Location; week: readonly WeekDay[]; today: string }) {
   const styles = useThemed(sheet);
@@ -140,7 +141,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const offline = useIsOffline();
-  const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
+  const paragraphs = linesOf(refuge.description);
   const links = (refuge.links ?? []).filter(isWebLink);
   return (
     <Column gap={34} style={styles.section}>

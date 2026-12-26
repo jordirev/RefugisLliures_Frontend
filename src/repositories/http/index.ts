@@ -53,8 +53,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     deleteAccount: (password) => AuthService.deleteAccount(password),
     sendPasswordReset: (email) => AuthService.resetPassword(email),
     resendVerification: () => AuthService.resendVerificationEmail(),
-    reload: () => AuthService.reloadUser(),
-    refreshToken: () => AuthService.getAuthToken(true),
     changePassword: (current, next) => AuthService.changePassword(current, next),
     createPassword: (next) => AuthService.createPassword(next),
     changeEmail: (password, email) => AuthService.changeEmail(password, email),
@@ -64,22 +62,20 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   users: {
-    getById: (uid, token) => (token === undefined ? UsersService.getUserByUid(uid) : UsersService.getUserByUid(uid, token)),
-    update: (uid, data, token) => orFail(token === undefined ? UsersService.updateUser(uid, data) : UsersService.updateUser(uid, data, token)),
+    getById: (uid) => UsersService.getUserByUid(uid),
+    update: (uid, data) => orFail(UsersService.updateUser(uid, data)),
     confirmAge: (uid, birthDate) => UsersService.confirmAge(uid, birthDate),
-    deleteAvatar: (uid) => orFail(UsersService.deleteAvatar(uid)),
+    deleteAvatar: (uid) => UsersService.deleteAvatar(uid),
     listFavourites: (uid) => orFail(UsersService.getFavouriteRefuges(uid)),
     addFavourite: (uid, refugeId) => orFail(UsersService.addFavouriteRefuge(uid, refugeId)),
     removeFavourite: (uid, refugeId) => orFail(UsersService.removeFavouriteRefuge(uid, refugeId)),
-    listVisited: (uid) => orFail(UsersService.getVisitedRefuges(uid)),
     listVisitedWithDates: async (uid) =>
       (await orFail(UsersService.getVisitedRefuges(uid))).map(({ visited_on, ...refuge }) => ({ refuge, visited_on: visited_on ?? null })),
-    addVisited: (uid, refugeId, visitedOn) => orFail(visitedOn ? UsersService.addVisitedRefuge(uid, refugeId, visitedOn) : UsersService.addVisitedRefuge(uid, refugeId)),
-    removeVisited: (uid, refugeId) => orFail(UsersService.removeVisitedRefuge(uid, refugeId)),
+    addVisited: (uid, refugeId, visitedOn) => orFail(UsersService.addVisitedRefuge(uid, refugeId, visitedOn)),
   },
 
   refuges: {
-    list: (filters) => (filters === undefined ? RefugisService.getAllRefugis() : RefugisService.getRefugis(filters)),
+    list: () => RefugisService.getAllRefugis(),
     getById: (id) => RefugisService.getRefugiById(id),
     getElevation: (lat, lng) => RefugisService.getElevation(lat, lng),
   },
@@ -102,7 +98,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     create: async (input) => mapDoubtFromDTO(await DoubtsService.createDoubt(input)),
     remove: (id) => DoubtsService.deleteDoubt(id),
     answer: async (doubtId, message) => mapAnswerFromDTO(await DoubtsService.createAnswer(doubtId, { message })),
-    reply: async (doubtId, parentId, message) => mapAnswerFromDTO(await DoubtsService.createAnswerReply(doubtId, parentId, { message })),
     removeAnswer: (doubtId, answerId) => DoubtsService.deleteAnswer(doubtId, answerId),
   },
 
@@ -120,7 +115,6 @@ const remote: Omit<Repositories, 'downloads'> = {
       const dto = await RenovationService.getRenovationById(id);
       return dto ? mapRenovationFromDTO(dto) : null;
     },
-    listByRefuge: async (refugeId) => (await RenovationService.getRenovationsByRefugeId(refugeId)).map(mapRenovationFromDTO),
     create: async (input) => mapRenovationFromDTO(await RenovationService.createRenovation(input)),
     update: async (id, input) => mapRenovationFromDTO(await RenovationService.updateRenovation(id, input)),
     remove: (id) => RenovationService.deleteRenovation(id),
@@ -129,8 +123,8 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   proposals: {
-    listAll: (status, refugeId) => RefugeProposalsService.listProposals(status, refugeId),
-    listMine: (status) => RefugeProposalsService.listMyProposals(status),
+    listAll: (status) => RefugeProposalsService.listProposals(status),
+    listMine: () => RefugeProposalsService.listMyProposals(),
     approve: (id) => RefugeProposalsService.approveProposal(id),
     reject: (id, reason) => RefugeProposalsService.rejectProposal(id, reason),
     proposeCreate: (payload, comment) => RefugeProposalsService.proposalCreateRefuge(payload, comment),

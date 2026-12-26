@@ -9,7 +9,7 @@ import { useUpdateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { capabilities } from '../../../repositories';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatLongDate, toISODate } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { AmenityPicker, correctionOf, DataFields, draftErrors, draftOf, hasErrors, KindPicker, LIMITS, type DraftErrors, type DraftField, type RefugeDraft } from '../../proposals';
@@ -102,7 +102,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
     if (mediaFailed) show(t('experience.form.mediaFailed'), undefined, 'warning');
     else show(queued ? queuedText : t(corrected ? 'visitReport.doneWithChanges' : reviewed ? 'experience.form.published' : 'visitReport.done'));
   };
-  const errorText = (error: unknown) => (sent.current.review ? t('visitReport.partly') : getContentErrorMessage(error, t, 'ds.submitFailed').message);
+  const errorText = (error: unknown) => (sent.current.review ? t('visitReport.partly') : submitErrorText(error, t));
 
   const done = () => {
     leaving.current = true;

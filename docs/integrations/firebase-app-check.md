@@ -24,6 +24,8 @@ Demostra al backend que una petició ve de l'app autèntica i d'un telèfon ínt
 **En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte **i a la clau d'API d'Android**, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
 
 ## Token de proves
+**Tota prova en local amb una development build ha de portar aquest token** (també en diem token de desenvolupador o *debug token*).
+
 Una build local no la signa EAS i Play Integrity no l'accepta. En desenvolupament (`__DEV__`) l'app fa servir un token de proves fix, el mateix que serveix per a Postman:
 1. Firebase → App Check → Apps → menú `⋮` de l'app Android → *Administrar tokens de depuració* → *Afegir* → *Generar token*. Copia'l abans de desar: després no es torna a ensenyar.
 2. Al `.env` de l'ordinador: `FIREBASE_APP_CHECK_DEBUG_TOKEN=<token>`.

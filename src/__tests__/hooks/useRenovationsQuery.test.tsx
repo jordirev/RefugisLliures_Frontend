@@ -8,7 +8,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useRenovations,
   useRenovation,
-  useRefugeRenovations,
   useCreateRenovation,
   useUpdateRenovation,
   useDeleteRenovation,
@@ -163,43 +162,6 @@ describe('useRenovation', () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-  });
-});
-
-describe('useRefugeRenovations', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should fetch renovations for a refuge', async () => {
-    mockedService.getRenovationsByRefugeId.mockResolvedValue([mockRenovationDTO]);
-
-    const { result } = await renderHook(() => useRefugeRenovations('refuge-1'), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(result.current.data).toBeDefined();
-    expect(mockedService.getRenovationsByRefugeId).toHaveBeenCalledWith('refuge-1');
-  });
-
-  it('should not fetch when refugeId is undefined', async () => {
-    const { result } = await renderHook(() => useRefugeRenovations(undefined), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(mockedService.getRenovationsByRefugeId).not.toHaveBeenCalled();
   });
 });
 

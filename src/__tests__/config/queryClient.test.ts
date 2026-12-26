@@ -95,10 +95,6 @@ describe('queryClient', () => {
         expect(result).toEqual(['users', 'detail', 'user-456']);
       });
 
-      it('should have currentUser key', () => {
-        expect(queryKeys.currentUser).toEqual(['users', 'current']);
-      });
-
       it('should generate favouriteRefuges key', () => {
         const result = queryKeys.favouriteRefuges('user-789');
         expect(result).toEqual(['users', 'user-789', 'favouriteRefuges']);
@@ -123,11 +119,6 @@ describe('queryClient', () => {
       it('should generate renovation detail key', () => {
         const result = queryKeys.renovation('renovation-123');
         expect(result).toEqual(['renovations', 'detail', 'renovation-123']);
-      });
-
-      it('should generate userRenovations key', () => {
-        const result = queryKeys.userRenovations('user-xyz');
-        expect(result).toEqual(['renovations', 'user', 'user-xyz']);
       });
 
       it('should generate refugeRenovations key', () => {
@@ -182,11 +173,6 @@ describe('queryClient', () => {
       it('should generate myProposals key with rejected status', () => {
         const result = queryKeys.myProposals('rejected');
         expect(result).toEqual(['proposals', 'my', 'rejected']);
-      });
-
-      it('should generate proposal detail key', () => {
-        const result = queryKeys.proposal('proposal-abc');
-        expect(result).toEqual(['proposals', 'detail', 'proposal-abc']);
       });
     });
 

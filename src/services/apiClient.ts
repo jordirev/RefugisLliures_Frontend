@@ -1,5 +1,5 @@
 import { fetchWithLog } from './fetchWithLog';
-import { AuthService } from './AuthService';
+import { getAuthToken } from './authToken';
 import { APP_CHECK_HEADER, getAppCheckToken, needsAppCheck } from './appCheck';
 import { ApiError, APP_CHECK_FAILED_CODE, NO_NETWORK_CODE, RATE_LIMITED_CODE, readJsonSafe, TEMPORARILY_BLOCKED_CODE } from './apiErrors';
 import { idempotencyKeys } from './idempotencyKeys';
@@ -63,7 +63,7 @@ export async function apiClient(
   // Afegir token d'autenticació si no s'ha de saltar
   let token: string | null = null;
   if (!skipAuth) {
-    token = await AuthService.getAuthToken();
+    token = await getAuthToken();
     if (token) {
       fetchOptions.headers = {
         ...fetchOptions.headers,
@@ -101,7 +101,7 @@ export async function apiClient(
   } else if (!skipRetry && !rejectedSession.isRejected(token)) {
     try {
       // Refrescar el token
-      const newToken = await AuthService.getAuthToken(true); // forceRefresh = true
+      const newToken = await getAuthToken(true); // forceRefresh = true
       
       if (newToken) {
         // Actualitzar el header amb el nou token
@@ -134,27 +134,6 @@ export async function apiClient(
 }
 
 /**
- * Crea headers estàndard per peticions JSON
- * 
- * @param includeAuth - Si s'ha d'incloure el token d'autenticació
- * @returns Promise amb els headers configurats
- */
-export async function getDefaultHeaders(includeAuth: boolean = true): Promise<Record<string, string>> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (includeAuth) {
-    const token = await AuthService.getAuthToken();
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-
-  return headers;
-}
-
-/**
  * Helper per fer peticions GET amb gestió automàtica de tokens
  */
 export async function apiGet(url: string, options: ApiClientOptions = {}): Promise<Response> {
@@ -164,50 +143,17 @@ export async function apiGet(url: string, options: ApiClientOptions = {}): Promi
   });
 }
 
-/**
- * Helper per fer peticions POST amb gestió automàtica de tokens
- */
-export async function apiPost(url: string, body: any, options: ApiClientOptions = {}): Promise<Response> {
-  return apiClient(url, {
+const withBody = (method: 'POST' | 'PATCH') => (url: string, body: any, options: ApiClientOptions = {}): Promise<Response> =>
+  apiClient(url, {
     ...options,
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
-    body: JSON.stringify(body)
+    method,
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    body: JSON.stringify(body),
   });
-}
 
-/**
- * Helper per fer peticions PATCH amb gestió automàtica de tokens
- */
-export async function apiPatch(url: string, body: any, options: ApiClientOptions = {}): Promise<Response> {
-  return apiClient(url, {
-    ...options,
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
-    body: JSON.stringify(body)
-  });
-}
-
-/**
- * Helper per fer peticions PUT amb gestió automàtica de tokens
- */
-export async function apiPut(url: string, body: any, options: ApiClientOptions = {}): Promise<Response> {
-  return apiClient(url, {
-    ...options,
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
-    body: JSON.stringify(body)
-  });
-}
+/** Helpers per fer peticions POST i PATCH amb gestió automàtica de tokens */
+export const apiPost = withBody('POST');
+export const apiPatch = withBody('PATCH');
 
 /**
  * Helper per fer peticions DELETE amb gestió automàtica de tokens

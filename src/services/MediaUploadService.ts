@@ -24,7 +24,6 @@ import { ApiError, extractApiErrorCode, isRetriable, NO_NETWORK_CODE, readJsonSa
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
-import * as mediaSession from './mediaSession';
 import { API_BASE_URL } from '../config/api';
 
 /* ------------------------------------------------------------------ */
@@ -77,15 +76,6 @@ export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', '
 /** Codi del 429 de l'intent: massa pujades pendents (quota de 40 intents per usuari) */
 export const TOO_MANY_PENDING_UPLOADS_CODE = 'too_many_pending_uploads';
 
-/** Motius de fallada del confirm definits al contracte */
-export const CONFIRM_FAILURE_REASONS = [
-  'missing_object',
-  'too_large',
-  'invalid_type',
-  'processing_error',
-  'moderation_blocked',
-] as const;
-
 /* ------------------------------------------------------------------ */
 /* Tipus                                                               */
 /* ------------------------------------------------------------------ */
@@ -119,8 +109,6 @@ export interface PreparedMediaFile {
   /** Ja és al servidor i només falta confirmar-lo. Confirmar-lo dues vegades no el duplica. */
   uploadId?: string;
 }
-
-export type LocalRejectionReason = 'invalid_type' | 'too_large' | 'too_long' | 'compression_failed';
 
 export interface MediaValidationResult {
   ok: boolean;
@@ -267,20 +255,6 @@ const spareKey = ({ target, refugeId, experienceId }: UploadFilesParams, file: P
 /* ------------------------------------------------------------------ */
 
 export class MediaUploadService {
-  /* ----------------------------- Sessió ----------------------------- */
-
-  static hasConfirmedRightsThisSession(): boolean {
-    return mediaSession.hasConfirmedRightsThisSession();
-  }
-
-  static confirmRightsForSession(): void {
-    mediaSession.confirmRightsForSession();
-  }
-
-  static resetSessionRights(): void {
-    mediaSession.resetSessionRights();
-  }
-
   /* --------------------------- Validació ---------------------------- */
 
   /**

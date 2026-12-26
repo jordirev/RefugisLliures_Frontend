@@ -29,6 +29,5 @@ export const {
   avalanches: avalancheRepository,
 } = repositories;
 
-export const isUsingMocks = process.env.EXPO_PUBLIC_USE_MOCKS === '1';
 export type * from './types';
 export * from './errorCodes';

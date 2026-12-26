@@ -12,5 +12,4 @@
 7. **Coverage**: `src/models/index.ts` i `src/services/dto/**` estan exclosos del coverage (`jest.config.js`, `sonar-project.properties`).
 
 ## Compte
-- No reutilitzis `src/utils/mockData.ts` com a referència de tipus: no s'usa en producció i no coincideix amb `Location` **[FET]**.
 - Si el backend afegeix un camp que la UI necessita, afegeix-lo **al DTO i al mapper**: el mapper actua de filtre.

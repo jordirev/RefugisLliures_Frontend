@@ -9,20 +9,8 @@ export interface Coord {
 /**
  * Informació complementària del refugi (comoditats)
  */
-export interface InfoComp {
-  manque_un_mur: boolean;
-  cheminee: boolean;
-  poele: boolean;
-  couvertures: boolean;
-  latrines: boolean;
-  bois: boolean;
-  eau: boolean;
-  matelas: boolean;
-  couchage: boolean;
-  bas_flancs: boolean;
-  lits: boolean;
-  mezzanine_etage: boolean;
-}
+export const INFO_COMP_KEYS = ['manque_un_mur', 'cheminee', 'poele', 'couvertures', 'latrines', 'bois', 'eau', 'matelas', 'couchage', 'bas_flancs', 'lits', 'mezzanine_etage'] as const;
+export type InfoComp = Record<(typeof INFO_COMP_KEYS)[number], boolean>;
 
 /**
  * Tipus de mitjà (contracte `MediaItem` del backend)

@@ -6,22 +6,21 @@ import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tansta
 import { visitRepository } from '../repositories';
 import type { 
   CreateRefugeVisitRequest, 
-  UpdateRefugeVisitRequest,
-  UserRefugeVisit 
+  UpdateRefugeVisitRequest
 } from '../services/RefugeVisitService';
 import { RefugeVisit } from '../models';
 
 /**
  * Hook to fetch refuge visits (current and future)
  */
-export function useRefugeVisits(refugeId: string | undefined, options?: { enabled?: boolean }) {
+export function useRefugeVisits(refugeId: string | undefined) {
   return useQuery({
     queryKey: refugeId ? ['refugeVisits', 'refuge', refugeId] : ['refugeVisits', 'refuge', 'undefined'],
     queryFn: async () => {
       if (!refugeId) throw new Error('Refuge ID is required');
       return await visitRepository.listByRefuge(refugeId);
     },
-    enabled: options?.enabled !== undefined ? options.enabled && !!refugeId : !!refugeId,
+    enabled: !!refugeId,
   });
 }
 

@@ -120,6 +120,39 @@ export async function buildApiError(
   return new ApiError(message, code || defaultCode, response.status, data);
 }
 
+/** 403 d'una escriptura de contingut: compte bloquejat o edat sense confirmar. `others` són altres codis que hi pot respondre. */
+export const contentWriteError = (response: Response, message: string, others: readonly string[] = [], defaultCode = 'forbidden') =>
+  buildApiError(response, message, { knownCodes: [...CONTENT_WRITE_ERROR_CODES, ...others], defaultCode });
+
+/** Textos per a una resposta que ha fallat, segons l'status. */
+interface FailureTexts {
+  /** Es diu sempre això, digui el que digui el servidor. */
+  fixed?: Record<number, string>;
+  /** Només si el servidor no ho explica. */
+  fallback?: Record<number, string>;
+  /** Per a la resta, si el servidor no ho explica. */
+  other?: string;
+}
+
+/** L'error d'una resposta que ha fallat i que no porta cap codi que l'app hagi de distingir. `body`, si ja s'ha llegit. */
+export async function failure(response: Response, { fixed, fallback, other }: FailureTexts = {}, body?: any): Promise<Error> {
+  const { status, statusText } = response;
+  if (fixed?.[status]) return new Error(fixed[status]);
+  const data = body === undefined ? await readJsonSafe(response) : body;
+  const plain = `Error ${status}: ${statusText}`;
+  return new Error(data ? data.error || fallback?.[status] || other || plain : plain);
+}
+
+/** Textos que diuen el mateix a tot arreu. */
+export const COMMON_FAILURES = {
+  401: 'No estàs autenticat. Si us plau, inicia sessió.',
+  500: 'Error del servidor. Si us plau, intenta-ho més tard.',
+};
+
+/** Els `details` d'un 400 de validació, un text per camp. */
+export const detailLines = (details: Record<string, string | string[]>) =>
+  Object.entries(details).map(([field, messages]) => `${field}: ${[messages].flat().join(', ')}`);
+
 /** Motius pels quals un fitxer no s'ha publicat i que es resolen tornant-hi: el fitxer no té cap problema. */
 const RETRIABLE_REASONS = ['put_failed', 'missing_object', 'retry_later'];
 export const isRetriable = ({ reason }: { reason: string }) => RETRIABLE_REASONS.includes(reason);

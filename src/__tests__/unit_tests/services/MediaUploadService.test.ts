@@ -54,7 +54,6 @@ let mockSaveAsync: jest.Mock;
 describe('MediaUploadService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    MediaUploadService.resetSessionRights();
     mockFileInfo = { exists: true, size: 300 * 1024 };
     (ImageManipulator.ImageManipulator.manipulate as jest.Mock).mockImplementation((uri: string) => {
       mockSaveAsync = jest.fn().mockResolvedValue({ uri: `${uri}.webp`, width: 2048, height: 1536 });
@@ -484,16 +483,6 @@ describe('MediaUploadService', () => {
       expect(mockedApiPost.mock.calls[0][1]).toEqual(
         expect.objectContaining({ target: 'experience', refuge_id: 'r1', experience_id: 'e1' })
       );
-    });
-  });
-
-  describe('declaració de drets per sessió', () => {
-    it('es recorda fins que es reinicia (logout)', () => {
-      expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(false);
-      MediaUploadService.confirmRightsForSession();
-      expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(true);
-      MediaUploadService.resetSessionRights();
-      expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(false);
     });
   });
 });

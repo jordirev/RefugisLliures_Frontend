@@ -136,11 +136,6 @@ export const applyAccountLanguage = async (accountLanguage?: string | null): Pro
   return null;
 };
 
-// Function to get current language
-export const getCurrentLanguage = (): LanguageCode => {
-  return i18n.language as LanguageCode;
-};
-
 // Initialize on import
 initI18n();
 

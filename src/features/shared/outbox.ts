@@ -217,6 +217,8 @@ async function flushAll(client: QueryClient): Promise<number> {
   passed.clear();
   // El límit del servidor és per tipus: si diu que cal esperar, la resta de coses del mateix tipus tampoc hi cabrien
   const waiting = new Set<OutboxJob['kind']>();
+  /** Refugis amb fotos noves, i de qui. */
+  const changed = new Map<string, string | undefined>();
   // Pujar un vídeo pot durar minuts: mentrestant la bústia queda lliure i s'hi pot continuar escrivint
   for (;;) {
     const uid = signedIn();
@@ -268,9 +270,11 @@ async function flushAll(client: QueryClient): Promise<number> {
       const inUse = new Set(allFiles(entries).map((file) => file.uri));
       mediaRepository.release(filesOf(entry.job).filter((file) => !inUse.has(file.uri)));
     });
-    if (step && entry.job.kind === 'media') invalidateMediaQueries(client, { refugeId: entry.job.refugeId, uid });
+    if (step && entry.job.kind === 'media') changed.set(entry.job.refugeId, uid);
     if (isCut || error?.code === TEMPORARILY_BLOCKED_CODE) break;
   }
+  // Al final i no a cada foto: cada recàrrega torna a demanar la llista sencera de refugis, que té un límit de peticions
+  changed.forEach((uid, refugeId) => invalidateMediaQueries(client, { refugeId, uid }));
   if (hasArrived) ['doubts', 'experiences', 'refugeVisits', 'users', 'proposals'].forEach((key) => client.invalidateQueries({ queryKey: [key] }));
   if (outcome.sent || outcome.failed) finished.forEach((notify) => notify(outcome));
   retryLater();

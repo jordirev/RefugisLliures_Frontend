@@ -10,6 +10,7 @@ import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
 import { AMENITIES, conditionOf, kindOf, placeOf } from '../../shared/refugeView';
 import { sourceName } from '../components/SourceTag';
 import { photoDate } from '../photoGroups';
+import { linesOf } from '../../../utils/lines';
 
 /** A4 en punts, que és com ho demana la impressió, i en píxels de CSS. */
 export const PAGE = { width: 595, height: 842 };
@@ -34,7 +35,7 @@ const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 /** Tot el que ha escrit algú passa per aquí: el full no pot executar ni trencar res. */
 const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ENTITIES[char]);
 const cssText = (text: string) => `"${text.replace(/[^\p{L}\p{N} .,·’()/-]/gu, (char) => `\\${char.codePointAt(0)!.toString(16)} `)}"`;
-const paragraphs = (text: string, className = '') => text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
+const paragraphs = (text: string, className = '') => linesOf(text).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
 
 const icon = (name: IconName, size: number, width = 1.75) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${colors.accentText}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]

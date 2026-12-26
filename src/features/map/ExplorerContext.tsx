@@ -88,7 +88,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const uid = firebaseUser?.uid;
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
-  const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
+  const { data, isLoading, isError, refetch } = useRefuges(isAuthenticated);
   const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);

@@ -18,7 +18,7 @@
 ## Pantalles i peces
 | Funcionalitat | Entrada | Servei / Firebase |
 |---|---|---|
-| Veure perfil | `src/screens/ProfileScreen.tsx` (`useUser`, `useVisitedRefuges`, L40-41) | `GET /api/users/{uid}/`, `GET /api/users/{uid}/visited-refuges/` |
+| Veure perfil | `src/screens/ProfileScreen.tsx` (`useUser`, `useVisitedRefugesWithDates`) | `GET /api/users/{uid}/`, `GET /api/users/{uid}/visited-refuges/` |
 | Avatar | `src/components/AvatarPopup.tsx` + `useMediaUpload` (target `avatar`) | `POST /api/media/upload-intents/` → PUT R2 → `confirm`; `DELETE /api/users/{uid}/avatar/` |
 | Confirmació d'edat | `src/screens/AgeGateScreen.tsx` (des d'`AppNavigator`) → `AuthContext.confirmAge` | `PATCH /api/users/{uid}/age-confirmation/` |
 | Avisos de moderació | `src/components/ModerationNoticesCard.tsx` al perfil (`useModerationNotices`) | `GET /api/users/{uid}/moderation-notices/` |
@@ -83,7 +83,7 @@ sequenceDiagram
     SS->>AS: deleteAccount(password?)
     AS->>FB: reauthenticate (contrasenya o selector de Google)
     AS->>FB: getIdToken()
-    AS->>US: deleteUser(uid)
+    AS->>US: deleteUserWithStatus(uid)
     US->>BE: DELETE /api/users/{uid}/
     BE->>BE: 1) esborra dades 2) esborra el compte de Firebase
     alt backend 5xx/xarxa (500 {error, error_id})
@@ -100,15 +100,14 @@ sequenceDiagram
     end
 ```
 
-- `UsersService.deleteUserWithStatus` retorna `{ok, status}` (`status=null` si no hi ha resposta); `deleteUser` n'és un embolcall booleà. `AuthService.deleteAccount` reintenta **un cop** (espera `deleteRetryDelayMs`=1500 ms) si 5xx/xarxa: després d'un 500 de Firebase les dades ja són esborrades i el DELETE repetit retorna 204. Mai crida `user.delete()`/`signOut` abans del 204. 401/403 → `delete_unauthorized` sense reintent **[FET]**.
-- `SettingsScreen.runDeleteAccount` fa `AuthService.getErrorMessageKey(error.code)` → `delete_failed` = `auth.errors.deleteFailed` i `delete_unauthorized` = `auth.errors.deleteUnauthorized` (4 locales); l'usuari pot repetir l'acció des del mateix botó **[FET]**.
+- `UsersService.deleteUserWithStatus` retorna `{ok, status}` (`status=null` si no hi ha resposta). `AuthService.deleteAccount` reintenta **un cop** (espera `deleteRetryDelayMs`=1500 ms) si 5xx/xarxa: després d'un 500 de Firebase les dades ja són esborrades i el DELETE repetit retorna 204. Mai crida `user.delete()`/`signOut` abans del 204. 401/403 → `delete_unauthorized` sense reintent **[FET]**.
+- `SettingsScreen.runDeleteAccount` fa `authErrorKey(error.code)` → `delete_failed` = `auth.errors.deleteFailed` i `delete_unauthorized` = `auth.errors.deleteUnauthorized` (4 locales); l'usuari pot repetir l'acció des del mateix botó **[FET]**.
 - Si el backend va bé, el compte de Firebase ja no existeix: el `signOut(auth)` local només serveix per esborrar la sessió persistida. Si fallés, no es llança (el compte ja és esborrat) **[FET]**. `AuthContext.deleteAccount` fa a més `resetSessionRights()`, com el logout **[FET]**.
 - La cache de React Query no es buida (igual que al logout, vegeu GOTCHAS) **[FET]**.
 - Aquest comportament **requereix el backend amb U7 desplegat**: amb un backend antic el compte de Firebase quedaria viu **[INFERÈNCIA]**. El rollback del registre (`firebaseUser.delete()` a `signUp`) es manté perquè allà el backend no té dades **[FET]**.
 
 ## Gotchas i bugs
 - **Esborrat de compte**: ja no hi ha estat a mitges al client; si el backend falla, no es toca res i es pot reintentar (abans: backend primer i `user.delete()` des del client podia deixar un compte d'Auth orfe) **[FET]**.
-- **Idioma**: `UsersService.updateUser` retorna `null` en lloc de llançar → `onError` no s'executa; `onSuccess` fa `reloadUser`, que torna a llegir l'idioma **antic** del backend i reverteix la UI **[FET + INFERÈNCIA]** (`LanguageSelector.tsx:37-49`, `src/hooks/useUsersQuery.ts:376-381`).
 - Idioma enviat en **majúscules** (`'CA'`, `LanguageSelector.tsx:35`) però en minúscules al registre i a Google (`AuthService.ts:82,180`); el lector fa `toLowerCase()` (`AuthContext.tsx:86`) **[FET]**. El backend valida `ca|es|en|fr` **[NO VERIFICAT si accepta majúscules]**.
 - Canviar email **no** actualitza res al backend; la branca `BACKEND_UPDATE_FAILED` (`ChangeEmailScreen.tsx:101`) és codi mort **[FET]**.
 - Els comptes de Google no tenen contrasenya: «Crear una contrasenya» (`AuthService.createPassword`, `linkWithCredential`), sense tornar a triar el compte. Si Firebase troba la sessió massa antiga (`auth/requires-recent-login`), es renova amb el compte recordat (`signInSilently`), i només si no n'hi ha cap surt el selector; triar-ne un altre no canvia res i dona `auth/user-mismatch`. Per canviar el correu abans n'han de tenir una **[FET]**. La creació s'ha vist funcionar amb un compte real; la renovació silenciosa, **[NO VERIFICAT]**.

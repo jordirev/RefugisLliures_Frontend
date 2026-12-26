@@ -14,7 +14,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, NativeModules } from 'react-native';
 import i18n from '../../../i18n';
-import { changeLanguage, getCurrentLanguage, LANGUAGES, LanguageCode } from '../../../i18n';
+import { changeLanguage, LANGUAGES, LanguageCode } from '../../../i18n';
 
 // Mock de AsyncStorage
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -245,53 +245,33 @@ describe('i18n Module', () => {
     }
   });
 
-  describe('getCurrentLanguage function', () => {
-    it('hauria de retornar l\'idioma actual', () => {
-      const currentLang = getCurrentLanguage();
-      expect(currentLang).toBeDefined();
-      expect(Object.keys(LANGUAGES)).toContain(currentLang);
-    });
-
-    it('hauria de retornar l\'idioma actualitzat després d\'un canvi', async () => {
-      await changeLanguage('fr');
-      
-      const currentLang = getCurrentLanguage();
-      expect(currentLang).toBe('fr');
-    });
-
-    it('hauria de retornar el tipus correcte', () => {
-      const currentLang = getCurrentLanguage();
-      expect(typeof currentLang).toBe('string');
-    });
-  });
-
   describe('Traduccions', () => {
     it('hauria de traduir correctament en català', async () => {
       await changeLanguage('ca');
       
-      const translation = i18n.t('common.search');
-      expect(translation).toBe('Cercar refugis...');
+      const translation = i18n.t('tabs.Saved');
+      expect(translation).toBe("Desats");
     });
 
     it('hauria de traduir correctament en espanyol', async () => {
       await changeLanguage('es');
       
-      const translation = i18n.t('common.search');
-      expect(translation).toBe('Buscar refugios...');
+      const translation = i18n.t('tabs.Saved');
+      expect(translation).toBe("Guardados");
     });
 
     it('hauria de traduir correctament en anglès', async () => {
       await changeLanguage('en');
       
-      const translation = i18n.t('common.search');
-      expect(translation).toBe('Search shelters...');
+      const translation = i18n.t('tabs.Saved');
+      expect(translation).toBe("Saved");
     });
 
     it('hauria de traduir correctament en francès', async () => {
       await changeLanguage('fr');
       
-      const translation = i18n.t('common.search');
-      expect(translation).toBe('Rechercher refuges...');
+      const translation = i18n.t('tabs.Saved');
+      expect(translation).toBe("Enregistrés");
     });
 
     it('hauria de gestionar claus de traducció inexistents', async () => {
@@ -305,22 +285,22 @@ describe('i18n Module', () => {
       await changeLanguage('ca');
       
       // Provar amb una clau que existeix
-      const translation = i18n.t('common.cancel');
-      expect(translation).toBe('Cancel·lar');
+      const translation = i18n.t('tabs.Saved');
+      expect(translation).toBe("Desats");
     });
 
     it('hauria de traduir amb interpolació', async () => {
       await changeLanguage('ca');
       
-      const translation = i18n.t('favorites.count', { count: 5 });
+      const translation = i18n.t('explore.count', { count: 5 });
       expect(translation).toContain('5');
     });
 
     it('hauria de gestionar pluralització correctament', async () => {
       await changeLanguage('ca');
       
-      const singular = i18n.t('favorites.count', { count: 1 });
-      const plural = i18n.t('favorites.count', { count: 5 });
+      const singular = i18n.t('explore.count', { count: 1 });
+      const plural = i18n.t('explore.count', { count: 5 });
       
       expect(singular).toBe('1 refugi');
       // La pluralització de i18next amb compatibilityJSON v4 pot comportar-se diferent
@@ -398,7 +378,7 @@ describe('i18n Module', () => {
     it('hauria de poder accedir a les traduccions directament', () => {
       const caTranslations = i18n.getResourceBundle('ca', 'translation');
       expect(caTranslations).toBeDefined();
-      expect(caTranslations.common).toBeDefined();
+      expect(caTranslations.tabs).toBeDefined();
     });
   });
 
@@ -454,11 +434,11 @@ describe('i18n Module', () => {
       await changeLanguage('es');
       expect(i18n.language).toBe('es');
       
-      const current1 = getCurrentLanguage();
+      const current1 = i18n.language;
       expect(current1).toBe('es');
       
       await changeLanguage('en');
-      const current2 = getCurrentLanguage();
+      const current2 = i18n.language;
       expect(current2).toBe('en');
     });
 
@@ -467,10 +447,10 @@ describe('i18n Module', () => {
       
       for (const lang of languages) {
         await changeLanguage(lang);
-        expect(getCurrentLanguage()).toBe(lang);
+        expect(i18n.language).toBe(lang);
         
         // Verificar que es pot traduir
-        const translation = i18n.t('common.search');
+        const translation = i18n.t('tabs.Saved');
         expect(translation).toBeDefined();
         expect(typeof translation).toBe('string');
       }
@@ -478,15 +458,15 @@ describe('i18n Module', () => {
 
     it('hauria de preservar les traduccions després de canvis d\'idioma', async () => {
       await changeLanguage('ca');
-      const caTrans = i18n.t('common.search');
+      const caTrans = i18n.t('tabs.Saved');
       
       await changeLanguage('es');
-      const esTrans = i18n.t('common.search');
+      const esTrans = i18n.t('tabs.Saved');
       
       // Les traduccions haurien de ser diferents
       expect(caTrans).not.toBe(esTrans);
-      expect(caTrans).toBe('Cercar refugis...');
-      expect(esTrans).toBe('Buscar refugios...');
+      expect(caTrans).toBe("Desats");
+      expect(esTrans).toBe("Guardados");
     });
 
     it('hauria de validar que els codis d\'idioma són correctes', () => {

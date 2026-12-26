@@ -17,9 +17,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   onAuthStateChanged,
-  OAuthProvider,
   updatePassword,
-  updateEmail,
   reauthenticateWithCredential,
   linkWithCredential,
   EmailAuthProvider,
@@ -28,18 +26,6 @@ import {
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
 import { secureAuthStorage } from './secureAuthStorage';
-
-// Importar variables d'entorn
-import {
-  FIREBASE_API_KEY,
-  FIREBASE_AUTH_DOMAIN,
-  FIREBASE_PROJECT_ID,
-  FIREBASE_STORAGE_BUCKET,
-  FIREBASE_MESSAGING_SENDER_ID,
-  FIREBASE_APP_ID,
-  FIREBASE_MEASUREMENT_ID
-} from '@env';
-
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -81,12 +67,9 @@ function createAuth() {
   }
 }
 const auth = createAuth();
-const provider = new GoogleAuthProvider();
 
 export { 
-  app, 
   auth,
-  provider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithCredential,
@@ -96,9 +79,7 @@ export {
   updateProfile,
   onAuthStateChanged,
   GoogleAuthProvider,
-  OAuthProvider,
   updatePassword,
-  updateEmail,
   reauthenticateWithCredential,
   linkWithCredential,
   EmailAuthProvider,

@@ -1,8 +1,8 @@
-import { User, Location, AvatarMetadata, VisitedLocation } from '../models';
-import { UserRefugiInfoResponseDTO, UserDTO } from './dto';
+import { User, Location, VisitedLocation } from '../models';
+import { UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
-import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from './apiClient';
-import { ApiError, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
+import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
+import { ApiError, COMMON_FAILURES, failure, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
@@ -32,27 +32,55 @@ export interface UserUpdateData {
 }
 
 /**
+ * Fa la petició i en llegeix la resposta. Si falla ho apunta i torna null; un tall de connexió, però, es llança:
+ * el que s'ha tocat es pot desar i enviar després.
+ */
+async function attempt<T>(what: string, send: () => Promise<Response>, read: (response: Response) => Promise<T> | T): Promise<T | null> {
+  try {
+    const response = await send();
+    if (response.ok) return await read(response);
+    console.error(`Error ${what}:`, await readJsonSafe(response));
+  } catch (error) {
+    console.error(`Error ${what}:`, error);
+    if (error instanceof ApiError && error.code === NO_NETWORK_CODE) throw error;
+  }
+  return null;
+}
+
+const userUrl = (uid: string, path = '') => `${API_BASE_URL}/users/${pathId(uid)}/${path}`;
+
+/** Les llistes de refugis de l'usuari: les dues van igual. */
+type SavedList = 'favorite-refuges' | 'visited-refuges';
+
+const listRefuges = (uid: string, list: SavedList) =>
+  attempt(`fetching ${list}`, () => apiGet(userUrl(uid, `${list}/`)), async (response): Promise<VisitedLocation[]> => {
+    const data = await response.json();
+    if (Array.isArray(data?.results)) return mapperUserRefugiInfoResponseDTO(data.results);
+    console.warn(`Invalid ${list} response`);
+    return [];
+  });
+
+const addRefuge = (uid: string, list: SavedList, body: { refuge_id: string; visited_on?: string }) =>
+  attempt(`adding to ${list}`, () => apiPost(userUrl(uid, `${list}/`), body), async (response): Promise<Location | null> => {
+    const data = await response.json();
+    return data ? mapperUserRefugiInfoDTO(data) : null;
+  });
+
+/**
  * Servei per gestionar les crides relacionades amb usuaris
  */
-/** Un tall es llança: el que s'ha tocat es pot desar i enviar després. */
-const isNoNetwork = (error: unknown) => error instanceof ApiError && error.code === NO_NETWORK_CODE;
-
 export class UsersService {
   /**
    * Crea un nou usuari
    * POST /users/
    * 
    * @param userData - Dades de l'usuari a crear
-   * @param authToken - Token d'autenticació de Firebase (opcional)
    * @returns L'usuari creat o null si hi ha error
    * @throws ApiError amb codi `underage` (403) si l'usuari té menys de 16 anys
    */
-  static async createUser(userData: UserCreateData, authToken?: string): Promise<User | null> {
+  static async createUser(userData: UserCreateData): Promise<User | null> {
     try {
-      const url = `${API_BASE_URL}/users/`;
-      
-      // Utilitzar apiPost que gestiona automàticament el refresc de tokens
-      const response = await apiPost(url, userData);
+      const response = await apiPost(`${API_BASE_URL}/users/`, userData);
       
       if (!response.ok) {
         const errorData = await readJsonSafe(response);
@@ -81,8 +109,7 @@ export class UsersService {
    * @throws ApiError amb codi `underage` (403) o `unknown`
    */
   static async confirmAge(uid: string, birthDate: string): Promise<User | null> {
-    const url = `${API_BASE_URL}/users/${pathId(uid)}/age-confirmation/`;
-    const response = await apiPatch(url, { birth_date: birthDate });
+    const response = await apiPatch(userUrl(uid, 'age-confirmation/'), { birth_date: birthDate });
     if (response.ok) {
       // 200 → usuari serialitzat amb age_confirmed: true
       const user = await readJsonSafe(response);
@@ -105,22 +132,15 @@ export class UsersService {
    * GET /users/{uid}/
    * 
    * @param uid - UID de l'usuari
-   * @param authToken - Token d'autenticació de Firebase (opcional)
    * @returns L'usuari o null si no es troba
    */
-  static async getUserByUid(uid: string, authToken?: string): Promise<User | null> {
+  static async getUserByUid(uid: string): Promise<User | null> {
     try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
-      
-      // Utilitzar apiGet que gestiona automàticament el refresc de tokens
-      const response = await apiGet(url);
+      const response = await apiGet(userUrl(uid));
       
       if (!response.ok) {
-        if (response.status === 404) {
-          // Encara no és al backend: és normal just després de registrar-se
-        } else {
-          console.error(`Error fetching user ${uid}:`, response.statusText);
-        }
+        // Un 404 és normal just després de registrar-se: encara no és al backend
+        if (response.status !== 404) console.error(`Error fetching user ${uid}:`, response.statusText);
         return null;
       }
       
@@ -134,32 +154,14 @@ export class UsersService {
 
   /**
    * Actualitza les dades d'un usuari
-   * PUT /users/{uid}/
+   * PATCH /users/{uid}/
    * 
    * @param uid - UID de l'usuari
    * @param updateData - Dades a actualitzar
-   * @param authToken - Token d'autenticació de Firebase (opcional)
    * @returns L'usuari actualitzat o null si hi ha error
    */
-  static async updateUser(uid: string, updateData: UserUpdateData, authToken?: string): Promise<User | null> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
-      
-      // Utilitzar apiPatch que gestiona automàticament el refresc de tokens
-      const response = await apiPatch(url, updateData);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error(`Error updating user ${uid}:`, errorData);
-        return null;
-      }
-      
-      const data: UserDTO = await response.json();
-      return mapUserFromDTO(data);
-    } catch (err) {
-      console.error(`Error updating user ${uid}:`, err);
-      return null;
-    }
+  static async updateUser(uid: string, updateData: UserUpdateData): Promise<User | null> {
+    return attempt(`updating user ${uid}`, () => apiPatch(userUrl(uid), updateData), async (response) => mapUserFromDTO(await response.json()));
   }
 
   /**
@@ -171,8 +173,7 @@ export class UsersService {
    */
   static async deleteUserWithStatus(uid: string): Promise<{ ok: boolean; status: number | null }> {
     try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/`;
-      const response = await apiDelete(url);
+      const response = await apiDelete(userUrl(uid));
       if (!response.ok) {
         try {
           console.error(`Error deleting user ${uid}:`, await response.json());
@@ -188,215 +189,34 @@ export class UsersService {
     }
   }
 
-  /**
-   * Elimina un usuari
-   * DELETE /users/{uid}/
-   * 
-   * @param uid - UID de l'usuari
-   * @param authToken - Token d'autenticació de Firebase (opcional, no usat: apiDelete l'afegeix)
-   * @returns true si s'ha eliminat correctament, false altrament
-   */
-  static async deleteUser(uid: string, authToken?: string): Promise<boolean> {
-    return (await UsersService.deleteUserWithStatus(uid)).ok;
+  /** GET /users/{uid}/favorite-refuges/ · null si hi ha error */
+  static async getFavouriteRefuges(uid: string): Promise<Location[] | null> {
+    return listRefuges(uid, 'favorite-refuges');
+  }
+
+  /** POST /users/{uid}/favorite-refuges/ · el refugi afegit, o null si hi ha error */
+  static async addFavouriteRefuge(uid: string, refuge_id: string): Promise<Location | null> {
+    return addRefuge(uid, 'favorite-refuges', { refuge_id });
+  }
+
+  /** DELETE /users/{uid}/favorite-refuges/{refuge_id}/ · false si hi ha error */
+  static async removeFavouriteRefuge(uid: string, refuge_id: string): Promise<boolean> {
+    const url = userUrl(uid, `favorite-refuges/${pathId(refuge_id)}/`);
+    return (await attempt('removing from favorite-refuges', () => apiDelete(url), () => true)) ?? false;
+  }
+
+  /** GET /users/{uid}/visited-refuges/ · null si hi ha error */
+  static async getVisitedRefuges(uid: string): Promise<VisitedLocation[] | null> {
+    return listRefuges(uid, 'visited-refuges');
   }
 
   /**
-   * Obté la informació dels refugis preferits de l'usuari
-   * GET /users/{uid}/favorite-refuges/
-   * 
-   * @param uid - UID de l'usuari
-   * @param authToken - Token d'autenticació de Firebase (opcional)
-   * @returns Un llistat amb els refugis preferits o null si hi ha error
-   */
-  static async getFavouriteRefuges(uid: string, authToken?: string): Promise<Location[] | null> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/`;
-      
-      const response = await apiGet(url);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error fetching favourite refuges:', errorData);
-        return null;
-      }
-      
-      const data = await response.json();
-      
-      // Backend returns {count, results: []}
-      if (!data || !data.results || !Array.isArray(data.results)) {
-        console.warn('Invalid favourite refuges response');
-        return [];
-      }
-      
-      return mapperUserRefugiInfoResponseDTO(data.results);
-    } catch (err) {
-      console.error('Error fetching favourite refuges:', err);
-      return null;
-    }
-  }
-
-  /**
-   * Afegeix un refugi als preferits de l'usuari
-   * POST /users/{uid}/favorite-refuges/
-   * 
-   * @param uid - UID de l'usuari
-   * @param refuge_id - ID del refugi a afegir als preferits
-   * @param authToken - Token d'autenticació de Firebase (opcional)
-   * @returns El refugi afegit o null si hi ha error
-   */
-  static async addFavouriteRefuge(uid: string, refuge_id: string, authToken?: string): Promise<Location | null> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/`;
-      
-      const response = await apiPost(url, { refuge_id });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error adding favourite refuge:', errorData);
-        return null;
-      }
-      
-      const data = await response.json();
-      
-      if (!data) {
-        console.warn('Invalid add favourite refuge response');
-        return null;
-      }
-
-      return mapperUserRefugiInfoDTO(data);
-    } catch (err) {
-      console.error('Error adding favourite refuge:', err);
-      if (isNoNetwork(err)) throw err;
-      return null;
-    }
-  }
-
-  /**
-   * Elimina un refugi dels preferits de l'usuari
-   * DELETE /users/{uid}/favorite-refuges/{refuge_id}/
-   * 
-   * @param uid - UID de l'usuari
-   * @param refuge_id - ID del refugi a eliminar dels preferits
-   * @param authToken - Token d'autenticació de Firebase (opcional)
-   * @returns true si s'ha eliminat correctament, false altrament
-   */
-  static async removeFavouriteRefuge(uid: string, refuge_id: string, authToken?: string): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/favorite-refuges/${pathId(refuge_id)}/`;
-      
-      const response = await apiDelete(url);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error removing favourite refuge:', errorData);
-        return false;
-      }
-
-      return true;
-    } catch (err) {
-      console.error('Error removing favourite refuge:', err);
-      if (isNoNetwork(err)) throw err;
-      return false;
-    }
-  }
-
-  /**
-   * Obté la informació dels refugis visitats de l'usuari
-   * GET /users/{uid}/visited-refuges/
-   * 
-   * @param uid - UID de l'usuari
-   * @param authToken - Token d'autenticació de Firebase (opcional)
-   * @returns Un llistat amb els refugis visitats o null si hi ha error
-   */
-  static async getVisitedRefuges(uid: string, authToken?: string): Promise<VisitedLocation[] | null> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/`;
-      
-      const response = await apiGet(url);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error fetching visited refuges:', errorData);
-        return null;
-      }
-      
-      const data = await response.json();
-      
-      // Backend returns {count, results: []}
-      if (!data || !data.results || !Array.isArray(data.results)) {
-        console.warn('Invalid visited refuges response');
-        return [];
-      }
-      
-      return mapperUserRefugiInfoResponseDTO(data.results);
-    } catch (err) {
-      console.error('Error fetching visited refuges:', err);
-      return null;
-    }
-  }
-
-  /**
-   * Afegeix un refugi als visitats de l'usuari
-   * POST /users/{uid}/visited-refuges/
-   * 
-   * @param uid - UID de l'usuari
-   * @param refuge_id - ID del refugi a afegir als visitats
+   * POST /users/{uid}/visited-refuges/ · el refugi afegit, o null si hi ha error
+   *
    * @param visitedOn - Dia de la visita (AAAA-MM-DD). Si ja era visitat, el servidor es queda la data més recent
-   * @returns El refugi afegit o null si hi ha error
    */
   static async addVisitedRefuge(uid: string, refuge_id: string, visitedOn?: string): Promise<Location | null> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/`;
-      
-      const response = await apiPost(url, visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error adding visited refuge:', errorData);
-        return null;
-      }
-      
-      const data = await response.json();
-      
-      if (!data) {
-        console.warn('Invalid add visited refuge response');
-        return null;
-      }
-
-      return mapperUserRefugiInfoDTO(data);
-    } catch (err) {
-      console.error('Error adding visited refuge:', err);
-      if (isNoNetwork(err)) throw err;
-      return null;
-    }
-  }
-
-  /**
-   * Elimina un refugi dels visitats de l'usuari
-   * DELETE /users/{uid}/visited-refuges/{refuge_id}/
-   * 
-   * @param uid - UID de l'usuari
-   * @param refuge_id - ID del refugi a eliminar dels visitats
-   * @param authToken - Token d'autenticació de Firebase (opcional)
-   * @returns true si s'ha eliminat correctament o false si hi ha error
-   */
-  static async removeVisitedRefuge(uid: string, refuge_id: string, authToken?: string): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/visited-refuges/${pathId(refuge_id)}/`;
-      
-      const response = await apiDelete(url);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error removing visited refuge:', errorData);
-        return false;
-      }
-
-      return true;
-    } catch (err) {
-      console.error('Error removing visited refuge:', err);
-      return false;
-    }
+    return addRefuge(uid, 'visited-refuges', visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
   }
 
   // La pujada de l'avatar es fa amb URL PUT prefirmada (MediaUploadService,
@@ -405,42 +225,20 @@ export class UsersService {
   /**
    * Elimina l'avatar d'un usuari
    * DELETE /users/{uid}/avatar/
-   * 
-   * @param uid - UID de l'usuari
-   * @returns true si s'ha eliminat correctament
    * @throws Error amb missatge descriptiu en cas d'error
    */
   static async deleteAvatar(uid: string): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/users/${pathId(uid)}/avatar/`;
-      
-      const response = await apiDelete(url);
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-        
-        if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 403) {
-          throw new Error('No tens permisos per eliminar aquest avatar. Només el mateix usuari pot fer-ho.');
-        } else if (response.status === 404) {
-          throw new Error('Avatar no trobat o l\'usuari no té cap avatar');
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-        
-        throw new Error(errorData.error || 'No s\'ha pogut eliminar l\'avatar');
-      }
-      
-      return true;
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      console.error('Error deleting avatar:', error);
-      throw new Error('No s\'ha pogut eliminar l\'avatar');
+    const response = await apiDelete(userUrl(uid, 'avatar/'));
+    if (!response.ok) {
+      throw await failure(response, {
+        fixed: {
+          ...COMMON_FAILURES,
+          403: 'No tens permisos per eliminar aquest avatar. Només el mateix usuari pot fer-ho.',
+          404: "Avatar no trobat o l'usuari no té cap avatar",
+        },
+        other: "No s'ha pogut eliminar l'avatar",
+      });
     }
+    return true;
   }
 }

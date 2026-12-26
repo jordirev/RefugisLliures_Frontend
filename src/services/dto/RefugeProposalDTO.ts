@@ -39,7 +39,3 @@ export interface RefugeProposalRejectDTO {
   reason?: string;
 }
 
-/**
- * DTO per la resposta de llista de propostes
- */
-export type RefugeProposalListDTO = RefugeProposalDTO[];

@@ -164,13 +164,6 @@ describe('RefugeProposalsService', () => {
       await expect(RefugeProposalsService.proposalCreateRefuge(mockLocation))
         .rejects.toThrow('Network error');
     });
-
-    it('should handle non-Error rejection', async () => {
-      mockedApiClient.apiPost.mockRejectedValue('string error');
-
-      await expect(RefugeProposalsService.proposalCreateRefuge(mockLocation))
-        .rejects.toThrow('No s\'ha pogut crear la proposta de refugi');
-    });
   });
 
   describe('listProposals', () => {
@@ -198,32 +191,6 @@ describe('RefugeProposalsService', () => {
 
       expect(mockedApiClient.apiGet).toHaveBeenCalledWith(
         expect.stringContaining('status=pending')
-      );
-    });
-
-    it('should list proposals with refugeId filter', async () => {
-      mockedApiClient.apiGet.mockResolvedValue({
-        ok: true,
-        json: async () => [mockProposalDTO],
-      } as Response);
-
-      await RefugeProposalsService.listProposals(undefined, 'refuge-1');
-
-      expect(mockedApiClient.apiGet).toHaveBeenCalledWith(
-        expect.stringContaining('refuge-id=refuge-1')
-      );
-    });
-
-    it('should list proposals with both filters', async () => {
-      mockedApiClient.apiGet.mockResolvedValue({
-        ok: true,
-        json: async () => [mockProposalDTO],
-      } as Response);
-
-      await RefugeProposalsService.listProposals('approved', 'refuge-1');
-
-      expect(mockedApiClient.apiGet).toHaveBeenCalledWith(
-        expect.stringMatching(/status=approved.*refuge-id=refuge-1|refuge-id=refuge-1.*status=approved/)
       );
     });
 
@@ -297,13 +264,6 @@ describe('RefugeProposalsService', () => {
       await expect(RefugeProposalsService.listProposals())
         .rejects.toThrow('Gateway error');
     });
-
-    it('should handle non-Error rejection', async () => {
-      mockedApiClient.apiGet.mockRejectedValue('string error');
-
-      await expect(RefugeProposalsService.listProposals())
-        .rejects.toThrow('No s\'han pogut carregar les propostes de refugis');
-    });
   });
 
   describe('listMyProposals', () => {
@@ -319,19 +279,6 @@ describe('RefugeProposalsService', () => {
         expect.stringContaining('/my-refuges-proposals/')
       );
       expect(result).toHaveLength(1);
-    });
-
-    it('should list user proposals with status filter', async () => {
-      mockedApiClient.apiGet.mockResolvedValue({
-        ok: true,
-        json: async () => [mockProposalDTO],
-      } as Response);
-
-      await RefugeProposalsService.listMyProposals('approved');
-
-      expect(mockedApiClient.apiGet).toHaveBeenCalledWith(
-        expect.stringContaining('status=approved')
-      );
     });
 
     it('should return empty array for non-array response', async () => {
@@ -391,13 +338,6 @@ describe('RefugeProposalsService', () => {
 
       await expect(RefugeProposalsService.listMyProposals())
         .rejects.toThrow('Service down');
-    });
-
-    it('should handle non-Error rejection', async () => {
-      mockedApiClient.apiGet.mockRejectedValue('string error');
-
-      await expect(RefugeProposalsService.listMyProposals())
-        .rejects.toThrow('No s\'han pogut carregar les teves propostes de refugis');
     });
   });
 
@@ -499,13 +439,6 @@ describe('RefugeProposalsService', () => {
 
       await expect(RefugeProposalsService.approveProposal('proposal-1'))
         .rejects.toThrow('Gateway error');
-    });
-
-    it('should handle non-Error rejection', async () => {
-      mockedApiClient.apiPost.mockRejectedValue('string error');
-
-      await expect(RefugeProposalsService.approveProposal('proposal-1'))
-        .rejects.toThrow('No s\'ha pogut aprovar la proposta de refugi');
     });
   });
 
@@ -621,13 +554,6 @@ describe('RefugeProposalsService', () => {
 
       await expect(RefugeProposalsService.rejectProposal('proposal-1'))
         .rejects.toThrow('Gateway error');
-    });
-
-    it('should handle non-Error rejection', async () => {
-      mockedApiClient.apiPost.mockRejectedValue('string error');
-
-      await expect(RefugeProposalsService.rejectProposal('proposal-1'))
-        .rejects.toThrow('No s\'ha pogut rebutjar la proposta de refugi');
     });
   });
 

@@ -15,13 +15,15 @@
  * - Eliminar compte (deleteAccount)
  * - Canviar contrasenya (changePassword)
  * - Canviar email (changeEmail)
- * - Utilitats (getErrorMessageKey, isGoogleSignInAvailable)
+ * - Utilitats (authErrorKey, isGoogleSignInAvailable)
  * 
  * Escenaris d'èxit i límit per màxim coverage
  */
 
 import type { SignUpData, LoginData } from '../../../services/AuthService';
+import { getAuthToken } from '../../../services/authToken';
 import { UsersService } from '../../../services/UsersService';
+import { authErrorKey } from '../../../utils/authErrors';
 import * as firebase from '../../../services/firebase';
 
 // Mock de Google Sign In - definit abans del mock del mòdul
@@ -122,8 +124,7 @@ describe('AuthService - Tests Unitaris', () => {
           username: signUpData.username,
           email: signUpData.email,
           language: signUpData.language,
-        },
-        'mock-token'
+        }
       );
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
       expect(result).toBe(mockUser);
@@ -156,8 +157,7 @@ describe('AuthService - Tests Unitaris', () => {
         code: 'underage',
       });
       expect(UsersService.createUser).toHaveBeenCalledWith(
-        expect.objectContaining({ birth_date: '2015-01-01' }),
-        'mock-token'
+        expect.objectContaining({ birth_date: '2015-01-01' })
       );
       expect(mockUser.delete).toHaveBeenCalled();
       // No s'envia el correu de verificació d'un compte esborrat
@@ -314,8 +314,7 @@ describe('AuthService - Tests Unitaris', () => {
           username: mockGoogleUser.displayName,
           email: mockGoogleUser.email,
           language: 'ca',
-        },
-        'google-token'
+        }
       );
       expect(result).toBe(mockGoogleUser);
     });
@@ -386,8 +385,7 @@ describe('AuthService - Tests Unitaris', () => {
       expect(UsersService.createUser).toHaveBeenCalledWith(
         expect.objectContaining({
           username: 'google',
-        }),
-        expect.any(String)
+        })
       );
     });
   });
@@ -512,7 +510,7 @@ describe('AuthService - Tests Unitaris', () => {
       );
       (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
 
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       expect(token).toBeNull();
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
@@ -524,7 +522,7 @@ describe('AuthService - Tests Unitaris', () => {
         Object.assign(new Error('net'), { code: 'auth/network-request-failed' })
       );
 
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       expect(token).toBeNull();
       expect(firebase.signOut).not.toHaveBeenCalled();
@@ -538,7 +536,7 @@ describe('AuthService - Tests Unitaris', () => {
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('test-token');
 
       // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       // Assert
       expect(token).toBe('test-token');
@@ -551,7 +549,7 @@ describe('AuthService - Tests Unitaris', () => {
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('refreshed-token');
 
       // Act
-      const token = await AuthService.getAuthToken(true);
+      const token = await getAuthToken(true);
 
       // Assert
       expect(token).toBe('refreshed-token');
@@ -563,7 +561,7 @@ describe('AuthService - Tests Unitaris', () => {
       mockAuth.currentUser = null;
 
       // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       // Assert
       expect(token).toBeNull();
@@ -575,7 +573,7 @@ describe('AuthService - Tests Unitaris', () => {
       (mockUser.getIdToken as jest.Mock).mockRejectedValue(new Error('Token error'));
 
       // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       // Assert
       expect(token).toBeNull();
@@ -619,40 +617,6 @@ describe('AuthService - Tests Unitaris', () => {
       // Assert
       expect(firebase.onAuthStateChanged).toHaveBeenCalledWith(mockAuth, callback);
       expect(result).toBe(unsubscribe);
-    });
-  });
-
-  describe('reloadUser', () => {
-    it('hauria de recarregar informació de l\'usuari', async () => {
-      // Arrange
-      mockAuth.currentUser = mockUser;
-      (mockUser.reload as jest.Mock).mockResolvedValue(undefined);
-
-      // Act
-      await AuthService.reloadUser();
-
-      // Assert
-      expect(mockUser.reload).toHaveBeenCalled();
-    });
-
-    it('hauria de fallar si no hi ha usuari', async () => {
-      // Arrange
-      mockAuth.currentUser = null;
-
-      // Act & Assert
-      await expect(AuthService.reloadUser()).rejects.toThrow(
-        'No hi ha cap usuari autenticat'
-      );
-    });
-
-    it('hauria de propagar errors de reload', async () => {
-      // Arrange
-      mockAuth.currentUser = mockUser;
-      const error = new Error('Reload failed');
-      (mockUser.reload as jest.Mock).mockRejectedValue(error);
-
-      // Act & Assert
-      await expect(AuthService.reloadUser()).rejects.toThrow(error);
     });
   });
 
@@ -723,11 +687,11 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('delete_unauthorized es tradueix a auth.errors.deleteUnauthorized', () => {
-      expect(AuthService.getErrorMessageKey('delete_unauthorized')).toBe('auth.errors.deleteUnauthorized');
+      expect(authErrorKey('delete_unauthorized')).toBe('auth.errors.deleteUnauthorized');
     });
 
     it('delete_failed es tradueix a auth.errors.deleteFailed', () => {
-      expect(AuthService.getErrorMessageKey('delete_failed')).toBe('auth.errors.deleteFailed');
+      expect(authErrorKey('delete_failed')).toBe('auth.errors.deleteFailed');
     });
 
     it("si el tancament de sessió local falla després d'esborrar, no llança", async () => {
@@ -948,41 +912,41 @@ describe('AuthService - Tests Unitaris', () => {
     });
   });
 
-  describe('getErrorMessageKey', () => {
+  describe('authErrorKey', () => {
     it('hauria de retornar claus de traducció correctes per errors coneguts', () => {
-      expect(AuthService.getErrorMessageKey('auth/email-already-in-use')).toBe(
+      expect(authErrorKey('auth/email-already-in-use')).toBe(
         'auth.errors.emailInUse'
       );
-      expect(AuthService.getErrorMessageKey('auth/invalid-email')).toBe(
+      expect(authErrorKey('auth/invalid-email')).toBe(
         'auth.errors.invalidEmail'
       );
-      expect(AuthService.getErrorMessageKey('auth/weak-password')).toBe(
+      expect(authErrorKey('auth/weak-password')).toBe(
         'auth.errors.weakPassword'
       );
-      expect(AuthService.getErrorMessageKey('auth/user-disabled')).toBe(
+      expect(authErrorKey('auth/user-disabled')).toBe(
         'auth.errors.userDisabled'
       );
-      expect(AuthService.getErrorMessageKey('auth/user-not-found')).toBe(
+      expect(authErrorKey('auth/user-not-found')).toBe(
         'auth.errors.invalidCredentials'
       );
-      expect(AuthService.getErrorMessageKey('auth/wrong-password')).toBe(
+      expect(authErrorKey('auth/wrong-password')).toBe(
         'auth.errors.invalidCredentials'
       );
-      expect(AuthService.getErrorMessageKey('auth/too-many-requests')).toBe(
+      expect(authErrorKey('auth/too-many-requests')).toBe(
         'auth.errors.tooManyRequests'
       );
-      expect(AuthService.getErrorMessageKey('auth/network-request-failed')).toBe(
+      expect(authErrorKey('auth/network-request-failed')).toBe(
         'auth.errors.networkError'
       );
-      expect(AuthService.getErrorMessageKey('GOOGLE_SIGNIN_NOT_AVAILABLE')).toBe(
+      expect(authErrorKey('GOOGLE_SIGNIN_NOT_AVAILABLE')).toBe(
         'auth.errors.googleSigninNotAvailable'
       );
     });
 
     it('hauria de retornar clau genèrica per errors desconeguts', () => {
-      expect(AuthService.getErrorMessageKey('unknown-error')).toBe('auth.errors.generic');
-      expect(AuthService.getErrorMessageKey('custom/error')).toBe('auth.errors.generic');
-      expect(AuthService.getErrorMessageKey('')).toBe('auth.errors.generic');
+      expect(authErrorKey('unknown-error')).toBe('auth.errors.generic');
+      expect(authErrorKey('custom/error')).toBe('auth.errors.generic');
+      expect(authErrorKey('')).toBe('auth.errors.generic');
     });
   });
 

@@ -79,13 +79,13 @@ sequenceDiagram
     U->>RD: Eliminar (creador)
     RD->>H: useDeleteRenovation.mutate({id, refugeId})
     H->>S: deleteRenovation(id)
-    S->>BE: DELETE /api/renovations/{id}/?id={id}
+    S->>BE: DELETE /api/renovations/{id}/
 ```
 
 ## Passos
-- Llista: `useRenovations()` + `useRefugesBatch(ids)`; separa "les meves" (creador o participant) de la resta (`RenovationsScreen.tsx:45-82`).
+- Llista: `useRenovations()`; separa "les meves" (creador o participant) de la resta (`RenovationsScreen.tsx:45-82`).
 - Detall: carrega renovation, refugi, creador i participants (`RenovationDetailScreen.tsx:61-76`); l'enllaç de grup es mostra **quan el backend el retorna** (creador, participants i admins; per a la resta la clau s'omet) i s'obre amb `Linking.openURL`. L'etiqueta és WhatsApp/Telegram segons el domini o, per a qualsevol altre enllaç http(s), el text genèric `renovations.join_group_link` **[FET]**.
-- Servei: `GET /renovations/` (46-61), `GET /renovations/{id}/` (67-86), `GET /refuges/{id}/renovations/` (95-110), `POST` (118-154), `PATCH` (168), `DELETE` (209), join/leave (237-301).
+- Servei: `GET /renovations/` (46-61), `GET /renovations/{id}/` (67-86), `POST` (118-154), `PATCH` (168), `DELETE` (209), join/leave (237-301).
 
 ## Gotchas i bugs
 - Esborrar renovation: `deleteMutation.mutate({ id, refugeId })` coincideix amb el tipus de `mutationFn` (`useRenovationsQuery.ts:108`) **[FET]**.
@@ -93,11 +93,9 @@ sequenceDiagram
 - EditRenovation: el botó "veure solapada" del 409 obre la renovation actual (`EditRenovationScreen.tsx:112-117`) **[FET]**.
 - `materials_needed` no es pot buidar en editar (s'envia `undefined` i `JSON.stringify` l'elimina, `RenovationForm.tsx:277-278`); >500 caràcters bloqueja l'enviament sense missatge (232-234) **[FET]**.
 - `getRenovationById` converteix qualsevol error en `null` → "Renovation not found" (`RenovationService.ts:82-85`) **[FET]**.
-- `?id=` redundant a PATCH i DELETE (`RenovationService.ts:168,209`) **[FET]**.
 - Join/leave no invaliden `['users','detail']` tot i que el backend canvia `num_renovated_refuges` **[FET]**.
-- `useUsers` i `useRefugesBatch` fan `.sort()` in-place sobre arrays que poden venir de la cache (`useUsersQuery.ts:391`, `useRefugesQuery.ts:46`) **[FET]**.
 - `Linking.openURL` sense `catch` ni `canOpenURL` (`RenovationDetailScreen.tsx:112`, `RenovationCard.tsx:46`) **[FET]**.
 - `expelled_uids` ja no es retorna mai: no és al DTO, al model ni al mapper. Si un usuari expulsat intenta unir-se, el backend respon 403 i `RenovationService.joinRenovation` llança `ApiError` amb `code: 'expelled'` (missatge `contentErrors.expelled`) **[FET]**; el codi exacte que envia el backend per a «expulsat» no s'ha verificat (el servei el dedueix de qualsevol 403 sense `user_blocked`/`age_not_confirmed`) **[INFERÈNCIA]**.
-- Contracte PostgreSQL (vegeu [backend-api](../integrations/backend-api.md#contracte-de-visites-reformes-i-dubtes-postgresql)): `group_link` és opcional al DTO i al model (omès per a no participants i a les reformes passades d'un creador esborrat, `creator_uid: 'unknown'`) **[FET]**; crear/editar/unir-se poden respondre 403 `user_blocked`/`age_not_confirmed` (`getContentErrorMessage` a Create/Edit/Detail) **[FET]**; `POST /renovations/` amb refugi inexistent → 404 (`code: 'not_found'`, missatge `contentErrors.refugeNotFound`) **[FET]**; `GET /refuges/{id}/renovations/` d'un refugi inexistent → 404 (`ApiError not_found`) i accepta `{ activeOnly }` → `?active_only=true` (el hook `useRefugeRenovations` i les pantalles no l'usen: continuen demanant-ho tot) **[FET]**.
+- Contracte PostgreSQL (vegeu [backend-api](../integrations/backend-api.md#contracte-de-visites-reformes-i-dubtes-postgresql)): `group_link` és opcional al DTO i al model (omès per a no participants i a les reformes passades d'un creador esborrat, `creator_uid: 'unknown'`) **[FET]**; crear/editar/unir-se poden respondre 403 `user_blocked`/`age_not_confirmed` (`submitErrorText` a Create/Edit/Detail) **[FET]**; `POST /renovations/` amb refugi inexistent → 404 (`code: 'not_found'`, missatge `contentErrors.refugeNotFound`) **[FET]**. L'app no fa servir `GET /refuges/{id}/renovations/`.
 - Formulari (`RenovationForm.tsx`): reformes d'un sol dia permeses (`fin_date < ini_date` és l'únic error de data; el text `finDateBeforeIniDate` diu «no pot ser anterior»); l'enllaç de grup ha de ser `http://`/`https://` de ≤ 2048 caràcters (`groupLinkInvalid`, `groupLinkTooLong`). **S'ha eliminat la restricció prèvia a WhatsApp/Telegram** perquè el backend accepta qualsevol http(s) **[FET]** (decisió a confirmar).
 - CreateRenovation queda a la pila després de crear (`CreateRenovationScreen.tsx:65`) **[FET]**.

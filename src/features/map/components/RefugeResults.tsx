@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { BottomFade, Body, Button, Column, EmptyState, IconButton, LetterScroller, Menu, Row, SkeletonCards, SwipeTabs, Text, TextAction, layout, spacing, useColors, useScreenInsets, type IconName } from '../../../design-system';
+import { BottomFade, Body, Button, EmptyState, IconButton, LetterScroller, Menu, Row, SkeletonCards, SwipeTabs, Text, TextAction, layout, spacing, useColors, useScreenInsets, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { formatNumber } from '../../../utils/numbers';

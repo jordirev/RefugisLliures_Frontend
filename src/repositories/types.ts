@@ -34,8 +34,6 @@ export interface SessionRepository {
   deleteAccount(password?: string): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
   resendVerification(): Promise<void>;
-  reload(): Promise<void>;
-  refreshToken(): Promise<string | null>;
   changePassword(current: string, next: string): Promise<void>;
   /** Per a qui només entra amb Google: des d'aleshores també pot entrar amb contrasenya. */
   createPassword(next: string): Promise<void>;
@@ -46,22 +44,20 @@ export interface SessionRepository {
 }
 
 export interface UserRepository {
-  getById(uid: string, token?: string): Promise<User | null>;
-  update(uid: string, data: UserUpdateData, token?: string): Promise<User | null>;
+  getById(uid: string): Promise<User | null>;
+  update(uid: string, data: UserUpdateData): Promise<User | null>;
   confirmAge(uid: string, birthDate: string): Promise<User | null>;
   deleteAvatar(uid: string): Promise<boolean>;
   listFavourites(uid: string): Promise<Location[] | null>;
   addFavourite(uid: string, refugeId: string): Promise<Location | null>;
   removeFavourite(uid: string, refugeId: string): Promise<boolean>;
-  listVisited(uid: string): Promise<Location[] | null>;
   listVisitedWithDates(uid: string): Promise<VisitedRefuge[]>;
   /** `visitedOn` és el dia de la visita (AAAA-MM-DD). Si ja era visitat, només n'actualitza la data. */
   addVisited(uid: string, refugeId: string, visitedOn?: string): Promise<Location | null>;
-  removeVisited(uid: string, refugeId: string): Promise<boolean>;
 }
 
 export interface RefugeRepository {
-  list(filters?: Record<string, any>): Promise<Location[]>;
+  list(): Promise<Location[]>;
   getById(id: string): Promise<Location | null>;
   getElevation(lat: number, lng: number): Promise<number | null>;
 }
@@ -81,7 +77,6 @@ export interface DoubtRepository {
   create(input: { refuge_id: string; message: string }): Promise<Doubt>;
   remove(id: string): Promise<void>;
   answer(doubtId: string, message: string): Promise<Answer>;
-  reply(doubtId: string, parentId: string, message: string): Promise<Answer>;
   removeAnswer(doubtId: string, answerId: string): Promise<void>;
 }
 
@@ -96,7 +91,6 @@ export interface VisitRepository {
 export interface RenovationRepository {
   list(): Promise<Renovation[]>;
   getById(id: string): Promise<Renovation | null>;
-  listByRefuge(refugeId: string): Promise<Renovation[]>;
   create(input: CreateRenovationRequest): Promise<Renovation>;
   update(id: string, input: UpdateRenovationRequest): Promise<Renovation>;
   remove(id: string): Promise<void>;
@@ -105,8 +99,8 @@ export interface RenovationRepository {
 }
 
 export interface ProposalRepository {
-  listAll(status?: RefugeProposalStatus, refugeId?: string): Promise<RefugeProposal[]>;
-  listMine(status?: RefugeProposalStatus): Promise<RefugeProposal[]>;
+  listAll(status?: RefugeProposalStatus): Promise<RefugeProposal[]>;
+  listMine(): Promise<RefugeProposal[]>;
   approve(id: string): Promise<unknown>;
   reject(id: string, reason?: string): Promise<unknown>;
   proposeCreate(payload: Location, comment?: string): Promise<RefugeProposal>;

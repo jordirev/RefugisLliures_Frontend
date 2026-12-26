@@ -7,7 +7,7 @@ import { Body, Calendar, Card, Column, Field, Footer, Header, ListRow, Note, Row
 import { useCreateRenovation, useRenovation, useUpdateRenovation } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location, Renovation } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude, formatNumber } from '../../../utils/numbers';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 import { useExplorer } from '../../map';
@@ -101,7 +101,7 @@ function RenovationForm({ renovation, initialRefuge }: { renovation?: Renovation
       setOverlapId(error.overlappingRenovation.id);
       return t('reform.form.overlap');
     }
-    return getContentErrorMessage(error, t, 'ds.submitFailed').message;
+    return submitErrorText(error, t);
   };
 
   return (

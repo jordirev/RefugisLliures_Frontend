@@ -9,23 +9,6 @@ import type { MediaReportAction, MediaReportReason, TextReportKind } from '../mo
 import { invalidateMediaQueries } from './mediaInvalidation';
 
 /**
- * Denunciar un mitjà
- */
-export function useReportMedia() {
-  return useMutation({
-    mutationFn: async (variables: {
-      refugeId: string;
-      mediaKey: string;
-      reason: MediaReportReason;
-      details?: string;
-    }) => {
-      await moderationRepository.reportMedia(variables);
-      return variables;
-    },
-  });
-}
-
-/**
  * Denúncies per a admins (pendents o resoltes)
  */
 export function useMediaReports(status: 'pending' | 'resolved', enabled = true) {

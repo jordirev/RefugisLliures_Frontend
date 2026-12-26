@@ -1,6 +1,7 @@
 import type { Renovation } from '../../models';
 import { siteOf } from '../../utils/links';
 import { capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
+import { linesOf } from '../../utils/lines';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -8,7 +9,7 @@ export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => day
 /** Qui l'organitza també hi va, i el servidor no el compta entre els apuntats. */
 export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...(item.participants_uids ?? [])])].filter(Boolean);
 /** El material arriba com un sol text: una cosa per línia. */
-export const materialsOf = (item: Renovation) => (item.materials_needed ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
 const sameMonth = (from: string, to: string) => from.slice(0, 7) === to.slice(0, 7);
 

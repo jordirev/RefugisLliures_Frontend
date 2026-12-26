@@ -2,6 +2,7 @@
 import type { ConditionLevel, RefugeKind } from '../../design-system';
 import type { InfoComp, Location } from '../../models';
 import { AMENITIES, conditionOf, kindOf, TYPE_BY_KIND, type AmenityKey } from '../shared/refugeView';
+import { linesOf } from '../../utils/lines';
 
 export interface RefugeDraft {
   name: string;
@@ -34,7 +35,6 @@ export const EMPTY_DRAFT: RefugeDraft = {
 };
 export const LIMITS = { name: 100, place: 100, places: 999, description: 3000, comment: 3000, correctionComment: 50, link: 2048 } as const;
 
-const linesOf = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value));
 
 export function draftOf(refuge: Location): RefugeDraft {

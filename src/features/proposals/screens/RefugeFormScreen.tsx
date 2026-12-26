@@ -7,7 +7,7 @@ import { Body, Button, Card, Column, ConditionPicker, Field, Footer, Header, Not
 import { useCreateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, refugeRepository, type PossibleDuplicate } from '../../../repositories';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
@@ -122,7 +122,7 @@ export function RefugeFormScreen() {
       setDuplicates(error.duplicates);
       return null;
     }
-    return error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : getContentErrorMessage(error, t, 'ds.submitFailed').message;
+    return error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : submitErrorText(error, t);
   };
   const steps = STEPS.map((key, index) => ({ label: t(`newRefuge.steps.${key}`), onPress: () => goTo(index) }));
 

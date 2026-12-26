@@ -10,7 +10,6 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   updatePassword,
-  updateEmail,
   reauthenticateWithCredential,
   linkWithCredential,
   EmailAuthProvider,
@@ -22,7 +21,6 @@ import type { FirebaseUser } from './firebase';
 // Re-exportar el tipus FirebaseUser perquè estigui disponible per altres mòduls
 export type { FirebaseUser };
 import { UsersService, UserCreateData } from './UsersService';
-import { authErrorKey } from '../utils/authErrors';
 // Import condicional per Google Sign In - només disponible en builds natius
 let GoogleSignin: any = null;
 try {
@@ -32,9 +30,6 @@ try {
   console.warn('Google Sign In no disponible - executant en Expo Go o sense configuració nativa');
 }
 import { FIREBASE_WEB_CLIENT_ID } from '@env';
-
-/** Codis de Firebase que indiquen que la sessió persistida ja no és vàlida (revocada, compte esborrat/inhabilitat) */
-const INVALID_SESSION_CODES = ['auth/user-token-expired', 'auth/user-disabled', 'auth/user-not-found', 'auth/invalid-user-token'];
 
 export interface SignUpData {
   email: string;
@@ -76,8 +71,8 @@ export class AuthService {
         displayName: signUpData.username
       });
 
-      // 3. Obtenir el token d'autenticació
-      const token = await firebaseUser.getIdToken();
+      // 3. Comprovar que la sessió ja dona tokens
+      await firebaseUser.getIdToken();
 
       // 4. Crear l'usuari al backend (amb la data de naixement: el backend rebutja < 16 anys)
       const userData: UserCreateData = {
@@ -91,9 +86,9 @@ export class AuthService {
 
       let backendUser;
       try {
-        backendUser = await UsersService.createUser(userData, token);
+        backendUser = await UsersService.createUser(userData);
         // Si el servidor encara no coneix l'idioma (basc, gallec, aranès o portuguès), el compte es crea en català i l'app conserva l'idioma triat
-        if (!backendUser && ['eu', 'gl', 'oc', 'pt'].includes(userData.language ?? '')) backendUser = await UsersService.createUser({ ...userData, language: 'ca' }, token);
+        if (!backendUser && ['eu', 'gl', 'oc', 'pt'].includes(userData.language ?? '')) backendUser = await UsersService.createUser({ ...userData, language: 'ca' });
       } catch (error: any) {
         // 403 underage (o error inesperat): s'esborra el compte de Firebase acabat de crear
         await firebaseUser.delete().catch((e: any) => console.error('Error esborrant l\'usuari de Firebase:', e));
@@ -173,11 +168,11 @@ export class AuthService {
       const userCredential = await signInWithCredential(auth, googleCredential);
       const firebaseUser = userCredential.user;
 
-      // 7. Obtenir el token d'autenticació de Firebase
-      const token = await firebaseUser.getIdToken();
+      // 7. Comprovar que la sessió ja dona tokens
+      await firebaseUser.getIdToken();
 
       // 8. Verificar si l'usuari existeix al backend
-      let backendUser = await UsersService.getUserByUid(firebaseUser.uid, token);
+      let backendUser = await UsersService.getUserByUid(firebaseUser.uid);
 
       // 9. Si no existeix, crear-lo al backend
       if (!backendUser) {
@@ -189,7 +184,7 @@ export class AuthService {
           language: 'ca', // Idioma per defecte, es pot canviar després
         };
 
-        backendUser = await UsersService.createUser(userData, token);
+        backendUser = await UsersService.createUser(userData);
 
         if (!backendUser) {
           console.error('Error creant l\'usuari al backend');
@@ -343,31 +338,6 @@ export class AuthService {
   }
 
   /**
-   * Obté el token d'autenticació de l'usuari actual
-   * 
-   * @param forceRefresh - Si cal forçar la renovació del token
-   * @returns El token d'autenticació o null si no hi ha usuari
-   */
-  static async getAuthToken(forceRefresh: boolean = false): Promise<string | null> {
-    try {
-      const user = auth.currentUser;
-      if (!user) {
-        return null;
-      }
-
-      const token = await user.getIdToken(forceRefresh);
-      return token;
-    } catch (error: any) {
-      console.error('Error obtenint token d\'autenticació:', error);
-      // Sessió persistida invàlida (refresh token revocat, compte inhabilitat...): tancar-la
-      if (INVALID_SESSION_CODES.includes(error?.code)) {
-        await signOut(auth).catch(() => undefined);
-      }
-      return null;
-    }
-  }
-
-  /**
    * Obté l'usuari actual de Firebase
    * 
    * @returns L'usuari de Firebase o null si no hi ha sessió activa
@@ -384,24 +354,6 @@ export class AuthService {
    */
   static onAuthStateChange(callback: (user: FirebaseUser | null) => void): () => void {
     return onAuthStateChanged(auth, callback);
-  }
-
-  /**
-   * Recarrega la informació de l'usuari actual (per verificar l'email)
-   */
-  static async reloadUser(): Promise<void> {
-    try {
-      const user = auth.currentUser;
-      if (!user) {
-        throw new Error('No hi ha cap usuari autenticat');
-      }
-
-      await user.reload();
-      console.log('Informació d\'usuari recarregada. Email verificat:', user.emailVerified);
-    } catch (error: any) {
-      console.error('Error recarregant informació d\'usuari:', error);
-      throw error;
-    }
   }
 
   /**
@@ -427,8 +379,8 @@ export class AuthService {
       // 0. Reautenticar
       await AuthService.reauthenticate(user, password);
 
-      // 1. Obtenir el token d'autenticació
-      const token = await user.getIdToken();
+      // 1. Comprovar que la sessió encara dona tokens
+      await user.getIdToken();
 
       // 2. Demanar al backend que esborri dades i compte de Firebase.
       //    Si respon 5xx (o no hi ha xarxa) es reintenta un cop amb el mateix token: el DELETE és idempotent
@@ -461,16 +413,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Obté missatges d'error traduïts segons el codi d'error de Firebase
-   * 
-   * @param errorCode - Codi d'error de Firebase
-   * @returns Clau de traducció per l'error
-   */
-  static getErrorMessageKey(errorCode: string): string {
-    return authErrorKey(errorCode);
-  }
-  
   /**
    * Verifica si Google Sign In està disponible
    * 

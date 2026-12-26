@@ -6,6 +6,7 @@ import { fontFamily, markerPaths, shadows, themes, type RefugeKind, type Scheme 
 import { LEAFLET_CSS, LEAFLET_HEAT_JS, LEAFLET_JS, MARKERCLUSTER_CSS, MARKERCLUSTER_JS } from '../../vendor/leaflet/leafletAssets';
 import type { MapBounds } from '../../config/mapZones';
 import type { AvalancheZone } from '../../models';
+import { KINDS } from '../shared/refugeView';
 import type { MapLayer, Representation } from './ExplorerContext';
 
 export interface MapPoint { id: string; lat: number; lng: number; kind: RefugeKind; name: string }
@@ -35,7 +36,6 @@ export type MapEvent =
 const markerSvg = (kind: RefugeKind) =>
   `<path d="${markerPaths[kind].d}" fill="none" stroke="currentColor" stroke-width="${markerPaths[kind].width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const inlineScript = (code: string) => code.replace(/<\/script/gi, '<\\/script');
-const KINDS: RefugeKind[] = ['open', 'orri', 'emergency', 'shepherd', 'closed'];
 /** Els Pirineus sencers. */
 export const DEFAULT_VIEW = { lat: 42.6, lng: 0.7, zoom: 8 };
 const MARKER_SHADOW = shadows.marker;

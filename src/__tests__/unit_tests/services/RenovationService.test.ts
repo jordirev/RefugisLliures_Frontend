@@ -121,45 +121,6 @@ describe('RenovationService', () => {
     });
   });
 
-  describe('getRenovationsByRefugeId', () => {
-    it('hauria de retornar les renovacions d\'un refugi', async () => {
-      const mockRenovations = [
-        {
-          id: 'renovation-1',
-          refuge_id: 'refuge-123',
-          ini_date: '2025-07-15',
-          fin_date: '2025-07-20',
-          description: 'Primera renovació',
-          group_link: 'https://link1.com',
-          creator_uid: 'user-1',
-          participants_uids: [],
-        },
-        {
-          id: 'renovation-2',
-          refuge_id: 'refuge-123',
-          ini_date: '2025-08-01',
-          fin_date: '2025-08-05',
-          description: 'Segona renovació',
-          group_link: 'https://link2.com',
-          creator_uid: 'user-2',
-          participants_uids: [],
-        },
-      ];
-
-      (apiGet as jest.Mock).mockResolvedValue({
-        ok: true,
-        json: jest.fn().mockResolvedValue(mockRenovations),
-      });
-
-      const result = await RenovationService.getRenovationsByRefugeId('refuge-123');
-
-      expect(apiGet).toHaveBeenCalledWith(
-        `${API_BASE_URL}/refuges/refuge-123/renovations/`
-      );
-      expect(result).toEqual(mockRenovations);
-    });
-  });
-
   describe('createRenovation', () => {
     it('hauria de crear una renovació correctament', async () => {
       const newRenovation = {
@@ -238,7 +199,7 @@ describe('RenovationService', () => {
       const result = await RenovationService.updateRenovation('renovation-123', updateData);
 
       expect(apiPatch).toHaveBeenCalledWith(
-        `${API_BASE_URL}/renovations/renovation-123/?id=renovation-123`,
+        `${API_BASE_URL}/renovations/renovation-123/`,
         updateData
       );
       expect(result).toEqual(mockResponse);

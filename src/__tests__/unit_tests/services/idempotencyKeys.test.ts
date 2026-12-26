@@ -8,7 +8,7 @@ const open = () => {
     jest.doMock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: AsyncStorage }));
     jest.doMock('../../../i18n', () => ({ __esModule: true, default: {} }));
     jest.doMock('../../../services/fetchWithLog', () => ({ fetchWithLog: send }));
-    jest.doMock('../../../services/AuthService', () => ({ AuthService: { getAuthToken: jest.fn().mockResolvedValue('t') } }));
+    jest.doMock('../../../services/authToken', () => ({ getAuthToken: jest.fn().mockResolvedValue('t') }));
     client = require('../../../services/apiClient');
   });
   const keys = () => send.mock.calls.map(([, init]) => init.headers['Idempotency-Key']);

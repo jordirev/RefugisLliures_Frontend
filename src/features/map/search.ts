@@ -20,6 +20,14 @@ function namesOf(refuge: Location): string {
   return text;
 }
 
+/** Els noms de lloc es repeteixen en molts refugis. */
+const places = new Map<string, string>();
+function searchablePlace(place: string): string {
+  let text = places.get(place);
+  if (text === undefined) places.set(place, text = searchable(place));
+  return text;
+}
+
 /** Busca pel nom del refugi, per l'altre nom que té i pel municipi, sense mirar accents ni majúscules. */
 export function searchRefuges(refuges: readonly Location[], query: string, limit = 20): { places: PlaceResult[]; refuges: Location[] } {
   const needle = searchable(query);
@@ -28,15 +36,18 @@ export function searchRefuges(refuges: readonly Location[], query: string, limit
   const found: { refuge: Location; rank: number }[] = [];
   for (const refuge of refuges) {
     for (const place of new Set([refuge.region, refuge.departement])) {
-      if (place && searchable(place).includes(needle)) byPlace.set(place, [...(byPlace.get(place) ?? []), refuge]);
+      if (!place || !searchablePlace(place).includes(needle)) continue;
+      const items = byPlace.get(place);
+      if (items) items.push(refuge);
+      else byPlace.set(place, [refuge]);
     }
     const name = namesOf(refuge);
     const position = name.indexOf(needle);
     if (position >= 0) found.push({ refuge, rank: position === 0 ? 0 : name[position - 1] === ' ' ? 1 : 2 });
-    else if (refuge.region && searchable(refuge.region).includes(needle)) found.push({ refuge, rank: 3 });
+    else if (refuge.region && searchablePlace(refuge.region).includes(needle)) found.push({ refuge, rank: 3 });
   }
   found.sort((a, b) => a.rank - b.rank || a.refuge.name.localeCompare(b.refuge.name));
-  const places = [...byPlace].map(([name, items]) => ({ name, region: items[0].departement && items[0].departement !== name ? items[0].departement : '', refuges: items }));
-  places.sort((a, b) => b.refuges.length - a.refuges.length);
-  return { places: places.slice(0, 4), refuges: found.slice(0, limit).map((item) => item.refuge) };
+  const matches = [...byPlace].map(([name, items]) => ({ name, region: items[0].departement && items[0].departement !== name ? items[0].departement : '', refuges: items }));
+  matches.sort((a, b) => b.refuges.length - a.refuges.length);
+  return { places: matches.slice(0, 4), refuges: found.slice(0, limit).map((item) => item.refuge) };
 }

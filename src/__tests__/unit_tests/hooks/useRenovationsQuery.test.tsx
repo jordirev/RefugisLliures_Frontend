@@ -18,7 +18,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useRenovations,
   useRenovation,
-  useRefugeRenovations,
   useCreateRenovation,
   useUpdateRenovation,
   useDeleteRenovation,
@@ -178,32 +177,6 @@ describe('useRenovationsQuery Hooks', () => {
       });
 
       expect(result.current.error?.message).toBe('Renovation not found');
-    });
-  });
-
-  describe('useRefugeRenovations', () => {
-    it('hauria de fer fetch de renovacions per refugi', async () => {
-      (RenovationService.getRenovationsByRefugeId as jest.Mock).mockResolvedValue([mockRenovationDTO]);
-
-      const { result } = await renderHook(() => useRefugeRenovations('refuge-1'), {
-        wrapper: createWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isSuccess).toBe(true);
-      });
-
-      expect(RenovationService.getRenovationsByRefugeId).toHaveBeenCalledWith('refuge-1');
-      expect(result.current.data).toHaveLength(1);
-    });
-
-    it('no hauria de fer fetch si no hi ha refugeId', async () => {
-      const { result } = await renderHook(() => useRefugeRenovations(undefined), {
-        wrapper: createWrapper(),
-      });
-
-      expect(result.current.fetchStatus).toBe('idle');
-      expect(RenovationService.getRenovationsByRefugeId).not.toHaveBeenCalled();
     });
   });
 

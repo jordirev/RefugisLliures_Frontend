@@ -2,7 +2,7 @@
  * Mappers per convertir DTOs del backend al format del frontend
  */
 
-import { Location, Coord, ImageMetadata, VisitedLocation } from '../../models';
+import { INFO_COMP_KEYS, type InfoComp, Location, Coord, ImageMetadata, VisitedLocation } from '../../models';
 import { 
   RefugiDTO, 
   RefugiBodyDTO, 
@@ -21,22 +21,9 @@ export function mapCoordFromDTO(coordDTO: CoordDTO): Coord {
   };
 }
 
-export function mapInfoCompFromDTO(infoCompDTO: any | undefined): any | undefined {
-  if (!infoCompDTO) return undefined;
-  return {
-    manque_un_mur: infoCompDTO.manque_un_mur === 1 ? true : false,
-    cheminee: infoCompDTO.cheminee === 1 ? true : false,
-    poele: infoCompDTO.poele === 1 ? true : false,
-    couvertures: infoCompDTO.couvertures === 1 ? true : false,
-    latrines: infoCompDTO.latrines === 1 ? true : false,
-    bois: infoCompDTO.bois === 1 ? true : false,
-    eau: infoCompDTO.eau === 1 ? true : false,
-    matelas: infoCompDTO.matelas === 1 ? true : false,
-    couchage: infoCompDTO.couchage === 1 ? true : false,
-    bas_flancs: infoCompDTO.bas_flancs === 1 ? true : false,
-    lits: infoCompDTO.lits === 1 ? true : false,
-    mezzanine_etage: infoCompDTO.mezzanine_etage === 1 ? true : false,
-  };
+/** El servidor hi posa 1 o 0. */
+export function mapInfoCompFromDTO(dto?: Record<string, any> | null): InfoComp | undefined {
+  return dto ? (Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, dto[key] === 1])) as InfoComp) : undefined;
 }
 
 /**
@@ -61,9 +48,6 @@ export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetada
   if (imageDTO.external_source_url) media.external_source_url = imageDTO.external_source_url;
   return media;
 }
-
-/** Àlies amb el nom del contracte d'API */
-export const mapMediaItemFromDTO = mapImageMetadataFromDTO;
 
 /**
  * Converteix un RefugiDTO al format Location del frontend
@@ -148,22 +132,8 @@ export function mapCoordToDTO(coord: Coord): CoordDTO {
 /**
  * Converteix la informació complementària del frontend al format DTO
  */
-export function mapInfoCompToDTO(infoComp: any | undefined): any | undefined {
-  if (!infoComp) return undefined;
-  return {
-    manque_un_mur: infoComp.manque_un_mur ? 1 : 0,
-    cheminee: infoComp.cheminee ? 1 : 0,
-    poele: infoComp.poele ? 1 : 0,
-    couvertures: infoComp.couvertures ? 1 : 0,
-    latrines: infoComp.latrines ? 1 : 0,
-    bois: infoComp.bois ? 1 : 0,
-    eau: infoComp.eau ? 1 : 0,
-    matelas: infoComp.matelas ? 1 : 0,
-    couchage: infoComp.couchage ? 1 : 0,
-    bas_flancs: infoComp.bas_flancs ? 1 : 0,
-    lits: infoComp.lits ? 1 : 0,
-    mezzanine_etage: infoComp.mezzanine_etage ? 1 : 0,
-  };
+export function mapInfoCompToDTO(info?: Partial<InfoComp> | null): any {
+  return info ? Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, info[key] ? 1 : 0])) : undefined;
 }
 
 /**

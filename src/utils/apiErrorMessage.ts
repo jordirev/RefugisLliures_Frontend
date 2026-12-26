@@ -17,30 +17,12 @@ const CODE_TO_KEY: Record<string, string> = {
   no_space: 'media.errors.noSpace',
 };
 
-/** Codis que es mostren amb el títol "Acció no permesa" */
-const NOT_ALLOWED_CODES = ['user_blocked', 'age_not_confirmed', 'not_owner', 'expelled'];
-
 /**
- * Títol i missatge per mostrar a l'usuari.
+ * El que es diu quan un enviament falla: el text del codi, si es coneix; si no, el missatge de l'error.
  *
- * @param error - Error llançat pel servei (pot ser un `ApiError` amb `code`)
- * @param t - Funció de traducció
- * @param fallbackKey - Clau i18n si no hi ha cap codi conegut ni missatge
  * @param extraKeys - Claus addicionals per codi (p. ex. `{ not_found: 'x.y' }`)
  */
-export function getContentErrorMessage(
-  error: any,
-  t: Translate,
-  fallbackKey: string,
-  extraKeys: Record<string, string> = {}
-): { title: string; message: string } {
-  const code: string | undefined = typeof error?.code === 'string' ? error.code : undefined;
-  const key = code ? extraKeys[code] || CODE_TO_KEY[code] : undefined;
-  if (key) {
-    return {
-      title: code && NOT_ALLOWED_CODES.includes(code) ? t('contentErrors.notAllowedTitle') : t('common.error'),
-      message: t(key),
-    };
-  }
-  return { title: t('common.error'), message: error?.message || t(fallbackKey) };
+export function submitErrorText(error: any, t: Translate, extraKeys: Record<string, string> = {}): string {
+  const key = typeof error?.code === 'string' ? extraKeys[error.code] || CODE_TO_KEY[error.code] : undefined;
+  return key ? t(key) : error?.message || t('ds.submitFailed');
 }

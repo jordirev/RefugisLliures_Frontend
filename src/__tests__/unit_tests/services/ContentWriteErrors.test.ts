@@ -4,14 +4,15 @@
  * - 403 `not_owner` en esborrar dubtes i respostes
  * - Renovations: 404 de refugi, `active_only`, `group_link` opcional, expulsat
  * - Visites: data YYYY-MM-DD i màxim de visitants
- * - Helpers: buildApiError i getContentErrorMessage
+ * - Helpers: buildApiError i submitErrorText
  */
 
-import { RefugeVisitService, MAX_NUM_VISITORS } from '../../../services/RefugeVisitService';
+import { RefugeVisitService } from '../../../services/RefugeVisitService';
+import { MAX_NUM_VISITORS } from '../../../utils/visitLimits';
 import { RenovationService } from '../../../services/RenovationService';
 import { DoubtsService } from '../../../services/DoubtsService';
 import { buildApiError } from '../../../services/apiErrors';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { mapRenovationFromDTO } from '../../../services/mappers/RenovationMapper';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../services/apiClient';
 
@@ -61,7 +62,7 @@ describe('Contracte visites / reformes / dubtes', () => {
     });
   });
 
-  describe('getContentErrorMessage', () => {
+  describe('submitErrorText', () => {
     const t = (key: string) => key;
 
     it.each([
@@ -70,22 +71,16 @@ describe('Contracte visites / reformes / dubtes', () => {
       ['not_owner', 'contentErrors.notOwner'],
       ['expelled', 'contentErrors.expelled'],
     ])('tradueix el codi %s', (code, key) => {
-      const result = getContentErrorMessage({ code, message: 'text del backend' }, t, 'fallback.key');
-      expect(result.message).toBe(key);
-      expect(result.title).toBe('contentErrors.notAllowedTitle');
+      expect(submitErrorText({ code, message: 'text del backend' }, t)).toBe(key);
     });
 
     it('decideix pel codi i no pel text del missatge', () => {
-      const result = getContentErrorMessage({ code: 'unknown', message: 'user_blocked' }, t, 'fallback.key');
-      expect(result.message).toBe('user_blocked'); // missatge del servei, no la traducció
-      expect(result.title).toBe('common.error');
+      expect(submitErrorText({ code: 'unknown', message: 'user_blocked' }, t)).toBe('user_blocked'); // missatge del servei, no la traducció
     });
 
     it('usa claus addicionals i el fallback', () => {
-      expect(getContentErrorMessage({ code: 'not_found' }, t, 'f', { not_found: 'x.notFound' }).message).toBe(
-        'x.notFound'
-      );
-      expect(getContentErrorMessage({}, t, 'fallback.key').message).toBe('fallback.key');
+      expect(submitErrorText({ code: 'not_found' }, t, { not_found: 'x.notFound' })).toBe('x.notFound');
+      expect(submitErrorText({}, t)).toBe('ds.submitFailed');
     });
   });
 
@@ -171,21 +166,6 @@ describe('Contracte visites / reformes / dubtes', () => {
       await expect(RenovationService.joinRenovation('x')).rejects.toMatchObject({ code: 'age_not_confirmed' });
     });
 
-    it('getRenovationsByRefugeId: per defecte sense filtre i 404 llança not_found', async () => {
-      (apiGet as jest.Mock).mockResolvedValueOnce(respond(200, []));
-      await RenovationService.getRenovationsByRefugeId('r1');
-      expect((apiGet as jest.Mock).mock.calls[0][0]).toMatch(/\/refuges\/r1\/renovations\/$/);
-
-      (apiGet as jest.Mock).mockResolvedValueOnce(respond(404, { error: 'Refugi no trobat' }));
-      await expect(RenovationService.getRenovationsByRefugeId('nope')).rejects.toMatchObject({ code: 'not_found' });
-    });
-
-    it('getRenovationsByRefugeId amb activeOnly envia active_only=true', async () => {
-      (apiGet as jest.Mock).mockResolvedValue(respond(200, []));
-      await RenovationService.getRenovationsByRefugeId('r1', { activeOnly: true });
-      expect((apiGet as jest.Mock).mock.calls[0][0]).toMatch(/\/refuges\/r1\/renovations\/\?active_only=true$/);
-    });
-
     it('el mapper accepta group_link absent i no retorna expelled_uids', () => {
       const model = mapRenovationFromDTO({
         id: '1',
@@ -202,17 +182,13 @@ describe('Contracte visites / reformes / dubtes', () => {
   });
 
   describe('Dubtes', () => {
-    it('createDoubt / createAnswer / createAnswerReply llancen ApiError amb el codi', async () => {
+    it('createDoubt / createAnswer llancen ApiError amb el codi', async () => {
       (apiPost as jest.Mock).mockResolvedValue(forbidden('age_not_confirmed'));
       await expect(DoubtsService.createDoubt({ refuge_id: 'r', message: 'm' })).rejects.toMatchObject({
         code: 'age_not_confirmed',
       });
       await expect(DoubtsService.createAnswer('d', { message: 'm' })).rejects.toMatchObject({
         code: 'age_not_confirmed',
-      });
-      (apiPost as jest.Mock).mockResolvedValue(forbidden('user_blocked'));
-      await expect(DoubtsService.createAnswerReply('d', 'a', { message: 'm' })).rejects.toMatchObject({
-        code: 'user_blocked',
       });
     });
 

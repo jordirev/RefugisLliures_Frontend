@@ -27,10 +27,8 @@ jest.mock('expo-file-system/legacy', () => ({
 }));
 
 // Token de Firebase fix per a l'apiClient
-jest.mock('../../../services/AuthService', () => ({
-  AuthService: {
-    getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
-  },
+jest.mock('../../../services/authToken', () => ({
+  getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
 }));
 
 import { API_BASE_URL } from '../../../config/api';
@@ -55,7 +53,6 @@ const files = [
 
 describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
   beforeEach(() => {
-    MediaUploadService.resetSessionRights();
   });
 
   it('completa el flux i retorna els MediaItem confirmats', async () => {

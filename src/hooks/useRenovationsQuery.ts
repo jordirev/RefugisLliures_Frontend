@@ -2,18 +2,24 @@
  * React Query hooks for Renovations API
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { CreateRenovationRequest, UpdateRenovationRequest } from '../services/RenovationService';
 import { renovationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { Renovation } from '../models';
+
+/** Una reforma ha canviat: es torna a demanar ella i les llistes on surt. */
+function invalidateRenovation(queryClient: QueryClient, { id }: Renovation) {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.renovation(id) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.renovationsList() });
+}
 
 /**
  * Hook to fetch all active renovations
  */
 export function useRenovations() {
   return useQuery({
-    queryKey: ['renovations', 'list'],
+    queryKey: queryKeys.renovationsList(),
     queryFn: async () => {
       return await renovationRepository.list();
     },
@@ -25,7 +31,7 @@ export function useRenovations() {
  */
 export function useRenovation(id: string | undefined) {
   return useQuery({
-    queryKey: id ? ['renovations', 'detail', id] : ['renovations', 'detail', 'undefined'],
+    queryKey: id ? queryKeys.renovation(id) : ['renovations', 'detail', 'undefined'],
     queryFn: async () => {
       if (!id) throw new Error('Renovation ID is required');
       const renovation = await renovationRepository.getById(id);
@@ -33,20 +39,6 @@ export function useRenovation(id: string | undefined) {
       return renovation;
     },
     enabled: !!id,
-  });
-}
-
-/**
- * Hook to fetch renovations by refuge ID
- */
-export function useRefugeRenovations(refugeId: string | undefined) {
-  return useQuery({
-    queryKey: refugeId ? ['renovations', 'refuge', refugeId] : ['renovations', 'refuge', 'undefined'],
-    queryFn: async () => {
-      if (!refugeId) throw new Error('Refuge ID is required');
-      return await renovationRepository.listByRefuge(refugeId);
-    },
-    enabled: !!refugeId,
   });
 }
 
@@ -60,12 +52,9 @@ export function useCreateRenovation() {
     mutationFn: async (renovation: CreateRenovationRequest) => {
       return await renovationRepository.create(renovation);
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       // Invalidate renovations queries
-      void queryClient.invalidateQueries({ queryKey: ['renovations'] });
-      if (data.refuge_id) {
-        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
-      }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.renovations });
 
       // Invalidar dades del user (num_renovated_refuges)
       void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
@@ -83,14 +72,7 @@ export function useUpdateRenovation() {
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateRenovationRequest }) => {
       return await renovationRepository.update(id, updates);
     },
-    onSuccess: (data) => {
-      // Invalidate specific renovation and lists
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
-      if (data.refuge_id) {
-        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
-      }
-    },
+    onSuccess: (data) => invalidateRenovation(queryClient, data),
   });
 }
 
@@ -109,15 +91,15 @@ export function useDeleteRenovation() {
       // Invalidar les llistes de renovations, però NO el detall de la que s'acaba d'esborrar: la pantalla
       // encara el té muntat i el refetch donaria 404 (error i reintents abans de tornar enrere)
       void queryClient.invalidateQueries({
-        queryKey: ['renovations'],
+        queryKey: queryKeys.renovations,
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === id),
       });
 
       // Si la renovació tenia fotos associades al refugi, invalidar el refugi i les llistes
       if (refugeId) {
-        void queryClient.invalidateQueries({ queryKey: ['refuges', 'detail', refugeId] });
-        void queryClient.invalidateQueries({ queryKey: ['refugeMedia', refugeId] });
-        void queryClient.invalidateQueries({ queryKey: ['refuges', 'list'] });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refuge(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refugeMedia(refugeId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.refugesList() });
       }
 
       // Invalidar dades del user (num_renovated_refuges)
@@ -136,14 +118,7 @@ export function useJoinRenovation() {
     mutationFn: async (id: string) => {
       return await renovationRepository.join(id);
     },
-    onSuccess: (data) => {
-      // Invalidate specific renovation and lists
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
-      if (data.refuge_id) {
-        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
-      }
-    },
+    onSuccess: (data) => invalidateRenovation(queryClient, data),
   });
 }
 
@@ -157,13 +132,6 @@ export function useLeaveRenovation() {
     mutationFn: async ({ renovationId, participantUid }: { renovationId: string; participantUid: string }) => {
       return await renovationRepository.removeParticipant(renovationId, participantUid);
     },
-    onSuccess: (data) => {
-      // Invalidate specific renovation and lists
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'detail', data.id] });
-      void queryClient.invalidateQueries({ queryKey: ['renovations', 'list'] });
-      if (data.refuge_id) {
-        void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
-      }
-    },
+    onSuccess: (data) => invalidateRenovation(queryClient, data),
   });
 }

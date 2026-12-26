@@ -163,45 +163,6 @@ describe('UsersService', () => {
     });
   });
 
-  describe('deleteUser', () => {
-    it('should delete a user', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: true,
-        status: 204,
-      } as Response);
-
-      const result = await UsersService.deleteUser('user-123');
-
-      expect(result).toBe(true);
-      expect(mockedApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user-123/`
-      );
-    });
-
-    it('should return false when user not found', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 404,
-      } as Response);
-
-      const result = await UsersService.deleteUser('invalid');
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false on error', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => ({ error: 'Server error' }),
-      } as Response);
-
-      const result = await UsersService.deleteUser('user-123');
-
-      expect(result).toBe(false);
-    });
-  });
-
   describe('getFavouriteRefuges', () => {
     it('should fetch favourite refuges', async () => {
       mockedApiGet.mockResolvedValue({
@@ -369,34 +330,6 @@ describe('UsersService', () => {
       const result = await UsersService.addVisitedRefuge('user-123', 'invalid');
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe('removeVisitedRefuge', () => {
-    it('should remove a visited refuge', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: true,
-        status: 204,
-      } as Response);
-
-      const result = await UsersService.removeVisitedRefuge('user-123', 'refuge-1');
-
-      expect(result).toBe(true);
-      expect(mockedApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user-123/visited-refuges/refuge-1/`
-      );
-    });
-
-    it('should return false on error', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 404,
-        json: async () => ({ error: 'Not found' }),
-      } as Response);
-
-      const result = await UsersService.removeVisitedRefuge('user-123', 'invalid');
-
-      expect(result).toBe(false);
     });
   });
 

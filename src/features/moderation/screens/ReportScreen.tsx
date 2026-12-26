@@ -7,7 +7,7 @@ import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row
 import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { mediaSource } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
@@ -68,7 +68,7 @@ export function ReportScreen() {
           label={t('report.submit')}
           validate={validate}
           action={() => report({ target, id, refugeId, reason: reason!, details: details.trim() || undefined })}
-          errorText={(error) => (ERROR_KEYS[error?.code] ? t(`report.errors.${ERROR_KEYS[error.code]}`) : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
+          errorText={(error) => (ERROR_KEYS[error?.code] ? t(`report.errors.${ERROR_KEYS[error.code]}`) : submitErrorText(error, t))}
           onDone={() => { show(t('report.sent')); navigation.goBack(); }}
         />
       </Footer>

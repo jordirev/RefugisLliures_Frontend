@@ -151,11 +151,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     sendPasswordReset: () => respond(() => undefined),
     resendVerification: () => respond(() => undefined),
-    reload: async () => {
-      await respond(() => undefined);
-      if (current) setCurrent({ ...current, emailVerified: true });
-    },
-    refreshToken: async () => (current ? 'mock-token' : null),
     changePassword: (password) => respond(() => checkPassword(password)),
     createPassword: () => respond(() => undefined),
     changeEmail: (password) => respond(() => checkPassword(password)),
@@ -172,7 +167,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     listFavourites: (uid) => respond(() => pickRefuges(userOf(uid).favourite_refuges)),
     addFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, true), refugeOf(refugeId))),
     removeFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, false), true)),
-    listVisited: (uid) => respond(() => pickRefuges(userOf(uid).visited_refuges)),
     listVisitedWithDates: (uid) => respond(() => pickRefuges(userOf(uid).visited_refuges).map((refuge) => ({ refuge, visited_on: db.visitedOn[refuge.id] ?? null }))),
     addVisited: (uid, refugeId, visitedOn) =>
       respond(() => {
@@ -181,7 +175,6 @@ const remote: Omit<Repositories, 'downloads'> = {
         db.visitedOn[refugeId] = [day, db.visitedOn[refugeId] ?? day].sort((a, b) => a.localeCompare(b)).at(-1)!;
         return refugeOf(refugeId);
       }),
-    removeVisited: (uid, refugeId) => respond(() => (changeList(uid, 'visited_refuges', refugeId, false), true)),
   },
 
   refuges: {
@@ -214,11 +207,10 @@ const remote: Omit<Repositories, 'downloads'> = {
         return doubt;
       }),
     remove: (id) => respond(() => void (db.doubts = db.doubts.filter((item) => item.id !== id))),
-    answer: (doubtId, message) => mockRepositories.doubts.reply(doubtId, '', message),
-    reply: (doubtId, parentId, message) =>
+    answer: (doubtId, message) =>
       respond(() => {
         const doubt = required(db.doubts.find((item) => item.id === doubtId), 'Dubte');
-        const answer: Answer = { id: nextId('a'), creator_uid: seed.ME, message, created_at: now(), parent_answer_id: parentId || null };
+        const answer: Answer = { id: nextId('a'), creator_uid: seed.ME, message, created_at: now(), parent_answer_id: null };
         doubt.answers = [...(doubt.answers ?? []), answer];
         doubt.answers_count += 1;
         return answer;
@@ -252,7 +244,6 @@ const remote: Omit<Repositories, 'downloads'> = {
   renovations: {
     list: () => respond(() => db.renovations),
     getById: (id) => respond(() => db.renovations.find((item) => item.id === id) ?? null),
-    listByRefuge: (refugeId) => respond(() => db.renovations.filter((item) => item.refuge_id === refugeId)),
     create: (input) =>
       respond(() => {
         const item = { id: nextId('r'), creator_uid: seed.ME, participants_uids: [] as string[], ...input };
@@ -276,8 +267,8 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   proposals: {
-    listAll: (status, refugeId) => respond(() => db.proposals.filter((item) => item.creator_uid !== seed.ME && (!status || item.status === status) && (!refugeId || item.refuge_id === refugeId))),
-    listMine: (status) => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME && (!status || item.status === status))),
+    listAll: (status) => respond(() => db.proposals.filter((item) => item.creator_uid !== seed.ME && (!status || item.status === status))),
+    listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
     proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),

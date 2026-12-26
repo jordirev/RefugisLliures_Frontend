@@ -1,10 +1,9 @@
 import React, { createContext, useState, useEffect, useContext, useRef, ReactNode } from 'react';
 import { sessionRepository, userRepository, type SessionUser } from '../repositories';
-import { User, Location } from '../models';
+import { User } from '../models';
 import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, LanguageCode } from '../i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
-import { resetSessionRights } from '../services/mediaSession';
 import { forgetProfile, keepUser, readUser } from '../services/profileCopy';
 import { hasVerifiedEmail } from '../utils/verifiedSession';
 
@@ -14,7 +13,6 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isOfflineMode: boolean;
-  authToken: string | null;
   favouriteRefugeIds: string[];
   visitedRefugeIds: string[];
   setFavouriteRefugeIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -26,8 +24,6 @@ interface AuthContextType {
   confirmAge: (birthDate: string) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
-  refreshToken: () => Promise<string | null>;
-  reloadUser: () => Promise<void>;
   refreshUserData: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   changeEmail: (password: string, newEmail: string) => Promise<void>;
@@ -53,7 +49,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
   const [firebaseUser, setFirebaseUser] = useState<SessionUser | null>(null);
   const [backendUser, setBackendUser] = useState<User | null>(null);
-  const [authToken, setAuthToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [favouriteRefugeIds, setFavouriteRefugeIds] = useState<string[]>([]);
@@ -77,15 +72,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     let current: SessionUser | null = null;
     const load = async (user: SessionUser, copy: User | null) => {
       try {
-        const token = await user.getIdToken();
+        // Sense token no cal preguntar res
+        await user.getIdToken();
         if (current !== user) return;
-        setAuthToken(token);
-        let userData = await userRepository.getById(user.uid, token);
+        let userData = await userRepository.getById(user.uid);
         // Un compte acabat de crear pot trigar uns segons a ser al servidor
         for (let retries = 0; !userData && !copy && retries < 3; retries += 1) {
           await new Promise(resolve => setTimeout(resolve, 1000));
           if (current !== user) return;
-          userData = await userRepository.getById(user.uid, token);
+          userData = await userRepository.getById(user.uid);
         }
         if (current !== user) return;
         if (userData) {
@@ -122,7 +117,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (current !== user) return;
         }
       } else {
-        setAuthToken(null);
         showUser(null);
         void forgetProfile();
       }
@@ -158,8 +152,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const logout = async () => {
-    // La declaració de drets de pujada és per sessió
-    resetSessionRights();
     await sessionRepository.signOut();
     // L'idioma triat era d'aquest compte: no s'ha de desar al del següent que entri
     await forgetLanguageChoice();
@@ -168,30 +160,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const deleteAccount = async (password?: string) => {
     await sessionRepository.deleteAccount(password);
-    // La declaració de drets de pujada és per sessió (igual que al logout)
-    resetSessionRights();
     // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
-  };
-
-  const refreshToken = async (): Promise<string | null> => {
-    const token = await sessionRepository.refreshToken();
-    setAuthToken(token);
-    return token;
-  };
-
-  const reloadUser = async () => {
-    await sessionRepository.reload();
-    if (firebaseUser) {
-      const token = await firebaseUser.getIdToken(true);
-      const userData = await userRepository.getById(firebaseUser.uid, token);
-      if (sessionUid.current !== firebaseUser.uid) return;
-      setAuthToken(token);
-      
-      if (userData) {
-        showUser(userData);
-        await syncLanguage(firebaseUser.uid, userData.language);
-      }
-    }
   };
 
   // Recarrega només les dades de l'usuari (sense refugis favorits/visitats)
@@ -199,7 +168,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUserData = async () => {
     if (firebaseUser) {
       try {
-        const userData = await userRepository.getById(firebaseUser.uid, authToken ?? undefined);
+        const userData = await userRepository.getById(firebaseUser.uid);
         if (userData && sessionUid.current === firebaseUser.uid) {
           showUser(userData);
         }
@@ -235,11 +204,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     // Actualitzar nom d'usuari al backend
-    const updatedUser = await userRepository.update(
-      firebaseUser.uid,
-      { username: newUsername },
-      authToken || undefined
-    );
+    const updatedUser = await userRepository.update(firebaseUser.uid, { username: newUsername });
 
     if (!updatedUser) {
       throw new Error('Failed to update username');
@@ -264,10 +229,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsOfflineMode(false);
     // Forcçar logout si estava en mode offline
     if (!firebaseUser) {
-      setBackendUser(null);
-      setAuthToken(null);
-      setFavouriteRefugeIds([]);
-      setVisitedRefugeIds([]);
+      showUser(null);
     }
   };
 
@@ -279,7 +241,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoading,
     isAuthenticated: hasVerifiedEmail(firebaseUser),
     isOfflineMode,
-    authToken,
     favouriteRefugeIds,
     visitedRefugeIds,
     setFavouriteRefugeIds,
@@ -290,8 +251,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     confirmAge,
     logout,
     deleteAccount,
-    refreshToken,
-    reloadUser,
     refreshUserData,
     changePassword,
     changeEmail,

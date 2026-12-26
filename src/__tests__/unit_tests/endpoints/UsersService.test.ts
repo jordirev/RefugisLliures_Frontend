@@ -213,7 +213,7 @@ describe('UsersService', () => {
 
       mockApiPost.mockResolvedValue(mockResponse);
 
-      await UsersService.createUser(mockUserCreateData, 'test-token');
+      await UsersService.createUser(mockUserCreateData);
 
       expect(mockApiPost).toHaveBeenCalledWith(
         expect.any(String),
@@ -322,7 +322,7 @@ describe('UsersService', () => {
 
       mockApiGet.mockResolvedValue(mockResponse);
 
-      await UsersService.getUserByUid('user123', 'test-token');
+      await UsersService.getUserByUid('user123');
 
       expect(mockApiGet).toHaveBeenCalled();
     });
@@ -520,7 +520,7 @@ describe('UsersService', () => {
 
       mockApiPatch.mockResolvedValue(mockResponse);
 
-      await UsersService.updateUser('user123', mockUpdateData, 'test-token');
+      await UsersService.updateUser('user123', mockUpdateData);
 
       expect(mockApiPatch).toHaveBeenCalled();
     });
@@ -541,100 +541,6 @@ describe('UsersService', () => {
 
       mockApiDelete.mockRejectedValueOnce(new Error('network'));
       expect(await UsersService.deleteUserWithStatus('u')).toEqual({ ok: false, status: null });
-    });
-  });
-
-  describe('deleteUser', () => {
-    it('hauria d\'eliminar un usuari correctament', async () => {
-      const mockResponse = {
-        ok: true,
-        status: 204,
-      } as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.deleteUser('user123');
-
-      expect(mockApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user123/`
-      );
-      expect(result).toBe(true);
-    });
-
-    it('hauria de retornar false quan l\'usuari no existeix (404)', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 404,
-      } as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.deleteUser('nonexistent');
-
-      expect(result).toBe(false);
-    });
-
-    it('hauria de retornar false quan la resposta no és ok', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 403,
-        json: jest.fn().mockResolvedValue({ error: 'Forbidden' }),
-      } as unknown as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.deleteUser('user123');
-
-      expect(result).toBe(false);
-    });
-
-    it('hauria de gestionar errors d\'autenticació (401)', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 401,
-        json: jest.fn().mockResolvedValue({ error: 'Unauthorized' }),
-      } as unknown as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.deleteUser('user123');
-
-      expect(result).toBe(false);
-    });
-
-    it('hauria de gestionar errors del servidor (500)', async () => {
-      const mockResponse = {
-        ok: false,
-        status: 500,
-        json: jest.fn().mockResolvedValue({ error: 'Internal server error' }),
-      } as unknown as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.deleteUser('user123');
-
-      expect(result).toBe(false);
-    });
-
-    it('hauria de gestionar errors de xarxa', async () => {
-      mockApiDelete.mockRejectedValue(new Error('Network error'));
-
-      const result = await UsersService.deleteUser('user123');
-
-      expect(result).toBe(false);
-    });
-
-    it('hauria de passar el token d\'autenticació si es proporciona', async () => {
-      const mockResponse = {
-        ok: true,
-        status: 204,
-      } as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      await UsersService.deleteUser('user123', 'test-token');
-
-      expect(mockApiDelete).toHaveBeenCalled();
     });
   });
 
@@ -1136,45 +1042,6 @@ describe('UsersService', () => {
       const result = await UsersService.addVisitedRefuge('user123', "1");
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe('removeVisitedRefuge', () => {
-    it('hauria d\'eliminar un refugi dels visitats correctament', async () => {
-      const mockResponse = {
-        ok: true,
-        json: jest.fn().mockResolvedValue({}),
-      } as unknown as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.removeVisitedRefuge('user123', "2");
-
-      expect(mockApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user123/visited-refuges/2/`
-      );
-      expect(result).toBe(true);
-    });
-
-    it('hauria de retornar true quan s\'elimina correctament', async () => {
-      const mockResponse = {
-        ok: true,
-        json: jest.fn().mockResolvedValue({}),
-      } as unknown as Response;
-
-      mockApiDelete.mockResolvedValue(mockResponse);
-
-      const result = await UsersService.removeVisitedRefuge('user123', "1");
-
-      expect(result).toBe(true);
-    });
-
-    it('hauria de gestionar errors de xarxa', async () => {
-      mockApiDelete.mockRejectedValue(new Error('Network error'));
-
-      const result = await UsersService.removeVisitedRefuge('user123', "1");
-
-      expect(result).toBe(false);
     });
   });
 });

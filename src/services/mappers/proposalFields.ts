@@ -1,3 +1,5 @@
+import { INFO_COMP_KEYS } from '../../models';
+
 /**
  * Les dades d'una proposta les escriu qualsevol: abans d'ensenyar-les es comprova que cada camp sigui del
  * tipus que toca. El que no ho és s'aparta i s'apunta, perquè qui la revisa sàpiga que no ho veu tot.
@@ -16,7 +18,7 @@ const CHECKS: Record<string, Check> = {
   links: (value) => Array.isArray(value) && value.every(isText),
   info_comp: isObject,
 };
-const AMENITY_KEYS = new Set(['manque_un_mur', 'cheminee', 'poele', 'couvertures', 'latrines', 'bois', 'eau', 'matelas', 'couchage', 'bas_flancs', 'lits', 'mezzanine_etage']);
+const AMENITY_KEYS: ReadonlySet<string> = new Set(INFO_COMP_KEYS);
 
 /** `null` vol dir «esborra-ho», i es conserva. */
 export function cleanProposalPayload(raw: unknown): { payload: Record<string, any> | null; unreadable: string[] } {

@@ -10,7 +10,7 @@ export function ManageProposalsScreen() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const admin = useAdminState();
-  const all = useProposals(undefined, undefined, admin === true);
+  const all = useProposals(undefined, admin === true);
   // Sense ser admin no s'ensenya ni la còpia desada
   const query = admin ? all : { ...all, data: undefined, isLoading: admin === undefined };
   return (

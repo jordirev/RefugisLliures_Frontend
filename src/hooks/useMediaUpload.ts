@@ -8,7 +8,6 @@
 import { useCallback, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { mediaRepository } from '../repositories';
-import { confirmRightsForSession } from '../services/mediaSession';
 import type { MediaUploadResult, PreparedMediaFile, UploadTarget } from '../services/MediaUploadService';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
@@ -61,7 +60,6 @@ export function useMediaUpload() {
     mutationFn: (variables: UploadMediaVariables): Promise<MediaUploadResult> => {
       const { uid: _uid, ...params } = variables;
       setProgress(0);
-      confirmRightsForSession();
       return mediaRepository.upload({ ...params, onProgress: setProgress });
     },
     onSuccess: (_result, variables) => invalidateMediaQueries(queryClient, { refugeId: variables.refugeId, uid: variables.uid }),

@@ -9,8 +9,7 @@ import { UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Experience } from '../../../models';
 import { capabilities } from '../../../repositories';
-import { confirmRightsForSession } from '../../../services/mediaSession';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatLongDate, toISODate } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { MediaTiles } from '../../shared/MediaTiles';
@@ -48,7 +47,6 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   const publish = async () => {
     const input = { comment: comment.trim(), condition: condition!, ...(capabilities.visitDates && date ? { visited_on: date } : null) };
     const { files } = picker;
-    if (files.length) confirmRightsForSession();
     let queued = false;
     let failed = false;
     if (experience) {
@@ -99,7 +97,7 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
           validate={validate}
           action={publish}
           timeoutMs={picker.files.length ? UPLOAD_TIMEOUT_MS : undefined}
-          errorText={(error) => getContentErrorMessage(error, t, 'ds.submitFailed').message}
+          errorText={(error) => submitErrorText(error, t)}
           onDone={() => navigation.popTo('Refuge', { id: refugeId, section: 'experiences' })}
         />
       </Footer>

@@ -32,7 +32,7 @@ src/
     screens/ components/ i hooks façana (useRefugeSheet, useSavedLists, useRenovationDetail...)
   features/shared/      el que fan servir diverses àrees (refugeView, outbox, useSavedRefuge...)
   repositories/         types.ts (contractes), http/ (API i dispositiu), mock/ (dades de prova), index.ts (tria)
-  hooks/                use*Query.ts (React Query) + useMediaUpload, useFavourite, useVisited, useTranslation
+  hooks/                use*Query.ts (React Query) + useMediaUpload, useFavourite, useTranslation
   services/             *Service.ts (classes estàtiques), apiClient, fetchWithLog, firebase, dto/, mappers/
   models/index.ts       interfícies de domini (Location = refugi, User, Renovation, ...)
   contexts/AuthContext.tsx · config/queryClient.ts · i18n/ · utils/
@@ -98,7 +98,7 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.
 
 ## 6. Autenticació i autorització (resum)
-- Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts`). També posa `Idempotency-Key` a cada `POST`.
+- Token: `getAuthToken()` (`src/services/authToken.ts`) = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts`). També posa `Idempotency-Key` a cada `POST`.
 - Admin a la UI: `useIsAdmin()` decideix si es veuen les opcions d'administració. **L'autorització real és al backend.**
 - Propietat (editar/eliminar experiències, dubtes, fotos, renovations) només es comprova **visualment** comparant `uid`s.
 - Detall: [flows/02](flows/02-login-logout-session.md), [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md).

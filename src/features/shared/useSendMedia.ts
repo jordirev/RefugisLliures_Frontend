@@ -3,7 +3,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCreateExperience } from '../../hooks/useExperiencesQuery';
 import { useMediaUpload } from '../../hooks/useMediaUpload';
 import { isRetriable, type CreateExperienceInput, type MediaUploadResult, type PreparedMediaFile } from '../../repositories';
-import { confirmRightsForSession } from '../../services/mediaSession';
 import { enqueue, isNoNetwork, isOffline } from './outbox';
 import { sendOrQueue } from './sendOrQueue';
 
@@ -35,7 +34,6 @@ export function useSendExperience() {
   const { sendMedia } = useSendMedia();
   return useCallback(async (input: CreateExperienceInput, files: PreparedMediaFile[]): Promise<{ queued: boolean; mediaFailed: boolean }> => {
     const refugeId = input.refuge_id;
-    if (files.length) confirmRightsForSession();
     let experienceId = '';
     const state = await sendOrQueue({ kind: 'experience', refugeId, input, ...(files.length ? { files } : null) }, async () => {
       const answer = await create(input);

@@ -6,7 +6,7 @@ import { getMediaErrorKey } from '../../hooks/useMediaUpload';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { PreparedMediaFile } from '../../repositories';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { getContentErrorMessage } from '../../utils/apiErrorMessage';
+import { submitErrorText } from '../../utils/apiErrorMessage';
 import { formatLongDate } from '../../utils/dates';
 import { discard, filesOf, retry, type OutboxJob, type Unsent } from './outbox';
 import { useIsOffline } from './useConnectivity';
@@ -45,7 +45,7 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   const day = 'date' in job ? formatLongDate(job.date, i18n.language) : null;
   const text = day && job.kind === 'visit' ? t('unsent.visitText', { date: day, count: job.people }) : day ?? written;
   const files = filesOf(job);
-  const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? getContentErrorMessage(error, t, 'ds.submitFailed').message : null;
+  const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? submitErrorText(error, t) : null;
   // Un vídeo pot trigar minuts. La resta és un moment: dir-ho només faria pampallugues
   const uploading = sending && job.kind === 'media';
   const status = failed ? 'failed' : uploading ? 'uploading' : 'waiting';

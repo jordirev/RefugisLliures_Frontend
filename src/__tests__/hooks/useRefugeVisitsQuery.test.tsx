@@ -108,15 +108,6 @@ describe('useRefugeVisits', () => {
     expect(mockedService.getRefugeVisits).not.toHaveBeenCalled();
   });
 
-  it('should respect enabled option', async () => {
-    const { result } = await renderHook(() => useRefugeVisits('refuge-1', { enabled: false }), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(mockedService.getRefugeVisits).not.toHaveBeenCalled();
-  });
-
   it('should handle error', async () => {
     mockedService.getRefugeVisits.mockRejectedValue(new Error('Network error'));
 

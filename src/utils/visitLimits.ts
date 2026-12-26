@@ -1,3 +1,5 @@
+import { addMonths, daysInMonth } from './dates';
+
 /** Màxim de visitants per inscripció a una visita (el backend respon 400 per sobre) */
 export const MAX_NUM_VISITORS = 100;
 
@@ -26,16 +28,8 @@ export function getTodayMadridDateString(now: Date = new Date()): string {
  * del mes si aquest dia no existeix (p. ex. 29/02 -> 28/02).
  */
 export function getMaxVisitDateString(now: Date = new Date()): string {
-  const [y, m, d] = getTodayMadridDateString(now).split('-').map(Number);
-  const totalMonths = y * 12 + (m - 1) + MAX_VISIT_MONTHS_AHEAD;
-  const targetYear = Math.floor(totalMonths / 12);
-  const targetMonth = totalMonths % 12; // 0-11
-  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-  const day = Math.min(d, lastDay);
-  return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-/** Indica si una data de visita (YYYY-MM-DD) està dins del rang permès [avui, avui + 12 mesos] */
-export function isVisitDateAllowed(dateString: string, now: Date = new Date()): boolean {
-  return dateString >= getTodayMadridDateString(now) && dateString <= getMaxVisitDateString(now);
+  const today = getTodayMadridDateString(now);
+  const month = addMonths(today.slice(0, 7), MAX_VISIT_MONTHS_AHEAD);
+  const lastDay = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5)) - 1);
+  return `${month}-${String(Math.min(Number(today.slice(8)), lastDay)).padStart(2, '0')}`;
 }

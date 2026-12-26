@@ -91,7 +91,7 @@ describe('Editar el perfil', () => {
     await press('save-profile');
     await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled(), WAIT);
     expect(upload.mock.calls[0][0]).toMatchObject({ target: 'avatar', files: [expect.any(Object)] });
-    expect(update).toHaveBeenCalledWith('marta', expect.objectContaining({ username: 'Marta S.' }), expect.anything());
+    expect(update).toHaveBeenCalledWith('marta', { username: 'Marta S.' });
   });
 
   it('treu la foto que hi ha', async () => {

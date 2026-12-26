@@ -8,7 +8,7 @@ import { useUpdateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
 import { LINK_ALREADY_USED_CODE } from '../../../repositories';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { ErrorState } from '../../shared/ErrorState';
 import { sendOrQueue } from '../../shared/sendOrQueue';
@@ -140,7 +140,7 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
           label={t('editRefugePage.submit')}
           validate={validate}
           action={send}
-          errorText={(error) => (error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
+          errorText={(error) => (error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : submitErrorText(error, t))}
           onDone={(proposal: { id: string } | null) => {
             show(proposal ? t('propose.sent') : queuedText);
             if (proposal) navigation.replace('Proposal', { id: proposal.id });

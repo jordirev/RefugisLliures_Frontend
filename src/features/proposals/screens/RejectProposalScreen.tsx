@@ -5,7 +5,7 @@ import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Card, Column, Field, Footer, Header, RadioRow, Rows, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { useAuthor } from '../../shared/useAuthor';
 import { useLastSeen } from '../../shared/useLastSeen';
 import { MissingProposal } from '../components/MissingProposal';
@@ -47,7 +47,7 @@ export function RejectProposalScreen() {
         <SubmitError />
       </Body>
       <Footer vertical>
-        <SubmitButton testID="reject-submit" kind="dangerSoft" label={t('propose.rejectSubmit')} validate={validate} action={submit} errorText={(failure) => (failure?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : getContentErrorMessage(failure, t, 'ds.submitFailed').message)} onDone={() => { show(t('propose.rejected')); navigation.popTo('ManageProposals'); }} />
+        <SubmitButton testID="reject-submit" kind="dangerSoft" label={t('propose.rejectSubmit')} validate={validate} action={submit} errorText={(failure) => (failure?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : submitErrorText(failure, t))} onDone={() => { show(t('propose.rejected')); navigation.popTo('ManageProposals'); }} />
       </Footer>
     </Screen>
   );

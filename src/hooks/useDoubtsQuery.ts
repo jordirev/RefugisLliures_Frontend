@@ -2,7 +2,7 @@
  * React Query hooks for Doubts API
  */
 
-import { useQuery, useMutation, useQueryClient, QueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreateDoubtRequest, CreateAnswerRequest } from '../services/DoubtsService';
 import { doubtRepository } from '../repositories';
 import { Doubt, Answer } from '../models';
@@ -37,7 +37,7 @@ export function useCreateDoubt() {
     onSuccess: (newDoubt, variables) => {
       // Add the new doubt to the existing list instead of invalidating
       const refugeId = variables.refuge_id;
-      const queryKey = ['doubts', 'refuge', refugeId];
+      const queryKey = doubtsKey(refugeId);
       
       queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
         if (!oldData) return [newDoubt];
@@ -62,7 +62,7 @@ export function useDeleteDoubt() {
     },
     onSuccess: ({ doubtId, refugeId }) => {
       // Remove the doubt from the existing list instead of invalidating
-      const queryKey = ['doubts', 'refuge', refugeId];
+      const queryKey = doubtsKey(refugeId);
       
       queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
         if (!oldData) return [];
@@ -90,51 +90,7 @@ export function useCreateAnswer() {
     },
     onSuccess: ({ answer, doubtId, refugeId }) => {
       // Add the answer to the doubt's answers list and increment counter
-      const queryKey = ['doubts', 'refuge', refugeId];
-      
-      queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
-        if (!oldData) return [];
-        
-        return oldData.map(doubt => {
-          if (doubt.id === doubtId) {
-            return {
-              ...doubt,
-              answers_count: doubt.answers_count + 1,
-              answers: [...(doubt.answers || []), answer],
-            };
-          }
-          return doubt;
-        });
-      });
-    },
-  });
-}
-
-/**
- * Hook to create a reply to an answer
- * Optimistically adds the reply to the doubt's answers and updates the counter
- */
-export function useCreateAnswerReply() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ 
-      doubtId, 
-      parentAnswerId, 
-      refugeId, 
-      request 
-    }: { 
-      doubtId: string; 
-      parentAnswerId: string; 
-      refugeId: string; 
-      request: CreateAnswerRequest 
-    }) => {
-      const answer = await doubtRepository.reply(doubtId, parentAnswerId, request.message);
-      return { answer, doubtId, refugeId };
-    },
-    onSuccess: ({ answer, doubtId, refugeId }) => {
-      // Add the reply to the doubt's answers list and increment counter
-      const queryKey = ['doubts', 'refuge', refugeId];
+      const queryKey = doubtsKey(refugeId);
       
       queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
         if (!oldData) return [];
@@ -195,7 +151,7 @@ export function useDeleteAnswer() {
       return { doubtId, answerId, refugeId };
     },
     onSuccess: ({ doubtId, answerId, refugeId }) => {
-      const queryKey = ['doubts', 'refuge', refugeId];
+      const queryKey = doubtsKey(refugeId);
       
       queryClient.setQueryData<Doubt[]>(queryKey, (oldData) => {
         if (!oldData) return oldData;

@@ -19,7 +19,6 @@ import { queryKeys } from '../../../config/queryClient';
 import {
   useProposals,
   useMyProposals,
-  useRefreshProposals,
   useApproveProposal,
   useRejectProposal,
   useCreateRefugeProposal,
@@ -131,7 +130,7 @@ describe('useProposalsQuery', () => {
       });
 
       expect(result.current.data).toEqual(mockProposals);
-      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith(undefined, undefined);
+      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith(undefined);
     });
 
     it('hauria de carregar proposals amb filtre de status', async () => {
@@ -145,21 +144,7 @@ describe('useProposalsQuery', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith('pending', undefined);
-    });
-
-    it('hauria de carregar proposals amb filtre de refugeId', async () => {
-      (RefugeProposalsService.listProposals as jest.Mock).mockResolvedValue([mockProposals[1]]);
-
-      const { result } = await renderHook(() => useProposals(undefined, 'refuge-1'), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith(undefined, 'refuge-1');
+      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith('pending');
     });
 
     it('hauria de gestionar errors correctament', async () => {
@@ -189,21 +174,7 @@ describe('useProposalsQuery', () => {
       });
 
       expect(result.current.data).toEqual(mockProposals);
-      expect(RefugeProposalsService.listMyProposals).toHaveBeenCalledWith(undefined);
-    });
-
-    it('hauria de carregar les meves proposals amb filtre de status', async () => {
-      (RefugeProposalsService.listMyProposals as jest.Mock).mockResolvedValue([mockProposals[0]]);
-
-      const { result } = await renderHook(() => useMyProposals('pending'), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(RefugeProposalsService.listMyProposals).toHaveBeenCalledWith('pending');
+      expect(RefugeProposalsService.listMyProposals).toHaveBeenCalledWith();
     });
 
     it('hauria de gestionar errors correctament', async () => {
@@ -216,73 +187,6 @@ describe('useProposalsQuery', () => {
 
       await waitFor(() => {
         expect(result.current.isError).toBe(true);
-      });
-    });
-  });
-
-  describe('useRefreshProposals', () => {
-    it('hauria de refrescar proposals en mode admin', async () => {
-      (RefugeProposalsService.listProposals as jest.Mock).mockResolvedValue(mockProposals);
-
-      const { result } = await renderHook(() => useRefreshProposals(), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      let freshData: RefugeProposal[];
-      await act(async () => {
-        freshData = await result.current(true, 'pending');
-      });
-
-      expect(freshData!).toEqual(mockProposals);
-      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith('pending', undefined);
-    });
-
-    it('hauria de refrescar proposals en mode my', async () => {
-      (RefugeProposalsService.listMyProposals as jest.Mock).mockResolvedValue(mockProposals);
-
-      const { result } = await renderHook(() => useRefreshProposals(), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      let freshData: RefugeProposal[];
-      await act(async () => {
-        freshData = await result.current(false, 'approved');
-      });
-
-      expect(freshData!).toEqual(mockProposals);
-      expect(RefugeProposalsService.listMyProposals).toHaveBeenCalledWith('approved');
-    });
-
-    it('hauria de refrescar sense filtre de status', async () => {
-      (RefugeProposalsService.listProposals as jest.Mock).mockResolvedValue(mockProposals);
-
-      const { result } = await renderHook(() => useRefreshProposals(), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      await act(async () => {
-        await result.current(true);
-      });
-
-      expect(RefugeProposalsService.listProposals).toHaveBeenCalledWith(undefined, undefined);
-    });
-
-    it('hauria de actualitzar la cache després del refresh', async () => {
-      (RefugeProposalsService.listProposals as jest.Mock).mockResolvedValue(mockProposals);
-
-      const { result } = await renderHook(() => useRefreshProposals(), {
-        wrapper: createWrapper(queryClient),
-      });
-
-      await act(async () => {
-        await result.current(true, 'pending');
-      });
-
-      // Verificar que les dades estan a la cache (usant la funció queryKeys)
-      await waitFor(() => {
-        const queryKey = queryKeys.proposalsList({ status: 'pending' });
-        const cachedData = queryClient.getQueryData(queryKey);
-        expect(cachedData).toEqual(mockProposals);
       });
     });
   });
