@@ -3,7 +3,9 @@
  * Només es simula la navegació. S'ha d'importar abans que cap pantalla.
  */
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
+import { act, render } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 export const mockNavigation = {
@@ -59,4 +61,16 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
       </AuthProvider>
     </QueryClientProvider></AppearanceProvider>,
   );
+}
+
+/** Per al que passa al cap d'una estona, sense còpia del perfil al telèfon. Torna com fer avançar el rellotge; després cal `jest.useRealTimers()`. */
+export async function renderWithClock(Screen: React.ComponentType, testID: string, params?: Record<string, unknown>) {
+  await AsyncStorage.clear();
+  // Un test anterior pot haver deixat el telèfon sense connexió
+  jest.mocked(NetInfo.addEventListener).mockImplementation(() => () => undefined);
+  jest.useFakeTimers();
+  const { queryByTestId } = await renderScreen(Screen, params);
+  const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+  for (let turn = 0; turn < 100 && !queryByTestId(testID); turn += 1) await wait(100);
+  return wait;
 }

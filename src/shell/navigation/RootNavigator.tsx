@@ -28,7 +28,7 @@ function Splash() {
 }
 
 /** En enviar el que hi havia pendent: els preferits i visitats es tornen a llegir, i si res ha fallat, es diu. */
-function useOutboxNews(refresh: () => Promise<void>) {
+function useOutboxNews(refresh: () => Promise<unknown>) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
   const latest = useRef(refresh);

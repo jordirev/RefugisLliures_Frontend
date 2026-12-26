@@ -1,11 +1,14 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Note, Press, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Note, Press, Row, Rows, Screen, SectionHeader, SkeletonCards, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
+import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
+import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
+import { usePatience } from '../../shared/usePatience';
 import { useUnsent } from '../../shared/useUnsent';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
@@ -17,7 +20,11 @@ export function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
-  const { user, stats, proposals, lastRefuges, offline } = useProfileSummary();
+  const { uid, user, stats, proposals, lastRefuges, offline } = useProfileSummary();
+  const { refreshUserData } = useAuth();
+  // Sense el perfil, tot serien zeros
+  const waiting = !!uid && !user;
+  const { failed: noProfile, again } = usePatience(waiting, () => void refreshUserData());
   const { notices, unseen } = useNotices();
   const pending = useUnsent();
   const failed = pending.filter((item) => item.failed).length;
@@ -43,7 +50,7 @@ export function ProfileScreen() {
           </Row>
         </View>
         <Column gap={spacing.s16} style={styles.body}>
-          <Card raised>
+          {waiting ? (noProfile ? <Card raised><View style={styles.failed}><ErrorState title={t('state.errorProfile')} onRetry={again} /></View></Card> : <SkeletonCards count={2} />) : <Card raised>
             {[0, 2].map((start) => (
               <Row key={start} align="stretch" style={start ? styles.lineTop : null}>
                 {STATS.slice(start, start + 2).map((key, index) => (
@@ -54,7 +61,7 @@ export function ProfileScreen() {
                 ))}
               </Row>
             ))}
-          </Card>
+          </Card>}
           {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
           <Card>
             <Rows>
@@ -76,6 +83,7 @@ export function ProfileScreen() {
 }
 
 const sheet = themed((colors) => StyleSheet.create({
+  failed: { paddingVertical: spacing.s16 },
   scroll: { flexGrow: 1 },
   hero: { paddingHorizontal: spacing.s20, paddingBottom: 78, backgroundColor: colors.brandDark, overflow: 'hidden' },
   identity: { width: '100%', maxWidth: layout.maxContentWidth - 8, alignSelf: 'center' },
