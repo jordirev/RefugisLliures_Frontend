@@ -8,7 +8,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { contains, MAP_ZONES } from '../config/mapZones';
 import { ApiError } from '../services/apiErrors';
-import { readList, type RefugeLists } from '../services/profileCopy';
 import type { ImageMetadata, Location } from '../models';
 import { inParallel } from '../utils/inParallel';
 import type { DownloadRepository, OfflineMapRepository, RefugeCopy, Repositories } from './types';
@@ -82,22 +81,6 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
     }
   }
 
-  /** Una llista de Desats: la del servidor o, si no contesta, l'última que es va veure. */
-  async function readSaved<K extends keyof RefugeLists>(list: K, uid: string, ask: () => Promise<RefugeLists[K]>): Promise<RefugeLists[K]> {
-    const saved = await readList(list, uid);
-    if (!saved) return ask();
-    if (await isOffline()) return saved;
-    return withPatience(ask()).catch(() => saved);
-  }
-
-  /** Els refugis visitats i preferits de qui ha entrat, tal com sortien l'última vegada. */
-  async function listSaved(): Promise<Location[]> {
-    const uid = remote.session.currentUser()?.uid;
-    if (!uid) return [];
-    const [favourites, visited] = await Promise.all([readList('favourites', uid), readList('visited', uid)]);
-    return [...(favourites ?? []), ...(visited ?? []).map(({ refuge }) => refuge)];
-  }
-
   async function saveCopy(id: string, zoneId?: string) {
     const [refuge, experiences, doubts, media] = await Promise.all([
       remote.refuges.getById(id), remote.experiences.listByRefuge(id), remote.doubts.listByRefuge(id), remote.media.listByRefuge(id),
@@ -129,10 +112,6 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
 
   const offlineMap: OfflineMapRepository = {
     ...remote.offlineMap,
-    async listRefuges() {
-      const [onMap, saved] = await Promise.all([remote.offlineMap.listRefuges().catch(() => []), listSaved()]);
-      return [...new Map([...onMap, ...saved].map((refuge) => [refuge.id, refuge])).values()];
-    },
     async status() {
       const [zones, refuges] = await Promise.all([remote.offlineMap.status(), readZones()]);
       return Object.fromEntries(Object.entries(zones).map(([id, zone]) => {
@@ -169,21 +148,16 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
     ...remote,
     downloads,
     offlineMap,
-    users: {
-      ...remote.users,
-      listFavourites: (uid) => readSaved('favourites', uid, async () => (await remote.users.listFavourites(uid)) ?? []),
-      listVisitedWithDates: (uid) => readSaved('visited', uid, () => remote.users.listVisitedWithDates(uid)),
-    },
     refuges: {
       ...remote.refuges,
       async getById(id) {
         const refuge = await read<Location | null>(id, () => remote.refuges.getById(id), (copy) => copy.refuge);
         if (refuge || !(await isOffline())) return refuge;
-        // El mapa baixat i les llistes de Desats porten la fitxa bàsica: val més això que res
-        const known = (await offlineMap.listRefuges()).find((item) => item.id === id);
+        // El mapa baixat porta la fitxa bàsica dels refugis de la zona: val més això que res
+        const onMap = (await remote.offlineMap.listRefuges().catch(() => [])).find((item) => item.id === id);
         // El servei torna `null` tant si no existeix com si no hi ha xarxa: sense xarxa és un error, no un refugi que falta
-        if (!known) throw new ApiError('Sense connexió', 'network', 0);
-        return known;
+        if (!onMap) throw new ApiError('Sense connexió', 'network', 0);
+        return onMap;
       },
     },
     experiences: { ...remote.experiences, listByRefuge: (id) => read(id, () => remote.experiences.listByRefuge(id), (copy) => copy.experiences) },

@@ -5,7 +5,7 @@
 - «Avisos de moderació» només surt al perfil si n'hi ha algun, vist o no.
 - **Hooks**: `useProfileSummary`, `useNotices`.
 - «**Per enviar**» (`UnsentScreen`) només surt si hi ha alguna cosa pendent a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). Si alguna ha fallat, la pestanya porta el punt vermell.
-- **Sense connexió** el perfil ensenya l'última còpia (nom, foto si és a la memòria cau, xifres, propostes i últims refugis) i ho diu. És a `services/profileCopy.ts`: quatre entrades d'AsyncStorage (perfil, xifres, preferits i visitats), amb l'`uid`, sense correu ni claus. S'actualitza amb cada resposta del servidor i s'esborra en tancar la sessió **[FET]**.
+- **Sense connexió** el perfil ensenya l'última còpia (nom, foto si és a la memòria cau, xifres, propostes i últims refugis) i ho diu. És a `services/profileCopy.ts`: dues entrades d'AsyncStorage, amb l'`uid`, sense correu ni claus. S'actualitza amb cada resposta del servidor i s'esborra en tancar la sessió **[FET]**.
 - L'avatar es canvia des d'«Editar el perfil», sense retall previ. Canviar d'idioma torna a demanar els refugis, perquè les descripcions arriben traduïdes (`Accept-Language` a `apiClient`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 

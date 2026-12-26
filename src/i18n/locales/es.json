@@ -1257,7 +1257,7 @@
     "phone": {
       "name": "Lo que se queda en el teléfono",
       "summary": "Descargas, búsquedas y configuración",
-      "p1": "En el teléfono están los refugios y los mapas descargados, las búsquedas recientes, la configuración, tu perfil, los refugios que has visitado o guardado y lo que has escrito sin conexión y aún se tiene que enviar.",
+      "p1": "En el teléfono están los refugios y los mapas descargados, las búsquedas recientes, la configuración, tu perfil y lo que has escrito sin conexión y aún se tiene que enviar.",
       "p2": "Puedes borrarlo desde la app o desinstalándola."
     },
     "usage": {

@@ -71,7 +71,7 @@ const FAR_KM = 0.05;
 /** La posició amb què s'obre el mapa, abans que ningú l'hagi mogut. */
 const FIRST = 1;
 const NO_REFUGES: readonly Location[] = [];
-/** Sense connexió: els refugis del mapa baixat, els visitats i els preferits i, per davant, els que s'han baixat sencers. */
+/** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
   const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
   const whole = copies.map((copy) => copy.refuge);

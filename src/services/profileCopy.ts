@@ -3,7 +3,7 @@
  * Hi ha un sol compte cada vegada, i en tancar la sessió s'esborra. No hi va ni el correu ni cap clau de la sessió.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Location, User, VisitedRefuge } from '../models';
+import type { Location, User } from '../models';
 
 /** El que el perfil ensenya i no ve amb l'usuari. */
 export interface ProfileExtras {
@@ -12,12 +12,8 @@ export interface ProfileExtras {
   lastRefuges: Location[];
 }
 
-/** Les llistes senceres de Desats, per veure-les sense connexió encara que els refugis no s'hagin baixat. */
-export interface RefugeLists { favourites: Location[]; visited: VisitedRefuge[] }
-
 const USER = '@refugis_profile';
 const EXTRAS = '@refugis_profile_extras';
-const LISTS = { favourites: '@refugis_favourites', visited: '@refugis_visited' } as const;
 
 async function read<T>(key: string, uid: string): Promise<T | null> {
   try {
@@ -34,6 +30,4 @@ export const readUser = (uid: string) => read<User>(USER, uid);
 export const keepUser = (user: User) => keep(USER, user.uid, user);
 export const readExtras = (uid: string) => read<ProfileExtras>(EXTRAS, uid);
 export const keepExtras = (uid: string, extras: ProfileExtras) => keep(EXTRAS, uid, extras);
-export const readList = <K extends keyof RefugeLists>(list: K, uid: string) => read<RefugeLists[K]>(LISTS[list], uid);
-export const keepList = <K extends keyof RefugeLists>(list: K, uid: string, items: RefugeLists[K]) => keep(LISTS[list], uid, items);
-export const forgetProfile = () => AsyncStorage.multiRemove([USER, EXTRAS, ...Object.values(LISTS)]).catch(() => undefined);
+export const forgetProfile = () => AsyncStorage.multiRemove([USER, EXTRAS]).catch(() => undefined);

@@ -1,13 +1,11 @@
 /** Baixar un refugi des de la fitxa, trobar-lo a Desats i treure'l. */
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
-import { act, waitFor } from '@testing-library/react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act } from '@testing-library/react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { gone, press, seeText, WAIT } from '../../testHelpers/actions';
-import { ME } from '../../../repositories/mock/seed';
+import { gone, press, seeText } from '../../testHelpers/actions';
 import { RefugeScreen } from '../../../features/refuge';
-import { KeepSavedLists, SavedScreen } from '../../../features/saved';
-import { downloadRepository, experienceRepository, userRepository } from '../../../repositories';
+import { SavedScreen } from '../../../features/saved';
+import { downloadRepository, experienceRepository } from '../../../repositories';
 import { t } from '../../testHelpers/realCatalan';
 
 const goOffline = () => {
@@ -95,15 +93,4 @@ it('els refugis d\'una zona surten a Baixats dins de la zona, i no gasten el lí
   await press('refuge-aula');
   expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'aula' });
   list.mockRestore();
-});
-
-it('els visitats i els preferits es desen en obrir l\'app, i sense connexió hi són encara que no s\'hagin baixat', async () => {
-  const names = async () => (await userRepository.listVisitedWithDates(ME)).map(({ refuge }) => refuge.name);
-  await renderScreen(KeepSavedLists);
-  const [first] = await names();
-  await waitFor(async () => expect(await AsyncStorage.getItem('@refugis_visited')).toContain(first), WAIT);
-  expect(await AsyncStorage.getItem('@refugis_favourites')).toBeTruthy();
-  goOffline();
-  await renderScreen(SavedScreen, { list: 'visited' });
-  expect(await seeText(first)).toBeTruthy();
 });

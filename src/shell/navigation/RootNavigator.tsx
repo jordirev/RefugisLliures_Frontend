@@ -14,7 +14,6 @@ import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } fro
 import { useTranslation } from '../../hooks/useTranslation';
 import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
-import { KeepSavedLists } from '../../features/saved';
 import { linking } from './linking';
 import { TabsNavigator } from './TabsNavigator';
 import type { RootStackParamList } from './types';
@@ -63,7 +62,6 @@ export function RootNavigator() {
   if (stage === 'loading') return <Splash />;
   return (
     <NavigationContainer ref={navigation} linking={linking} theme={theme} onReady={track} onStateChange={track} documentTitle={{ formatter: () => 'Refugis Lliures' }}>
-      {stage === 'app' ? <KeepSavedLists /> : null}
       <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, contentStyle: styles.content }}>
         {stage === 'entry' ? (
           <Stack.Group navigationKey="entry">

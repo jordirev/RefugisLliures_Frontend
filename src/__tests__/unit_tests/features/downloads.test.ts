@@ -1,7 +1,6 @@
 /** Refugis baixats: què s'hi desa, i quan surt la còpia en comptes del servidor. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { forgetProfile, keepList } from '../../../services/profileCopy';
 import { withDownloads, withPhotos, COPY_PHOTOS, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';
 import type { RefugeCopy } from '../../../repositories';
 
@@ -19,8 +18,6 @@ function setUp(copy: RefugeCopy | null = null) {
     sizeMb: async (ids) => ids.length * 3,
   };
   const remote = {
-    session: { currentUser: jest.fn(() => ({ uid: 'jo' })) },
-    users: { listFavourites: jest.fn(), listVisitedWithDates: jest.fn() },
     refuges: { getById: jest.fn().mockResolvedValue({ id: 'a', name: 'Del servidor' }) },
     experiences: { listByRefuge: jest.fn().mockResolvedValue([]) },
     doubts: { listByRefuge: jest.fn().mockResolvedValue([]) },
@@ -82,34 +79,6 @@ it('sense connexió ni còpia, surt el que porta la zona del mapa baixada', asyn
   const { remote, repositories } = setUp();
   remote.refuges.getById.mockResolvedValue(null as any);
   expect((await repositories.refuges.getById('z'))!.name).toBe('De la zona');
-});
-
-it('les llistes de Desats surten del telèfon sense connexió o si falla el servidor, i amb connexió mana ell', async () => {
-  const { remote, repositories } = setUp();
-  const [old, fresh] = ['vell', 'nou'].map((id) => [{ refuge: { id, name: id }, visited_on: '2026-08-01' }] as any);
-  remote.users.listVisitedWithDates.mockRejectedValue(new Error('500'));
-  await expect(repositories.users.listVisitedWithDates('jo')).rejects.toBeTruthy();
-  await keepList('visited', 'jo', old);
-  expect(await repositories.users.listVisitedWithDates('jo')).toEqual(old);
-  await expect(repositories.users.listVisitedWithDates('altri')).rejects.toBeTruthy();
-  remote.users.listVisitedWithDates.mockClear().mockResolvedValue(fresh);
-  expect(await repositories.users.listVisitedWithDates('jo')).toEqual(fresh);
-  connected(false);
-  remote.users.listVisitedWithDates.mockClear();
-  expect(await repositories.users.listVisitedWithDates('jo')).toEqual(old);
-  expect(remote.users.listVisitedWithDates).not.toHaveBeenCalled();
-});
-
-it('un visitat o preferit sense baixar surt a la llista sense connexió i s\'hi pot entrar; en tancar la sessió, no', async () => {
-  connected(false);
-  const { remote, repositories } = setUp();
-  remote.refuges.getById.mockResolvedValue(null as any);
-  await keepList('visited', 'jo', [{ refuge: { id: 'v', name: 'Visitat' }, visited_on: null }] as any);
-  await keepList('favourites', 'jo', [{ id: 'f', name: 'Preferit' }, { id: 'v', name: 'Visitat' }] as any);
-  expect((await repositories.offlineMap.listRefuges()).map(({ id }) => id).sort()).toEqual(['f', 'v', 'z']);
-  expect((await repositories.refuges.getById('v'))!.name).toBe('Visitat');
-  await forgetProfile();
-  expect((await repositories.offlineMap.listRefuges()).map(({ id }) => id)).toEqual(['z']);
 });
 
 it('un refugi sense baixar falla sense connexió, i no es queda carregant per sempre', async () => {

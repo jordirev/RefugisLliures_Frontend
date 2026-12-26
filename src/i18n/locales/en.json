@@ -1247,7 +1247,7 @@
     "phone": {
       "name": "What stays on your phone",
       "summary": "Downloads, searches and settings",
-      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings, your profile, the huts you’ve visited or saved and anything you wrote offline that is still waiting to be sent.",
+      "p1": "Your phone holds the huts and maps you’ve downloaded, recent searches, settings, your profile and anything you wrote offline that is still waiting to be sent.",
       "p2": "You can delete it from the app or by uninstalling it."
     },
     "usage": {
