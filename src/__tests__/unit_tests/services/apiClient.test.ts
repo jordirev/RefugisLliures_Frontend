@@ -21,7 +21,7 @@ import { fetchWithLog } from '../../../services/fetchWithLog';
 jest.mock('../../../services/fetchWithLog');
 jest.mock('../../../services/AuthService');
 const mockAppCheckToken = jest.fn();
-jest.mock('../../../services/appCheck', () => ({ APP_CHECK_HEADER: 'X-Firebase-AppCheck', getAppCheckToken: () => mockAppCheckToken() }));
+jest.mock('../../../services/appCheck', () => ({ ...jest.requireActual('../../../services/appCheck'), getAppCheckToken: () => mockAppCheckToken() }));
 const mockI18n: { language?: string } = {};
 jest.mock('../../../i18n', () => ({ __esModule: true, get default() { return mockI18n; } }));
 
@@ -60,9 +60,14 @@ describe('apiClient', () => {
       mockedFetchWithLog.mockResolvedValue(new Response('{}', { status: 200 }));
     });
 
-    it('els POST porten el token', async () => {
+    it.each([
+      ['un POST', () => apiPost('https://api.test.com/doubts/', {})],
+      ['un PATCH', () => apiPatch('https://api.test.com/refuges/1/visits/2027-01-02/', {})],
+      ['llegir les denúncies', () => apiGet('https://api.test.com/admin/media-reports/?status=pending')],
+      ['llegir els avisos', () => apiGet('https://api.test.com/users/1/moderation-notices/')],
+    ])('%s porta el token', async (_name, send) => {
       mockAppCheckToken.mockResolvedValueOnce('app');
-      await apiPost('https://api.test.com/doubts/', {});
+      await send();
       expect(sentHeaders()['X-Firebase-AppCheck']).toBe('app');
     });
 
@@ -72,7 +77,7 @@ describe('apiClient', () => {
       expect(sentHeaders()).not.toHaveProperty('X-Firebase-AppCheck');
     });
 
-    it('les lectures no el demanen', async () => {
+    it('la resta de lectures no el demanen', async () => {
       await apiGet('https://api.test.com/refuges/');
       expect(mockAppCheckToken).not.toHaveBeenCalled();
     });

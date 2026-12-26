@@ -1,6 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
-import { APP_CHECK_HEADER, getAppCheckToken } from './appCheck';
+import { APP_CHECK_HEADER, getAppCheckToken, needsAppCheck } from './appCheck';
 import { ApiError, APP_CHECK_FAILED_CODE, NO_NETWORK_CODE, RATE_LIMITED_CODE, readJsonSafe } from './apiErrors';
 import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
@@ -19,7 +19,7 @@ import i18n from '../i18n';
  * També posa a cada POST la capçalera `Idempotency-Key` (vegeu `idempotencyKeys.ts`): si la connexió cau i es torna
  * a enviar el mateix, el servidor pot reconèixer que és repetit. Els serveis no n'han de fer res.
  * 
- * Els POST també porten el token d'App Check (vegeu `appCheck.ts`), que el servidor exigeix per crear contingut.
+ * Les escriptures i la moderació porten també el token d'App Check (vegeu `appCheck.ts`).
  * 
  * Això millora l'experiència d'usuari evitant que hagin de tornar a fer login
  * quan el seu token expira durant l'ús de l'aplicació.
@@ -77,8 +77,7 @@ export async function apiClient(
     : null;
   if (sending) fetchOptions.headers = { ...fetchOptions.headers, 'Idempotency-Key': sending.key };
 
-  // El backend només l'exigeix en alguns POST: les lectures no l'han d'esperar
-  const attestation = fetchOptions.method === 'POST' ? await getAppCheckToken() : null;
+  const attestation = needsAppCheck(fetchOptions.method, typeof input === 'string' ? input : input.url) ? await getAppCheckToken() : null;
   if (attestation) fetchOptions.headers = { ...fetchOptions.headers, [APP_CHECK_HEADER]: attestation };
 
   // Fer la petició inicial

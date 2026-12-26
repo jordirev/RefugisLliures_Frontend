@@ -5,13 +5,13 @@
 Demostra al backend que una petició ve de l'app autèntica i d'un telèfon íntegre, i no d'un script amb una sessió vàlida. No diu qui és l'usuari ni substitueix els permisos.
 
 ## Com funciona
-1. `apiClient` demana un token a `src/services/appCheck.ts` abans de cada `POST` i l'envia a la capçalera `X-Firebase-AppCheck` **[FET]**. Els serveis no n'han de fer res.
+1. `apiClient` demana un token a `src/services/appCheck.ts` abans de cada escriptura i de les lectures de moderació (`needsAppCheck`), i l'envia a la capçalera `X-Firebase-AppCheck` **[FET]**. Els serveis no n'han de fer res.
 2. L'SDK natiu (`@react-native-firebase/app-check`) l'aconsegueix amb Play Integrity, el desa i el renova quan caduca (1 h) **[INFERÈNCIA]**.
-3. El backend l'exigeix només en crear comptes, pujar fotos i publicar, i només amb `APP_CHECK_MODE=enforce` (`docs/flows/15-app-check.md` del backend).
+3. El backend l'exigeix només en crear comptes, pujar fotos, publicar, apuntar-se a un refugi i moderar, i només amb `APP_CHECK_MODE=enforce` (`docs/flows/15-app-check.md` del backend).
 
 - Sense token (mala cobertura, més de 10 s d'espera, Expo Go), la petició s'envia igualment i decideix el servidor.
 - El rebuig és un 403 `app_check_failed`: `apiClient` el llança com a `ApiError` i les pantalles mostren `contentErrors.appCheckFailed`.
-- **Web i iOS no n'envien**: no estan registrades a App Check. Amb `enforce` no hi podran publicar.
+- **Web i iOS no n'envien**: no estan registrades a App Check. Amb `enforce` no hi podran publicar ni moderar.
 - `@react-native-firebase/app` es fa servir només per a això; l'autenticació continua amb el JS SDK. És natiu: cal una build nova.
 
 ## Consola (26/12/2026)

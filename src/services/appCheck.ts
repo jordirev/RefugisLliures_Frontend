@@ -1,6 +1,6 @@
 /**
  * Firebase App Check: un token que demostra al backend que la petició ve de l'app autèntica en un telèfon íntegre
- * (Play Integrity). El backend l'exigeix en crear comptes, pujar fotos i publicar.
+ * (Play Integrity). El backend l'exigeix en crear comptes, pujar fotos, publicar i moderar.
  *
  * El SDK natiu el desa i el renova sol. En una build de desenvolupament fa servir el proveïdor de proves: escriu un
  * codi al logcat que s'ha de donar d'alta a la consola de Firebase (docs/integrations/firebase-app-check.md).
@@ -8,6 +8,10 @@
 import { Platform } from 'react-native';
 
 export const APP_CHECK_HEADER = 'X-Firebase-AppCheck';
+
+/** Les úniques lectures que en demanen són les de moderació; les altres no s'han d'esperar a tenir-lo. */
+export const needsAppCheck = (method: string | undefined, url: string) =>
+  (method ?? 'GET') !== 'GET' || /\/(admin|moderation-notices)\//.test(url);
 
 /** Amb mala connexió no es pot esperar per sempre: s'envia sense, i decideix el servidor. */
 const TIMEOUT_MS = 10_000;
