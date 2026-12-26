@@ -1800,8 +1800,6 @@
     "emptyText": "Laguntza behar duen aterperen bat ezagutzen baduzu, antolatu auzolan bat eta jendeak izena emango du.",
     "mineEmptyTitle": "Ez duzu auzolanik",
     "mineEmptyText": "Izena emandako edo zuk antolatutako auzolanak hemen agertuko dira.",
-    "share": "Partekatu",
-    "shareText": "Auzolana: {{refuge}}. {{dates}}. {{description}}",
     "what": "Zer egingo dugun",
     "bring": "Zer eraman behar den",
     "who": "Nor doan",

@@ -1800,8 +1800,6 @@
     "emptyText": "Se sabes de um refúgio que precisa de mãos, organiza uma e haverá quem se inscreva.",
     "mineEmptyTitle": "Não tens nenhuma renovação",
     "mineEmptyText": "As renovações em que te inscreveres ou que organizares aparecerão aqui.",
-    "share": "Partilhar",
-    "shareText": "Renovação em {{refuge}}. {{dates}}. {{description}}",
     "what": "O que vamos fazer",
     "bring": "O que é preciso levar",
     "who": "Quem vai",

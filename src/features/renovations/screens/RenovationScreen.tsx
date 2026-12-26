@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Platform, Share, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
@@ -46,15 +46,6 @@ export function RenovationScreen() {
   const dates = formatRange(renovation.ini_date, renovation.fin_date, i18n.language, t);
   const errorText = (error: any) => getContentErrorMessage(error, t, 'ds.submitFailed').message;
   const back = () => navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
-  const share = async () => {
-    const link = Platform.OS === 'web' ? window.location.href : `refugislliures://reforma/${renovation.id}`;
-    const message = t('reform.shareText', { refuge: refuge?.name ?? '', dates, description: renovation.description });
-    try {
-      await Share.share({ message: `${message}\n${link}` });
-    } catch {
-      // Tancar el full de compartir també arriba aquí: no cal dir res
-    }
-  };
   const group = isWebLink(renovation.group_link) ? renovation.group_link : null;
   const app = group ? groupAppOf(group) : null;
   const when = (subtitle: string) => (
@@ -86,11 +77,10 @@ export function RenovationScreen() {
     );
   }
 
-  const shareButton = <IconButton testID="share-renovation" icon="share" look="raised" label={t('reform.share')} onPress={share} />;
   if (role === 'participant') {
     return (
       <Screen testID="renovation-joined">
-        <Header title={t('reform.detail')} right={shareButton} />
+        <Header title={t('reform.detail')} />
         <Body gap={26} padding={styles.joinedBody}>
           <Card padded>
             <Column gap={spacing.s14}>
@@ -118,7 +108,7 @@ export function RenovationScreen() {
   }
   return (
     <Screen testID="renovation-visitor">
-      <Header title={t('reform.detail')} right={shareButton} />
+      <Header title={t('reform.detail')} />
       <Body aboveFooter gap={26} padding={styles.visitorBody}>
         {when(t('reform.peopleJoined', { count: people.length }))}
         {place}

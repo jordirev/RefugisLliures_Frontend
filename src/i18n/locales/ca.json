@@ -1800,8 +1800,6 @@
     "emptyText": "Si saps d’un refugi que necessita mans, organitza’n una i s’hi apuntarà gent.",
     "mineEmptyTitle": "No tens cap reforma",
     "mineEmptyText": "Les reformes on t’apuntis o que organitzis sortiran aquí.",
-    "share": "Compartir",
-    "shareText": "Reforma a {{refuge}}. {{dates}}. {{description}}",
     "what": "Què farem",
     "bring": "Què cal portar",
     "who": "Qui hi va",

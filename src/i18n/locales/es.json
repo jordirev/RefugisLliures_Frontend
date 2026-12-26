@@ -1796,8 +1796,6 @@
     "emptyText": "Si sabes de un refugio que necesita manos, organiza una y se apuntará gente.",
     "mineEmptyTitle": "No tienes ninguna reforma",
     "mineEmptyText": "Las reformas a las que te apuntes o que organices saldrán aquí.",
-    "share": "Compartir",
-    "shareText": "Reforma en {{refuge}}. {{dates}}. {{description}}",
     "what": "Qué haremos",
     "bring": "Qué hay que llevar",
     "who": "Quién va",

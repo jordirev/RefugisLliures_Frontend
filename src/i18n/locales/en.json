@@ -1786,8 +1786,6 @@
     "emptyText": "If you know a hut that needs hands, organise one and people will join.",
     "mineEmptyTitle": "You have no repairs",
     "mineEmptyText": "Repairs you join or organise will show up here.",
-    "share": "Share",
-    "shareText": "Repair at {{refuge}}. {{dates}}. {{description}}",
     "what": "What we’ll do",
     "bring": "What to bring",
     "who": "Who’s going",
