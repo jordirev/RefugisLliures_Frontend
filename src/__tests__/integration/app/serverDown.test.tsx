@@ -6,13 +6,16 @@ import React from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { screen } from '@testing-library/react-native';
 import { ProfileScreen } from '../../../features/profile';
-import { serverRepository } from '../../../repositories';
+import { SavedScreen } from '../../../features/saved';
+import { serverRepository, userRepository } from '../../../repositories';
 import { PATIENCE } from '../../../services/serverStatus';
 import { ServerFrame } from '../../../shell/ServerFrame';
 
 isolateTests();
 afterEach(() => { mockControl.offline = false; jest.useRealTimers(); });
 const Framed = () => <ServerFrame><ProfileScreen /></ServerFrame>;
+const FramedSaved = () => <ServerFrame><SavedScreen /></ServerFrame>;
+const KNOWN = 5_000;
 
 it('surt mentre el servidor està caigut; quan torna, marxa i es carrega el que faltava', async () => {
   mockControl.offline = true;
@@ -37,4 +40,25 @@ it('sense connexió al telèfon no surt', async () => {
   await wait(PATIENCE * 2);
   expect(screen.queryByTestId('server-down')).toBeNull();
   expect(screen.getByText(t('state.errorOffline'))).toBeTruthy();
+});
+
+it.each(['favourites', 'visited'])('a Desats (%s), si ja se sap que el servidor falla, es diu de seguida', async (list) => {
+  mockControl.offline = true;
+  const wait = await renderWithClock(FramedSaved, 'saved-screen', { list });
+  await wait(KNOWN);
+  expect(screen.getByTestId('server-down')).toBeTruthy();
+  expect(screen.getByText(t('state.errorSaved'))).toBeTruthy();
+  mockControl.offline = false;
+  await wait(20_000);
+  expect(screen.queryByTestId('server-down')).toBeNull();
+  expect(screen.queryByText(t('state.errorSaved'))).toBeNull();
+});
+
+it('a Desats, si el servidor només triga, no es diu res fins passats els 20 segons', async () => {
+  jest.spyOn(userRepository, 'listFavourites').mockReturnValue(new Promise(() => undefined));
+  const wait = await renderWithClock(FramedSaved, 'saved-screen', { list: 'favourites' });
+  await wait(PATIENCE - 5_000);
+  expect(screen.queryByText(t('state.errorSaved'))).toBeNull();
+  await wait(6_000);
+  expect(screen.getByText(t('state.errorSaved'))).toBeTruthy();
 });
