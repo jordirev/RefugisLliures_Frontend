@@ -58,6 +58,11 @@ describe('Cerca', () => {
   it('troba municipis amb els seus refugis', () => {
     expect(searchRefuges(list, 'plan').places).toEqual([expect.objectContaining({ name: 'Plan', region: 'Osca', refuges: [list[0], list[2]] })]);
   });
+  it('troba un refugi per l\'altre nom que té, sense connexió ni preguntar-ho al servidor', () => {
+    // Coordenades com les envia el servidor, amb més decimals que la llista de noms
+    const eycherque = refuge("Cabane de l'Eycherque", { coord: { lat: 42.737955, long: 1.923847 } });
+    expect(ids(searchRefuges([...list, eycherque], 'cayrol').refuges)).toEqual(["Cabane de l'Eycherque"]);
+  });
   it('amb una lletra no busca', () => expect(searchRefuges(list, 'a')).toEqual({ places: [], refuges: [] }));
 });
 

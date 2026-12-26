@@ -1,10 +1,26 @@
 import type { Location } from '../../models';
 import { searchable } from '../shared/refugeView';
+import aliases from './aliases.json';
 
 /** `region` és la zona gran on és el lloc. */
 export interface PlaceResult { name: string; region: string; refuges: readonly Location[] }
 
-/** Busca per nom de refugi i per municipi, sense mirar accents ni majúscules. */
+/**
+ * L'altre nom amb què es coneix el refugi. No s'ensenya: només serveix per trobar-lo. El servidor no l'envia, i preguntar-l'hi
+ * a cada cerca gastaria el límit de la llista sencera (10 peticions, i una més cada 3 minuts).
+ */
+const aliasOf = ({ coord, surname }: Location) =>
+  surname ?? (aliases as Record<string, string>)[`${coord?.lat.toFixed(4)},${coord?.long.toFixed(4)}`] ?? '';
+
+/** Preparar els noms de tots els refugis a cada lletra que s'escriu seria car: es guarda el de cadascun. */
+const names = new WeakMap<Location, string>();
+function namesOf(refuge: Location): string {
+  let text = names.get(refuge);
+  if (text === undefined) names.set(refuge, text = searchable(`${refuge.name} ${aliasOf(refuge)}`));
+  return text;
+}
+
+/** Busca pel nom del refugi, per l'altre nom que té i pel municipi, sense mirar accents ni majúscules. */
 export function searchRefuges(refuges: readonly Location[], query: string, limit = 20): { places: PlaceResult[]; refuges: Location[] } {
   const needle = searchable(query);
   if (needle.length < 2) return { places: [], refuges: [] };
@@ -14,7 +30,7 @@ export function searchRefuges(refuges: readonly Location[], query: string, limit
     for (const place of new Set([refuge.region, refuge.departement])) {
       if (place && searchable(place).includes(needle)) byPlace.set(place, [...(byPlace.get(place) ?? []), refuge]);
     }
-    const name = searchable(`${refuge.name} ${refuge.surname ?? ''}`);
+    const name = namesOf(refuge);
     const position = name.indexOf(needle);
     if (position >= 0) found.push({ refuge, rank: position === 0 ? 0 : name[position - 1] === ' ' ? 1 : 2 });
     else if (refuge.region && searchable(refuge.region).includes(needle)) found.push({ refuge, rank: 3 });
