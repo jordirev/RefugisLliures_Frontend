@@ -90,7 +90,7 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **No bloqueja**: mentre es puja un vídeo es pot continuar escrivint. Només hi ha una passada d'enviament alhora.
 - **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
 - **Llistes que no carreguen**: `networkMode: 'always'` fa que una petició sense connexió falli de seguida, en lloc de quedar en pausa i semblar una llista buida. `ErrorState` diu que no hi ha connexió, o que el servidor no respon.
-- **Un refugi sense còpia pròpia**: si és en una zona del mapa baixada, la fitxa ensenya el que hi venia (tipus, altitud, places, estat i coordenades) i ho diu (`downloads.noteMap`). L'avís del mapa només parla d'un mapa baixat si n'hi ha cap zona sencera.
+- **Un refugi sense còpia pròpia**: si és en una zona del mapa baixada, la fitxa ensenya el que hi venia (tipus, altitud, places, estat i coordenades) i ho diu (`downloads.noteMap`). El seu mapa petit (`StaticMap`) agafa les peces de la zona desada quan no les pot baixar. L'avís del mapa només parla d'un mapa baixat si n'hi ha cap zona sencera.
 - **On es veu**: `UnsentCards`, al refugi, a «Les meves propostes» i a Perfil › «Per enviar», amb botons per tornar-ho a provar i descartar.
 - **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.
 

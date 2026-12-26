@@ -8,7 +8,7 @@ import { printToFileAsync } from 'expo-print';
 import { Linking } from 'react-native';
 import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
-import { doubtRepository, experienceRepository, locationRepository, mediaRepository, visitRepository } from '../../../repositories';
+import { doubtRepository, experienceRepository, locationRepository, mediaRepository, offlineMapRepository, visitRepository } from '../../../repositories';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
@@ -337,6 +337,17 @@ describe('Informació del refugi', () => {
     openURL.mockRejectedValue(new Error('x'));
     await press('open-windy');
     expect(await seeText(t('refugePage.linkFailed'))).toBeTruthy();
+  });
+
+  it('sense connexió, el mapa petit agafa les peces de la zona baixada', async () => {
+    const readTile = jest.spyOn(offlineMapRepository, 'readTile').mockResolvedValue('data:image/png;base64,PEÇA');
+    await open();
+    await fireEvent(screen.getByTestId('static-map'), 'layout', { nativeEvent: { layout: { width: 360, height: 168 } } });
+    const [tile] = await screen.findAllByTestId('static-map-tile', undefined, WAIT);
+    const [, z, x, y] = /org\/(\d+)\/(\d+)\/(\d+)\.png/.exec(tile.props.source.uri)!.map(Number);
+    await fireEvent(tile, 'error', { error: 'sense connexió' });
+    expect(readTile).toHaveBeenCalledWith(z, x, y);
+    await waitFor(() => expect(screen.getAllByTestId('static-map-tile')[0].props.source.uri).toContain('PEÇA'), WAIT);
   });
 
   it('porta al mapa, a emergències, a corregir-lo i a desar-lo', async () => {
