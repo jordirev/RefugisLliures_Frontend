@@ -190,8 +190,10 @@ export interface DownloadRepository {
   limit: number;
   /** Del més nou al més vell. */
   list(): Promise<RefugeCopy[]>;
-  /** Baixa el refugi, o posa al dia la còpia que ja hi hagi. */
+  /** Baixa el refugi sencer, amb totes les fotos i els vídeos, encara que ja hi fos amb una zona. */
   save(refugeId: string): Promise<void>;
+  /** Posa al dia la còpia que hi ha: la d'una zona continua sent de la zona. */
+  refresh(refugeId: string): Promise<void>;
   remove(refugeId: string): Promise<void>;
 }
 

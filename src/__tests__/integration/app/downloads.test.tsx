@@ -27,6 +27,20 @@ it('es baixa des de la fitxa', async () => {
   expect((await downloadRepository.list()).map(({ refuge }) => refuge.id)).toEqual(['armena']);
 });
 
+it('d\'un refugi baixat amb una zona se\'n pot baixar la resta', async () => {
+  await downloadRepository.save('armena');
+  const [copy] = await downloadRepository.list();
+  const list = jest.spyOn(downloadRepository, 'list').mockResolvedValue([{ ...copy, zoneId: 'andorra' }]);
+  const save = jest.spyOn(downloadRepository, 'save');
+  await renderScreen(RefugeScreen, { id: 'armena' });
+  await press('refuge-more');
+  list.mockRestore();
+  await press('save-whole');
+  await gone('save-whole');
+  expect(save).toHaveBeenCalledWith('armena');
+  save.mockRestore();
+});
+
 it('si no es pot baixar, ho diu i no surt com a baixat', async () => {
   jest.spyOn(experienceRepository, 'listByRefuge').mockRejectedValue(new Error('500'));
   jest.spyOn(downloadRepository, 'save').mockRejectedValueOnce(new Error('500'));
@@ -56,7 +70,7 @@ it('sense connexió, Desats obre els baixats i se\'n pot treure un, o desfer-ho'
 it('una còpia es pot tornar a baixar, sola o amb totes les altres, i diu quantes han fallat', async () => {
   await downloadRepository.save('armena');
   await downloadRepository.save('aula');
-  const save = jest.spyOn(downloadRepository, 'save');
+  const save = jest.spyOn(downloadRepository, 'refresh');
   await renderScreen(SavedScreen, { list: 'downloaded' });
   await press('refresh-download-armena');
   expect(await seeText(t('downloads.refreshed', { name: 'Refuge de Armeña' }))).toBeTruthy();

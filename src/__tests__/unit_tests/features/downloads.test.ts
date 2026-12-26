@@ -1,7 +1,7 @@
 /** Refugis baixats: què s'hi desa, i quan surt la còpia en comptes del servidor. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { withDownloads, withPhotos, COPY_PHOTOS, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';
+import { withDownloads, withPhotos, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';
 import type { RefugeCopy } from '../../../repositories';
 
 const photo = (key: string, uploaded_at: string, media_type = 'image') => ({ key, url: `https://r2/${key}`, thumb_url: `https://r2/${key}-t`, uploaded_at, creator_uid: 'u', media_type });
@@ -30,15 +30,14 @@ const copy = { refuge: { id: 'a', name: 'De la còpia' }, experiences: [{ id: 'e
 
 beforeEach(async () => { connected(true); await AsyncStorage.clear(); });
 
-it('desa el refugi amb les deu fotos més noves i cap vídeo', async () => {
+it('un refugi baixat tot sol porta totes les fotos i els vídeos, del més nou al més vell', async () => {
   const { remote, saved, repositories } = setUp();
   const photos = Array.from({ length: 14 }, (_, day) => photo(`f${day}`, `2026-01-${String(day + 1).padStart(2, '0')}`));
   remote.media.listByRefuge.mockResolvedValue([photo('film', '2026-12-01', 'video'), ...photos]);
   await repositories.downloads.save('a');
   const keys = saved.get('a')!.media.map((item) => item.key);
-  expect(keys).toHaveLength(COPY_PHOTOS);
-  expect(keys[0]).toBe('f13');
-  expect(keys).not.toContain('film');
+  expect(keys).toHaveLength(15);
+  expect(keys.slice(0, 2)).toEqual(['film', 'f13']);
 });
 
 it('si el refugi no arriba, no en queda cap còpia a mitges', async () => {
@@ -93,7 +92,7 @@ it('un refugi sense baixar falla sense connexió, i no es queda carregant per se
 it('les fotos de la còpia surten del telèfon, i les que no s\'han pogut baixar no hi són', () => {
   const [kept, lost] = [photo('bona', '2026-01-01'), photo('perduda', '2026-01-02')];
   const whole = { ...copy, refuge: { ...copy.refuge, images_metadata: [lost, kept] }, media: [kept, lost], experiences: [{ id: 'e', images_metadata: [kept, lost] }] } as unknown as RefugeCopy;
-  const local = withPhotos(whole, ({ key }) => (key === 'bona' ? 'file://bona.jpg' : null));
+  const local = withPhotos(whole, ({ key }) => (key === 'bona' ? { url: 'file://bona.jpg', thumb_url: null } : null));
   const expected = [expect.objectContaining({ key: 'bona', url: 'file://bona.jpg', thumb_url: null })];
   expect(local.media).toEqual(expected);
   expect(local.refuge.images_metadata).toEqual(expected);
@@ -113,7 +112,7 @@ describe('Baixar una zona', () => {
       listRefuges: jest.fn().mockResolvedValue([{ id: 'sol', coord }, { id: 'a', coord }, { id: 'b', coord }, { id: 'lluny', coord: { lat: 42.8, long: 0.1 } }]),
     };
     parts.remote.refuges.getById.mockImplementation(async (id: string) => ({ id, name: id, coord }));
-    parts.remote.media.listByRefuge.mockResolvedValue(Array.from({ length: 9 }, (_, day) => photo(`f${day}`, `2026-01-0${day + 1}`)));
+    parts.remote.media.listByRefuge.mockResolvedValue([photo('film', '2026-12-01', 'video'), ...Array.from({ length: 9 }, (_, day) => photo(`f${day}`, `2026-01-0${day + 1}`))]);
     return { ...parts, offlineMap, repositories: withDownloadsOf(parts, offlineMap) };
   };
   const withDownloadsOf = ({ remote, saved }: ReturnType<typeof setUp>, offlineMap: object) => withDownloads({ ...remote, offlineMap } as any, {
@@ -128,18 +127,21 @@ describe('Baixar una zona', () => {
     expect(await go(repositories, undefined, onProgress)).toBe(true);
     expect([...saved.keys()].sort()).toEqual(['a', 'b', 'sol']);
     expect(saved.get('a')).toMatchObject({ zoneId: 'andorra' });
-    expect(saved.get('a')!.media).toHaveLength(ZONE_PHOTOS);
+    expect(saved.get('a')!.media.map(({ key }) => key)).toEqual(['f8', 'f7', 'f6', 'f5', 'f4']);
     expect(saved.get('sol')!.zoneId).toBeUndefined();
     expect(onProgress).toHaveBeenLastCalledWith(1);
     expect((await repositories.offlineMap.status()).andorra).toMatchObject({ progress: 1, needsRefuges: false, sizeMb: 26 });
   });
 
-  it('posar al dia un refugi de la zona no li dona les fotos d\'un de baixat tot sol', async () => {
+  it('posar al dia un refugi de la zona el deixa igual, i baixar-lo tot sol ho porta tot', async () => {
     const { saved, repositories } = zone();
     await go(repositories);
-    await repositories.downloads.save('a');
+    await repositories.downloads.refresh('a');
     expect(saved.get('a')).toMatchObject({ zoneId: 'andorra' });
     expect(saved.get('a')!.media).toHaveLength(ZONE_PHOTOS);
+    await repositories.downloads.save('a');
+    expect(saved.get('a')!.zoneId).toBeUndefined();
+    expect(saved.get('a')!.media).toHaveLength(10);
   });
 
   it('si falla algun refugi, el mapa hi és però diu que en falta informació, i en continuar només demana el que falta', async () => {

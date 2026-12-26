@@ -43,7 +43,7 @@ export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
     mutationKey: ALL,
     mutationFn: async () => {
       let failed = 0;
-      await inParallel(copies, async ({ refuge }) => { await downloadRepository.save(refuge.id).catch(() => { failed += 1; }); });
+      await inParallel(copies, async ({ refuge }) => { await downloadRepository.refresh(refuge.id).catch(() => { failed += 1; }); });
       await client.invalidateQueries({ queryKey: KEY });
       return failed;
     },
@@ -72,7 +72,7 @@ export function useDownload(refuge: Location, { keepFresh = false } = {}) {
   const isDownloading = useIsMutating({ mutationKey: [...KEY, id] }) > 0;
   const { mutateAsync } = useMutation({
     mutationKey: [...KEY, id],
-    mutationFn: () => downloadRepository.save(id),
+    mutationFn: (action: 'save' | 'refresh') => downloadRepository[action](id),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   });
 
@@ -82,18 +82,18 @@ export function useDownload(refuge: Location, { keepFresh = false } = {}) {
   useEffect(() => {
     if (!keepFresh || refreshed.current || offline || !savedAt || Date.now() - Date.parse(savedAt) < DAY_MS) return;
     refreshed.current = true;
-    mutateAsync().catch(() => undefined);
+    mutateAsync('refresh').catch(() => undefined);
   }, [keepFresh, mutateAsync, offline, savedAt]);
 
   const download = () => {
     if (isFull) return;
     // S'acaba de treure i encara és al telèfon: només cal deixar-la on era
     if (isLeaving(id)) return restore(id);
-    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
+    mutateAsync('save').then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
   };
   const refresh = () => {
     if (offline) show(t('downloads.offlineRefresh'), undefined, 'warning');
-    else mutateAsync().then(() => show(t('downloads.refreshed', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
+    else mutateAsync('refresh').then(() => show(t('downloads.refreshed', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
   };
   return { refresh, isAvailable, copy, limit, isFull, isDownloading, offline, download, remove: () => remove(refuge) };
 }
