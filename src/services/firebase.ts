@@ -21,6 +21,7 @@ import {
   updatePassword,
   updateEmail,
   reauthenticateWithCredential,
+  linkWithCredential,
   EmailAuthProvider,
   verifyBeforeUpdateEmail,
   fetchSignInMethodsForEmail
@@ -99,6 +100,7 @@ export {
   updatePassword,
   updateEmail,
   reauthenticateWithCredential,
+  linkWithCredential,
   EmailAuthProvider,
   verifyBeforeUpdateEmail,
   fetchSignInMethodsForEmail,

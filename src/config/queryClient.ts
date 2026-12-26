@@ -3,7 +3,12 @@
  * Handles API data caching, fetching, and synchronization
  */
 
+import NetInfo from '@react-native-community/netinfo';
 import { QueryClient } from '@tanstack/react-query';
+import { rejectedSession } from '../services/rejectedSession';
+
+let isConnected = true;
+NetInfo.addEventListener((state) => { isConnected = state.isConnected !== false; });
 
 /**
  * Create and configure the QueryClient
@@ -22,12 +27,17 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 9 * 60 * 1000, // 9 minutes -> les urls prefirmades de les fotos tenen una caducitat de 10 minuts
       gcTime: 15 * 60 * 1000, // 15 minutes (previously cacheTime)
-      retry: 2,
+      // Sense connexió, o si el servidor rebutja la sessió, repetir la petició no hi pot fer res: només fa esperar
+      retry: (failures) => failures < 2 && isConnected && !rejectedSession.any(),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
+      // Al web, sense connexió es quedaria en pausa i una llista sense carregar semblaria buida. Al telèfon ja falla
+      networkMode: 'always',
     },
     mutations: {
       retry: 0,
+      // Sense connexió ha de fallar de seguida, no quedar-se en pausa: el que no s'envia va a la bústia de sortida
+      networkMode: 'always',
     },
   },
 });
@@ -37,6 +47,7 @@ export const queryClient = new QueryClient({
  * Used to identify and invalidate cached data
  */
 export const queryKeys = {
+  downloads: () => ['downloads'] as const,
   // Refuges
   refuges: ['refuges'] as const,
   refugesList: (filters?: Record<string, any>) => 
@@ -68,6 +79,9 @@ export const queryKeys = {
   // Media (fotos i vídeos)
   refugeMedia: (refugeId: string) => ['refugeMedia', refugeId] as const,
   refugeExperiences: (refugeId: string) => ['experiences', 'refuge', refugeId] as const,
+
+  // Butlletins d'allaus
+  avalanches: ['avalanches'] as const,
 
   // Moderació
   mediaReports: (status?: string) =>

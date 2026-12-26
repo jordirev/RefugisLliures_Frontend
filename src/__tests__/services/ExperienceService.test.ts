@@ -80,7 +80,7 @@ describe('ExperienceService', () => {
         json: async () => ({ error: 'El refuge_id és requerit' }),
       } as Response);
 
-      await expect(ExperienceService.getExperiencesByRefuge(''))
+      await expect(ExperienceService.getExperiencesByRefuge('r1'))
         .rejects.toThrow('El refuge_id és requerit');
     });
 
@@ -232,20 +232,6 @@ describe('ExperienceService', () => {
         `${API_BASE_URL}/experiences/exp-1/`,
         { comment: 'Updated comment', condition: 2 }
       );
-    });
-
-    it('should update experience with files', async () => {
-      mockedApiPatch.mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => mockUpdateResponse,
-      } as Response);
-
-      const mockFile = { uri: 'file://test.webp', contentType: 'image/webp', size: 4, mediaType: 'image' as const };
-      
-      await ExperienceService.updateExperience('exp-1', { condition: 0, files: [mockFile] });
-
-      expect(mockedApiPatch).toHaveBeenCalled();
     });
 
     it('should throw error on invalid data', async () => {

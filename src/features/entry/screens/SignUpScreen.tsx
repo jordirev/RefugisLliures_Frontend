@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Body, Button, Column, Field, Footer, Header, Screen, SelectField, Steps, SubmitButton, SubmitError, spacing, useGoBack } from '../../../design-system';
+import { Body, Button, Field, Footer, Header, Screen, SelectField, Steps, SubmitButton, SubmitError, spacing, useGoBack } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { changeLanguage, LANGUAGES, type LanguageCode } from '../../../i18n';
@@ -29,12 +29,20 @@ export function SignUpScreen() {
   const set = (key: keyof typeof form) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
   const language = i18n.language.slice(0, 2) as LanguageCode;
 
+  const whoErrors = () => ({ username: usernameError(form.username, t), birthDate: birthDateError(form.birthDate, t) });
   const goNext = () => {
-    const next = { username: usernameError(form.username, t), birthDate: birthDateError(form.birthDate, t) };
+    const next = whoErrors();
     setErrors(next);
     if (!next.username && !next.birthDate) setStep(1);
   };
   const validate = () => {
+    // Un enllaç pot obrir el segon pas directament, amb el primer buit
+    const who = whoErrors();
+    if (who.username || who.birthDate) {
+      setErrors(who);
+      setStep(0);
+      return false;
+    }
     const next = { email: emailError(form.email, t), password: newPasswordError(form.password, t) };
     setErrors(next);
     return !next.email && !next.password;
@@ -56,10 +64,7 @@ export function SignUpScreen() {
         ) : (
           <>
             <Field testID="signup-email" label={t('entry.email')} hint={t('entry.signUp.emailHint')} value={form.email} onChangeText={set('email')} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-            <Column gap={spacing.s12}>
-              <Field testID="signup-password" password label={t('entry.password')} value={form.password} onChangeText={set('password')} error={errors.password} autoComplete="new-password" textContentType="newPassword" />
-              <PasswordRules password={form.password} />
-            </Column>
+            <Field testID="signup-password" password label={t('entry.password')} value={form.password} onChangeText={set('password')} error={errors.password} autoComplete="new-password" textContentType="newPassword" below={<PasswordRules password={form.password} />} />
             <SubmitError />
           </>
         )}

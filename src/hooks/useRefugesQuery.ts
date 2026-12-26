@@ -46,7 +46,7 @@ export function useRefugesBatch(ids: string[] | undefined) {
   return useQuery({
     queryKey: ids ? ['refuges', 'batch', ...[...ids].sort((a, b) => a.localeCompare(b))] : ['refuges', 'batch', 'undefined'],
     queryFn: async () => {
-      if (!ids || ids.length === 0) return [];
+      if (!ids || ids.length === 0) return new Map<string, Location>();
       // Carregar tots els refuges en paral·lel
       const results = await Promise.all(
         ids.map(async (id) => {

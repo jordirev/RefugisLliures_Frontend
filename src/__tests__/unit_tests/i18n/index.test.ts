@@ -48,12 +48,21 @@ describe('i18n Module', () => {
   });
 
   describe('LANGUAGES constant', () => {
-    it('hauria de tenir els 4 idiomes suportats', () => {
-      expect(Object.keys(LANGUAGES)).toHaveLength(4);
+    it('hauria de tenir els 8 idiomes suportats', () => {
+      expect(Object.keys(LANGUAGES)).toHaveLength(8);
       expect(LANGUAGES).toHaveProperty('ca');
       expect(LANGUAGES).toHaveProperty('es');
       expect(LANGUAGES).toHaveProperty('en');
       expect(LANGUAGES).toHaveProperty('fr');
+      expect(LANGUAGES).toHaveProperty('eu');
+      expect(LANGUAGES).toHaveProperty('oc');
+      expect(LANGUAGES).toHaveProperty('gl');
+      expect(LANGUAGES).toHaveProperty('pt');
+    });
+
+    it('surten per ordre alfabètic', () => {
+      const names = Object.values(LANGUAGES).map(({ nativeName }) => nativeName);
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'ca')));
     });
 
     it('cada idioma hauria de tenir name i nativeName', () => {
@@ -215,6 +224,11 @@ describe('i18n Module', () => {
       await changeLanguage('ca');
       expect(i18n.language).toBe('ca');
     });
+  });
+
+  it('el zero és plural en portuguès i singular en francès', () => {
+    const count = (n: number, lng: string) => i18n.t('explore.count', { count: n, lng });
+    expect([count(0, 'pt'), count(1, 'pt'), count(2, 'pt'), count(0, 'fr')]).toEqual(['0 refúgios', '1 refúgio', '2 refúgios', '0 refuge']);
   });
 
   describe('getCurrentLanguage function', () => {

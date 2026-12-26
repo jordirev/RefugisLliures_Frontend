@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, colors, radius, spacing, useSnackbar } from '../../../design-system';
+import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row, Rows, Screen, SubmitButton, SubmitError, Text, Photo, radius, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
@@ -19,6 +18,7 @@ const ERROR_KEYS: Record<string, string> = { own_media: 'own', own_content: 'own
 
 /** Denunciar una foto, una experiència, un dubte o una resposta. */
 export function ReportScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Report'>>();
@@ -45,7 +45,7 @@ export function ReportScreen() {
       <Body aboveFooter gap={spacing.s16} padding={styles.body}>
         {photo ? (
           <Row gap={spacing.s14}>
-            <Image source={mediaSource(photo)} style={styles.photo} contentFit="cover" />
+            <Photo source={mediaSource(photo)} style={styles.photo} />
             <Column flex={1} gap={1}><Text weight="semibold">{t('report.subject.media', { name })}</Text>{refuge ? <Text variant="small" tone="soft">{refuge.name}</Text> : null}</Column>
           </Row>
         ) : null}
@@ -76,7 +76,7 @@ export function ReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s10, paddingBottom: spacing.s8 },
   photo: { width: 72, height: 72, borderRadius: radius.thumb, backgroundColor: colors.track },
-});
+}));

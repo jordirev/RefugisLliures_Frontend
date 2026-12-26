@@ -3,9 +3,10 @@ import { Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, CheckBadge, Column, Footer, Header, Icon, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { isWebLink, siteOf } from '../../../utils/links';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { DateBlock } from '../components/DateBlock';
@@ -14,6 +15,7 @@ import { formatRange, groupAppOf, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 function Materials({ items }: { items: readonly string[] }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   if (!items.length) return null;
   return (
@@ -30,6 +32,7 @@ function Materials({ items }: { items: readonly string[] }) {
 
 /** Una reforma. Canvia segons si hi vas, si l'organitzes o si encara t'hi pots apuntar. */
 export function RenovationScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Renovation'>>();
@@ -52,14 +55,15 @@ export function RenovationScreen() {
       // Tancar el full de compartir també arriba aquí: no cal dir res
     }
   };
-  const app = renovation.group_link ? groupAppOf(renovation.group_link) : null;
+  const group = isWebLink(renovation.group_link) ? renovation.group_link : null;
+  const app = group ? groupAppOf(group) : null;
   const when = (subtitle: string) => (
     <Row gap={spacing.s14}>
       <DateBlock renovation={renovation} />
       <Column flex={1} gap={spacing.s2}><Text variant="card">{dates}</Text><Text variant="small" tone="soft" testID="renovation-people">{subtitle}</Text></Column>
     </Row>
   );
-  const place = refuge ? <RefugeListItem refuge={refuge} onPress={(id) => navigation.navigate('Refuge', { id })} right={<View style={styles.chevron}><Icon name="chevronRight" size={17} color={colors.border} strokeWidth={2.2} /></View>} /> : null;
+  const place = refuge ? <RefugeListItem refuge={refuge} onPress={(id) => navigation.navigate('Refuge', { id })} withArrow /> : null;
   const what = <Column gap={spacing.s8}><Text variant="section">{t('reform.what')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>;
 
   if (role === 'organiser') {
@@ -94,7 +98,12 @@ export function RenovationScreen() {
                 <CheckBadge />
                 <Column flex={1} gap={1}><Text variant="card">{t('reform.joinedTitle')}</Text><Text variant="small" tone="soft">{dates}</Text></Column>
               </Row>
-              {renovation.group_link ? <Button testID="open-group" icon="chat" label={app ? t('reform.openGroup', { app }) : t('reform.openGroupPlain')} onPress={() => Linking.openURL(renovation.group_link!).catch(() => show(t('refugePage.linkFailed'), undefined, 'warning'))} /> : null}
+              {group ? (
+                <Column gap={spacing.s6}>
+                  <Button testID="open-group" icon="chat" label={app ? t('reform.openGroup', { app }) : t('reform.openGroupPlain')} onPress={() => Linking.openURL(group).catch(() => show(t('refugePage.linkFailed'), undefined, 'warning'))} />
+                  <Text variant="small" tone="soft" align="center">{t('refugePage.opensAt', { site: siteOf(group) })}</Text>
+                </Column>
+              ) : null}
             </Column>
           </Card>
           {place}
@@ -115,6 +124,7 @@ export function RenovationScreen() {
         {place}
         {what}
         <Materials items={materialsOf(renovation)} />
+        <People people={people} creatorUid={renovation.creator_uid} />
         <SubmitError />
       </Body>
       <Footer vertical><SubmitButton testID="join-renovation" label={t('reform.join')} action={join} errorText={errorText} /></Footer>
@@ -122,13 +132,12 @@ export function RenovationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   paragraph: { lineHeight: 24 },
-  chevron: { marginRight: spacing.s14 },
   material: { minHeight: 50, paddingVertical: spacing.s10, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   bullet: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
   visitorBody: { paddingTop: spacing.s14, paddingBottom: spacing.s12 },
   joinedBody: { paddingTop: spacing.s14, paddingBottom: 28 },
   organiserBody: { paddingTop: spacing.s14, paddingBottom: 26 },
-});
+}));

@@ -3,18 +3,21 @@ import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Body, Button, Card, Column, EmptyState, Footer, Header, ListRow, Note, Row, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
+import { Avatar, Body, Button, Card, Column, Footer, Header, ListRow, Note, Row, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal } from '../../../models';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useAuthor } from '../../shared/useAuthor';
+import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { ChangeCard } from '../components/ChangeCard';
-import { changesOf, nameOf } from '../proposalView';
+import { MissingProposal } from '../components/MissingProposal';
+import { changesOf, nameOf, outdatedFieldsOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
+  const styles = useThemed(sheet);
   const { name, avatar } = useAuthor(proposal.creator_uid);
   return (
     <Card padded>
@@ -27,6 +30,7 @@ function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitl
 }
 
 function StatusCard({ proposal }: { proposal: RefugeProposal }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const isDone = proposal.status !== 'pending';
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
@@ -41,21 +45,17 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
 
 /** Una proposta: qui l'ha enviada en segueix l'estat; qui administra la decideix. */
 export function ProposalScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
   const { proposal, approvedBefore, canReview, isMine, isLoading, approve } = useProposal(params.id, !!params.review);
-  if (!proposal) {
-    return (
-      <Screen>
-        <Header title={t('propose.manage')} />
-        {isLoading ? <Body><Skeleton width="100%" height={90} rounded={20} /><Skeleton width="100%" height={150} rounded={20} /></Body> : <EmptyState icon={{ name: 'edit', tone: 'accent' }} title={t('propose.gone')} text="" />}
-      </Screen>
-    );
-  }
-  const changes = changesOf(proposal, i18n.language, t);
   const isReview = !!params.review;
+  const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
+  if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
+  const changes = changesOf(proposal, i18n.language, t);
+  const outdated = proposal.status === 'pending' && current ? outdatedFieldsOf(proposal, current, i18n.language, t) : [];
   const isNew = proposal.action === 'create';
   const refugeId = proposal.refuge_id;
   return (
@@ -66,6 +66,8 @@ export function ProposalScreen() {
         {proposal.action === 'delete' && proposal.refuge_snapshot ? (
           <Column gap={spacing.s10}><Text variant="section">{t('propose.deleteWhat')}</Text><RefugeListItem refuge={proposal.refuge_snapshot} /></Column>
         ) : null}
+        {isReview && proposal.unreadable_fields?.length ? <Note kind="warning" text={t('propose.unreadable', { fields: proposal.unreadable_fields.join(', ') })} /> : null}
+        {outdated.length ? <Note kind="warning" text={t('propose.outdated', { fields: outdated.join(', ') })} /> : null}
         {changes.length ? (
           <Column gap={spacing.s10}>
             <Text variant="section">{t(isNew ? 'propose.data' : 'propose.changes')}</Text>
@@ -90,7 +92,7 @@ export function ProposalScreen() {
             <SubmitButton
               testID="approve-proposal"
               label={t('propose.approve')}
-              action={approve}
+              action={() => approve(proposal)}
               errorText={(error) => (error?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
               onDone={() => { show(t('propose.approved')); navigation.popTo('ManageProposals'); }}
             />
@@ -101,11 +103,11 @@ export function ProposalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   body: { paddingTop: spacing.s14, paddingBottom: 28 },
   steps: { paddingTop: spacing.s10, paddingHorizontal: spacing.s14, paddingBottom: spacing.s8 },
   comment: { lineHeight: 24 },
   datum: { paddingVertical: spacing.s10, paddingHorizontal: spacing.s16 },
   line: { borderTopWidth: 1, borderTopColor: colors.line },
-});
+}));

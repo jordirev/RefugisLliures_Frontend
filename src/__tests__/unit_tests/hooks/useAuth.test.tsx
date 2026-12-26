@@ -10,24 +10,21 @@
  */
 
 import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth, AuthProvider } from '../../../contexts/AuthContext';
 import { AuthService } from '../../../services/AuthService';
 import { UsersService } from '../../../services/UsersService';
-import { changeLanguage } from '../../../i18n';
+import { applyAccountLanguage } from '../../../i18n';
 
 // Mocks
 jest.mock('../../../services/AuthService');
 jest.mock('../../../services/UsersService');
 jest.mock('../../../i18n', () => ({
-  changeLanguage: jest.fn(),
-  LANGUAGES: {
-    ca: { name: 'Català', nativeName: 'Català' },
-    es: { name: 'Español', nativeName: 'Español' },
-    en: { name: 'English', nativeName: 'English' },
-    fr: { name: 'Français', nativeName: 'Français' },
-  },
+  applyAccountLanguage: jest.fn(async () => null),
+  keepLanguageChoice: jest.fn(async () => undefined),
+  forgetLanguageChoice: jest.fn(async () => undefined),
 }));
 
 const mockFirebaseUser = {
@@ -45,7 +42,6 @@ const mockBackendUser = {
   favourite_refuges: [1, 2, 3],
   visited_refuges: [1],
   renovations: [],
-  num_uploaded_photos: 5,
   num_shared_experiences: 2,
   num_renovated_refuges: 1,
   created_at: '2023-01-01T00:00:00Z',
@@ -54,8 +50,9 @@ const mockBackendUser = {
 describe('useAuth Hook', () => {
   let queryClient: QueryClient;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    await AsyncStorage.clear();
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -74,6 +71,31 @@ describe('useAuth Hook', () => {
 
   // Note: Testing error when used outside provider is difficult with renderHook
   // as it wraps in a test component. This is better tested in integration tests.
+
+  describe('Correu comprovat', () => {
+    const session = (extra: object) => ({ uid: 'u1', email: 'Ona@example.com', emailVerified: false, providerData: [{ providerId: 'password', email: 'ona@example.com' }], getIdToken: jest.fn().mockResolvedValue('t'), ...extra });
+    const startWith = async (user: object) => {
+      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { callback(user); return jest.fn(); });
+      const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.firebaseUser).toBeTruthy());
+      return result;
+    };
+
+    it('un compte de Google hi entra encara que Firebase el desmarqui en afegir-hi una contrasenya', async () => {
+      const google = { providerId: 'google.com', email: 'ona@example.com' };
+      expect((await startWith(session({ providerData: [google, { providerId: 'password', email: 'ona@example.com' }] }))).current.isAuthenticated).toBe(true);
+      expect((await startWith(session({ providerData: [{ ...google, email: 'altre@example.com' }] }))).current.isAuthenticated).toBe(false);
+    });
+
+    it('en tornar a entrar el mateix usuari després de verificar el correu, l\'app obre', async () => {
+      const result = await startWith(session({}));
+      expect(result.current.isAuthenticated).toBe(false);
+      (AuthService.login as jest.Mock).mockResolvedValue(undefined);
+      (AuthService.getCurrentUser as jest.Mock).mockReturnValue(session({ emailVerified: true }));
+      await act(async () => { await result.current.login('ona@example.com', 'x'); });
+      expect(result.current.isAuthenticated).toBe(true);
+    });
+  });
 
   describe('Estat inicial', () => {
     it('hauria de tenir l\'estat inicial correcte', async () => {
@@ -153,7 +175,7 @@ describe('useAuth Hook', () => {
       await renderHook(() => useAuth(), { wrapper: createWrapper() });
 
       await waitFor(() => {
-        expect(changeLanguage).toHaveBeenCalledWith('ca');
+        expect(applyAccountLanguage).toHaveBeenCalledWith('ca');
       });
     });
 
@@ -415,7 +437,7 @@ describe('useAuth Hook', () => {
       const updatedBackendUser = {
         ...mockBackendUser,
         username: 'updateduser',
-        num_uploaded_photos: 10,
+        num_shared_experiences: 10,
       };
 
       (AuthService.reloadUser as jest.Mock).mockResolvedValue(undefined);
@@ -439,7 +461,7 @@ describe('useAuth Hook', () => {
 
       await waitFor(() => {
         expect(result.current.backendUser?.username).toBe('updateduser');
-        expect(result.current.backendUser?.num_uploaded_photos).toBe(10);
+        expect(result.current.backendUser?.num_shared_experiences).toBe(10);
       });
     });
   });
@@ -590,6 +612,64 @@ describe('useAuth Hook', () => {
     });
   });
 
+  describe('Còpia del perfil al telèfon', () => {
+    let session: (user: object | null) => Promise<void>;
+    const open = async () => {
+      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { session = callback; return jest.fn(); });
+      return renderHook(() => useAuth(), { wrapper: createWrapper() });
+    };
+    const enter = (user: object | null) => act(async () => { await session(user); });
+    const visitOnce = async () => {
+      (UsersService.getUserByUid as jest.Mock).mockResolvedValue(mockBackendUser);
+      const { unmount } = await open();
+      await enter(mockFirebaseUser);
+      await unmount();
+    };
+
+    it('sense connexió surt l\'última còpia, amb els refugis desats, i no s\'hi espera', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockClear().mockResolvedValue(null);
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.backendUser?.username).toBe('testuser');
+      expect(result.current.favouriteRefugeIds).toEqual([1, 2, 3]);
+      expect(UsersService.getUserByUid).toHaveBeenCalledTimes(1);
+    });
+
+    it('quan el servidor contesta, mana el que diu', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockResolvedValue({ ...mockBackendUser, username: 'nou' });
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      await waitFor(() => expect(result.current.backendUser?.username).toBe('nou'));
+    });
+
+    it('un altre compte no la veu, i en tancar la sessió s\'esborra', async () => {
+      await visitOnce();
+      (UsersService.getUserByUid as jest.Mock).mockRejectedValue(new Error('sense xarxa'));
+      jest.spyOn(console, 'error').mockImplementation();
+      const { result } = await open();
+      await enter({ ...mockFirebaseUser, uid: 'altre' });
+      expect(result.current.backendUser).toBeNull();
+      await enter(null);
+      await enter(mockFirebaseUser);
+      expect(result.current.backendUser).toBeNull();
+    });
+
+    it('una resposta que arriba després de tancar la sessió no torna a ensenyar el compte', async () => {
+      await visitOnce();
+      let answer!: (user: unknown) => void;
+      (UsersService.getUserByUid as jest.Mock).mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+      const { result } = await open();
+      await enter(mockFirebaseUser);
+      await enter(null);
+      await act(async () => { answer(mockBackendUser); });
+      expect(result.current.backendUser).toBeNull();
+      expect(await AsyncStorage.getItem('@refugis_profile')).toBeNull();
+    });
+  });
+
   describe('Retry logic per usuari nou', () => {
     it('hauria de fer retry quan l\'usuari encara no està al backend', async () => {
       jest.useFakeTimers();
@@ -635,3 +715,32 @@ describe('useAuth Hook', () => {
   // i no formen part de l'AuthContext.
 });
 
+describe('Canvi de compte', () => {
+  const person = (uid: string) => ({ ...mockFirebaseUser, uid });
+
+  it('buida les dades de l\'anterior i descarta les seves respostes tardanes', async () => {
+    const client = new QueryClient();
+    let session: (user: any) => Promise<void> = async () => undefined;
+    (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { session = callback; return jest.fn(); });
+    let answerSlow: (user: any) => void = () => undefined;
+    (UsersService.getUserByUid as jest.Mock).mockImplementation((uid: string) =>
+      (uid === 'marta' ? new Promise((resolve) => { answerSlow = resolve; }) : Promise.resolve({ ...mockBackendUser, uid, username: uid })));
+    const { result } = await renderHook(() => useAuth(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}><AuthProvider>{children}</AuthProvider></QueryClientProvider>,
+    });
+
+    await act(async () => { session(person('marta')); });
+    client.setQueryData(['secret'], 'de la Marta');
+    await act(async () => { await session(person('pau')); });
+    expect(client.getQueryData(['secret'])).toBeUndefined();
+    await act(async () => { answerSlow({ ...mockBackendUser, uid: 'marta', username: 'marta' }); });
+    expect(result.current.backendUser?.username).toBe('pau');
+
+    // El mateix compte una altra vegada no perd res; en sortir, sí
+    client.setQueryData(['secret'], 'd\'en Pau');
+    await act(async () => { await session(person('pau')); });
+    expect(client.getQueryData(['secret'])).toBe('d\'en Pau');
+    await act(async () => { await session(null); });
+    expect(client.getQueryData(['secret'])).toBeUndefined();
+  });
+});

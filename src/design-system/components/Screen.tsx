@@ -1,25 +1,56 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, layout, spacing } from '../tokens';
+import { layout, spacing } from '../tokens';
+import { themed, useThemed } from '../theme';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
+import { KeyboardContext, RevealProvider, useRevealing } from './reveal';
+import { Accordion } from './Fold';
+import { usePullToReload, type Reload } from './PullToReload';
 
-/** Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat. */
+/** Si el teclat és obert. iOS avisa abans que surti i Android, després. */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return open;
+}
+
+/**
+ * Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat;
+ * amb gestos o a l'iPhone no se suma cap marge de més, i els botons no queden enlaire.
+ */
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
-  const tabBarBottom = Math.max(insets.bottom + spacing.s8, layout.tabBarBottom);
+  const typing = useContext(KeyboardContext);
+  const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
+  const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
+  const systemBar = !typing && insets.bottom >= layout.buttonBar ? insets.bottom : 0;
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
-    bottom: Math.max(insets.bottom + spacing.s12, layout.bottomInset),
+    // El teclat ja tapa la barra del sistema: no cal deixar-li lloc
+    bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
-    /** Lloc de més al final del que es desplaça, perquè la barra del sistema no en tapi l'últim tros. */
-    scrollEnd: insets.bottom,
-    tabScrollEnd: tabBarBottom - layout.tabBarBottom,
+    /**
+     * Marge de fora del que es desplaça. La barra de botons d'Android és mig transparent i el text s'hi
+     * veuria passar per darrere: s'atura just a sobre. Amb gestos és 0 i arriba fins a baix.
+     */
+    systemBar,
+    /** Lloc de més al final del que es desplaça, a més de `systemBar`, perquè no en quedi tapat l'últim tros. */
+    scrollEnd: insets.bottom - systemBar,
+    tabScrollEnd: tabBarBottom - layout.tabBarBottom - systemBar,
   };
 }
 
@@ -31,15 +62,22 @@ export function LightStatusBar() {
 /**
  * Arrel de cada pantalla. Mentre una acció espera el servidor no es pot sortir:
  * ni amb el botó, ni amb el gest d'iOS, ni amb el botó d'enrere d'Android.
+ * Amb el teclat obert, el contingut s'encongeix perquè no tapi el que s'escriu.
  */
 export function Screen({ children, style, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const styles = useThemed(sheet);
   const submit = useSubmitController();
+  const keyboardOpen = useKeyboardOpen();
   usePreventRemove(submit.busyId !== null, () => undefined);
   return (
     <SubmitProvider value={submit}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, style]} testID={testID}>
-        {children}
-      </KeyboardAvoidingView>
+      <KeyboardContext.Provider value={keyboardOpen}>
+        {/* Android tampoc no aparta la finestra: amb l'app de vora a vora, el teclat s'hi posa al damunt */}
+        <KeyboardAvoidingView behavior="padding" style={[styles.screen, style]} testID={testID}>
+          {/* Una capa absoluta ignora el marge del pare: l'ha de tenir un nivell més amunt */}
+          <View style={styles.flex}>{children}</View>
+        </KeyboardAvoidingView>
+      </KeyboardContext.Provider>
     </SubmitProvider>
   );
 }
@@ -60,6 +98,7 @@ interface HeaderProps {
 }
 
 export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft', backLabel }: HeaderProps) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { top } = useScreenInsets();
   const goBack = useGoBack();
@@ -77,6 +116,7 @@ export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft',
 
 /** Capçalera gran de les pestanyes. */
 export function LargeHeader({ title, right }: { title: string; right?: React.ReactNode }) {
+  const styles = useThemed(sheet);
   const { top } = useScreenInsets();
   return (
     <View style={[styles.largeHeader, { paddingTop: top }]}>
@@ -86,40 +126,45 @@ export function LargeHeader({ title, right }: { title: string; right?: React.Rea
   );
 }
 
-interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle'> {
+interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onScroll' | 'ref'> {
   gap?: number;
   padding?: StyleProp<ViewStyle>;
   /** Deixa lloc per a la barra de pestanyes flotant. */
   tabBar?: boolean;
   /** Hi ha un `Footer` a sota, que ja deixa lloc per a la barra del sistema. */
   aboveFooter?: boolean;
+  /** Què es fa en estirar avall. Sense, no s'hi pot estirar. */
+  reload?: Reload;
 }
 
-export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, ...rest }: BodyProps) {
-  const { scrollEnd, tabScrollEnd } = useScreenInsets();
-  const end = tabBar ? tabScrollEnd : scrollEnd;
+export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
+  const styles = useThemed(sheet);
+  const { systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
+  const end = aboveFooter ? 0 : tabBar ? tabScrollEnd : scrollEnd;
+  const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
+  const refreshControl = usePullToReload(reload);
+  const { scroll, reveal, track } = useRevealing(end);
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      refreshControl={refreshControl}
       {...rest}
-      style={styles.flex}
-      contentContainerStyle={[
-        styles.body,
-        styles.column,
-        { gap },
-        padding,
-        tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null,
-        { marginBottom: aboveFooter ? 0 : end },
-      ]}
+      ref={scroll}
+      onScroll={track}
+      scrollEventThrottle={32}
+      style={[styles.flex, aboveFooter ? null : { marginBottom: systemBar }]}
+      // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
+      contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
-      {children}
+      <RevealProvider value={reveal}><Accordion>{children}</Accordion></RevealProvider>
     </ScrollView>
   );
 }
 
 /** Accions fixes a baix, a prop del polze. */
 export function Footer({ children, note, vertical }: { children: React.ReactNode; note?: string; vertical?: boolean }) {
+  const styles = useThemed(sheet);
   const { bottom } = useScreenInsets();
   return (
     <View style={[styles.footer, styles.column, { paddingBottom: bottom }]}>
@@ -137,7 +182,7 @@ export function SubmitError() {
   return <Note kind="error" text={error.text ?? t(error.timeout ? 'ds.submitTimeout' : 'ds.submitFailed')} />;
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
   column: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
@@ -151,4 +196,4 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },
   footerColumn: { gap: spacing.s8 },
-});
+}));

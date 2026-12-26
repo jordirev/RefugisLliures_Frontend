@@ -5,7 +5,7 @@
  * D'on surten les dades (API, memòria) es decideix a `index.ts`.
  */
 import type {
-  Answer, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
+  Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
   RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
 } from '../models';
 import type { LoginData, SignUpData } from '../services/AuthService';
@@ -13,13 +13,14 @@ import type { CreateRenovationRequest, UpdateRenovationRequest } from '../servic
 import type { MediaUploadResult, PickedAsset, PreparedMediaFile, UploadFilesParams } from '../services/MediaUploadService';
 import type { UserUpdateData } from '../services/UsersService';
 
-export type { PreparedMediaFile } from '../services/MediaUploadService';
+export type { MediaUploadResult, PreparedMediaFile } from '../services/MediaUploadService';
 
 /** La part de l'usuari de Firebase que fa servir l'app. */
 export interface SessionUser {
   uid: string;
   email: string | null;
   emailVerified: boolean;
+  providerData?: readonly { providerId: string; email: string | null }[];
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
 }
 
@@ -36,6 +37,8 @@ export interface SessionRepository {
   reload(): Promise<void>;
   refreshToken(): Promise<string | null>;
   changePassword(current: string, next: string): Promise<void>;
+  /** Per a qui només entra amb Google: des d'aleshores també pot entrar amb contrasenya. */
+  createPassword(next: string): Promise<void>;
   changeEmail(password: string, email: string): Promise<void>;
   isAdmin(): Promise<boolean>;
   usesPassword(): boolean;
@@ -114,11 +117,19 @@ export interface ProposalRepository {
 export interface MediaRepository {
   listByRefuge(refugeId: string): Promise<ImageMetadata[]>;
   remove(refugeId: string, key: string): Promise<boolean>;
-  /** Obre la galeria del telèfon. `null` si es cancel·la, `denied` si no hi ha permís. */
-  pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | 'denied' | null>;
+  /** Obre la galeria del telèfon. `null` si es cancel·la. */
+  pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | null>;
   /** Valida i comprimeix. Falla amb un codi si el fitxer no s'accepta. */
   prepare(asset: PickedAsset, options: { avatar: boolean }): Promise<PreparedMediaFile>;
   upload(params: UploadFilesParams): Promise<MediaUploadResult>;
+  /** Copia els fitxers a un lloc que el sistema no buida, per pujar-los més endavant. Falla amb `no_space` si no hi caben. */
+  keep(files: readonly PreparedMediaFile[]): Promise<PreparedMediaFile[]>;
+  /** On és ara un fitxer copiat amb `keep`: la carpeta pot canviar de lloc en actualitzar l'app. */
+  locate(file: PreparedMediaFile): PreparedMediaFile;
+  /** Esborra còpies que ja no calen. */
+  release(files: readonly PreparedMediaFile[]): void;
+  /** Esborra totes les còpies menys aquestes. */
+  sweep(inUse: readonly PreparedMediaFile[]): void;
 }
 
 export interface ModerationRepository {
@@ -132,25 +143,61 @@ export interface ModerationRepository {
 }
 
 export interface UserCoordinates { latitude: number; longitude: number }
+/** Una posició per dir a emergències: amb el marge d'error i quant fa que es va prendre. */
+export interface ExactPosition extends UserCoordinates { /** Metres. `null` si el mòbil no ho diu. */ accuracy: number | null; minutesOld: number }
 export interface LocationRepository {
   /** Demana permís si cal. `null` si l'usuari no el dona o el GPS no respon. */
   getCurrent(): Promise<UserCoordinates | null>;
-  /** Última posició coneguda sense demanar cap permís. */
+  /** Com `getCurrent` però tan precisa com pugui el GPS. Si no respon a temps, l'última que se'n sap. */
+  getExact(): Promise<ExactPosition | null>;
+  /** Última posició coneguda sense demanar cap permís. `null` si la ubicació del mòbil és apagada. */
   getLastKnown(): Promise<UserCoordinates | null>;
+  /** Si la ubicació del mòbil és encesa i l'app hi té permís. No demana res. */
+  isAvailable(): Promise<boolean>;
 }
 
-export interface OfflineMapStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }
+export interface OfflineZoneStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number; /** Hi ha el mapa, però no la fitxa de tots els refugis. */ needsRefuges?: boolean }
 export interface OfflineMapRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
-  /** `null` si no s'ha baixat res. */
-  status(): Promise<OfflineMapStatus | null>;
-  /** Baixa el que falti. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
-  download(onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
-  clear(): Promise<void>;
+  /** Només les zones de `MAP_ZONES` de les quals hi ha alguna cosa baixada. */
+  status(): Promise<Record<string, OfflineZoneStatus>>;
+  /** Quantes imatges té una zona, per calcular-ne la mida. */
+  tileCount(zoneId: string): number;
+  /** Baixa el que falti d'una zona. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
+  download(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
+  remove(zoneId: string): Promise<void>;
   /** Peça del mapa com a `data:`, o `null` si no està baixada. */
   readTile(z: number, x: number, y: number): Promise<string | null>;
+  /** Els refugis de les zones baixades. */
   listRefuges(): Promise<Location[]>;
+}
+
+/** Tot el que se sap d'un refugi el dia que es va baixar. */
+export interface RefugeCopy {
+  refuge: Location;
+  experiences: Experience[];
+  doubts: Doubt[];
+  media: ImageMetadata[];
+  savedAt: string;
+  /** La zona amb què es va baixar. Sense, es va baixar tot sol. */
+  zoneId?: string;
+}
+export interface DownloadRepository {
+  /** Fals on no es poden desar fitxers (navegador). */
+  isAvailable: boolean;
+  /** Quants se'n poden tenir alhora dels que es baixen un per un. */
+  limit: number;
+  /** Del més nou al més vell. */
+  list(): Promise<RefugeCopy[]>;
+  /** Baixa el refugi, o posa al dia la còpia que ja hi hagi. */
+  save(refugeId: string): Promise<void>;
+  remove(refugeId: string): Promise<void>;
+}
+
+export interface AvalancheRepository {
+  /** Zones amb butlletí d'allaus. Buit fora de temporada. */
+  listZones(): Promise<AvalancheZone[]>;
 }
 
 /** Què sap fer l'origen de dades. La interfície amaga el que encara no existeix al backend. */
@@ -173,4 +220,6 @@ export interface Repositories {
   moderation: ModerationRepository;
   location: LocationRepository;
   offlineMap: OfflineMapRepository;
+  downloads: DownloadRepository;
+  avalanches: AvalancheRepository;
 }

@@ -7,9 +7,10 @@ import { Body, Button, Calendar, Card, CheckBadge, Column, Footer, Header, Note,
 import { useCreateRefugeVisit, useDeleteRefugeVisit, useRefugeVisits, useUpdateRefugeVisit } from '../../../hooks/useRefugeVisitsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
-import { addDays, dayOfMonth, formatWeekday } from '../../../utils/dates';
+import { addDays, dayOfMonth, formatWeekday, isDay } from '../../../utils/dates';
 import { getMaxVisitDateString, getTodayMadridDateString, MAX_NUM_VISITORS } from '../../../utils/visitLimits';
 import { sendOrQueue } from '../../shared/sendOrQueue';
+import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
 /** Calendari de gent apuntada. Apuntar-s'hi, canviar-ho i desdir-se passa aquí mateix. */
@@ -18,8 +19,10 @@ export function RefugeVisitsScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeVisits'>>();
   const { id } = params;
-  const { refuge } = useKnownRefuge(id);
+  const { refuge: found } = useKnownRefuge(id);
+  const refuge = found?.id === id ? found : null;
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
   const { data: visits, isError } = useRefugeVisits(id);
   const { mutateAsync: createVisit } = useCreateRefugeVisit();
   const { mutateAsync: updateVisit } = useUpdateRefugeVisit();
@@ -28,7 +31,7 @@ export function RefugeVisitsScreen() {
   const byDate = useMemo(() => new Map((visits ?? []).map((visit) => [visit.date.slice(0, 10), visit])), [visits]);
   const occupancy = useMemo(() => Object.fromEntries([...byDate].map(([date, visit]) => [date, visit.total_visitors])), [byDate]);
   const firstMine = [...byDate.values()].filter((visit) => visit.is_visitor && visit.date.slice(0, 10) >= today).map((visit) => visit.date.slice(0, 10)).sort((a, b) => a.localeCompare(b))[0];
-  const [picked, setPicked] = useState<string | null>(params.date ?? null);
+  const [picked, setPicked] = useState<string | null>(isDay(params.date) ? params.date : null);
   const [editing, setEditing] = useState(false);
   const [people, setPeople] = useState(2);
 
@@ -47,8 +50,8 @@ export function RefugeVisitsScreen() {
   };
   const errorText = (error: any) => getContentErrorMessage(error, t, 'ds.submitFailed').message;
   const join = async () => {
-    const result = await sendOrQueue({ kind: 'visit', refugeId: id, date, people }, () => (mine ? updateVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } }) : createVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } })));
-    if (result === 'queued') show(t('state.queued'));
+    const result = await sendOrQueue({ kind: 'visit', refugeId: id, date, people, change: !!mine }, () => (mine ? updateVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } }) : createVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } })));
+    if (result === 'queued') show(queuedText);
   };
 
   return (
@@ -92,7 +95,7 @@ export function RefugeVisitsScreen() {
         {mine && !editing ? (
           <Button testID="visit-back" label={t('visits.backToRefuge')} onPress={() => navigation.popTo('Refuge', { id })} />
         ) : (
-          <SubmitButton testID="visit-join" label={mine ? t('visits.save') : t('visits.join', { count: people })} action={join} errorText={errorText} onDone={() => { setPicked(date); setEditing(false); }} />
+          <SubmitButton testID="visit-join" disabled={!refuge} label={mine ? t('visits.save') : t('visits.join', { count: people })} action={join} errorText={errorText} onDone={() => { setPicked(date); setEditing(false); }} />
         )}
       </Footer>
     </Screen>

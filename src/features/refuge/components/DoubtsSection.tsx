@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { breakpoints, Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, colors, layout, radius, shadows, spacing, typography, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner } from '../../../design-system';
+import { Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, breakpoints, layout, radius, shadows, spacing, typography, usePullToReload, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner, themed, useColors, useThemed } from '../../../design-system';
 import { useCreateAnswer, useCreateDoubt, useDeleteAnswer, useDeleteDoubt, useDoubts } from '../../../hooks/useDoubtsQuery';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -8,19 +8,26 @@ import type { Answer, Doubt } from '../../../models';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { formatRelative } from '../../../utils/dates';
 import { ErrorState } from '../../shared/ErrorState';
+import { useReload } from '../../shared/useReload';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useAuthor } from '../../shared/useAuthor';
+import { UnsentCards } from '../../shared/UnsentCards';
+import { useQueuedText, useUnsent } from '../../shared/useUnsent';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { AuthorLine, MenuFold, useContentMenu } from './ContentCard';
 
 const MESSAGE_MAX = 1000;
 
 function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: string; refugeId: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const { isMe, name, avatar } = useAuthor(answer.creator_uid);
   const isAdmin = useIsAdmin();
   const { remove } = useUndoableRemoval();
   const { mutateAsync: deleteAnswer } = useDeleteAnswer();
+  const menu = useContentMenu('answer', answer.id, refugeId, answer.creator_uid, []);
+  const report = menu.direct ?? menu.rows[0];
   return (
     <Row gap={spacing.s12} align="flex-start" style={styles.answer}>
       <Avatar {...avatar} size={32} />
@@ -28,12 +35,15 @@ function AnswerRow({ answer, doubtId, refugeId }: { answer: Answer; doubtId: str
         <Text><Text weight="semibold">{name}</Text> <Text variant="small" tone="soft">{formatRelative(answer.created_at, i18n.language, t)}</Text></Text>
         <Text>{answer.message}</Text>
       </Column>
+      {report ? <IconButton testID={report.testID} icon="flag" iconSize={18} color={colors.textSoft} label={report.label} style={styles.answerAction} onPress={report.onPress} /> : null}
       {isMe || isAdmin ? <IconButton testID={`delete-${answer.id}`} icon="trash" iconSize={18} color={colors.textSoft} label={t('doubt.deleteAnswer')} style={styles.answerAction} onPress={() => remove(answer.id, t('doubt.answerDeleted'), () => deleteAnswer({ doubtId, answerId: answer.id, refugeId }))} /> : null}
     </Row>
   );
 }
 
 function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: string; onReply: (doubt: Doubt) => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +63,7 @@ function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: strin
         {answers.length ? (
           <Press testID={`answers-${doubt.id}`} accessibilityState={{ expanded: open }} accessibilityLabel={t('doubt.answers', { count: answers.length })} onPress={() => setOpen(!open)} style={styles.toggle}>
             <Text variant="small" weight="semibold" tone="brand">{t('doubt.answers', { count: answers.length })}</Text>
-            <Caret open={open} size={16} color={colors.brandDark} />
+            <Caret open={open} size={16} color={colors.brandText} />
           </Press>
         ) : null}
         <View style={styles.reply}><TextAction testID={`reply-${doubt.id}`} label={t('doubt.reply')} onPress={() => onReply(doubt)} /></View>
@@ -68,13 +78,21 @@ function DoubtCard({ doubt, refugeId, onReply }: { doubt: Doubt; refugeId: strin
   );
 }
 
-const Gap = () => <View style={styles.gap} />;
+const Gap = () => {
+  const styles = useThemed(sheet);
+  return <View style={styles.gap} />;
+};
 
 export function DoubtsSection({ refugeId }: { refugeId: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { bottom } = useScreenInsets();
   const { show } = useSnackbar();
+  const queuedText = useQueuedText();
+  const pending = useUnsent((job) => (job.kind === 'doubt' || job.kind === 'answer') && job.refugeId === refugeId);
   const { data, isLoading, isError, refetch } = useDoubts(refugeId);
+  const refreshControl = usePullToReload(useReload(['doubts', 'refuge', refugeId]));
   const { hidden } = useUndoableRemoval();
   const { mutateAsync: createDoubt } = useCreateDoubt();
   const { mutateAsync: createAnswer } = useCreateAnswer();
@@ -99,7 +117,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       onDone: () => {
         setText('');
         setReplyTo(null);
-        if (result === 'queued') show(t('state.queued'));
+        if (result === 'queued') show(queuedText);
       },
     });
   };
@@ -116,7 +134,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
       {isError && !data ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
         <Column gap={spacing.s10} flex={1} style={styles.list}><Skeleton width="100%" height={170} rounded={radius.card} /><Skeleton width="100%" height={140} rounded={radius.card} /></Column>
       ) : (
-        <FlatList testID="doubt-list" style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListEmptyComponent={<EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListHeaderComponent={pending.length ? <View style={styles.pending}><UnsentCards atRefuge items={pending} /></View> : null} ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
       )}
       <Column gap={spacing.s8} style={[styles.composer, { paddingBottom: bottom - 2 }]}>
         <SubmitError />
@@ -133,10 +151,11 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
 // Al web, un quadre de diverses línies en fa dues d'entrada
 const ONE_ROW = Platform.OS === 'web' ? { rows: 1 } : null;
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s16, paddingHorizontal: layout.gutter, paddingBottom: spacing.s12 },
   gap: { height: spacing.s10 },
+  pending: { marginBottom: spacing.s10 },
   question: { paddingTop: spacing.s16, paddingHorizontal: spacing.s16, paddingBottom: spacing.s12 },
   message: { lineHeight: 24 },
   actions: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s14 },
@@ -151,4 +170,4 @@ const styles = StyleSheet.create({
   cancel: { marginLeft: -15 },
   inputCompact: { fontSize: typography.small.fontSize },
   input: { ...typography.body, lineHeight: 20, flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, paddingTop: 12, paddingBottom: 12, color: colors.text, outlineStyle: 'none' } as any,
-});
+}));

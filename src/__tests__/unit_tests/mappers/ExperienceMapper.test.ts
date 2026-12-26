@@ -41,12 +41,18 @@ describe('ExperienceMapper', () => {
         comment: 'Vistes increïbles!',
         images_metadata: [
           {
+            key: 'media/foto.jpg',
             url: 'https://example.com/image1.jpg',
+            uploaded_at: '2025-06-16T12:00:00Z',
+            creator_uid: 'user-def',
             width: 1920,
             height: 1080,
           },
           {
+            key: 'media/foto.jpg',
             url: 'https://example.com/image2.jpg',
+            uploaded_at: '2025-06-16T12:00:00Z',
+            creator_uid: 'user-def',
             width: 800,
             height: 600,
           },
@@ -84,7 +90,10 @@ describe('ExperienceMapper', () => {
         comment: 'Comentari especial amb caràcters especials: àèéíòóú',
         images_metadata: [
           {
+            key: 'media/foto.jpg',
             url: 'https://storage.example.com/media/image.png',
+            uploaded_at: '2025-06-16T12:00:00Z',
+            creator_uid: 'user-def',
             width: 3840,
             height: 2160,
           },

@@ -13,12 +13,18 @@ export function useMediaPicker() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const add = useCallback(async () => {
     const result = await pick({ limit: MAX_FILES - files.length });
-    if (result.status === 'denied') setWarnings([t('photo.upload.denied')]);
     if (result.status !== 'picked') return;
     setFiles((current) => [...current, ...result.files]);
     setWarnings(result.rejected.map(({ name, code }) => t(`photo.rejected.${KNOWN.includes(code) ? code : 'other'}`, { name })));
   }, [files.length, pick, t]);
   const remove = useCallback((uri: string) => setFiles((current) => current.filter((file) => file.uri !== uri)), []);
-  return { files, warnings, add, remove, isPreparing, isFull: files.length >= MAX_FILES };
+  const move = useCallback((uri: string, to: number) => setFiles((current) => {
+    const from = current.findIndex((file) => file.uri === uri);
+    if (from < 0 || to < 0 || to >= current.length || to === from) return current;
+    const next = [...current];
+    next.splice(to, 0, ...next.splice(from, 1));
+    return next;
+  }), []);
+  return { files, warnings, add, remove, move, isPreparing, isFull: files.length >= MAX_FILES };
 }
 export type MediaPicker = ReturnType<typeof useMediaPicker>;

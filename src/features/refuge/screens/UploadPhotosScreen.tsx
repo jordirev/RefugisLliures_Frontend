@@ -3,36 +3,38 @@ import { StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Body, Card, Column, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, colors, spacing, useSnackbar } from '../../../design-system';
-import { useAuth } from '../../../contexts/AuthContext';
-import { getFailureReasonKey, getUploadErrorKey, MAX_FILES, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
+import { Body, Card, Column, DisclosureRow, Footer, Header, Icon, Row, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, useColors } from '../../../design-system';
+import { getFailureReasonKey, getUploadErrorKey, MAX_FILES, UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { MediaTiles } from '../../shared/MediaTiles';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
+import { useSendMedia } from '../../shared/useSendMedia';
+import { useQueuedText } from '../../shared/useUnsent';
 
 const RULES = ['rule1', 'rule2', 'rule3', 'rule4'] as const;
 
-/** Afegir fotos al refugi. Publicar és la declaració de drets: el que es confirma es llegeix aquí mateix. */
+/** Afegir fotos al refugi. Publicar és la declaració de drets: el que es confirma es desplega aquí mateix. */
 export function UploadPhotosScreen() {
+  const colors = useColors();
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'UploadPhotos'>>();
   const { refugeId } = params;
-  const { firebaseUser } = useAuth();
   const { refuge } = useKnownRefuge(refugeId);
   const { show } = useSnackbar();
   const picker = useMediaPicker();
-  const { upload, progress, isUploading } = useMediaUpload();
+  const { sendMedia, progress, isUploading } = useSendMedia();
+  const queuedText = useQueuedText();
 
   const publish = async () => {
-    const { uploaded, failed } = await upload({ target: 'refuge', refugeId, uid: firebaseUser?.uid, files: picker.files });
+    const { uploaded, failed, queued } = await sendMedia({ refugeId }, picker.files);
     if (!failed.length) {
-      show(t('photo.upload.done', { count: uploaded.length }));
+      show(queued ? queuedText : t('photo.upload.done', { count: uploaded.length }));
       return;
     }
     const reason = t(getFailureReasonKey(failed[0].reason)).toLowerCase();
-    if (!uploaded.length) throw Object.assign(new Error(reason), { uploadReason: reason });
+    if (!uploaded.length && !queued) throw Object.assign(new Error(reason), { uploadReason: reason });
     show(t('photo.upload.partial', { uploaded: uploaded.length, failed: failed.length, reason }), undefined, 'warning');
   };
 
@@ -41,14 +43,13 @@ export function UploadPhotosScreen() {
       <Header title={t('photo.upload.title')} subtitle={refuge?.name} />
       <Body aboveFooter gap={spacing.s20} padding={styles.body}>
         <MediaTiles picker={picker} />
-        <Column gap={spacing.s12}>
-          <Text variant="card">{t('photo.upload.confirmTitle')}</Text>
-          <Card padded>
-            <Column gap={spacing.s12}>
+        <Card>
+          <DisclosureRow testID="upload-rules" icon="info" title={t('photo.upload.rulesTitle')} subtitle={t('photo.upload.rulesText')}>
+            <Column gap={spacing.s12} style={styles.rules}>
               {RULES.map((rule) => <Row key={rule} gap={spacing.s12} align="flex-start"><Icon name="check" size={20} color={colors.accentText} strokeWidth={2.4} /><Text style={styles.flex}>{t(`photo.upload.${rule}`)}</Text></Row>)}
             </Column>
-          </Card>
-        </Column>
+          </DisclosureRow>
+        </Card>
         <Text variant="small" tone="soft">{t('photo.upload.note')}</Text>
         <SubmitError />
       </Body>
@@ -67,4 +68,4 @@ export function UploadPhotosScreen() {
   );
 }
 
-const styles = StyleSheet.create({ flex: { flex: 1 }, body: { paddingTop: spacing.s14 } });
+const styles = StyleSheet.create({ flex: { flex: 1 }, body: { paddingTop: spacing.s14 }, rules: { paddingHorizontal: spacing.s16, paddingTop: spacing.s4, paddingBottom: spacing.s16 } });

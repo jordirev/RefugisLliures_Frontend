@@ -25,7 +25,7 @@ static async getRenovationSummary(id: string): Promise<RenovationSummaryDTO> {
 }
 ```
 Regles:
-- Usa `apiGet/apiPost/apiPatch/apiDelete` de `src/services/apiClient.ts`, **no** `fetch` directe.
+- Usa `apiGet/apiPost/apiPatch/apiDelete` de `src/services/apiClient.ts`, **no** `fetch` directe. A cada `POST` hi va sola la clau contra enviaments repetits. Si el `POST` crea files, demana que l'endpoint nou del backend porti `@idempotent` ([backend-api](../integrations/backend-api.md)): si no, el servidor ignora la clau.
 - **Llança** en errors (conserva `status`): retornar `null`/`false` fa que `onError` de les mutacions no s'executi (bug real a `src/services/UsersService.ts`). Vegeu [GOTCHAS](../GOTCHAS.md).
 - No afegeixis `?id=` redundants (com `RenovationService.ts:168,209`).
 - Multipart: construeix `FormData` i **no** fixis `Content-Type`. (Fotos, vídeos i avatar **no** són multipart: usa `useMediaUpload`.)
@@ -64,4 +64,4 @@ export function useRenovationSummary(id?: string) {
 - Servei: `src/__tests__/unit_tests/services/` amb `fetch`/`apiClient` mockejat, o integració amb MSW afegint el handler a `src/__tests__/integration/setup/mswHandlers.ts`.
 - Mapper: `src/__tests__/unit_tests/mappers/`.
 - Hook: `src/__tests__/unit_tests/hooks/` amb `QueryClientProvider` de prova.
-- Executa `npm run test:unit` / `npx jest <path>`.
+- Executa `pnpm run test:unit` / `pnpm jest <path>`.

@@ -1,6 +1,7 @@
 /** El que fa l'app quan es toca: bloquejar en confirmar, desfer, avisar dels errors i omplir sol el que pot. */
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
+import { ready } from '../../testHelpers/actions';
 import React, { useEffect } from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { SUBMIT_TIMEOUT_MS } from '../../../design-system/tokens';
@@ -11,9 +12,9 @@ import { RefugeFormScreen } from '../../../features/proposals';
 import { ExperienceFormScreen, RefugeScreen, RefugeVisitsScreen } from '../../../features/refuge';
 import { ReportScreen, ReportsScreen, ReviewTextScreen } from '../../../features/moderation';
 import { SavedScreen } from '../../../features/saved';
+import * as outbox from '../../../features/shared/outbox';
 import { toISODate } from '../../../utils/dates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
 import { experienceRepository, moderationRepository, refugeRepository, userRepository, visitRepository } from '../../../repositories';
 
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID, {}, { timeout: 4000 }));
@@ -29,6 +30,7 @@ describe('Confirmar contra el servidor', () => {
     let answer: (value: boolean) => void = () => undefined;
     const create = jest.spyOn(visitRepository, 'create').mockImplementation(() => new Promise((resolve) => { answer = resolve as any; }));
     await renderScreen(RefugeVisitsScreen, { id: 'armena' });
+    await ready('visit-join');
     await press('visit-join');
     expect(await screen.findByTestId('visit-join-spinner')).toBeTruthy();
     await press('visit-join');
@@ -42,14 +44,28 @@ describe('Confirmar contra el servidor', () => {
   });
 
   it('si el servidor no contesta mai, als 15 segons deixa tornar-ho a provar', async () => {
+    jest.spyOn(moderationRepository, 'reportText').mockImplementation(() => new Promise(() => undefined));
+    await renderScreen(ReportScreen, { target: 'doubt', id: 'd3', refugeId: 'armena' });
+    await press('reason-fraud_scam_spam');
+    await screen.findByTestId('report-submit', {}, { timeout: 4000 });
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-submit')); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS + 100); });
+    expect(screen.queryByTestId('report-submit-spinner')).toBeNull();
+    expect(screen.getByText(t('ds.retry'))).toBeTruthy();
+  });
+
+  it('si el que no contesta es pot desar, es desa abans i no surt cap error', async () => {
+    await AsyncStorage.removeItem('@refugis_outbox');
     jest.spyOn(visitRepository, 'create').mockImplementation(() => new Promise(() => undefined));
     await renderScreen(RefugeVisitsScreen, { id: 'armena' });
-    await screen.findByTestId('visit-join', {}, { timeout: 4000 });
+    await ready('visit-join');
     jest.useFakeTimers();
     await act(async () => { fireEvent.press(screen.getByTestId('visit-join')); });
-    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS + 100); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS - 1000); });
     expect(screen.queryByTestId('visit-join-spinner')).toBeNull();
-    expect(screen.getByText(t('ds.retry'))).toBeTruthy();
+    expect(screen.queryByText(t('ds.retry'))).toBeNull();
+    expect(await outbox.unsent()).toHaveLength(1);
   });
 });
 
@@ -75,11 +91,11 @@ describe('Explicar una visita', () => {
     const add = jest.spyOn(userRepository, 'addVisited');
     await renderScreen(ExperienceFormScreen, { refugeId: 'boutas' });
     await fill();
-    const fetch = (NetInfo.fetch as jest.Mock).mockResolvedValueOnce({ isConnected: false });
+    const offline = jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
     await press('experience-publish');
     expect(await screen.findByText(t('state.queued'))).toBeTruthy();
     await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem('@refugis_outbox')) ?? '[]').map((entry: any) => entry.job.kind)).toEqual(['experience', 'visited']));
-    expect(fetch).toHaveBeenCalled();
+    expect(offline).toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
 });
@@ -123,6 +139,17 @@ describe('Denúncies de textos', () => {
     await renderScreen(ReportsScreen);
     expect(await screen.findByText(t('moderate.failed.texts'), {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByTestId('review-m1')).toBeTruthy();
+  });
+
+  it('una denúncia més nova no amaga el que deia una d\'anterior, i s\'hi arriba des de qualsevol', async () => {
+    const [newest, , other] = await moderationRepository.listTextReports('pending');
+    const older = { ...newest, id: 't0', text: 'Una amenaça.', reason: 'other', details: 'Mireu què deia', created_at: '2020-01-01T00:00:00Z' };
+    jest.spyOn(moderationRepository, 'listTextReports').mockResolvedValue([newest, older, other]);
+    await renderScreen(ReviewTextScreen, { id: 't0' });
+    expect(await screen.findByText('Una amenaça.', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText(newest.text)).toBeTruthy();
+    expect(screen.getByText('Mireu què deia')).toBeTruthy();
+    expect(screen.getByText(newest.details!)).toBeTruthy();
   });
 
   it('avisa del que s\'esborrarà, i explica per què no es pot resoldre encara', async () => {
@@ -207,7 +234,7 @@ describe('Quan el servidor falla', () => {
 
 describe('Filtres que no deixen cap refugi', () => {
   it('el mapa no surt buit: proposa quin filtre treure, i en treure\'l hi torna', async () => {
-    const Both = () => { const { setFilters } = useExplorer(); useEffect(() => setFilters({ ...NO_FILTERS, place: 'Osca', kinds: [], minCondition: 3 }), []); return <ExplorerScreen />; };
+    const Both = () => { const { setFilters } = useExplorer(); useEffect(() => setFilters({ ...NO_FILTERS, place: 'Osca', kinds: ['closed'], conditions: [3], amenities: ['latrines', 'poele'] }), []); return <ExplorerScreen />; };
     await renderScreen(Both);
     expect(await screen.findByTestId('clear-filters', {}, { timeout: 4000 })).toBeTruthy();
     await press('clear-filters');

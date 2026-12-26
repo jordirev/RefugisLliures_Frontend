@@ -1,4 +1,5 @@
 import type { Renovation } from '../../models';
+import { siteOf } from '../../utils/links';
 import { capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -32,7 +33,7 @@ export function checkGroupLink(text: string): { link: string } | { problem: Grou
   const link = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   const address = link.slice(link.indexOf('//') + 2);
   const [site] = address.split('/', 1);
-  if (link.length > LINK_MAX || /\s/.test(link) || /[?#]/.test(site) || !/[^.]\.[^.]/.test(site)) return { problem: 'invalid' };
+  if (link.length > LINK_MAX || /\s/.test(link) || /[?#@\\]/.test(site) || !/[^.]\.[^.]/.test(site)) return { problem: 'invalid' };
   const host = site.toLowerCase().replace(/^www\./, '');
   const code = address.slice(site.length + 1);
   if (host === 'wa.me' || (host.endsWith('whatsapp.com') && (host !== 'chat.whatsapp.com' || code.length < 10))) return { problem: 'noCode' };
@@ -40,4 +41,6 @@ export function checkGroupLink(text: string): { link: string } | { problem: Grou
   return { link };
 }
 
-export const groupAppOf = (link: string) => (/whatsapp\.com/i.test(link) ? 'WhatsApp' : /\/\/(t|telegram)\.me/i.test(link) ? 'Telegram' : /signal\.group/i.test(link) ? 'Signal' : null);
+const APP_BY_SITE: Record<string, string> = { 'chat.whatsapp.com': 'WhatsApp', 'whatsapp.com': 'WhatsApp', 't.me': 'Telegram', 'telegram.me': 'Telegram', 'signal.group': 'Signal' };
+/** L'aplicació del grup, segons el lloc exacte on porta: el nom pot sortir a qualsevol altra part de l'enllaç. */
+export const groupAppOf = (link: string): string | null => APP_BY_SITE[siteOf(link)] ?? null;

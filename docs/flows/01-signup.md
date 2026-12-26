@@ -2,6 +2,7 @@
 
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/entry`): `SignUpScreen` (dos passos: nom i data de naixement; correu i contrasenya), `VerifyEmailScreen`, `TermsScreen`.
+- El segon pas torna a comprovar el nom i la data: un enllaç el pot obrir directament.
 - L'idioma surt triat segons el telèfon i es pot canviar al primer pas. Acceptar els termes queda escrit a sobre del botó de crear el compte.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
@@ -61,7 +62,7 @@ sequenceDiagram
 
 ## Passos
 1. Validació client: username 2-20 (`SignUpScreen.tsx:105-127`), `validator.isEmail` (130-150), contrasenya ≥8 amb minúscula, majúscula, dígit i `!@#$%^&*` (198-216), confirmació (178-196).
-2. `handleSignUp` (218-289) crida `signup`. L'error `emailInUse` s'emmascara com a `signup.errors.registrationFailed` (L282).
+2. `handleSignUp` (218-289) crida `signup`. Si el correu ja té un compte, l'app ho diu (Firebase també ho deixa saber).
 3. `AuthService.signUp`: `createUserWithEmailAndPassword` → `updateProfile` → `getIdToken` → `UsersService.createUser` (amb `birth_date`) → si llança `underage` o retorna `null`, `firebaseUser.delete()` → `sendEmailVerification` (ara **després** de crear l'usuari al backend) → `signOut`.
 4. El backend **no desa** la data de naixement: només `age_confirmed_at` i `age_threshold=16` (minimització, vegeu docs del backend). El GET d'usuari exposa `age_confirmed`.
 5. L'usuari no entra a l'app fins que verifica l'email: `isAuthenticated = !!firebaseUser && firebaseUser.emailVerified` (`AuthContext.tsx:245`).

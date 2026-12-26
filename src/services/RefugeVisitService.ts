@@ -17,6 +17,7 @@ import {
 import { MAX_NUM_VISITORS } from '../utils/visitLimits';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
 import { mapRefugeVisitFromDTO, mapRefugeVisitsFromDTO } from './mappers/RefugeVisitMapper';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 export { MAX_NUM_VISITORS };
@@ -66,7 +67,7 @@ export class RefugeVisitService {
    */
   static async getRefugeVisits(refugeId: string): Promise<RefugeVisit[]> {
     try {
-      const url = `${API_BASE_URL}/refuges/${refugeId}/visits/`;
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/visits/`;
       const response = await apiGet(url);
       
       if (response.status === 404) {
@@ -100,7 +101,7 @@ export class RefugeVisitService {
    */
   static async getUserVisits(uid: string): Promise<UserRefugeVisit[]> {
     try {
-      const url = `${API_BASE_URL}/users/${uid}/visits/`;
+      const url = `${API_BASE_URL}/users/${pathId(uid)}/visits/`;
       const response = await apiGet(url);
       
       if (response.status === 401) {
@@ -146,7 +147,7 @@ export class RefugeVisitService {
   ): Promise<RefugeVisit> {
     try {
       assertVisitDate(visitDate);
-      const url = `${API_BASE_URL}/refuges/${refugeId}/visits/${visitDate}/`;
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/visits/${visitDate}/`;
       const body: CreateRefugeVisitRequestDTO = {
         num_visitors: request.num_visitors
       };
@@ -204,7 +205,7 @@ export class RefugeVisitService {
   ): Promise<RefugeVisit> {
     try {
       assertVisitDate(visitDate);
-      const url = `${API_BASE_URL}/refuges/${refugeId}/visits/${visitDate}/`;
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/visits/${visitDate}/`;
       const body: UpdateRefugeVisitRequestDTO = {
         num_visitors: request.num_visitors
       };
@@ -259,7 +260,8 @@ export class RefugeVisitService {
     visitDate: string
   ): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/refuges/${refugeId}/visits/${visitDate}/`;
+      assertVisitDate(visitDate);
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/visits/${visitDate}/`;
       const response = await apiDelete(url);
       
       if (response.status === 404) {

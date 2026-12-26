@@ -1,9 +1,11 @@
 import React from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
-import { colors, layout, radius, shadows, spacing } from '../tokens';
+import { layout, radius, shadows, spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, Icon, Press, Row, Text, type IconName } from '../primitives';
 
 export function Card({ raised, padded, style, ...rest }: ViewProps & { raised?: boolean; padded?: boolean }) {
+  const styles = useThemed(sheet);
   // L'ombra va a fora: `overflow: hidden` a la mateixa vista la tallaria.
   return (
     <View style={[styles.outer, raised ? { boxShadow: shadows.low } : null]}>
@@ -13,6 +15,7 @@ export function Card({ raised, padded, style, ...rest }: ViewProps & { raised?: 
 }
 
 export function Divider({ inset = spacing.s16 }: { inset?: number }) {
+  const styles = useThemed(sheet);
   return <View style={[styles.divider, { marginLeft: inset }]} />;
 }
 
@@ -45,6 +48,8 @@ export interface ListRowProps {
 }
 
 export function ListRow({ title, subtitle, icon, value, right = 'chevronRight', tone = 'default', leading, onPress, selected, testID }: ListRowProps) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const danger = tone === 'danger';
   const isCheck = right === 'check';
   const content = (
@@ -85,6 +90,7 @@ export function ListGroup({ title, children }: { title?: string; children: React
 
 /** Títol de secció amb una acció de text a la dreta. */
 export function SectionHeader({ title, action, onAction, variant = 'section' }: { title: string; action?: string; onAction?: () => void; variant?: 'section' | 'card' }) {
+  const styles = useThemed(sheet);
   return (
     <Row gap={spacing.s8} style={action ? styles.sectionWithAction : null}>
       <Text variant={variant} style={styles.flex}>{title}</Text>
@@ -94,6 +100,8 @@ export function SectionHeader({ title, action, onAction, variant = 'section' }: 
 }
 
 export function TextAction({ label, onPress, tone = 'accent', large, icon, testID }: { label: string; large?: boolean; onPress?: () => void; tone?: 'accent' | 'danger' | 'onDarkAccent'; icon?: IconName; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
   const color = tone === 'danger' ? colors.danger : tone === 'onDarkAccent' ? colors.accentOnDark : colors.accentText;
   return (
     <Press testID={testID} feedback="fade" onPress={onPress} accessibilityLabel={label} style={styles.textAction}>
@@ -103,7 +111,7 @@ export function TextAction({ label, onPress, tone = 'accent', large, icon, testI
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   outer: { borderRadius: radius.card, flexShrink: 0 },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
   divider: { height: 1, backgroundColor: colors.line },
@@ -111,4 +119,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   sectionWithAction: { marginVertical: -10 },
   textAction: { minHeight: layout.touch, flexDirection: 'row', alignItems: 'center', gap: 5 },
-});
+}));

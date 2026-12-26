@@ -1,34 +1,40 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Row, Rows, Screen, SectionHeader, Text, colors, layout, spacing, useScreenInsets } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Note, Press, Row, Rows, Screen, SectionHeader, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { RefugeListItem } from '../../shared/RefugeListItem';
+import { useUnsent } from '../../shared/useUnsent';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
 
 const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
 
 export function ProfileScreen() {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const { top, tabScrollEnd } = useScreenInsets();
-  const { user, stats, proposals, lastRefuges } = useProfileSummary();
+  const { top, systemBar, tabScrollEnd } = useScreenInsets();
+  const { user, stats, proposals, lastRefuges, offline } = useProfileSummary();
   const { notices, unseen } = useNotices();
+  const pending = useUnsent();
+  const failed = pending.filter((item) => item.failed).length;
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
-  const proposalText = [proposals.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
-  const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : notices.length ? t('profilePage.noticesOld', { count: notices.length }) : t('profilePage.noticesNone');
+  const proposalText = [proposals?.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals?.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
+  const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : t('profilePage.noticesOld', { count: notices.length });
   return (
     <Screen testID="profile-screen">
       <LightStatusBar />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { marginBottom: tabScrollEnd }]}>
+      <ScrollView showsVerticalScrollIndicator={false} style={{ marginBottom: systemBar }} contentContainerStyle={[styles.scroll, { paddingBottom: layout.tabBarSpace + spacing.s12 + tabScrollEnd }]}>
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>
-            <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')} onLongPress={() => navigation.navigate('EditProfile', { photo: true })}>
+              <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            </Press>
             <Column flex={1} gap={spacing.s2}>
               <Text variant="title" tone="onBrand" testID="profile-name">{user?.username ?? ''}</Text>
               {since ? <Text variant="small" tone="onBrandSoft">{t(/^[aeiou]/i.test(since) ? 'profilePage.sinceVowel' : 'profilePage.since', { date: since })}</Text> : null}
@@ -49,10 +55,12 @@ export function ProfileScreen() {
               </Row>
             ))}
           </Card>
+          {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
           <Card>
             <Rows>
+              {pending.length ? <ListRow testID="open-unsent" icon={failed ? 'warning' : 'clock'} title={t('unsent.title')} subtitle={failed ? t('unsent.countFailed', { count: failed }) : t('unsent.countWaiting', { count: pending.length })} onPress={() => navigation.navigate('Unsent')} /> : null}
               <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />
-              <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} />
+              {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>
           </Card>
           {lastRefuges.length ? (
@@ -67,8 +75,8 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingBottom: layout.tabBarSpace + spacing.s12 },
+const sheet = themed((colors) => StyleSheet.create({
+  scroll: { flexGrow: 1 },
   hero: { paddingHorizontal: spacing.s20, paddingBottom: 78, backgroundColor: colors.brandDark, overflow: 'hidden' },
   identity: { width: '100%', maxWidth: layout.maxContentWidth - 8, alignSelf: 'center' },
   settings: { alignSelf: 'flex-start' },
@@ -77,4 +85,4 @@ const styles = StyleSheet.create({
   last: { paddingTop: spacing.s8 },
   lineTop: { borderTopWidth: 1, borderTopColor: colors.line },
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
-});
+}));

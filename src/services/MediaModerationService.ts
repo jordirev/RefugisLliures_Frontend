@@ -11,6 +11,7 @@ import {
   MediaReportResolveDTO,
   ModerationNoticeDTO,
 } from './dto/MediaModerationDTO';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /** Extreu una llista d'una resposta que pot ser un array o un objecte paginat */
@@ -87,7 +88,7 @@ export class MediaModerationService {
       throw new ApiError('Cal una motivació', 'validation', 400);
     }
     const response = await apiPatch(
-      `${API_BASE_URL}/admin/media-reports/${encodeURIComponent(reportId)}/`,
+      `${API_BASE_URL}/admin/media-reports/${pathId(reportId)}/`,
       { action: body.action, statement: body.statement.trim() }
     );
     if (!response.ok) {
@@ -114,7 +115,7 @@ export class MediaModerationService {
    * GET /api/users/{uid}/moderation-notices/
    */
   static async getModerationNotices(uid: string): Promise<ModerationNoticeDTO[]> {
-    const response = await apiGet(`${API_BASE_URL}/users/${encodeURIComponent(uid)}/moderation-notices/`);
+    const response = await apiGet(`${API_BASE_URL}/users/${pathId(uid)}/moderation-notices/`);
     if (!response.ok) {
       const data = await readJsonSafe(response);
       throw new ApiError(

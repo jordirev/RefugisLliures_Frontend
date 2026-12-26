@@ -29,7 +29,6 @@ describe('useMediaUpload', () => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     MediaUploadService.resetSessionRights();
     mockedPicker.launchImageLibraryAsync.mockClear();
-    mockedPicker.requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' } as any);
     mockedPicker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [photo, pdf] } as any);
     uploadSpy = jest.spyOn(MediaUploadService, 'uploadFiles').mockResolvedValue({ uploaded: [{ key: 'k1', url: 'u', uploaded_at: 'd', creator_uid: 'me' }], failed: [] });
   });
@@ -63,12 +62,11 @@ describe('useMediaUpload', () => {
     expect(picked.rejected).toHaveLength(1);
   });
 
-  it('diu si no hi ha permís o si no s\'ha triat res', async () => {
+  it('no demana cap permís de galeria, i diu si no s\'ha triat res', async () => {
     const { result } = await renderUpload();
     mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: true, assets: null } as any);
     expect(await run(() => result.current.pick())).toEqual({ status: 'cancelled' });
-    mockedPicker.requestMediaLibraryPermissionsAsync.mockResolvedValueOnce({ status: 'denied' } as any);
-    expect(await run(() => result.current.pick())).toEqual({ status: 'denied' });
+    expect(mockedPicker.requestMediaLibraryPermissionsAsync).not.toHaveBeenCalled();
   });
 
   it('en pujar deixa constància de la declaració de drets abans d\'enviar res', async () => {

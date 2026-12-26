@@ -5,7 +5,7 @@ export type ReportTarget = 'media' | 'experience' | 'doubt' | 'answer';
 
 export type TabParamList = {
   Map: { mode?: 'map' | 'list' } | undefined;
-  Saved: { list?: 'favourites' | 'visited' } | undefined;
+  Saved: { list?: 'favourites' | 'visited' | 'downloaded' } | undefined;
   Renovations: { list?: 'all' | 'mine' } | undefined;
   Profile: undefined;
 };
@@ -24,22 +24,30 @@ export type RootStackParamList = {
   Search: undefined;
   Filters: undefined;
   MapLayers: undefined;
+  OfflineZones: undefined;
   // Refugi
   Refuge: { id: string; section?: RefugeSection };
   RefugeVisits: { id: string; date?: string };
   ExperienceForm: { refugeId: string; experienceId?: string };
+  VisitReport: { refugeId: string };
   UploadPhotos: { refugeId: string };
   PhotoViewer: { refugeId: string; photoKey: string };
   Report: { target: ReportTarget; id: string; refugeId: string };
-  Emergency: { refugeId: string };
+  /** Sense refugi, diu on ets tu. */
+  Emergency: { refugeId?: string } | undefined;
   // Reformes
   Renovation: { id: string };
   RenovationForm: { id?: string; refugeId?: string } | undefined;
   // Perfil
   Notices: undefined;
+  /** El que s'ha escrit i encara no és al servidor. */
+  Unsent: undefined;
   Settings: undefined;
-  EditProfile: undefined;
+  /** `photo`: s'hi entra per canviar la foto. */
+  EditProfile: { photo?: boolean } | undefined;
+  ProfilePhoto: undefined;
   Language: undefined;
+  Appearance: undefined;
   ChangeEmail: undefined;
   ChangePassword: undefined;
   DeleteAccount: { confirm?: boolean } | undefined;
@@ -51,8 +59,11 @@ export type RootStackParamList = {
   /** `review` obre la vista de qui administra. */
   Proposal: { id: string; review?: boolean };
   RejectProposal: { id: string };
-  RefugeForm: { step?: string } | undefined;
-  EditRefuge: { id: string };
+  /** `queued`: un refugi que es va desar sense cobertura i no s'ha pogut enviar. */
+  RefugeForm: { step?: string; queued?: string } | undefined;
+  /** `section`: l'apartat que s'obre d'entrada. `latitude` i `longitude` arriben del mapa, quan s'hi ha triat un punt. */
+  EditRefuge: { id: string; section?: 'amenities'; latitude?: string; longitude?: string };
+  RefugePoint: { id: string; latitude: string; longitude: string };
   DeleteRefuge: { id: string };
   Reports: undefined;
   ReviewReport: { id: string };

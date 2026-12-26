@@ -4,28 +4,17 @@ import { deviceOfflineMap } from '../../../repositories/http/deviceOfflineMap';
 import { MapCacheService } from '../../../services/MapCacheService';
 
 afterEach(() => jest.restoreAllMocks());
-const status = (metadata: unknown) => jest.spyOn(MapCacheService, 'getCacheStatus').mockResolvedValue({ metadata, sizeInMB: 71 } as any);
+const zones = (records: Record<string, unknown>) => jest.spyOn(MapCacheService, 'getZones').mockResolvedValue(records as any);
 
-it('diu quant n\'hi ha de baixat, o que no n\'hi ha', async () => {
-  status(null);
-  expect(await deviceOfflineMap.status()).toBeNull();
-  status({ totalTiles: 200, downloadedTiles: 50, isComplete: false, downloadDate: null });
-  expect(await deviceOfflineMap.status()).toEqual({ progress: 0.25, isComplete: false, downloadedAt: null, sizeMb: 71 });
-  status({ totalTiles: 0, downloadedTiles: 0, isComplete: false, downloadDate: null });
-  expect((await deviceOfflineMap.status())!.progress).toBe(0);
-});
-
-it('baixa els Pirineus i passa el progrés de zero a u', async () => {
-  const download = jest.spyOn(MapCacheService, 'downloadTilesForArea').mockImplementation(async (...args: any[]) => { args[3](1, 2, 50); return true; });
-  const onProgress = jest.fn();
-  const { signal } = new AbortController();
-  expect(await deviceOfflineMap.download(onProgress, signal)).toBe(true);
-  expect(onProgress).toHaveBeenCalledWith(0.5);
-  expect(download.mock.calls[0][0]).toBe(MapCacheService.PYRENEES_BOUNDS);
-  expect(download.mock.calls[0].at(-1)).toBe(signal);
-  const clear = jest.spyOn(MapCacheService, 'clearCache').mockResolvedValue(undefined as any);
-  await deviceOfflineMap.clear();
-  expect(clear).toHaveBeenCalled();
+it('diu què hi ha baixat de cada zona', async () => {
+  zones({});
+  expect(await deviceOfflineMap.status()).toEqual({});
+  zones({ andorra: { done: 50, total: 200, isComplete: false, downloadedAt: null }, cadi: { done: 0, total: 0, isComplete: false, downloadedAt: null } });
+  jest.spyOn(MapCacheService, 'sizes').mockResolvedValue({ andorra: 7, cadi: 0 });
+  expect(await deviceOfflineMap.status()).toEqual({
+    andorra: { progress: 0.25, isComplete: false, downloadedAt: null, sizeMb: 7 },
+    cadi: { progress: 0, isComplete: false, downloadedAt: null, sizeMb: 0 },
+  });
 });
 
 it('una peça va com a text, i si no hi és torna buit', async () => {
@@ -35,9 +24,13 @@ it('una peça va com a text, i si no hi és torna buit', async () => {
   delete (File.prototype as any).base64;
 });
 
-it('els refugis desats, encara que no n\'hi hagi cap', async () => {
-  const saved = jest.spyOn(MapCacheService, 'getOfflineRefuges').mockResolvedValue(null as any);
+it('només dona els refugis de les zones baixades', async () => {
+  zones({ andorra: {} });
+  const saved = jest.spyOn(MapCacheService, 'getOfflineRefuges').mockResolvedValue(null);
   expect(await deviceOfflineMap.listRefuges()).toEqual([]);
-  saved.mockResolvedValue([{ id: 'a', condition: null }] as any);
-  expect(await deviceOfflineMap.listRefuges()).toEqual([{ id: 'a', condition: undefined }]);
+  saved.mockResolvedValue([
+    { id: 'dins', name: 'Dins', condition: null, coord: { lat: 42.55, long: 1.6 } },
+    { id: 'fora', name: 'Fora', condition: 2, coord: { lat: 42.8, long: 0.1 } },
+  ]);
+  expect(await deviceOfflineMap.listRefuges()).toEqual([expect.objectContaining({ id: 'dins', condition: undefined })]);
 });

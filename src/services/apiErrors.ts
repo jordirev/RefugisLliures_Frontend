@@ -7,6 +7,12 @@
  * decideixi pel codi i mai pel text del missatge (vegeu docs/GOTCHAS.md).
  */
 
+/** El missatge no ha arribat al servidor, o no se sap si hi ha arribat. */
+export const NO_NETWORK_CODE = 'network';
+
+/** 429 del límit de peticions: cal esperar. No és el de la quota de pujades (`too_many_pending_uploads`). */
+export const RATE_LIMITED_CODE = 'rate_limited';
+
 /**
  * Error d'API amb codi i status HTTP
  */
@@ -104,3 +110,7 @@ export async function buildApiError(
     fallbackMessage;
   return new ApiError(message, code || defaultCode, response.status, data);
 }
+
+/** Motius pels quals un fitxer no s'ha publicat i que es resolen tornant-hi: el fitxer no té cap problema. */
+const RETRIABLE_REASONS = ['put_failed', 'missing_object', 'retry_later'];
+export const isRetriable = ({ reason }: { reason: string }) => RETRIABLE_REASONS.includes(reason);

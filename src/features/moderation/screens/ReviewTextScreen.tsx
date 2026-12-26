@@ -5,7 +5,9 @@ import { Card, Column, Text, spacing } from '../../../design-system';
 import { useResolveTextReport } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAuthor } from '../../shared/useAuthor';
-import { DecisionForm, MissingReport, useLastSeen } from '../components/DecisionForm';
+import { useLastSeen } from '../../shared/useLastSeen';
+import { DecisionForm, MissingReport } from '../components/DecisionForm';
+import { complaintsOf, versionsOf } from '../reportQueue';
 import { reasonKey } from '../reportReasons';
 import { useReportQueue } from '../useReportQueue';
 
@@ -14,13 +16,15 @@ export function ReviewTextScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ReviewText'>>();
   const { items, isLoading } = useReportQueue();
-  const item = useLastSeen(items.find((entry) => entry.kind === 'text' && entry.id === params.id));
+  const item = useLastSeen(items.find((entry) => entry.kind === 'text' && entry.reports.some(({ id }) => id === params.id)));
   const report = item?.kind === 'text' ? item.report : undefined;
   const { name } = useAuthor(report?.content_creator_uid);
   const { mutateAsync: resolve } = useResolveTextReport();
-  if (!item || !report) return <MissingReport about="text" isLoading={isLoading} />;
+  if (item?.kind !== 'text' || !report) return <MissingReport about="text" isLoading={isLoading} />;
   const gone = report.current_text === null;
-  const edited = !gone && report.current_text !== report.text;
+  const [latest, ...older] = versionsOf(item.reports);
+  // N'hi ha prou que una denúncia parli d'un text que ja no és el d'ara
+  const edited = !gone && item.reports.some(({ text }) => text && text !== report.current_text);
   return (
     <DecisionForm
       about="text"
@@ -31,9 +35,17 @@ export function ReviewTextScreen() {
       <Card padded>
         <Column gap={spacing.s8}>
           <Text variant="small" tone="soft">{t(`report.subject.${report.content_type}`, { name })}</Text>
-          <Text testID="reported-text">{report.text || t('moderate.text.unavailable')}</Text>
+          <Text testID="reported-text">{latest ?? t('moderate.text.unavailable')}</Text>
         </Column>
       </Card>
+      {older.map((text, index) => (
+        <Card key={text} padded>
+          <Column gap={spacing.s8}>
+            <Text variant="small" tone="soft">{t('moderate.text.older')}</Text>
+            <Text testID={`older-text-${index}`}>{text}</Text>
+          </Column>
+        </Card>
+      ))}
       {gone ? <Text variant="small" tone="soft">{t('moderate.text.deleted')}</Text> : null}
       {edited ? (
         <Card padded>
@@ -43,9 +55,13 @@ export function ReviewTextScreen() {
           </Column>
         </Card>
       ) : null}
-      <Column gap={spacing.s2}>
-        <Text variant="card">{`«${t(reasonKey(report.reason, 'text'))}»`}</Text>
-        {report.details ? <Text>{report.details}</Text> : null}
+      <Column gap={spacing.s10}>
+        {complaintsOf(item.reports).map(({ reason, details }) => (
+          <Column key={`${reason}|${details ?? ''}`} gap={spacing.s2}>
+            <Text variant="card">{`«${t(reasonKey(reason, 'text'))}»`}</Text>
+            {details ? <Text>{details}</Text> : null}
+          </Column>
+        ))}
         <Text variant="small" tone="soft">{`${t('moderate.count', { count: item.count })}.`}</Text>
       </Column>
     </DecisionForm>

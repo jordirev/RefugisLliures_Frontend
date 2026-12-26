@@ -222,6 +222,7 @@ describe('useRenovationsQuery Hooks', () => {
           ini_date: '2025-07-01',
           fin_date: '2025-07-05',
           description: 'Nova renovació',
+          group_link: 'https://chat.whatsapp.com/grup',
         });
       });
 
@@ -245,6 +246,8 @@ describe('useRenovationsQuery Hooks', () => {
             refuge_id: 'refuge-1',
             ini_date: '2025-07-01',
             fin_date: '2025-07-05',
+            description: 'Nova renovació',
+            group_link: 'https://chat.whatsapp.com/grup',
           });
         } catch (error) {
           thrownError = error as Error;

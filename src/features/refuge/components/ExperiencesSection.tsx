@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, colors, layout, radius, spacing, type ConditionLevel } from '../../../design-system';
+import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, Photo, layout, radius, spacing, usePullToReload, themed, useThemed, type ConditionLevel } from '../../../design-system';
 import { useDeleteExperience, useExperiences } from '../../../hooks/useExperiencesQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Experience, Location } from '../../../models';
 import { formatDay, formatLongDate } from '../../../utils/dates';
+import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
 import { conditionOf, mediaSource } from '../../shared/refugeView';
+import { UnsentCards } from '../../shared/UnsentCards';
+import { useUnsent } from '../../shared/useUnsent';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { AuthorLine, MenuFold, useContentMenu } from './ContentCard';
 
@@ -22,6 +24,7 @@ const visitDate = (item: Experience, locale: string) => {
 };
 
 function Summary({ refuge, experiences }: { refuge: Location; experiences: readonly Experience[] }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const level = conditionOf(refuge);
   return (
@@ -52,6 +55,7 @@ function Summary({ refuge, experiences }: { refuge: Location; experiences: reado
 }
 
 function ExperienceCard({ experience, refugeId }: { experience: Experience; refugeId: string }) {
+  const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const [open, setOpen] = useState(false);
@@ -71,7 +75,7 @@ function ExperienceCard({ experience, refugeId }: { experience: Experience; refu
           <Row gap={spacing.s6}>
             {photos.slice(0, 3).map((photo, index) => (
               <Press key={photo.key} accessibilityLabel={t('refugePage.openPhotos')} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })} style={styles.photo}>
-                <Image source={mediaSource(photo)} style={styles.photoImage} contentFit="cover" />
+                <Photo source={mediaSource(photo)} style={styles.photoImage} />
                 {index === 2 && photos.length > 3 ? <View style={styles.morePhotos}><Text variant="section" tone="onBrand" accessibilityRole="text">+{photos.length - 3}</Text></View> : null}
               </Press>
             ))}
@@ -83,24 +87,32 @@ function ExperienceCard({ experience, refugeId }: { experience: Experience; refu
   );
 }
 
-const Gap = () => <View style={styles.gap} />;
+const Gap = () => {
+  const styles = useThemed(sheet);
+  return <View style={styles.gap} />;
+};
 
 export function ExperiencesSection({ refuge }: { refuge: Location }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useExperiences(refuge.id);
+  const reload = useReload(['experiences', 'refuge', refuge.id]);
   const { hidden } = useUndoableRemoval();
-  if (isError && !data) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
+  const pending = useUnsent((job) => (job.kind === 'experience' || (job.kind === 'media' && !!job.experienceId)) && job.refugeId === refuge.id);
+  const refreshControl = usePullToReload(reload);
+  if (isError && !data && !pending.length) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
   if (isLoading) return <Column gap={spacing.s10} style={styles.list}><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={230} rounded={radius.card} /><Skeleton width="100%" height={150} rounded={radius.card} /></Column>;
   const experiences = (data ?? []).filter((item) => !hidden.has(item.id)).sort((a, b) => (b.visited_on ?? b.modified_at).localeCompare(a.visited_on ?? a.modified_at));
   return (
     <FlatList
       testID="experience-list"
+      refreshControl={refreshControl}
       style={styles.flex}
       data={experiences}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <ExperienceCard experience={item} refugeId={refuge.id} />}
-      ListHeaderComponent={experiences.length ? <View style={styles.header}><Summary refuge={refuge} experiences={experiences} /></View> : null}
-      ListEmptyComponent={<EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('experience.emptyTitle')} text={t('experience.emptyText')} />}
+      ListHeaderComponent={experiences.length || pending.length ? <View style={styles.header}>{experiences.length ? <Summary refuge={refuge} experiences={experiences} /> : null}<UnsentCards atRefuge items={pending} /></View> : null}
+      ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('experience.emptyTitle')} text={t('experience.emptyText')} />}
       ItemSeparatorComponent={Gap}
       contentContainerStyle={styles.list}
       showsVerticalScrollIndicator={false}
@@ -108,10 +120,10 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   list: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s16, paddingHorizontal: layout.gutter, paddingBottom: spacing.s8 },
-  header: { marginBottom: spacing.s10 },
+  header: { marginBottom: spacing.s10, gap: spacing.s10 },
   gap: { height: spacing.s10 },
   summaryMain: { width: 104 },
   summaryRows: { paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: colors.line },
@@ -121,4 +133,4 @@ const styles = StyleSheet.create({
   photo: { flex: 1, minWidth: 0 },
   photoImage: { width: '100%', height: 132, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
   morePhotos: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', borderRadius: radius.thumb, backgroundColor: colors.scrim },
-});
+}));

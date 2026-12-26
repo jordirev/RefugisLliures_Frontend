@@ -1,15 +1,14 @@
 import React from 'react';
 import { Linking, StyleSheet } from 'react-native';
-import { Body, Button, Card, Column, DisclosureRow, Header, ListRow, Rows, Screen, Text, spacing, useSnackbar } from '../../../design-system';
-import { SUPPORT_EMAIL } from '../../../config/legal';
+import { Body, Button, Card, Column, DisclosureRow, Header, ListRow, Rows, Screen, Text, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { useSupportMail } from '../useSupportMail';
 
 const QUESTIONS = [1, 2, 3, 4] as const;
 
 export function HelpScreen() {
   const { t } = useTranslation();
-  const { show } = useSnackbar();
-  const write = () => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('helpPage.mailSubject'))}`).catch(() => show(t('helpPage.mailFailed', { email: SUPPORT_EMAIL }), undefined, 'warning'));
+  const writeMail = useSupportMail();
   return (
     <Screen testID="help-screen">
       <Header title={t('helpPage.title')} />
@@ -28,7 +27,7 @@ export function HelpScreen() {
           <Text variant="section">{t('helpPage.moreTitle')}</Text>
           <Text tone="soft">{t('helpPage.moreText')}</Text>
         </Column>
-        <Button testID="help-mail" icon="mail" label={t('helpPage.mail')} onPress={write} />
+        <Button testID="help-mail" icon="mail" label={t('helpPage.mail')} onPress={() => writeMail(t('helpPage.mailSubject'))} />
       </Body>
     </Screen>
   );

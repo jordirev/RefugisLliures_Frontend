@@ -14,6 +14,8 @@ export const layout = {
   /** Espai a dalt quan el sistema no en reserva prou. */
   topInset: 48,
   bottomInset: 28,
+  /** A partir d'aquí el marge de baix és la barra de tres botons d'Android (48) i no la ratlla dels gestos (fins a 34). */
+  buttonBar: 40,
   gutter: 16,
   /** A les tauletes el contingut es queda en una columna llegible. */
   maxContentWidth: 600,

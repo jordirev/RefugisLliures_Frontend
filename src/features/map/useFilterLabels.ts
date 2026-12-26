@@ -19,8 +19,8 @@ export function useFilterLabels() {
         return filters.place ?? '';
       case 'kinds':
         return filters.kinds.length === 1 ? t(`kinds.${filters.kinds[0]}`) : t('explore.filter.pillKinds', { count: filters.kinds.length });
-      case 'condition':
-        return filters.minCondition === 3 ? t('conditions.3') : t('explore.filter.pillCondition', { name: t(`conditions.${filters.minCondition}`) });
+      case 'conditions':
+        return filters.conditions.length === 1 ? t(`conditions.${filters.conditions[0]}`) : t('explore.filter.pillConditions', { count: filters.conditions.length });
       case 'altitude':
         return rangeLabel(filters.altitude, ALTITUDE_LIMITS, (value) => formatAltitude(value, i18n.language));
       case 'places':

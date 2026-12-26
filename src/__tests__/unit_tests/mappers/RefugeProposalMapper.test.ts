@@ -19,7 +19,7 @@ describe('RefugeProposalMapper', () => {
         action: 'create',
         payload: {
           name: 'Nou Refugi',
-          coord: { lat: 42.5, lon: 1.5 },
+          coord: { lat: 42.5, long: 1.5 },
         },
         comment: 'Proposta de nou refugi',
         status: 'pending',
@@ -46,14 +46,12 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-456',
           name: 'Refugi Original',
-          coord: { lat: 42.6, lon: 0.9 },
+          coord: { lat: 42.6, long: 0.9 },
           altitude: 2135,
           places: 50,
-          massif: "Val d'Aran",
           departement: 'Lleida',
           type: 'non gardé',
-          etat: 2,
-          geojsonId: 'geo-123',
+          condition: 2,
           modified_at: '2025-01-01T00:00:00Z',
           images_metadata: [],
         },
@@ -164,14 +162,12 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-full',
           name: 'Refugi Complet',
-          coord: { lat: 42.5, lon: 1.5 },
+          coord: { lat: 42.5, long: 1.5 },
           altitude: 2000,
           places: 50,
-          massif: 'Pirineus',
           departement: 'Lleida',
           type: 'non gardé',
-          etat: 2,
-          geojsonId: 'geo-456',
+          condition: 2,
           modified_at: '2025-01-01T00:00:00Z',
           images_metadata: [],
         },
@@ -219,7 +215,7 @@ describe('RefugeProposalMapper', () => {
         id: 'proposal-7',
         refuge_id: 'refuge-noname',
         refuge_snapshot: {
-          coord: { lat: 42.5, lon: 1.5 },
+          coord: { lat: 42.5, long: 1.5 },
           // sense name
         } as any,
         action: 'update',
@@ -307,14 +303,12 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-error',
           name: 'Refugi amb Error',
-          coord: { lat: 42.5, lon: 1.5 }, // Té coord i name, per tant cridarà mapRefugiFromDTO
+          coord: { lat: 42.5, long: 1.5 }, // Té coord i name, per tant cridarà mapRefugiFromDTO
           altitude: 2000,
           places: 50,
-          massif: 'Pirineus',
           departement: 'Lleida',
           type: 'non gardé',
-          etat: 2,
-          geojsonId: 'geo-789',
+          condition: 2,
           modified_at: '2025-01-01T00:00:00Z',
           images_metadata: [],
         },

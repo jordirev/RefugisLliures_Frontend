@@ -128,7 +128,7 @@ describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
     expect(seen.puts[1].contentType).toBe('video/mp4');
     // La URL prefirmada no ha de portar el token de Firebase
     expect(seen.puts.every((p) => p.auth === null)).toBe(true);
-    expect(seen.confirmBody).toEqual({ upload_ids: ['up-0', 'up-1'] });
+    expect(seen.confirmBody).toEqual({ upload_ids: ['up-1', 'up-0'] });
 
     expect(result.uploaded).toHaveLength(1);
     expect(result.uploaded[0]).toEqual(
@@ -174,7 +174,6 @@ describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
   );
 
   it('hook: selecció → compressió → intents → PUT → confirm → invalidacions', async () => {
-    (ImagePicker.requestMediaLibraryPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
     (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({
       canceled: false,
       assets: [

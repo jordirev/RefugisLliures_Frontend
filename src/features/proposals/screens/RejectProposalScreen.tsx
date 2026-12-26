@@ -7,6 +7,8 @@ import { Body, Card, Column, Field, Footer, Header, RadioRow, Rows, Screen, Subm
 import { useTranslation } from '../../../hooks/useTranslation';
 import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
 import { useAuthor } from '../../shared/useAuthor';
+import { useLastSeen } from '../../shared/useLastSeen';
+import { MissingProposal } from '../components/MissingProposal';
 import { nameOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
@@ -18,21 +20,24 @@ export function RejectProposalScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'RejectProposal'>>();
   const { show } = useSnackbar();
-  const { proposal, reject } = useProposal(params.id, true);
+  const { proposal: found, canReview, isLoading, reject } = useProposal(params.id, true);
+  // En enviar-ho deixa d'estar pendent, i la pantalla encara s'està tancant
+  const proposal = useLastSeen(canReview && found ? found : undefined);
   const { name, isKnown } = useAuthor(proposal?.creator_uid);
   const [reason, setReason] = useState<(typeof REASONS)[number]>('unverified');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  if (!proposal) return <MissingProposal title={t('propose.rejectTitle')} isLoading={isLoading} />;
   const validate = () => {
     const next = reason === 'other' && !text.trim() ? t('propose.explainRequired') : null;
     setError(next);
     return !next;
   };
   // El servidor només té un camp: el motiu triat hi va primer
-  const submit = () => reject([reason === 'other' ? null : `${t(`propose.rejectReasons.${reason}`)}.`, text.trim()].filter(Boolean).join(' '));
+  const submit = () => reject(proposal.id, [reason === 'other' ? null : `${t(`propose.rejectReasons.${reason}`)}.`, text.trim()].filter(Boolean).join(' '));
   return (
     <Screen testID="reject-screen">
-      <Header title={t('propose.rejectTitle')} subtitle={proposal ? nameOf(proposal) : undefined} />
+      <Header title={t('propose.rejectTitle')} subtitle={nameOf(proposal)} />
       <Body aboveFooter gap={22} padding={styles.body}>
         <Column gap={spacing.s10}>
           <Text variant="card">{t('propose.whyReject')}</Text>

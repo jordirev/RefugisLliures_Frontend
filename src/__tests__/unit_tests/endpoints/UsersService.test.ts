@@ -25,12 +25,11 @@ jest.mock('../../../services/mappers/UserMapper', () => ({
   mapUserFromDTO: jest.fn((dto: UserDTO): User => ({
     uid: dto.uid,
     username: dto.username,
-    email: dto.email,
-    avatar: dto.avatar || undefined,
+    avatar_metadata: dto.avatar_metadata,
     language: dto.language,
     favourite_refuges: dto.favourite_refuges || [],
     visited_refuges: dto.visited_refuges || [],
-    num_uploaded_photos: dto.num_uploaded_photos ?? null,
+    uploaded_photos_keys: dto.uploaded_photos_keys ?? [],
     num_shared_experiences: dto.num_shared_experiences ?? null,
     num_renovated_refuges: dto.num_renovated_refuges ?? null,
     created_at: dto.created_at,
@@ -61,12 +60,11 @@ jest.mock('../../../services/mappers', () => ({
   mapUserFromDTO: jest.fn((dto: UserDTO): User => ({
     uid: dto.uid,
     username: dto.username,
-    email: dto.email,
-    avatar: dto.avatar || undefined,
+    avatar_metadata: dto.avatar_metadata,
     language: dto.language,
     favourite_refuges: dto.favourite_refuges || [],
     visited_refuges: dto.visited_refuges || [],
-    num_uploaded_photos: dto.num_uploaded_photos ?? null,
+    uploaded_photos_keys: dto.uploaded_photos_keys ?? [],
     num_shared_experiences: dto.num_shared_experiences ?? null,
     num_renovated_refuges: dto.num_renovated_refuges ?? null,
     created_at: dto.created_at,
@@ -93,7 +91,6 @@ describe('UsersService', () => {
     const mockUserDTO: UserDTO = {
       uid: 'user123',
       username: 'testuser',
-      email: 'test@example.com',
       language: 'CA',
       created_at: '2024-01-01T00:00:00Z',
     };
@@ -116,7 +113,6 @@ describe('UsersService', () => {
       expect(result).not.toBeNull();
       expect(result?.uid).toBe('user123');
       expect(result?.username).toBe('testuser');
-      expect(result?.email).toBe('test@example.com');
     });
 
     it('hauria de crear un usuari amb avatar opcional', async () => {
@@ -129,7 +125,7 @@ describe('UsersService', () => {
         ok: true,
         json: jest.fn().mockResolvedValue({
           ...mockUserDTO,
-          avatar: 'https://example.com/avatar.jpg',
+          avatar_metadata: { key: 'avatar', url: 'https://example.com/avatar.jpg', uploaded_at: '2024-01-01T00:00:00Z' },
         }),
       } as unknown as Response;
 
@@ -138,7 +134,7 @@ describe('UsersService', () => {
       const result = await UsersService.createUser(userDataWithAvatar);
 
       expect(result).not.toBeNull();
-      expect(result?.avatar).toBe('https://example.com/avatar.jpg');
+      expect(result?.avatar_metadata?.url).toBe('https://example.com/avatar.jpg');
     });
 
     it('hauria de retornar null quan la resposta no és ok', async () => {
@@ -230,7 +226,6 @@ describe('UsersService', () => {
     const mockUserDTO: UserDTO = {
       uid: 'user123',
       username: 'testuser',
-      email: 'test@example.com',
       language: 'CA',
       favourite_refuges: ["1", "2", "3"],
       visited_refuges: ["1"],
@@ -341,7 +336,6 @@ describe('UsersService', () => {
     const mockUpdatedUserDTO: UserDTO = {
       uid: 'user123',
       username: 'newusername',
-      email: 'test@example.com',
       language: 'CA',
       created_at: '2024-01-01T00:00:00Z',
     };
@@ -387,7 +381,6 @@ describe('UsersService', () => {
 
       expect(result).not.toBeNull();
       expect(result?.username).toBe('newusername');
-      expect(result?.email).toBe('newemail@example.com');
       expect(result?.language).toBe('ES');
     });
 
@@ -646,8 +639,8 @@ describe('UsersService', () => {
   });
 
   describe('Casos límit i edge cases', () => {
-    it('hauria de gestionar UID molt llarg', async () => {
-      const longUid = 'a'.repeat(1000);
+    it('hauria de gestionar l\'UID més llarg que admet Firebase', async () => {
+      const longUid = 'a'.repeat(128);
       const mockResponse = {
         ok: true,
         json: jest.fn().mockResolvedValue({

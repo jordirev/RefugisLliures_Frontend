@@ -53,7 +53,7 @@ The Pyrenees are full of small huts with no warden and no booking: you walk in, 
   </tr>
 </table>
 
-The app is available in Catalan, Spanish, French and English. The next version adds dark mode, Basque, and up to 20 huts downloaded to read without a connection:
+The app is available in Catalan, Spanish, French, English and Basque. It has a dark mode, and you can download up to 20 huts to read without a connection:
 
 <p align="center">
   <img src="docs/images/dark-mode.webp" alt="Map, hut page and work day in dark mode" width="100%">
@@ -63,12 +63,12 @@ The app is available in Catalan, Spanish, French and English. The next version a
 
 ## Try it in two minutes
 
-You do not need an account, a backend or a real API key. Install [Node.js](https://nodejs.org/) 22.13 or later, then:
+You do not need an account, a backend or a real API key. Install [Node.js](https://nodejs.org/) 22.13 or later and [pnpm](https://pnpm.io/installation) (`npm install -g pnpm`), then:
 
 ```bash
 git clone https://github.com/jordirev/RefugisLliures_Frontend.git
 cd RefugisLliures_Frontend
-npm install
+pnpm install
 cp .env.example .env
 ```
 
@@ -77,13 +77,13 @@ The last line creates a configuration file with placeholder values, which is eno
 macOS and Linux:
 
 ```bash
-EXPO_PUBLIC_USE_MOCKS=1 npx expo start --web
+EXPO_PUBLIC_USE_MOCKS=1 pnpm expo start --web
 ```
 
 Windows (PowerShell):
 
 ```powershell
-$env:EXPO_PUBLIC_USE_MOCKS=1; npx expo start --web
+$env:EXPO_PUBLIC_USE_MOCKS=1; pnpm expo start --web
 ```
 
 Open <http://localhost:8081> and make the window as narrow as a phone. You are signed in as a sample user, and your changes last until you reload.
@@ -154,26 +154,26 @@ This runs the Android app against the real backend, with sign-in. Install Node.j
 4. **Build and install the app.**
 
    ```bash
-   npm run android
+   pnpm run android
    ```
 
-After the first build, `npm start` is enough. Google Sign-In does not work in Expo Go. If something fails, see the [troubleshooting table](docs/guides/getting-started.md#6-solució-de-problemes).
+After the first build, `pnpm start` is enough. Google Sign-In does not work in Expo Go. If something fails, see the [troubleshooting table](docs/guides/getting-started.md#6-solució-de-problemes).
 
 ## Tests
 
 | Command | What it runs |
 |---|---|
-| `npm run test:unit` | Unit tests |
-| `npm run test:integration` | Whole flows, with the API simulated by MSW |
-| `npm run test:coverage` | Both, with a coverage report |
-| `npm run test:e2e` | Authentication against the Firebase emulator (needs Java 21) |
+| `pnpm run test:unit` | Unit tests |
+| `pnpm run test:integration` | Whole flows, with the API simulated by MSW |
+| `pnpm run test:coverage` | Both, with a coverage report |
+| `pnpm run test:e2e` | Authentication against the Firebase emulator (needs Java 21) |
 
 All of them run on every pull request to `develop` and `main`.
 
 ## Project status
 
 - Android comes first. There is no iOS build yet.
-- Dark mode, Basque and downloaded huts are finished and being tested on a phone before they are merged.
+- Avalanche danger, on the map and on each hut, is ready in the app but stays hidden until the server provides the data.
 - Offline maps are implemented but have not been tested on a phone in the mountains.
 - Known issues are tracked in [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
 

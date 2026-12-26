@@ -1,8 +1,10 @@
+// El primer de tot: a l'app publicada, res del que ve després pot escriure al registre del telèfon
+import './src/shell/quietRelease';
 import { registerRootComponent } from 'expo';
 
 import App from './App';
 // Wire global fetch to our logger so every network request is logged during dev
-try {
+if (__DEV__) try {
 	// require to avoid issues in environments that don't support ES modules for this file
 	const { fetchWithLog } = require('./src/services/fetchWithLog');
 	if (fetchWithLog && typeof fetchWithLog === 'function') {

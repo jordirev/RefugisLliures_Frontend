@@ -224,10 +224,10 @@ describe('Contracte visites / reformes / dubtes', () => {
       await expect(DoubtsService.deleteAnswer('d', 'a')).rejects.toMatchObject({ code: 'not_owner', status: 403 });
     });
 
-    it('codifica refuge_id a la query', async () => {
-      (apiGet as jest.Mock).mockResolvedValue(respond(200, []));
-      await DoubtsService.getDoubtsByRefuge('a b&c');
-      expect((apiGet as jest.Mock).mock.calls[0][0]).toMatch(/refuge_id=a%20b%26c$/);
+    it('un refuge_id que canviaria l\'adreça no surt del telèfon', async () => {
+      (apiGet as jest.Mock).mockClear();
+      await expect(DoubtsService.getDoubtsByRefuge('a b&c')).rejects.toMatchObject({ code: 'invalid_id' });
+      expect(apiGet).not.toHaveBeenCalled();
     });
   });
 });

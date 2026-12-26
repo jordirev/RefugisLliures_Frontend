@@ -65,6 +65,8 @@ const mockVisitsList = [
 const mockUserVisit = {
   date: '2024-01-15',
   refuge_id: 'refuge-1',
+  total_visitors: 5,
+  is_visitor: true,
   num_visitors: 2,
   refuge_name: 'Test Refuge',
   refuge_image: 'https://example.com/image.jpg',

@@ -32,6 +32,8 @@ export const typography = {
   body: text(16),
   small: text(14),
   caption: text(13),
+  /** Crèdit de les dades d'un mapa: ha de cabre en una línia. */
+  credit: text(10),
 } satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof typography;

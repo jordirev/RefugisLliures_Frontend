@@ -4,6 +4,7 @@
 import { apiGet, apiPatch, apiPost } from './apiClient';
 import { buildApiError, readJsonSafe } from './apiErrors';
 import type { TextReportCreateDTO, TextReportDTO, TextReportResolveDTO } from './dto/TextModerationDTO';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 const DEFAULT_CODES: Record<number, string> = { 400: 'validation', 403: 'forbidden', 404: 'not_found' };
@@ -45,7 +46,7 @@ export class TextModerationService {
    * @throws ApiError amb codi `already_resolved` o `media_review_pending` (409), o `not_found` (404)
    */
   static async resolveTextReport(reportId: string, body: TextReportResolveDTO): Promise<void> {
-    const response = await apiPatch(`${API_BASE_URL}/admin/text-reports/${encodeURIComponent(reportId)}/`, { action: body.action, statement: body.statement.trim() });
+    const response = await apiPatch(`${API_BASE_URL}/admin/text-reports/${pathId(reportId)}/`, { action: body.action, statement: body.statement.trim() });
     if (!response.ok) throw await fail(response, "No s'ha pogut resoldre la denúncia", ['already_resolved', 'media_review_pending']);
   }
 }

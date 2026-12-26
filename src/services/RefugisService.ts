@@ -2,6 +2,7 @@ import { Location } from '../models';
 import { RefugisResponseDTO, RefugisSimpleResponseDTO } from './dto/RefugiDTO';
 import { mapRefugisFromDTO } from './mappers/RefugiMapper';
 import { apiGet } from './apiClient';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 import { fetchAllRefuges } from './allRefuges';
 
@@ -11,7 +12,7 @@ export class RefugisService {
    */
   static async getRefugiById(id: string): Promise<Location | null> {
     try {
-      const url = `${API_BASE_URL}/refuges/${id}/`;
+      const url = `${API_BASE_URL}/refuges/${pathId(id)}/`;
       // No requereix autenticació, però hem de passar el token igualmet i usem apiGet per consistència i logging.
       const response = await apiGet(url);
       

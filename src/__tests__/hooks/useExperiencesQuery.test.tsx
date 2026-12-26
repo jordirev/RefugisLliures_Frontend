@@ -67,12 +67,9 @@ const createWrapper = (queryClient: QueryClient) => {
 const mockExperienceDTO = {
   id: 'exp-1',
   refuge_id: 'refuge-1',
-  user_uid: 'user-123',
-  username: 'TestUser',
+  creator_uid: 'user-123',
   comment: 'Great experience!',
-  media_urls: ['https://example.com/image1.jpg'],
-  created_at: '2024-01-15T10:00:00Z',
-  updated_at: '2024-01-15T10:00:00Z',
+  modified_at: '2024-01-15T10:00:00Z',
 };
 
 const mockCreateResponse = {
@@ -172,26 +169,6 @@ describe('useCreateExperience', () => {
     });
   });
 
-  it('should create experience with files', async () => {
-    mockedService.createExperience.mockResolvedValue(mockCreateResponse);
-
-    const { result } = await renderHook(() => useCreateExperience(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    const mockFile = { uri: 'file://test.webp', contentType: 'image/webp', size: 4, mediaType: 'image' as const };
-
-    await act(async () => {
-      await result.current.mutateAsync({
-        refuge_id: 'refuge-1',
-        comment: 'Great!', condition: 2,
-        files: [mockFile],
-      });
-    });
-
-    expect(mockedService.createExperience).toHaveBeenCalled();
-  });
-
   it('should handle error when creating experience', async () => {
     mockedService.createExperience.mockRejectedValue(new Error('Failed to create'));
 
@@ -238,33 +215,6 @@ describe('useUpdateExperience', () => {
     });
 
     expect(mockedService.updateExperience).toHaveBeenCalledWith('exp-1', { comment: 'Updated comment', condition: 3 });
-  });
-
-  it('should update experience with files', async () => {
-    mockedService.updateExperience.mockResolvedValue(mockUpdateResponse);
-
-    const { result } = await renderHook(() => useUpdateExperience(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    const mockFile = { uri: 'file://test.webp', contentType: 'image/webp', size: 4, mediaType: 'image' as const };
-
-    await act(async () => {
-      await result.current.mutateAsync({
-        experienceId: 'exp-1',
-        refugeId: 'refuge-1',
-        request: { condition: 1, files: [mockFile] },
-      });
-    });
-
-    // Només fitxers: el PATCH s'envia igualment amb la condition; els fitxers van amb target=experience
-    expect(mockedService.updateExperience).toHaveBeenCalledWith('exp-1', { comment: undefined, condition: 1 });
-    expect(MediaUploadService.uploadFiles).toHaveBeenCalledWith({
-      target: 'experience',
-      refugeId: 'refuge-1',
-      experienceId: 'exp-1',
-      files: [mockFile],
-    });
   });
 
   it('should handle error when updating experience', async () => {

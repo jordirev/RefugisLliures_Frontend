@@ -8,13 +8,14 @@ export const PLACES_LIMITS = [0, 20] as const;
 export interface RefugeFilters {
   /** Municipi o regió triats a la cerca. */
   place: string | null;
+  /** Tipus i estats que es volen veure. Cap de marcat vol dir tots. */
   kinds: readonly RefugeKind[];
-  minCondition: ConditionLevel | null;
+  conditions: readonly ConditionLevel[];
   altitude: readonly [number, number];
   places: readonly [number, number];
   amenities: readonly AmenityKey[];
 }
-export const NO_FILTERS: RefugeFilters = { place: null, kinds: KINDS, minCondition: null, altitude: ALTITUDE_LIMITS, places: PLACES_LIMITS, amenities: [] };
+export const NO_FILTERS: RefugeFilters = { place: null, kinds: [], conditions: [], altitude: ALTITUDE_LIMITS, places: PLACES_LIMITS, amenities: [] };
 
 /** L'últim valor del control vol dir «o més»: no talla per dalt. */
 function inRange(value: number | null | undefined, [from, to]: readonly [number, number], [min, max]: readonly [number, number]) {
@@ -24,10 +25,12 @@ function inRange(value: number | null | undefined, [from, to]: readonly [number,
 }
 
 export function matches(refuge: Location, filters: RefugeFilters): boolean {
-  if (!filters.kinds.includes(kindOf(refuge.type))) return false;
+  if (filters.kinds.length && !filters.kinds.includes(kindOf(refuge.type))) return false;
   if (filters.place && refuge.departement !== filters.place && refuge.region !== filters.place) return false;
-  const condition = conditionOf(refuge);
-  if (filters.minCondition !== null && (condition === null || condition < filters.minCondition)) return false;
+  if (filters.conditions.length) {
+    const condition = conditionOf(refuge);
+    if (condition === null || !filters.conditions.includes(condition)) return false;
+  }
   if (!inRange(refuge.altitude, filters.altitude, ALTITUDE_LIMITS) || !inRange(refuge.places, filters.places, PLACES_LIMITS)) return false;
   return filters.amenities.every((key) => refuge.info_comp?.[key]);
 }
@@ -36,7 +39,7 @@ export const filterRefuges = (refuges: readonly Location[], filters: RefugeFilte
 /** Un filtre actiu: com es diu i com queden els filtres sense ell. */
 export interface ActiveFilter {
   id: string;
-  kind: 'place' | 'kinds' | 'condition' | 'altitude' | 'places' | 'amenity';
+  kind: 'place' | 'kinds' | 'conditions' | 'altitude' | 'places' | 'amenity';
   without: RefugeFilters;
   amenity?: AmenityKey;
 }
@@ -44,8 +47,9 @@ export interface ActiveFilter {
 export function activeFilters(filters: RefugeFilters): ActiveFilter[] {
   const active: ActiveFilter[] = [];
   if (filters.place) active.push({ id: 'place', kind: 'place', without: { ...filters, place: null } });
-  if (filters.kinds.length < KINDS.length) active.push({ id: 'kinds', kind: 'kinds', without: { ...filters, kinds: KINDS } });
-  if (filters.minCondition !== null) active.push({ id: 'condition', kind: 'condition', without: { ...filters, minCondition: null } });
+  // Marcar-los tots és el mateix que no marcar-ne cap
+  if (filters.kinds.length && filters.kinds.length < KINDS.length) active.push({ id: 'kinds', kind: 'kinds', without: { ...filters, kinds: [] } });
+  if (filters.conditions.length) active.push({ id: 'conditions', kind: 'conditions', without: { ...filters, conditions: [] } });
   filters.amenities.forEach((amenity) =>
     active.push({ id: amenity, kind: 'amenity', amenity, without: { ...filters, amenities: filters.amenities.filter((key) => key !== amenity) } }),
   );

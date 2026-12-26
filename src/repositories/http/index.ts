@@ -14,6 +14,8 @@ import { RefugeMediaService } from '../../services/RefugeMediaService';
 import { MediaUploadService } from '../../services/MediaUploadService';
 import { MediaModerationService } from '../../services/MediaModerationService';
 import { TextModerationService } from '../../services/TextModerationService';
+import { AvalancheService } from '../../services/AvalancheService';
+import { mapAvalancheZoneFromDTO } from '../../services/mappers/AvalancheMapper';
 import { ApiError } from '../../services/apiErrors';
 import { mapExperienceFromDTO } from '../../services/mappers/ExperienceMapper';
 import { mapAnswerFromDTO, mapDoubtFromDTO } from '../../services/mappers/DoubtMapper';
@@ -25,6 +27,8 @@ import type { Repositories } from '../types';
 import { deviceLocation } from './deviceLocation';
 import { devicePhotos } from './devicePhotos';
 import { deviceOfflineMap } from './deviceOfflineMap';
+import { withDownloads } from '../downloads';
+import { deviceCopies } from './deviceCopies';
 
 /**
  * `UsersService` amaga els errors tornant `null` o `false`. Aquí es tornen a convertir en errors:
@@ -36,7 +40,7 @@ async function orFail<T>(work: Promise<T | null | false>): Promise<T> {
   return result as T;
 }
 
-export const httpRepositories: Repositories = {
+const remote: Omit<Repositories, 'downloads'> = {
   capabilities: { reportText: true, visitDates: true },
 
   session: {
@@ -52,6 +56,7 @@ export const httpRepositories: Repositories = {
     reload: () => AuthService.reloadUser(),
     refreshToken: () => AuthService.getAuthToken(true),
     changePassword: (current, next) => AuthService.changePassword(current, next),
+    createPassword: (next) => AuthService.createPassword(next),
     changeEmail: (password, email) => AuthService.changeEmail(password, email),
     isAdmin: () => isUserAdmin(),
     usesPassword: () => AuthService.currentUserUsesPassword(),
@@ -81,12 +86,12 @@ export const httpRepositories: Repositories = {
 
   experiences: {
     listByRefuge: async (refugeId) => (await ExperienceService.getExperiencesByRefuge(refugeId)).map(mapExperienceFromDTO),
-    create: async ({ refuge_id, comment, condition }) => {
-      const response = await ExperienceService.createExperience({ refuge_id, comment, condition });
+    create: async ({ refuge_id, comment, condition, visited_on }) => {
+      const response = await ExperienceService.createExperience({ refuge_id, comment, condition, visited_on });
       return { experience: mapExperienceFromDTO(response.experience), message: response.message };
     },
-    update: async (id, { comment, condition }) => {
-      const response = await ExperienceService.updateExperience(id, { comment, condition });
+    update: async (id, { comment, condition, visited_on }) => {
+      const response = await ExperienceService.updateExperience(id, { comment, condition, visited_on });
       return { experience: response?.experience ? mapExperienceFromDTO(response.experience) : undefined, message: response?.message };
     },
     remove: (id) => ExperienceService.deleteExperience(id),
@@ -153,4 +158,7 @@ export const httpRepositories: Repositories = {
 
   location: deviceLocation,
   offlineMap: deviceOfflineMap,
+  avalanches: { listZones: async () => (await AvalancheService.getZones()).map(mapAvalancheZoneFromDTO) },
 };
+
+export const httpRepositories: Repositories = withDownloads(remote, deviceCopies);

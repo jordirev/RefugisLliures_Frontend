@@ -1,10 +1,11 @@
 /** Punt d'un refugi per al GPS (GPX) o Google Earth (KML). */
-import { Platform } from 'react-native';
-import { Directory, File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import type { Location } from '../../models';
+import { fileNameOf, saveFile } from './saveFile';
 
 const cdata = (text: string) => `<![CDATA[${text.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
+
+/** Google Earth pinta la descripció com una pàgina web, també dins d'un CDATA. */
+const plain = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export function buildGpx({ name, description, coord, altitude }: Location): string {
   const elevation = typeof altitude === 'number' ? `\n    <ele>${altitude}</ele>` : '';
@@ -23,7 +24,7 @@ export function buildKml({ name, description, coord, altitude }: Location): stri
   <Document>
     <Placemark>
       <name>${cdata(name)}</name>
-      <description>${cdata(description ?? '')}</description>
+      <description>${cdata(plain(description ?? ''))}</description>
       <Point><coordinates>${coord.long},${coord.lat},${altitude ?? 0}</coordinates></Point>
     </Placemark>
   </Document>
@@ -36,35 +37,8 @@ const FORMATS = {
 } as const;
 export type PointFormat = keyof typeof FORMATS;
 
-export const fileNameOf = (name: string, format: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 120)}.${format}`;
-
 /** Desa el fitxer on digui l'usuari. Torna fals si cancel·la. */
-export async function exportPoint(refuge: Location, format: PointFormat): Promise<boolean> {
+export function exportPoint(refuge: Location, format: PointFormat): Promise<boolean> {
   const { build, mime } = FORMATS[format];
-  const content = build(refuge);
-  const fileName = fileNameOf(refuge.name, format);
-  if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([content], { type: `${mime};charset=utf-8` }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(url);
-    return true;
-  }
-  if (Platform.OS === 'android') {
-    let directory: Directory;
-    try {
-      directory = await Directory.pickDirectoryAsync();
-    } catch {
-      return false;
-    }
-    await directory.createFile(fileName, mime).write(content);
-    return true;
-  }
-  const file = new File(Paths.cache, fileName);
-  file.create({ overwrite: true });
-  await file.write(content);
-  await Sharing.shareAsync(file.uri, { mimeType: mime });
-  return true;
+  return saveFile(fileNameOf(refuge.name, format), mime, build(refuge));
 }

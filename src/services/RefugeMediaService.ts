@@ -9,6 +9,7 @@ import { ImageMetadata } from '../models';
 import { apiGet, apiDelete } from './apiClient';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
+import { pathId, pathSegment } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -47,7 +48,7 @@ export class RefugeMediaService {
    */
   static async getRefugeMedia(refugeId: string): Promise<ImageMetadata[]> {
     try {
-      const url = `${API_BASE_URL}/refuges/${refugeId}/media/`;
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/media/`;
       const response = await apiGet(url);
       
       if (!response.ok) {
@@ -101,8 +102,8 @@ export class RefugeMediaService {
       }
 
       // Codificar la key per la URL (pot contenir caràcters especials)
-      const encodedKey = encodeURIComponent(mediaKey);
-      const url = `${API_BASE_URL}/refuges/${refugeId}/media/${encodedKey}/`;
+      const encodedKey = pathSegment(mediaKey);
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/media/${encodedKey}/`;
       
       const response = await apiDelete(url);
       

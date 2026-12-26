@@ -59,6 +59,7 @@ describe('Models de Refugis', () => {
   describe('Location Model', () => {
     it('hauria de crear una ubicació amb camps obligatoris', () => {
       const location: Location = {
+        id: '1',
         name: 'Refugi Test',
         coord: { long: 1.5, lat: 42.5 },
       };
@@ -82,7 +83,6 @@ describe('Models de Refugis', () => {
         region: 'Pirineus',
         departement: 'Lleida',
         condition: 2,
-        imageUrl: 'https://example.com/image.jpg',
       };
 
       expect(location.id).toBe("1");
@@ -95,6 +95,7 @@ describe('Models de Refugis', () => {
 
     it('hauria de permetre camps opcionals com a undefined', () => {
       const location: Location = {
+        id: '1',
         name: 'Refugi Test',
         coord: { long: 1.5, lat: 42.5 },
         surname: undefined,
@@ -112,6 +113,7 @@ describe('Models de Refugis', () => {
       
       types.forEach(type => {
         const location: Location = {
+          id: '1',
           name: 'Test',
           coord: { long: 1, lat: 42 },
           type,
@@ -125,6 +127,7 @@ describe('Models de Refugis', () => {
 
       conditions.forEach(condition => {
         const location: Location = {
+          id: '1',
           name: 'Test',
           coord: { long: 1, lat: 42 },
           condition,
@@ -135,6 +138,7 @@ describe('Models de Refugis', () => {
 
     it('hauria de permetre un array de links', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         links: [
@@ -155,13 +159,13 @@ describe('Models de Refugis', () => {
         types: ["0", "1", "2"],
         altitude: [1000, 3000],
         places: [10, 50],
-        condition: ['normal', 'bé'],
+        condition: [1, 2],
       };
 
       expect(filters.types).toEqual(["0", "1", "2"]);
       expect(filters.altitude).toEqual([1000, 3000]);
       expect(filters.places).toEqual([10, 50]);
-      expect(filters.condition).toEqual(['normal', 'bé']);
+      expect(filters.condition).toEqual([1, 2]);
     });
 
     it('hauria de permetre un array de tipus buit', () => {
@@ -178,10 +182,10 @@ describe('Models de Refugis', () => {
 
     it('hauria de permetre rangs d\'altitud amplis', () => {
       const filters: Filters = {
-        types: [0],
+        types: ['0'],
         altitude: [0, 4000],
         places: [1, 100],
-        condition: ['pobre'],
+        condition: [0],
       };
 
       expect(filters.altitude[0]).toBe(0);
@@ -297,14 +301,14 @@ describe('DTOs de Refugis', () => {
         modified_at: '2023-01-01T00:00:00Z',
         region: 'Pirineus',
         departement: 'Lleida',
-        condition: 'excel·lent',
-        images_urls: ['https://example.com/img1.jpg', 'https://example.com/img2.jpg'],
+        condition: 3,
+        images_metadata: ['img1', 'img2'].map((key) => ({ key, url: `https://example.com/${key}.jpg`, uploaded_at: '2023-01-01T00:00:00Z', creator_uid: 'user-1' })),
       };
 
       expect(refugiDTO.id).toBe('123');
       expect(refugiDTO.altitude).toBe(2500);
       expect(refugiDTO.info_comp?.cheminee).toBe(1);
-      expect(refugiDTO.images_urls).toHaveLength(2);
+      expect(refugiDTO.images_metadata).toHaveLength(2);
     });
 
     it('hauria de permetre camps opcionals com a undefined o null', () => {
@@ -323,7 +327,7 @@ describe('DTOs de Refugis', () => {
         region: null,
         departement: null,
         condition: null,
-        images_urls: undefined,
+        images_metadata: undefined,
       };
 
       expect(refugiDTO.surname).toBeNull();
@@ -852,6 +856,7 @@ describe('Validacions i casos límit', () => {
   describe('Altituds límit', () => {
     it('hauria de gestionar altitud 0 (nivell del mar)', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         altitude: 0,
@@ -862,6 +867,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar altituds molt altes', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         altitude: 8848, // Everest
@@ -872,6 +878,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar altituds negatives (sota el nivell del mar)', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         altitude: -100,
@@ -884,6 +891,7 @@ describe('Validacions i casos límit', () => {
   describe('Capacitats límit', () => {
     it('hauria de gestionar capacitat mínima (1 plaça)', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         places: 1,
@@ -894,6 +902,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar capacitats molt grans', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         places: 1000,
@@ -904,6 +913,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar capacitat 0', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         places: 0,
@@ -916,6 +926,7 @@ describe('Validacions i casos límit', () => {
   describe('Strings buides i especials', () => {
     it('hauria de gestionar noms buits', () => {
       const location: Location = {
+        id: '1',
         name: '',
         coord: { long: 1, lat: 42 },
       };
@@ -925,6 +936,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar noms amb caràcters especials', () => {
       const location: Location = {
+        id: '1',
         name: 'Refugi d\'Amitges - Cap de Còrtes',
         coord: { long: 1, lat: 42 },
       };
@@ -935,6 +947,7 @@ describe('Validacions i casos límit', () => {
     it('hauria de gestionar descripcions molt llargues', () => {
       const longDescription = 'A'.repeat(10000);
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         description: longDescription,
@@ -945,6 +958,7 @@ describe('Validacions i casos límit', () => {
 
     it('hauria de gestionar URLs malformades en links', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         links: ['not-a-valid-url', 'https://valid.com', ''],
@@ -957,6 +971,7 @@ describe('Validacions i casos límit', () => {
   describe('Casos de dades inconsistents', () => {
     it('hauria de processar refugi sense places però amb capacitat 0', () => {
       const location: Location = {
+        id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
         places: 0,

@@ -1,6 +1,7 @@
 import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
 import { RenovationDTO } from './dto/RenovationDTO';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -66,7 +67,7 @@ export class RenovationService {
    */
   static async getRenovationById(id: string): Promise<RenovationDTO | null> {
     try {
-      const url = `${API_BASE_URL}/renovations/${id}/`;
+      const url = `${API_BASE_URL}/renovations/${pathId(id)}/`;
       const response = await apiGet(url);
       
       if (response.status === 404) {
@@ -103,7 +104,7 @@ export class RenovationService {
   ): Promise<RenovationDTO[]> {
     try {
       const query = options.activeOnly ? '?active_only=true' : '';
-      const url = `${API_BASE_URL}/refuges/${encodeURIComponent(refugeId)}/renovations/${query}`;
+      const url = `${API_BASE_URL}/refuges/${pathId(refugeId)}/renovations/${query}`;
       const response = await apiGet(url);
 
       if (response.status === 404) {
@@ -192,7 +193,7 @@ export class RenovationService {
     updates: UpdateRenovationRequest
   ): Promise<RenovationDTO> {
     try {
-      const url = `${API_BASE_URL}/renovations/${id}/?id=${id}`;
+      const url = `${API_BASE_URL}/renovations/${pathId(id)}/?id=${pathId(id)}`;
       const response = await apiPatch(url, updates);
       
       if (response.status === 403) {
@@ -237,7 +238,7 @@ export class RenovationService {
    */
   static async deleteRenovation(id: string): Promise<void> {
     try {
-      const url = `${API_BASE_URL}/renovations/${id}/`;
+      const url = `${API_BASE_URL}/renovations/${pathId(id)}/`;
       const response = await apiDelete(url);
       
       if (response.status === 403) {
@@ -267,7 +268,7 @@ export class RenovationService {
    */
   static async joinRenovation(id: string): Promise<RenovationDTO> {
     try {
-      const url = `${API_BASE_URL}/renovations/${id}/participants/`;
+      const url = `${API_BASE_URL}/renovations/${pathId(id)}/participants/`;
       const response = await apiPost(url, {});
 
       if (response.status === 403) {
@@ -315,7 +316,7 @@ export class RenovationService {
     participantUid: string
   ): Promise<RenovationDTO> {
     try {
-      const url = `${API_BASE_URL}/renovations/${renovationId}/participants/${participantUid}/`;
+      const url = `${API_BASE_URL}/renovations/${pathId(renovationId)}/participants/${pathId(participantUid)}/`;
       const response = await apiDelete(url);
       
       if (response.status === 403) {
