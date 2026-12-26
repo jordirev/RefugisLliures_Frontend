@@ -63,13 +63,13 @@ export function ProfileScreen() {
             ))}
           </Card>}
           {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
-          <Card>
+          {pending.length || notices.length || !waiting ? <Card>
             <Rows>
               {pending.length ? <ListRow testID="open-unsent" icon={failed ? 'warning' : 'clock'} title={t('unsent.title')} subtitle={failed ? t('unsent.countFailed', { count: failed }) : t('unsent.countWaiting', { count: pending.length })} onPress={() => navigation.navigate('Unsent')} /> : null}
-              <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />
+              {waiting ? null : <ListRow testID="open-my-proposals" icon="edit" title={t('profilePage.proposals')} subtitle={proposalText || t('profilePage.proposalsNone')} onPress={() => navigation.navigate('MyProposals')} />}
               {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>
-          </Card>
+          </Card> : null}
           {lastRefuges.length ? (
             <Column gap={spacing.s10} style={styles.last}>
               <SectionHeader title={t('profilePage.lastRefuges')} action={t('profilePage.seeAll')} onAction={() => navigation.navigate('Tabs', { screen: 'Saved', params: { list: 'visited' } })} />

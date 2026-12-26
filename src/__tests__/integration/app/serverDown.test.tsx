@@ -20,11 +20,13 @@ it('surt mentre el servidor està caigut; quan torna, marxa i es carrega el que 
   await wait(PATIENCE + 1_000);
   expect(screen.getByText(t('state.serverDown'))).toBeTruthy();
   expect(screen.getByText(t('state.errorProfile'))).toBeTruthy();
+  expect(screen.queryByTestId('open-my-proposals')).toBeNull();
   mockControl.offline = false;
   await wait(20_000);
   expect(screen.queryByTestId('server-down')).toBeNull();
   expect(screen.queryByText(t('state.errorProfile'))).toBeNull();
   expect(screen.getByTestId('profile-name').props.children).toBeTruthy();
+  expect(screen.getByTestId('open-my-proposals')).toBeTruthy();
 });
 
 it('sense connexió al telèfon no surt', async () => {
