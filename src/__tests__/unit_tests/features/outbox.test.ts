@@ -305,6 +305,14 @@ describe('Bústia de sortida', () => {
       await flush(client);
       expect(propose).toHaveBeenCalledTimes(attempts);
     });
+    it.each([['el límit de peticions', 429, 'rate_limited'], ['el bloqueig automàtic', 403, 'temporarily_blocked']])('%s no el dona per perdut, per molts cops que hi torni', async (_case, status, code) => {
+      propose.mockRejectedValue(Object.assign(new Error('x'), { status, code }));
+      await enqueue(refuge);
+      await enqueue({ ...refuge, payload: { ...payload, name: 'Un altre' } });
+      for (let attempt = 0; attempt < 8; attempt += 1) await flush(client);
+      expect((await queuedRefuges()).map(({ failed }) => failed)).toEqual([false, false]);
+      expect(propose).toHaveBeenCalledTimes(8);          // un per passada: del segon ja se sap que tampoc hi cap
+    });
     it('descartar-lo es pot desfer', async () => {
       await enqueue(refuge);
       const [{ id }] = await queuedRefuges();

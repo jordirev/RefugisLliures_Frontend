@@ -5,6 +5,7 @@
 
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient } from '@tanstack/react-query';
+import { mustWait } from '../services/apiErrors';
 import { rejectedSession } from '../services/rejectedSession';
 
 let isConnected = true;
@@ -28,7 +29,8 @@ export const queryClient = new QueryClient({
       staleTime: 9 * 60 * 1000, // 9 minutes -> les urls prefirmades de les fotos tenen una caducitat de 10 minuts
       gcTime: 15 * 60 * 1000, // 15 minutes (previously cacheTime)
       // Sense connexió, o si el servidor rebutja la sessió, repetir la petició no hi pot fer res: només fa esperar
-      retry: (failures) => failures < 2 && isConnected && !rejectedSession.any(),
+      // Ni si diu que cal esperar: `apiClient` ja s'ha esperat el que calia
+      retry: (failures, error) => failures < 2 && isConnected && !rejectedSession.any() && !mustWait(error),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       // Al web, sense connexió es quedaria en pausa i una llista sense carregar semblaria buida. Al telèfon ja falla

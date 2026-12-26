@@ -37,6 +37,7 @@ describe('queryClient', () => {
       const defaultOptions = queryClient.getDefaultOptions();
       const retry = defaultOptions.queries?.retry as (failures: number, error: Error) => boolean;
       expect([0, 1, 2].map((failures) => retry(failures, new Error()))).toEqual([true, true, false]);
+      expect(retry(0, Object.assign(new Error(), { code: 'rate_limited' }))).toBe(false);
       rejectedSession.mark('caducat');
       expect(retry(0, new Error())).toBe(false);
       rejectedSession.clear();

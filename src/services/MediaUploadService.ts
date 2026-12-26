@@ -20,7 +20,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
 import { createUploadTask, FileSystemUploadType } from 'expo-file-system/legacy';
 import { apiPost } from './apiClient';
-import { ApiError, extractApiErrorCode, isRetriable, NO_NETWORK_CODE, readJsonSafe } from './apiErrors';
+import { ApiError, extractApiErrorCode, isRetriable, NO_NETWORK_CODE, readJsonSafe, mustWait } from './apiErrors';
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
@@ -604,7 +604,7 @@ export class MediaUploadService {
       confirm = await MediaUploadService.confirmUploads([...arrived.keys()].reverse());
     } catch (error: any) {
       // Un 429 és del límit de peticions: les fotos ja són a lloc i només cal confirmar-les més tard
-      if (error?.status >= 400 && error.status < 500 && error.status !== 429) throw error;
+      if (error?.status >= 400 && error.status < 500 && error.status !== 429 && !mustWait(error)) throw error;
       // No se sap si s'han publicat: es tornaran a confirmar sense tornar-los a pujar
       arrived.forEach((file, uploadId) => giveBack(uploadId, file, 'put_failed', { ...file, uploadId }));
       isCut = isCut || error?.code === NO_NETWORK_CODE;

@@ -86,8 +86,8 @@ sequenceDiagram
 
 ## Passos
 - Filtres al servidor: `Filters {types, altitude[0..3250], places[0..30], condition[]}` (`MapScreen.tsx:21-22,40-45`) → `filterParams` (48-74) amb `type` i `condition` separats per comes.
-- Cerca per nom: **client-side** sobre la llista carregada (`MapScreen.tsx:133-149`); el paràmetre `search → name` del servei (`RefugisService.ts:45-46`) no s'usa.
-- Sense filtres el backend retorna la llista de coordenades (id, name, surname, coord, geohash); el mapper la tracta com un `RefugiDTO` complet i perd `geohash` (`src/services/mappers/RefugiMapper.ts:91-127`) **[FET]**.
+- Cerca: **client-side** sobre la llista carregada (`searchRefuges`, `src/features/map/search.ts`), pel nom, pel municipi i per l'altre nom del refugi (`surname`). El servidor no envia mai `surname` **[FET]**: és a `src/features/map/aliases.json`, per coordenades (4 decimals), tret de `final_data_refuges.json` del backend. Si allà canvien, cal tornar-lo a generar. El paràmetre `search → name` del servei no s'usa: gastaria el límit de la llista sencera.
+- Sense filtres el backend retorna la llista de coordenades (id, name, coord, geohash); el mapper la tracta com un `RefugiDTO` complet i perd `geohash` (`src/services/mappers/RefugiMapper.ts:91-127`) **[FET]**.
 - Capes: OpenTopoMap per defecte o OpenStreetMap (`LeafletWebMap.tsx:221-228`); representació `cluster` (`maxClusterRadius` 80, sense clúster a zoom ≥12), o heatmap (ja no hi ha representació de punts individuals).
 - "Localitza'm": `expo-location` → `setUserLocation` → injecció a la WebView amb zoom 8 (`MapViewComponent.tsx:67-112`).
 - Mode offline: `MapScreen.tsx:80-113` llegeix `MapCacheService.getOfflineRefuges()`.
