@@ -13,6 +13,7 @@ const CHECK_SOON = 3_000;
 let state: ServerState = 'ok';
 /** Cert si està bé, fals si ell mateix diu que no, i error si no ha contestat. Sense ningú que ho miri, no es comprova res. */
 let isUp: (() => Promise<boolean>) | null = null;
+let watchers = 0;
 let checking = false;
 let silences = 0;
 let next: ReturnType<typeof setTimeout> | undefined;
@@ -78,10 +79,17 @@ export const serverStatus = {
     listeners.add(listener);
     return () => { listeners.delete(listener); };
   },
-  /** Comença a vigilar. Torna com parar. */
+  /** Comença a vigilar. Torna com parar. En obrir-se, Android pot tenir l'app muntada dues vegades: només para quan marxa l'última. */
   start: (ask: () => Promise<boolean>) => {
     isUp = ask;
-    return () => { isUp = null; checking = false; worked(); };
+    watchers += 1;
+    return () => {
+      watchers -= 1;
+      if (watchers > 0) return;
+      isUp = null;
+      checking = false;
+      worked();
+    };
   },
   suspect,
   /** Es mira cada petició a l'API: si va bé, el servidor hi és; si falla o triga massa, es comprova. */
