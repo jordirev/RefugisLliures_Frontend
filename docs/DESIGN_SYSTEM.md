@@ -48,7 +48,7 @@ Tot el que espera el servidor fa servir `SubmitButton`:
 - Mentre no contesta: el botó s'aclareix amb el loader al mig i no es pot tocar res més, ni «enrere» (botó del telèfon inclòs).
 - El loader d'un botó només surt si l'espera passa de 300 ms (`duration.spinnerDelay`, `useDelayed`): una resposta ràpida no el fa parpellejar. Per canviar una icona per un loader, `BusyIcon`.
 - Als 15 segons, o si falla, la pantalla es desbloqueja i el botó diu «Torna-ho a provar».
-- Si falla perquè no hi ha connexió, surt un avís i el botó queda com estava: no hi ha res a corregir.
+- Si falla perquè no hi ha connexió, o perquè la petició no arriba enlloc (`code: 'network'`), surt un avís i el botó queda com estava: no hi ha res a corregir.
 - `errorText` tradueix l'error; si torna `null`, vol dir que la pantalla ja l'ensenya al seu camp.
 - Les pujades de fitxers passen `timeoutMs={UPLOAD_TIMEOUT_MS}`.
 

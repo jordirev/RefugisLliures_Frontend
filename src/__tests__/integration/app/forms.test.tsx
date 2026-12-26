@@ -333,9 +333,12 @@ describe('Reformes', () => {
     expect(create).toHaveBeenLastCalledWith({ refuge_id: 'turguilla', ini_date: from, fin_date: to, description: 'Arreglar la teulada', materials_needed: 'Guants', group_link: 'https://t.me/+teulada' });
   });
 
-  it('sense connexió surt un avís, i el formulari es queda a punt per tornar-ho a provar', async () => {
-    jest.spyOn(renovationRepository, 'update').mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'network' }));
-    const fetchState = jest.spyOn(NetInfo, 'fetch').mockResolvedValue({ isConnected: false } as any);
+  it.each([
+    ['sense connexió', false, 'timeout'],
+    ['amb cobertura que no arriba enlloc', true, 'network'],
+  ])('%s surt un avís, i el formulari es queda a punt per tornar-ho a provar', async (_title, isConnected, code) => {
+    jest.spyOn(renovationRepository, 'update').mockRejectedValueOnce(Object.assign(new Error('x'), { code }));
+    const fetchState = jest.spyOn(NetInfo, 'fetch').mockResolvedValue({ isConnected } as any);
     await renderScreen(RenovationFormScreen, { id: 'r4' });
     await type('renovation-what', 'Pintar-ho tot');
     await press('renovation-submit');

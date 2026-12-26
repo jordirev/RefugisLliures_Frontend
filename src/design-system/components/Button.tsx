@@ -134,7 +134,8 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
     try {
       return await action();
     } catch (error) {
-      if ((await NetInfo.fetch()).isConnected !== false) throw error;
+      // `network`: el telèfon es pensa que té connexió, però la petició no ha arribat enlloc
+      if ((error as { code?: string })?.code !== 'network' && (await NetInfo.fetch()).isConnected !== false) throw error;
       show(t('state.errorOffline'), undefined, 'warning');
       throw new SubmitHandledError();
     }
