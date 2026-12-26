@@ -1,0 +1,12 @@
+# node_modules pla, com el de npm: Jest (transformIgnorePatterns) i les builds natives a Windows
+# (camins de més de 260 caràcters) en depenen.
+nodeLinker: hoisted
+
+# Paquets que volen executar codi en instal·lar-se. Cap no li cal a l'app, als tests ni a l'emulador
+# d'Auth. Si se n'afegeix un de nou, `pnpm install` falla fins que es decideix aquí.
+allowBuilds:
+  '@firebase/util': false
+  '@parcel/watcher': false
+  protobufjs: false
+  re2: false
+  unrs-resolver: false

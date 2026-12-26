@@ -37,8 +37,8 @@ Afegeix cada SHA-1 a Firebase → *Project settings → Your apps → Android* i
 
 ## 5. Compilar i provar
 ```bash
-npx expo start -c        # recull el nou FIREBASE_WEB_CLIENT_ID
-npm run android          # build nativa; Expo Go no inclou el mòdul natiu
+pnpm expo start -c        # recull el nou FIREBASE_WEB_CLIENT_ID
+pnpm run android          # build nativa; Expo Go no inclou el mòdul natiu
 ```
 Prova: Login → "Continuar amb Google" → tria compte → entra a l'app.
 
@@ -57,9 +57,9 @@ Checklist:
 ## 7. Solució de problemes
 | Error | Causa | Solució |
 |---|---|---|
-| `DEVELOPER_ERROR` / codi `10` | SHA-1 de la clau que signa l'APK no registrat a Firebase (el més habitual), package diferent o Web Client ID incorrecte | Les builds locals (`npm run android`) signen amb `android/app/debug.keystore`, no amb `~/.android/debug.keystore`: registra el SHA-1 d'aquell (`keytool -keystore android/app/debug.keystore -list -v -alias androiddebugkey -storepass android`), baixa el `google-services.json` nou, recompila |
-| `GOOGLE_SIGNIN_NOT_AVAILABLE` | Expo Go o build sense el mòdul natiu | `npm run android` |
-| "No s'ha pogut obtenir l'ID token de Google" | `webClientId` buit o de tipus Android | Revisa `FIREBASE_WEB_CLIENT_ID` i `npx expo start -c` |
+| `DEVELOPER_ERROR` / codi `10` | SHA-1 de la clau que signa l'APK no registrat a Firebase (el més habitual), package diferent o Web Client ID incorrecte | Les builds locals (`pnpm run android`) signen amb `android/app/debug.keystore`, no amb `~/.android/debug.keystore`: registra el SHA-1 d'aquell (`keytool -keystore android/app/debug.keystore -list -v -alias androiddebugkey -storepass android`), baixa el `google-services.json` nou, recompila |
+| `GOOGLE_SIGNIN_NOT_AVAILABLE` | Expo Go o build sense el mòdul natiu | `pnpm run android` |
+| "No s'ha pogut obtenir l'ID token de Google" | `webClientId` buit o de tipus Android | Revisa `FIREBASE_WEB_CLIENT_ID` i `pnpm expo start -c` |
 | `SIGN_IN_REQUIRED` / Play Services | Emulador sense Google Play o `google-services.json` antic | Fes servir una imatge d'emulador amb Play Store; torna a descarregar el JSON i recompila |
 | A EAS falla però en local funciona | Falta el SHA-1 d'EAS o `FIREBASE_WEB_CLIENT_ID` a l'entorn d'EAS | §3; defineix la variable a EAS (**[NO VERIFICAT]** com està configurat ara) |
 

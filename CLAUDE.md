@@ -13,14 +13,14 @@ Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[IN
 
 ## Comandes
 ```bash
-npm install
-npm start                 # expo start (Google Sign-In requereix build nativa / dev client)
-EXPO_PUBLIC_USE_MOCKS=1 npx expo start --web   # sense backend ni Firebase, amb dades de prova
-npm run android           # expo run:android
-npm run test:unit         # jest unit_tests
-npm run test:integration  # jest + MSW
-npm run test:coverage     # unit + integració amb coverage
-npm run test:e2e          # emulador Firebase Auth (firebase-tools)
+pnpm install
+pnpm start                 # expo start (Google Sign-In requereix build nativa / dev client)
+EXPO_PUBLIC_USE_MOCKS=1 pnpm expo start --web   # sense backend ni Firebase, amb dades de prova
+pnpm run android           # expo run:android
+pnpm run test:unit         # jest unit_tests
+pnpm run test:integration  # jest + MSW
+pnpm run test:coverage     # unit + integració amb coverage
+pnpm run test:e2e          # emulador Firebase Auth (firebase-tools)
 ```
 Config local: `.env` amb els noms de `.env.example` (no llegir ni imprimir valors).
 
