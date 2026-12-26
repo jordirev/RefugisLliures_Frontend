@@ -23,13 +23,15 @@ Demostra al backend que una petició ve de l'app autèntica i d'un telèfon ínt
 
 **En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte **i a la clau d'API d'Android**, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
 
-## Provar en desenvolupament
-Una build de desenvolupament (`__DEV__`) fa servir el proveïdor de proves:
-1. Obre l'app, fes qualsevol enviament i busca el codi: `adb logcat | grep DebugAppCheckProvider`.
-2. Dona'l d'alta a la consola: App Check → Apps → menú de l'app → *Administrar tokens de depuració*.
+## Token de proves
+Una build local no la signa EAS i Play Integrity no l'accepta. En desenvolupament (`__DEV__`) l'app fa servir un token de proves fix, el mateix que serveix per a Postman:
+1. Firebase → App Check → Apps → menú `⋮` de l'app Android → *Administrar tokens de depuració* → *Afegir* → *Generar token*. Copia'l abans de desar: després no es torna a ensenyar.
+2. Al `.env` de l'ordinador: `FIREBASE_APP_CHECK_DEBUG_TOKEN=<token>`.
 
-Des de Postman o un script, contra l'API publicada:
-1. Crea un token de proves al mateix menú i desa'l al `.env` com a `FIREBASE_APP_CHECK_DEBUG_TOKEN`, amb `FIREBASE_ANDROID_APP_ID` (Configuració del projecte → app Android → *ID de l'app*).
-2. `node getAppCheckToken.js` escriu la capçalera, que val 1 h.
+**Amb el mòbil per USB:** `npm run android` i, si Metro ja estava obert, `npx expo start -c`. L'ordinador ha de signar amb la clau que admet la clau d'API d'Android ([GOTCHAS #47](../GOTCHAS.md)). Sense el token al `.env`, el SDK en genera un d'aleatori i l'escriu al logcat (`DebugAppCheckProvider`); no val fins que es dona d'alta.
+
+**Des de Postman o un script:** afegeix també `FIREBASE_ANDROID_APP_ID` al `.env` (Configuració del projecte → app Android → *ID de l'app*). `node getAppCheckToken.js` escriu la capçalera, que val 1 h.
+
+**No entra a les builds de producció:** `appCheck.ts` només el llegeix rere `__DEV__`, i Metro treu aquella branca. Comprovat exportant el paquet d'Android amb un token fals: hi és amb `--dev` i no sense **[FET]**. No el posis a les variables d'EAS: un perfil `development` sí que l'inclouria.
 
 El token de proves és **secret**: qui el té se salta App Check. Mai al repositori ni amb el prefix `EXPO_PUBLIC_`, que el posaria dins de l'app.

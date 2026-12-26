@@ -2,10 +2,11 @@
  * Firebase App Check: un token que demostra al backend que la petició ve de l'app autèntica en un telèfon íntegre
  * (Play Integrity). El backend l'exigeix en crear comptes, pujar fotos, publicar i moderar.
  *
- * El SDK natiu el desa i el renova sol. En una build de desenvolupament fa servir el proveïdor de proves: escriu un
- * codi al logcat que s'ha de donar d'alta a la consola de Firebase (docs/integrations/firebase-app-check.md).
+ * El SDK natiu el desa i el renova sol. Una build de desenvolupament fa servir el token de proves del `.env`
+ * (docs/integrations/firebase-app-check.md), que Metro treu de les de producció: només es pot llegir rere `__DEV__`.
  */
 import { Platform } from 'react-native';
+import { FIREBASE_APP_CHECK_DEBUG_TOKEN } from '@env';
 
 export const APP_CHECK_HEADER = 'X-Firebase-AppCheck';
 
@@ -24,7 +25,9 @@ function connect() {
   try {
     // `require` i no `import`: sense el mòdul natiu, importar-lo ja falla
     const { getToken, initializeAppCheck, ReactNativeFirebaseAppCheckProvider } = require('@react-native-firebase/app-check');
-    const provider = new ReactNativeFirebaseAppCheckProvider({ android: { provider: __DEV__ ? 'debug' : 'playIntegrity' } });
+    const provider = new ReactNativeFirebaseAppCheckProvider({
+      android: __DEV__ ? { provider: 'debug', debugToken: FIREBASE_APP_CHECK_DEBUG_TOKEN } : { provider: 'playIntegrity' },
+    });
     const appCheck = initializeAppCheck(undefined, { provider, isTokenAutoRefreshEnabled: false });
     return () => getToken(appCheck);
   } catch (error) {

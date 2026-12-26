@@ -34,6 +34,8 @@ EXPO_PUBLIC_USE_MOCKS=1 npx expo start --web
 ```
 A PowerShell: `$env:EXPO_PUBLIC_USE_MOCKS=1; npx expo start --web`. Fa servir les dades de `src/repositories/mock`; els canvis duren fins que es recarrega la pàgina. Des de l'adreça es poden forçar casos: `?sessio=no`, `?sessio=edat`, `?dades=error`, `?dades=buit`, `?dades=lent`; i des de la consola, `__refugisMock.latency`, `.offline` i `.hang`.
 
+Per publicar des d'una build local cal el token de proves d'App Check al `.env`: [integrations/firebase-app-check.md](../integrations/firebase-app-check.md#token-de-proves).
+
 ## 4. Scripts útils
 ```bash
 npm start                  # expo start

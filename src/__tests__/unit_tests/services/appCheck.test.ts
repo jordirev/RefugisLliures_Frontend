@@ -33,7 +33,7 @@ it('torna el token i només s\'inicialitza un cop', async () => {
 it('l\'app publicada fa servir Play Integrity i la de desenvolupament, el proveïdor de proves', async () => {
   mockGetToken.mockResolvedValue({ token: 'abc' });
   await load()();
-  expect(mockProvider).toHaveBeenLastCalledWith({ android: { provider: 'debug' } });
+  expect(mockProvider).toHaveBeenLastCalledWith({ android: expect.objectContaining({ provider: 'debug' }) });
   (global as any).__DEV__ = false;
   try { await load()(); } finally { (global as any).__DEV__ = true; }
   expect(mockProvider).toHaveBeenLastCalledWith({ android: { provider: 'playIntegrity' } });
