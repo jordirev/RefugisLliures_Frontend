@@ -64,7 +64,7 @@ async function look(asked: () => Promise<boolean>) {
 }
 
 function check() {
-  if (!isUp || checking) return;
+  if (!isUp || checking !== null) return;
   const current = look(isUp).finally(() => { if (checking === current) checking = null; });
   checking = current;
 }
@@ -72,12 +72,12 @@ function check() {
 /** Cert si ara mateix no s'hi pot arribar: falta internet o falla el servidor. Si s'està mirant, s'espera un moment a saber-ho. */
 async function isUnreachable(): Promise<boolean> {
   if ((await NetInfo.fetch()).isConnected === false) return true;
-  if (checking) {
+  if (checking !== null) {
     let limit: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([checking, new Promise<void>((resolve) => { limit = setTimeout(resolve, CHECK_SOON); })]);
     clearTimeout(limit);
   }
-  return state !== 'ok' || silences > 0 || !!checking;
+  return state !== 'ok' || silences > 0 || checking !== null;
 }
 
 /** Alguna cosa ha fallat o triga massa: es mira si és el servidor. */

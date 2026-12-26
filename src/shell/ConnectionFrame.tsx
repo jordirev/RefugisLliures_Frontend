@@ -42,7 +42,8 @@ function useProblem(): { kind: Problem; text: string } | null {
   if (isOffline || isOfflineMode) {
     // Encara no se sap si hi ha sessió: no es pot dir què s'hi pot fer
     if (isLoading && !firebaseUser) return { kind: 'offline', text: t('state.offlineTitle') };
-    const hint = firebaseUser ? 'state.offlineText' : isOfflineMode ? 'state.offlineNoSession' : 'entry.offlineHint';
+    const withoutSession = isOfflineMode ? 'state.offlineNoSession' : 'entry.offlineHint';
+    const hint = firebaseUser ? 'state.offlineText' : withoutSession;
     return { kind: 'offline', text: `${t('state.offlineTitle')} ${t(hint)}` };
   }
   if (!isDown) return null;
@@ -50,7 +51,7 @@ function useProblem(): { kind: Problem; text: string } | null {
 }
 
 /** Tota l'app, amb una franja a dalt de cada pantalla mentre no hi ha connexió o el servidor no respon. */
-export function ConnectionFrame({ children }: { children: React.ReactNode }) {
+export function ConnectionFrame({ children }: Readonly<{ children: React.ReactNode }>) {
   const styles = useThemed(sheet);
   const insets = useSafeAreaInsets();
   const problem = useProblem();

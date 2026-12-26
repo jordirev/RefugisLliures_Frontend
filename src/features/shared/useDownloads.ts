@@ -36,7 +36,8 @@ export function useDownloads() {
 function useObstacle(offlineText: string): string | null {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
-  return useIsCutOff() ? t(isOffline ? offlineText : 'state.errorText') : null;
+  const reason = isOffline ? offlineText : 'state.errorText';
+  return useIsCutOff() ? t(reason) : null;
 }
 
 /** Tornar a baixar totes les còpies, per si res ha canviat. */
