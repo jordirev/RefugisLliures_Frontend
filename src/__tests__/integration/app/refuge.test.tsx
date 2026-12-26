@@ -342,7 +342,7 @@ describe('Informació del refugi', () => {
   it('sense connexió, el mapa petit agafa les peces de la zona baixada', async () => {
     const readTile = jest.spyOn(offlineMapRepository, 'readTile').mockResolvedValue('data:image/png;base64,PEÇA');
     await open();
-    await fireEvent(screen.getByTestId('static-map'), 'layout', { nativeEvent: { layout: { width: 360, height: 168 } } });
+    await fireEvent(await screen.findByTestId('static-map', undefined, WAIT), 'layout', { nativeEvent: { layout: { width: 360, height: 168 } } });
     const [tile] = await screen.findAllByTestId('static-map-tile', undefined, WAIT);
     const [, z, x, y] = /org\/(\d+)\/(\d+)\/(\d+)\.png/.exec(tile.props.source.uri)!.map(Number);
     await fireEvent(tile, 'error', { error: 'sense connexió' });
