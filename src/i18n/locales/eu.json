@@ -1035,6 +1035,8 @@
   },
   "contentErrors": {
     "rateLimited": "Eskaera gehiegi egin dituzu jarraian. Itxaron pixka bat eta saiatu berriro.",
+    "temporarilyBlocked": "Erabilera automatizatua antzeman dugu eta sarbidea eten egin da une batez. Saiatu berriro geroago.",
+    "appCheckFailed": "Ezin izan da egiaztatu aplikazioa jatorrizkoa denik. Eguneratu eta saiatu berriro.",
     "notAllowedTitle": "Ekintza ez dago baimenduta",
     "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
     "ageNotConfirmed": "16 urte edo gehiago dituzula berretsi behar duzu edukia argitaratu aurretik",

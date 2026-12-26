@@ -12,6 +12,8 @@ const CODE_TO_KEY: Record<string, string> = {
   not_owner: 'contentErrors.notOwner',
   expelled: 'contentErrors.expelled',
   rate_limited: 'contentErrors.rateLimited',
+  temporarily_blocked: 'contentErrors.temporarilyBlocked',
+  app_check_failed: 'contentErrors.appCheckFailed',
   no_space: 'media.errors.noSpace',
 };
 

@@ -1,8 +1,10 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
-import { ApiError, NO_NETWORK_CODE, RATE_LIMITED_CODE, readJsonSafe } from './apiErrors';
+import { APP_CHECK_HEADER, getAppCheckToken, needsAppCheck } from './appCheck';
+import { ApiError, APP_CHECK_FAILED_CODE, NO_NETWORK_CODE, RATE_LIMITED_CODE, readJsonSafe, TEMPORARILY_BLOCKED_CODE } from './apiErrors';
 import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
+import { requestPace } from './requestPace';
 import i18n from '../i18n';
 
 /**
@@ -18,9 +20,14 @@ import i18n from '../i18n';
  * També posa a cada POST la capçalera `Idempotency-Key` (vegeu `idempotencyKeys.ts`): si la connexió cau i es torna
  * a enviar el mateix, el servidor pot reconèixer que és repetit. Els serveis no n'han de fer res.
  * 
+ * Les escriptures i la moderació porten també el token d'App Check (vegeu `appCheck.ts`).
+ * 
  * Això millora l'experiència d'usuari evitant que hagin de tornar a fer login
  * quan el seu token expira durant l'ús de l'aplicació.
  */
+
+/** Quants cops es repeteix una lectura que el servidor ha dit que esperi. */
+const MAX_TURNS = 3;
 
 interface ApiClientOptions extends RequestInit {
   skipAuth?: boolean; // Si true, no afegeix el header Authorization
@@ -74,8 +81,19 @@ export async function apiClient(
     : null;
   if (sending) fetchOptions.headers = { ...fetchOptions.headers, 'Idempotency-Key': sending.key };
 
-  // Fer la petició inicial
+  const attestation = needsAppCheck(fetchOptions.method, typeof input === 'string' ? input : input.url) ? await getAppCheckToken() : null;
+  if (attestation) fetchOptions.headers = { ...fetchOptions.headers, [APP_CHECK_HEADER]: attestation };
+
+  // Fer la petició inicial. Si el servidor diu que cal esperar uns segons, una lectura s'espera i hi torna
+  const isRead = fetchOptions.method === 'GET';
+  if (isRead) await requestPace.turn();
   let response = await reach(input, fetchOptions);
+  for (let turn = 1; isRead && response.status === 429 && turn < MAX_TURNS; turn += 1) {
+    const data = await readJsonSafe(response.clone());
+    if (data?.code !== RATE_LIMITED_CODE || !requestPace.slowDown(data.retry_after)) break;
+    await requestPace.turn();
+    response = await reach(input, fetchOptions);
+  }
 
   // Si la resposta és 401 i no s'ha de saltar el retry, intentar refrescar el token
   if (response.status !== 401) {
@@ -105,10 +123,12 @@ export async function apiClient(
 
   await sending?.settle(response.status);
 
-  // El límit de peticions pot saltar a qualsevol ruta: es llança aquí perquè cap servei l'hagi de conèixer
-  if (response.status === 429) {
+  // El límit de peticions i App Check poden saltar en moltes rutes: es llancen aquí perquè cap servei els hagi de conèixer
+  if (response.status === 429 || response.status === 403) {
     const data = await readJsonSafe(response.clone());
-    if (data?.code === RATE_LIMITED_CODE) throw new ApiError(data.message, RATE_LIMITED_CODE, 429, data);
+    if (data?.code === RATE_LIMITED_CODE || data?.code === APP_CHECK_FAILED_CODE || data?.code === TEMPORARILY_BLOCKED_CODE) {
+      throw new ApiError(data.message, data.code, response.status, data);
+    }
   }
   return response;
 }
