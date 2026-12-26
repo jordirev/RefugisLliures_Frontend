@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
 import { useQuery } from '@tanstack/react-query';
+import { contains, MAP_ZONES } from '../../config/mapZones';
 import { useAuth } from '../../contexts/AuthContext';
 import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
@@ -66,6 +67,8 @@ interface ExplorerValue extends Preferences {
 const ExplorerContext = createContext<ExplorerValue | null>(null);
 /** Si l'última posició coneguda queda més lluny que això de la bona, el mapa es torna a centrar. */
 const FAR_KM = 0.05;
+/** La posició amb què s'obre el mapa, abans que ningú l'hagi mogut. */
+const FIRST = 1;
 const NO_REFUGES: readonly Location[] = [];
 /** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
@@ -121,7 +124,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     }).then((position) => {
       if (!position) return;
       setUserLocation(position);
-      setFocus((current) => current ?? { id: 1, lat: position.latitude, lng: position.longitude, zoom: 10 });
+      setFocus((current) => current ?? { id: FIRST, lat: position.latitude, lng: position.longitude, zoom: 10 });
     }).catch(() => undefined);
   }, []);
 
@@ -191,6 +194,22 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     setIsLocated(false);
     update({ showMe: false });
   }, [update]);
+
+  // Obrir l'app sense connexió lluny de la zona baixada deixava el mapa en blanc: s'obre a la més propera
+  const opensEmpty = isOffline && !data && !!downloaded.data && focus?.id === FIRST;
+  useEffect(() => {
+    if (!opensEmpty || !focus) return undefined;
+    let stale = false;
+    const here = { latitude: focus.lat, longitude: focus.lng };
+    offlineMapRepository.status().then((zones) => {
+      const ready = MAP_ZONES.filter(({ id }) => zones[id]?.isComplete);
+      if (stale || !ready.length || ready.some(({ bounds }) => contains(bounds, focus.lat, focus.lng))) return;
+      const centres = ready.map(({ bounds }) => ({ lat: (bounds.north + bounds.south) / 2, long: (bounds.east + bounds.west) / 2 }));
+      const [nearest] = centres.sort((a, b) => distanceKm(here, a) - distanceKm(here, b));
+      moveTo(nearest.lat, nearest.long, 10);
+    }).catch(() => undefined);
+    return () => { stale = true; };
+  }, [opensEmpty, focus, moveTo]);
 
   const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';

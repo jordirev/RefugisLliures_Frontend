@@ -25,6 +25,7 @@ jest.mock('../../../features/map/components/MapFrame', () => {
 });
 
 import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../../features/map';
+import { useExplorer } from '../../../features/map/ExplorerContext';
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
 import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
@@ -171,6 +172,30 @@ describe('Mapa', () => {
     expect(screen.getByText(new RegExp(t('state.offlineNoMap').slice(0, 25)))).toBeTruthy();
     expect(await screen.findByTestId('results-count', {}, WAIT)).toBeTruthy();
     expect(saved).toHaveBeenCalled();
+  });
+});
+
+describe('Mapa baixat, sense connexió', () => {
+  const opensAt = async (latitude: number, longitude: number) => {
+    await AsyncStorage.setItem('@refugis_map_preferences', JSON.stringify({ showMe: true }));
+    jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
+    jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('xarxa'));
+    jest.spyOn(locationRepository, 'getLastKnown').mockResolvedValue({ latitude, longitude } as any);
+    jest.spyOn(offlineMapRepository, 'status').mockResolvedValue({ andorra: { progress: 1, isComplete: true, downloadedAt: null, sizeMb: 21 }, baztan: { progress: 1, isComplete: true, downloadedAt: null, sizeMb: 21 } });
+    let focus: { lat: number; lng: number } | null = null;
+    const Probe = () => { focus = useExplorer().focus; return null; };
+    await renderScreen(Probe);
+    await waitFor(() => expect(focus).toBeTruthy(), WAIT);
+    await act(async () => { await new Promise((done) => { setTimeout(done, 50); }); });
+    return focus!;
+  };
+  it('lluny de les zones baixades, el mapa s’obre a la més propera', async () => {
+    const { lat, lng } = await opensAt(41.4, 2.1);
+    expect(lat).toBeCloseTo(42.535);
+    expect(lng).toBeCloseTo(1.575);
+  });
+  it('dins d’una zona baixada, s’obre on ets', async () => {
+    expect(await opensAt(42.5, 1.5)).toMatchObject({ lat: 42.5, lng: 1.5 });
   });
 });
 
