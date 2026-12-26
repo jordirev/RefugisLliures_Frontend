@@ -8,7 +8,7 @@ import { useServerState } from './useServerState';
 
 /**
  * Què no s'ha carregat i com tornar-ho a provar. Diu si és que no hi ha connexió, si el servidor no respon o si només ha fallat això.
- * Amb `inList` surt a dalt, on aniria el primer element, com l'avís de llista buida.
+ * Ocupa tota la pantalla. Amb `inList` només és el missatge, i el lloc el decideix la llista.
  */
 export function ErrorState({ title, onRetry, inList = false }: { title: string; onRetry: () => void; inList?: boolean }) {
   const { t } = useTranslation();

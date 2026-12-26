@@ -113,6 +113,10 @@ function VisitedSummary({ count, highest }: { count: number; highest: number | n
   );
 }
 
+/** Els missatges d'una llista sense res, al mig del que queda de pantalla. */
+const Centred = ({ children }: { children: React.ReactNode }) => <Column style={centred}>{children}</Column>;
+const centred = { flexGrow: 1, justifyContent: 'center' } as const;
+
 export function SavedScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
@@ -138,20 +142,24 @@ export function SavedScreen() {
         return <DownloadedList copies={downloads.copies} limit={downloads.limit} onOpen={open} onRemove={downloads.remove} />;
       }
       return (
-        <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
-          <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
-        </EmptyState>
+        <Centred>
+          <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
+            <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
+          </EmptyState>
+        </Centred>
       );
     }
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
-    if (failed && kind === list) return <ErrorState inList title={t('state.errorSaved')} onRetry={again} />;
+    if (failed && kind === list) return <Centred><ErrorState inList title={t('state.errorSaved')} onRetry={again} /></Centred>;
     if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
-        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
-          <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
-        </EmptyState>
+        <Centred>
+          <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
+            <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
+          </EmptyState>
+        </Centred>
       );
     }
     if (isFavourites) {
