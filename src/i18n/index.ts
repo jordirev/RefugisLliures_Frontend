@@ -9,14 +9,20 @@ import es from './locales/es.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 import eu from './locales/eu.json';
+import gl from './locales/gl.json';
+import oc from './locales/oc.json';
+import pt from './locales/pt.json';
 
-// Idiomes de l'app, en l'ordre en què s'ensenyen
+// Idiomes de l'app, en l'ordre en què s'ensenyen: alfabètic, pel nom que es veu. L'aranès és `oc`, el codi de l'occità
 export const LANGUAGES = {
+  oc: { name: 'Aranés', nativeName: 'Aranés' },
   ca: { name: 'Català', nativeName: 'Català' },
-  eu: { name: 'Euskara', nativeName: 'Euskara' },
-  es: { name: 'Español', nativeName: 'Español' },
-  fr: { name: 'Français', nativeName: 'Français' },
   en: { name: 'English', nativeName: 'English' },
+  es: { name: 'Español', nativeName: 'Español' },
+  eu: { name: 'Euskara', nativeName: 'Euskara' },
+  fr: { name: 'Français', nativeName: 'Français' },
+  gl: { name: 'Galego', nativeName: 'Galego' },
+  pt: { name: 'Português', nativeName: 'Português' },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;
@@ -72,6 +78,9 @@ const initI18n = async () => {
         en: { translation: en },
         fr: { translation: fr },
         eu: { translation: eu },
+        gl: { translation: gl },
+        oc: { translation: oc },
+        pt: { translation: pt },
       },
       lng: initialLanguage,
       fallbackLng: 'ca',
@@ -82,6 +91,11 @@ const initI18n = async () => {
         useSuspense: false, // Important for React Native
       },
     });
+
+  // `pt` tot sol és el portuguès del Brasil, on el zero va en singular. A Portugal va en plural: «0 refúgios»
+  const plurals = i18n.services.pluralResolver;
+  const getRule = plurals.getRule.bind(plurals);
+  plurals.getRule = (code: string, options?: object) => getRule(code === 'pt' ? 'pt-PT' : code, options);
 
   return i18n;
 };

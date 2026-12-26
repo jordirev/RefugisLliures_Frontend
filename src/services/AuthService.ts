@@ -92,8 +92,8 @@ export class AuthService {
       let backendUser;
       try {
         backendUser = await UsersService.createUser(userData, token);
-        // Si el servidor encara no coneix el basc, el compte es crea en català i l'app conserva l'idioma triat
-        if (!backendUser && userData.language === 'eu') backendUser = await UsersService.createUser({ ...userData, language: 'ca' }, token);
+        // Si el servidor encara no coneix l'idioma (basc, gallec, aranès o portuguès), el compte es crea en català i l'app conserva l'idioma triat
+        if (!backendUser && ['eu', 'gl', 'oc', 'pt'].includes(userData.language ?? '')) backendUser = await UsersService.createUser({ ...userData, language: 'ca' }, token);
       } catch (error: any) {
         // 403 underage (o error inesperat): s'esborra el compte de Firebase acabat de crear
         await firebaseUser.delete().catch((e: any) => console.error('Error esborrant l\'usuari de Firebase:', e));

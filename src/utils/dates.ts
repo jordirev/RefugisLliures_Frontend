@@ -1,18 +1,37 @@
 /** Dates del calendari en format AAAA-MM-DD i text en l'idioma de l'app. */
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const formatters = new Map<string, Intl.DateTimeFormat>();
+type Formatter = Pick<Intl.DateTimeFormat, 'format'>;
+const formatters = new Map<string, Formatter>();
 
 /** Crear un `Intl.DateTimeFormat` és car: se'n guarda un per idioma i format. */
-function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+function formatter(locale: string, options: Intl.DateTimeFormatOptions): Formatter {
   const key = `${locale}|${JSON.stringify(options)}`;
   let cached = formatters.get(key);
   if (!cached) {
-    cached = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options });
+    cached = locale.startsWith('oc') ? araneseFormatter(options) : new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options });
     formatters.set(key, cached);
   }
   return cached;
 }
+
+/** L'aranès, a mà: la majoria de telèfons no el tenen a `Intl`, i hi posarien els noms en l'idioma del sistema. */
+const ARANESE = {
+  months: ['gèr', 'hereuèr', 'març', 'abriu', 'mai', 'junh', 'junhsèga', 'agost', 'seteme', 'octobre', 'noveme', 'deseme'],
+  shortMonths: ['gèr', 'her.', 'març', 'abr.', 'mai', 'junh', 'jga.', 'ago.', 'set.', 'oct.', 'nov.', 'des.'],
+  weekdays: ['dimenge', 'deluns', 'dimars', 'dimèrcles', 'dijaus', 'diuendres', 'dissabte'],
+  shortWeekdays: ['dg.', 'dl.', 'dm.', 'dc.', 'dj.', 'du.', 'ds.'],
+};
+/** Només els formats d'aquest fitxer: dia de la setmana sol, o dia, mes i any («1 d'abriu de 2026»). */
+const araneseFormatter = ({ weekday, day, month, year }: Intl.DateTimeFormatOptions): Formatter => ({
+  format: (value) => {
+    const date = new Date(value as Date);
+    if (weekday) return ARANESE[weekday === 'long' ? 'weekdays' : 'shortWeekdays'][date.getUTCDay()];
+    const name = ARANESE[month === 'long' ? 'months' : 'shortMonths'][date.getUTCMonth()];
+    const monthText = !day ? name : /^[ao]/.test(name) ? `d'${name}` : `de ${name}`;
+    return [day && date.getUTCDate(), monthText, year && `de ${date.getUTCFullYear()}`].filter(Boolean).join(' ');
+  },
+});
 
 /** En basc `Intl` escriu «abenduaren 12(a)» i «2026(e)ko»: els parèntesis són una terminació per triar, i la tria depèn del número. */
 const tidy = (text: string) => text.replace(/\((a)\)/g, '$1').replace(/(\d{4})\(e\)ko/g, (_, year: string) => `${year}${basqueYearEnding(year)}`);

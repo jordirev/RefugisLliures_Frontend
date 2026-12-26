@@ -1,4 +1,4 @@
-/** Cap text pot faltar: ni als cinc idiomes ni entre els que demana el codi. */
+/** Cap text pot faltar: ni als vuit idiomes ni entre els que demana el codi. */
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import ca from '../../../i18n/locales/ca.json';
@@ -6,6 +6,9 @@ import en from '../../../i18n/locales/en.json';
 import es from '../../../i18n/locales/es.json';
 import eu from '../../../i18n/locales/eu.json';
 import fr from '../../../i18n/locales/fr.json';
+import gl from '../../../i18n/locales/gl.json';
+import oc from '../../../i18n/locales/oc.json';
+import pt from '../../../i18n/locales/pt.json';
 
 const flatten = (node: object, prefix = ''): string[] =>
   Object.entries(node).flatMap(([key, value]) => (value && typeof value === 'object' && !Array.isArray(value) ? flatten(value, `${prefix}${key}.`) : [`${prefix}${key}`]));
@@ -22,14 +25,14 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
 const SRC = join(__dirname, '../../..');
 
 describe('Textos', () => {
-  it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu]])('%s té les mateixes claus que el català', (_name, locale) => {
+  it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu], ['gl', gl], ['oc', oc], ['pt', pt]])('%s té les mateixes claus que el català', (_name, locale) => {
     const other = keysOf(locale);
     expect([...known].filter((key) => isCurrent(key) && !other.has(key))).toEqual([]);
     expect([...other].filter((key) => isCurrent(key) && !known.has(key))).toEqual([]);
   });
 
   // Un text amb una variable de menys amaga una dada, i amb una de més ensenya «{{nom}}»
-  it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu]])('%s demana les mateixes variables que el català', (_name, locale) => {
+  it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu], ['gl', gl], ['oc', oc], ['pt', pt]])('%s demana les mateixes variables que el català', (_name, locale) => {
     const variables = (text: string) => [...String(text).matchAll(/\{\{\s*(\w+)/g)].map((match) => match[1]).sort().join();
     const read = (source: object, key: string) => key.split('.').reduce<any>((node, part) => node?.[part], source);
     // El singular pot dir «un» en lletres o amb la xifra

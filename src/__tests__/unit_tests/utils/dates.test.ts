@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, formatAge, formatDay, formatLongDate, formatMonthOf, formatMonthYear, formatRelative, isDay, mondayIndex, weekOf } from '../../../utils/dates';
+import { addDays, addMonths, daysBetween, formatAge, formatDay, formatLongDate, formatMonthOf, formatMonthYear, formatRelative, formatShortMonth, formatWeekday, isDay, mondayIndex, weekdayNames, weekOf } from '../../../utils/dates';
 import { t } from '../../testHelpers/realCatalan';
 
 describe('Dates', () => {
@@ -24,6 +24,14 @@ describe('Dates', () => {
     expect(formatDay('2026-12-12', 'eu')).toBe('abenduaren 12a');
     expect([2025, 2026, 2030, 2031].map((year) => formatLongDate(`${year}-03-01`, 'eu'))).toEqual(['2025eko martxoaren 1a', '2026ko martxoaren 1a', '2030eko martxoaren 1a', '2031ko martxoaren 1a']);
     expect([formatMonthOf('2026-12', 'eu'), formatMonthYear('2025-03-01', 'eu')]).toEqual(['2026ko abendua', '2025eko martxoa']);
+  });
+  it.each([['gl', '12 de decembro', '12 de decembro de 2026', 'Decembro 2026', 'decembro de 2026'], ['pt', '12 de dezembro', '12 de dezembro de 2026', 'Dezembro 2026', 'dezembro de 2026']])('dates en %s', (locale, ...expected) => {
+    expect([formatDay('2026-12-12', locale), formatLongDate('2026-12-12', locale), formatMonthOf('2026-12', locale), formatMonthYear('2026-12-12', locale)]).toEqual(expected);
+  });
+  it('l\'aranès no depèn del telèfon', () => {
+    expect([formatDay('2026-12-12', 'oc'), formatDay('2026-04-01', 'oc'), formatLongDate('2026-10-23', 'oc')]).toEqual(['12 de deseme', '1 d\'abriu', '23 d\'octobre de 2026']);
+    expect([formatMonthOf('2026-07', 'oc'), formatMonthYear('2025-03-01', 'oc'), formatShortMonth('2026-02-01', 'oc')]).toEqual(['Junhsèga 2026', 'març de 2025', 'her.']);
+    expect([formatWeekday('2026-12-26', 'oc'), weekdayNames('oc').join(' ')]).toEqual(['dissabte', 'dl. dm. dc. dj. du. ds. dg.']);
   });
   it('el temps que fa es diu en paraules', () => {
     const now = new Date('2026-12-23T12:00:00Z');

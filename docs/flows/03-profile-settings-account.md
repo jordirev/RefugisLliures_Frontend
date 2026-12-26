@@ -13,7 +13,7 @@
 - **Aparença** (Configuració): com el mòbil, clara o fosca. És del telèfon, no del compte.
 - **Correu i contrasenya** surten sempre a Configuració, també amb un compte de Google.
 - **Proposar un canvi a l'app** (Sobre l'app) obre un correu a `SUPPORT_EMAIL` amb l'assumpte «Proposta de millora» i, al text, el compte de la sessió: el remitent el tria l'app de correu i un `mailto:` no el pot canviar. A sobre hi ha la llicència Creative Commons (`LICENSE`).
-- **Idioma**: català, basc, castellà, francès i anglès ([i18n](../architecture/i18n.md)).
+- **Idioma**: aranès, català, anglès, castellà, basc, francès, gallec i portuguès, per ordre alfabètic del nom que es veu ([i18n](../architecture/i18n.md)).
 
 ## Pantalles i peces
 | Funcionalitat | Entrada | Servei / Firebase |
