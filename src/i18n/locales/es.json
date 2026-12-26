@@ -1030,6 +1030,7 @@
     "privacyNote": "Solo guardamos que has confirmado la edad mínima, no la fecha de nacimiento."
   },
   "contentErrors": {
+    "rateLimited": "Has hecho demasiadas peticiones seguidas. Espera un poco y vuelve a intentarlo.",
     "notAllowedTitle": "Acción no permitida",
     "userBlocked": "Tu cuenta está bloqueada por incumplir las normas y no puede publicar contenido",
     "ageNotConfirmed": "Debes confirmar que tienes 16 años o más antes de publicar contenido",

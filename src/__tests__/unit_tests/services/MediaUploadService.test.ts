@@ -426,6 +426,14 @@ describe('MediaUploadService', () => {
         expect(mockedApiPost.mock.calls.map(([, sent]) => sent)).toEqual([{ upload_ids: ['u1'] }]);
       });
 
+      it('si el límit de peticions atura la confirmació, en tornar-hi només es confirma', async () => {
+        mockedApiPost.mockResolvedValueOnce(intents('u1')).mockRejectedValueOnce(Object.assign(new Error('massa peticions'), { code: 'rate_limited', status: 429 }));
+        const { uploaded, unsent, isCut } = await upload('limit', [files[0]]);
+        expect(uploaded).toEqual([]);
+        expect(unsent).toMatchObject([{ uri: files[0].uri, uploadId: 'u1' }]);
+        expect(isCut).toBe(false);
+      });
+
       it('si el servidor ja no troba el fitxer, s\'ha de tornar a pujar', async () => {
         mockedApiPost.mockResolvedValueOnce(jsonResponse(200, { uploaded: [], failed: [{ upload_id: 'vell', reason: 'missing_object' }] }));
         const { unsent, isCut } = await upload('caducat', [{ ...files[0], uploadId: 'vell' }]);

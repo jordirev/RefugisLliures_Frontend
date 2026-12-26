@@ -1034,6 +1034,7 @@
     "privacyNote": "Sonque sauvam qu'as confirmat era edat minima, non era data de neishença."
   },
   "contentErrors": {
+    "rateLimited": "As hèt massa peticions seguides. Demora un shinhau e torna-ac a provar.",
     "notAllowedTitle": "Accion non permetuda",
     "userBlocked": "Eth tòn compde ei bloquejat per incompliment des nòrmes e non pòt publicar contengut",
     "ageNotConfirmed": "As de confirmar qu'as 16 ans o mès abans de publicar contengut",

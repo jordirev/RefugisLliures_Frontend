@@ -1020,6 +1020,7 @@
     "privacyNote": "We only store that you confirmed the minimum age, not your date of birth."
   },
   "contentErrors": {
+    "rateLimited": "You have made too many requests in a row. Wait a moment and try again.",
     "notAllowedTitle": "Action not allowed",
     "userBlocked": "Your account is blocked for breaching the rules and cannot publish content",
     "ageNotConfirmed": "You must confirm that you are 16 or older before publishing content",
