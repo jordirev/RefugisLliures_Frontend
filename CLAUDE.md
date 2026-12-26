@@ -4,7 +4,7 @@ App mòbil Expo / React Native (TypeScript) per consultar refugis lliures: mapa,
 Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[INFERÈNCIA]** / **[NO VERIFICAT]**.
 
 ## Stack
-- Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
+- Expo SDK ~58 (expo ~58.1.5), React Native 0.88.2, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
 - Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + pestanyes pròpies, `createKeptTabs`, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
 - Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
 - Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
