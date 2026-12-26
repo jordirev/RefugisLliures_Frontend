@@ -124,7 +124,7 @@ export function SavedScreen() {
   const [hadCopies, setHadCopies] = React.useState(false);
   if (downloads.copies.length && !hadCopies) setHadCopies(true); // En treure l'últim no s'ha de saltar a una altra llista
   const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');
-  const { favourites, visited, nextVisit, reloadKeys } = useSavedLists(list);
+  const { favourites, visited, nextVisit, failed, again, reloadKeys } = useSavedLists(list);
   const reload = useReload(...reloadKeys);
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
@@ -145,7 +145,7 @@ export function SavedScreen() {
     }
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
-    if (query.isError && !query.data && !(isFavourites ? favourites.items.length : visited.count)) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
+    if (failed && kind === list) return <ErrorState title={t('state.errorSaved')} onRetry={again} />;
     if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (

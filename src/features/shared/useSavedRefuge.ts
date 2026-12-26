@@ -14,9 +14,13 @@ export function useSavedRefuge(refugeId: string) {
   const { show } = useSnackbar();
   const deliver = useCallback((on: boolean, send: () => Promise<unknown>) => sendOrQueue({ kind: 'favourite', refugeId, on }, send), [refugeId]);
   const { isFavourite, toggleFavourite } = useFavourite(refugeId, deliver);
+  const { firebaseUser, backendUser, refreshUserData } = useAuth();
+  const noProfile = !!firebaseUser && !backendUser;
   const toggle = useCallback(() => {
-    toggleFavourite().catch(() => show(t('ds.submitFailed'), undefined, 'warning'));
-  }, [show, t, toggleFavourite]);
+    toggleFavourite()
+      .then(() => (noProfile ? refreshUserData() : undefined)) // Els altres cors encara no se sap si hi són
+      .catch(() => show(t('ds.submitFailed'), undefined, 'warning'));
+  }, [noProfile, refreshUserData, show, t, toggleFavourite]);
   return { saved: isFavourite, toggle };
 }
 

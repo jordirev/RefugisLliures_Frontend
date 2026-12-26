@@ -11,6 +11,9 @@ import { rejectedSession } from '../services/rejectedSession';
 let isConnected = true;
 NetInfo.addEventListener((state) => { isConnected = state.isConnected !== false; });
 
+/** Sense connexió, o si el servidor rebutja la sessió o diu que cal esperar, repetir la petició no hi pot fer res. */
+export const canAskAgain = (error: unknown) => isConnected && !rejectedSession.any() && !mustWait(error);
+
 /**
  * Create and configure the QueryClient
  * - staleTime: Time before data is considered stale (10 minutes)
@@ -28,9 +31,8 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 9 * 60 * 1000, // 9 minutes -> les urls prefirmades de les fotos tenen una caducitat de 10 minuts
       gcTime: 15 * 60 * 1000, // 15 minutes (previously cacheTime)
-      // Sense connexió, o si el servidor rebutja la sessió, repetir la petició no hi pot fer res: només fa esperar
-      // Ni si diu que cal esperar: `apiClient` ja s'ha esperat el que calia
-      retry: (failures, error) => failures < 2 && isConnected && !rejectedSession.any() && !mustWait(error),
+      // Si diu que cal esperar, `apiClient` ja s'ha esperat el que calia
+      retry: (failures, error) => failures < 2 && canAskAgain(error),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       // Al web, sense connexió es quedaria en pausa i una llista sense carregar semblaria buida. Al telèfon ja falla
