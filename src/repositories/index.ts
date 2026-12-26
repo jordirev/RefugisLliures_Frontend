@@ -27,6 +27,7 @@ export const {
   offlineMap: offlineMapRepository,
   downloads: downloadRepository,
   avalanches: avalancheRepository,
+  server: serverRepository,
 } = repositories;
 
 export const isUsingMocks = process.env.EXPO_PUBLIC_USE_MOCKS === '1';

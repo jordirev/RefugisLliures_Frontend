@@ -1,5 +1,5 @@
 /** Mapa, llista, filtres, cerca, capes i desats. */
-import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { mockNavigation, renderScreen, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import React from 'react';
@@ -30,6 +30,7 @@ import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals
 import { SavedScreen } from '../../../features/saved';
 import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 import { ME } from '../../../repositories/mock/seed';
+import { PATIENCE } from '../../../services/serverStatus';
 
 isolateTests();
 beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () => { throw new Error('El mapa encara no s\'ha pintat'); }; });
@@ -461,14 +462,34 @@ describe('Desats', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Saved', params: { list: 'favourites' } });
   });
 
-  it('buit porta al mapa, i un error es pot reintentar', async () => {
+  it('buit porta al mapa, i un error que dura es pot reintentar', async () => {
     const list = jest.spyOn(userRepository, 'listFavourites').mockRejectedValue(new Error('500'));
-    await renderScreen(SavedScreen);
-    expect(await seeText(t('state.errorSaved'))).toBeTruthy();
+    const wait = await renderWithClock(SavedScreen, 'saved-screen');
+    await wait(PATIENCE - 1_000);
+    expect(screen.queryByText(t('state.errorSaved'))).toBeNull();
+    expect(list.mock.calls.length).toBeGreaterThan(1);
+    await wait(1_500);
+    expect(screen.getByText(t('state.errorSaved'))).toBeTruthy();
+    jest.useRealTimers();
     list.mockResolvedValue([]);
     await press('error-retry');
     await press('saved-open-map');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Map' });
+  });
+
+  it('sense el perfil no diu que no hi ha res desat: ho torna a demanar sola i, si dura, avisa', async () => {
+    const profile = jest.spyOn(userRepository, 'getById').mockResolvedValue(null);
+    const wait = await renderWithClock(SavedScreen, 'saved-screen');
+    await wait(PATIENCE - 1_000);
+    expect(screen.queryByText(t('saved.emptyTitle'))).toBeNull();
+    expect(screen.queryByText(t('state.errorSaved'))).toBeNull();
+    await wait(1_500);
+    expect(screen.getByText(t('state.errorSaved'))).toBeTruthy();
+    jest.useRealTimers();
+    profile.mockRestore();
+    await press('error-retry');
+    expect((await screen.findAllByTestId(/^refuge-/, {}, WAIT)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(t('state.errorSaved'))).toBeNull();
   });
 
   it('sense connexió, l\'error no culpa el servidor', async () => {

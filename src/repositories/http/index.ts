@@ -2,6 +2,8 @@
  * Repositoris sobre l'API i Firebase. Deleguen en els serveis (HTTP i codis d'error)
  * i tornen sempre models de domini: cap DTO surt d'aquí.
  */
+import { API_BASE_URL } from '../../config/api';
+import { fetchWithLog } from '../../services/fetchWithLog';
 import { AuthService } from '../../services/AuthService';
 import { UsersService } from '../../services/UsersService';
 import { RefugisService } from '../../services/RefugisService';
@@ -159,6 +161,7 @@ const remote: Omit<Repositories, 'downloads'> = {
   location: deviceLocation,
   offlineMap: deviceOfflineMap,
   avalanches: { listZones: async () => (await AvalancheService.getZones()).map(mapAvalancheZoneFromDTO) },
+  server: { isUp: async () => (await fetchWithLog(`${API_BASE_URL}/health/`)).status < 500 },
 };
 
 export const httpRepositories: Repositories = withDownloads(remote, deviceCopies);
