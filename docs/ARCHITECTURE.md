@@ -66,7 +66,7 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 - **Una sola pila** (`src/shell/navigation/RootNavigator.tsx`) amb tres etapes segons la sessió: entrada, confirmar l'edat i app. No hi ha overlays per estat ni finestres emergents: cada cosa és una pantalla i «enrere» sempre hi funciona.
 - **Pestanyes**: Mapa, Desats, Reformes i Perfil (`TabsNavigator.tsx`).
 - **Rutes i paràmetres**: `RootStackParamList` a `navigation/types.ts`. A les pantalles, `useAppNavigation()`.
-- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte; al web cada pantalla es pot obrir directament.
+- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte, i els que no porten el que la pantalla necessita (`REQUIRED`) o porten una opció que no existeix (`CHOICES`): s'obre la pantalla principal; al web cada pantalla es pot obrir directament.
 - React Navigation 7: `navigate` a una ruta que ja és a la pila no torna enrere; usa `popTo(...)`.
 - Bloqueig d'«enrere»: `usePreventRemove` mentre s'espera el servidor i entre els passos de «Refugi nou».
 
