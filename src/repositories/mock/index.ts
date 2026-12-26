@@ -317,6 +317,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     locate: (file) => file,
     release: () => undefined,
     sweep: () => undefined,
+    clearPicked: () => undefined,
   },
 
   moderation: {

@@ -130,6 +130,8 @@ export interface MediaRepository {
   release(files: readonly PreparedMediaFile[]): void;
   /** Esborra totes les còpies menys aquestes. */
   sweep(inUse: readonly PreparedMediaFile[]): void;
+  /** Esborra les còpies temporals del que s'ha triat a la galeria. No toca les de `keep`. */
+  clearPicked(): void;
 }
 
 export interface ModerationRepository {

@@ -3,10 +3,10 @@ import { fetchWithLog, logApi } from '../../../services/fetchWithLog';
 import { forgetPending } from '../../../features/entry/useEmailVerification';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { keepRefugeDraft, savedRefugeDraft } from '../../../features/proposals/savedDraft';
-import { sessionRepository } from '../../../repositories';
+import { mediaRepository, sessionRepository } from '../../../repositories';
 import { startSessionCleanup } from '../../../shell/sessionCleanup';
 
-jest.mock('../../../repositories', () => ({ sessionRepository: { onChange: jest.fn() } }));
+jest.mock('../../../repositories', () => ({ sessionRepository: { onChange: jest.fn() }, mediaRepository: { clearPicked: jest.fn() } }));
 jest.mock('../../../features/entry/useEmailVerification', () => ({ forgetPending: jest.fn() }));
 
 describe('App publicada', () => {
@@ -46,4 +46,17 @@ it('en canviar de compte s\'oblida l\'esborrany, però no en entrar per primera 
   change({ uid: 'pau', emailVerified: false });
   expect(draft()).toBe('');
   expect(forgetPending).not.toHaveBeenCalled();
+});
+
+it('les fotos temporals s\'esborren en obrir l\'app i en tancar la sessió, no mentre es fa servir', () => {
+  const clear = mediaRepository.clearPicked as jest.Mock;
+  clear.mockClear();
+  startSessionCleanup();
+  expect(clear).toHaveBeenCalledTimes(1);
+  const change = (sessionRepository.onChange as jest.Mock).mock.lastCall[0];
+  change({ uid: 'marta', emailVerified: true });
+  change({ uid: 'marta', emailVerified: true });
+  expect(clear).toHaveBeenCalledTimes(1);
+  change(null);
+  expect(clear).toHaveBeenCalledTimes(2);
 });
