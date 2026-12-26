@@ -78,7 +78,8 @@ async function remove(id: string) {
 
 /** Mides mitjanes: serveixen per dir quant ocuparà una zona abans de baixar-la. */
 const MB_PER_TILE = 0.045;
-const MB_PER_REFUGE = 1;
+/** Andorra, amb 76 refugis, n'ocupa 16. */
+const MB_PER_REFUGE = 0.25;
 const estimates = new Map<string, number>();
 export function estimatedMb(id: string, refuges: number) {
   const tiles = estimates.get(id) ?? offlineMapRepository.tileCount(id) * MB_PER_TILE;
