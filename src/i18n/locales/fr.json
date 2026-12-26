@@ -1033,6 +1033,7 @@
     "privacyNote": "Nous conservons uniquement le fait que vous avez confirmé l'âge minimum, pas la date de naissance."
   },
   "contentErrors": {
+    "rateLimited": "Vous avez fait trop de demandes à la suite. Patientez un peu et réessayez.",
     "notAllowedTitle": "Action non autorisée",
     "userBlocked": "Votre compte est bloqué pour non-respect des règles et ne peut pas publier de contenu",
     "ageNotConfirmed": "Vous devez confirmer que vous avez 16 ans ou plus avant de publier du contenu",

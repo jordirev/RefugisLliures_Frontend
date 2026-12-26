@@ -603,7 +603,8 @@ export class MediaUploadService {
       // El servidor les desa d'una en una i ensenya primer l'última: a l'inrevés, la primera que s'ha triat surt la primera
       confirm = await MediaUploadService.confirmUploads([...arrived.keys()].reverse());
     } catch (error: any) {
-      if (error?.status >= 400 && error.status < 500) throw error;
+      // Un 429 és del límit de peticions: les fotos ja són a lloc i només cal confirmar-les més tard
+      if (error?.status >= 400 && error.status < 500 && error.status !== 429) throw error;
       // No se sap si s'han publicat: es tornaran a confirmar sense tornar-los a pujar
       arrived.forEach((file, uploadId) => giveBack(uploadId, file, 'put_failed', { ...file, uploadId }));
       isCut = isCut || error?.code === NO_NETWORK_CODE;

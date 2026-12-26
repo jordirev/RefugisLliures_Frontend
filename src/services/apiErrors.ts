@@ -10,6 +10,9 @@
 /** El missatge no ha arribat al servidor, o no se sap si hi ha arribat. */
 export const NO_NETWORK_CODE = 'network';
 
+/** 429 del límit de peticions: cal esperar. No és el de la quota de pujades (`too_many_pending_uploads`). */
+export const RATE_LIMITED_CODE = 'rate_limited';
+
 /**
  * Error d'API amb codi i status HTTP
  */

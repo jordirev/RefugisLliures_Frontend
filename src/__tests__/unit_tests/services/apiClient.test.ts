@@ -34,6 +34,23 @@ describe('apiClient', () => {
     console.error = jest.fn();
   });
 
+  describe('límit de peticions', () => {
+    const answer = (body: unknown) => mockedFetchWithLog.mockResolvedValue(new Response(JSON.stringify(body), { status: 429 }));
+    beforeEach(() => { mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t'); });
+
+    it('un 429 rate_limited es llança amb el codi, sense repetir la petició', async () => {
+      answer({ code: 'rate_limited', message: 'Massa peticions', retry_after: 42 });
+      await expect(apiGet('https://api.test.com/refuges/')).rejects.toMatchObject({ code: 'rate_limited', status: 429, details: { retry_after: 42 } });
+      expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
+    });
+
+    it('un altre 429 arriba sencer al servei', async () => {
+      answer({ code: 'too_many_pending_uploads' });
+      const response = await apiPost('https://api.test.com/media/upload-intents/', {});
+      expect(await response.json()).toEqual({ code: 'too_many_pending_uploads' });
+    });
+  });
+
   describe('apiClient', () => {
     it('ha de fer una petició GET amb token d\'autenticació per defecte', async () => {
       // Arrange

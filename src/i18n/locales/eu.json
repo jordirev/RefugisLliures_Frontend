@@ -1034,6 +1034,7 @@
     "privacyNote": "Gutxieneko adina berretsi duzula bakarrik gordetzen dugu, ez jaioteguna."
   },
   "contentErrors": {
+    "rateLimited": "Eskaera gehiegi egin dituzu jarraian. Itxaron pixka bat eta saiatu berriro.",
     "notAllowedTitle": "Ekintza ez dago baimenduta",
     "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
     "ageNotConfirmed": "16 urte edo gehiago dituzula berretsi behar duzu edukia argitaratu aurretik",

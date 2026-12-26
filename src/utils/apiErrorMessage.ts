@@ -11,6 +11,7 @@ const CODE_TO_KEY: Record<string, string> = {
   age_not_confirmed: 'contentErrors.ageNotConfirmed',
   not_owner: 'contentErrors.notOwner',
   expelled: 'contentErrors.expelled',
+  rate_limited: 'contentErrors.rateLimited',
   no_space: 'media.errors.noSpace',
 };
 

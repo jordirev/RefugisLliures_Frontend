@@ -1,6 +1,6 @@
 import { fetchWithLog } from './fetchWithLog';
 import { AuthService } from './AuthService';
-import { ApiError, NO_NETWORK_CODE } from './apiErrors';
+import { ApiError, NO_NETWORK_CODE, RATE_LIMITED_CODE, readJsonSafe } from './apiErrors';
 import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
 import i18n from '../i18n';
@@ -104,6 +104,12 @@ export async function apiClient(
   }
 
   await sending?.settle(response.status);
+
+  // El límit de peticions pot saltar a qualsevol ruta: es llança aquí perquè cap servei l'hagi de conèixer
+  if (response.status === 429) {
+    const data = await readJsonSafe(response.clone());
+    if (data?.code === RATE_LIMITED_CODE) throw new ApiError(data.message, RATE_LIMITED_CODE, 429, data);
+  }
   return response;
 }
 
