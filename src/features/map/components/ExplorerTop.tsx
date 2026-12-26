@@ -7,6 +7,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
+import { useOfflineMap } from '../offlineMap';
 import { useFilterLabels } from '../useFilterLabels';
 
 /** Prou perquè el mapa ja s'hagi pintat, i abans que ningú arribi al botó. */
@@ -44,7 +45,8 @@ export function ExplorerTop() {
   const { t } = useTranslation();
   const { top } = useScreenInsets();
   const { firebaseUser } = useAuth();
-  const { filters, setFilters, isOffline, all } = useExplorer();
+  const { filters, setFilters, isOffline } = useExplorer();
+  const hasMap = useOfflineMap().ready.length > 0;
   const label = useFilterLabels();
   const active = activeFilters(filters);
   return (
@@ -55,7 +57,7 @@ export function ExplorerTop() {
           {active.map((filter) => <FilterPill key={filter.id} label={label(filter, filters)} onRemove={() => setFilters(filter.without)} />)}
         </ScrollView>
       ) : null}
-      {isOffline ? <View style={styles.inset}><Note kind="warning" icon="download" title={t('state.offlineTitle')} text={t(firebaseUser ? (all.length ? 'state.offlineText' : 'state.offlineNoMap') : 'state.offlineNoSession')} /></View> : null}
+      {isOffline ? <View style={styles.inset}><Note kind="warning" icon="download" title={t('state.offlineTitle')} text={t(firebaseUser ? (hasMap ? 'state.offlineText' : 'state.offlineNoMap') : 'state.offlineNoSession')} /></View> : null}
     </Column>
   );
 }

@@ -167,6 +167,8 @@ describe('Mapa', () => {
     jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('xarxa'));
     await renderScreen(ExplorerScreen, { mode: 'list' });
     expect(await seeText(t('state.offlineTitle'))).toBeTruthy();
+    // Hi ha refugis desats, però cap zona del mapa: no pot dir que es fa servir el mapa baixat
+    expect(screen.getByText(new RegExp(t('state.offlineNoMap').slice(0, 25)))).toBeTruthy();
     expect(await screen.findByTestId('results-count', {}, WAIT)).toBeTruthy();
     expect(saved).toHaveBeenCalled();
   });

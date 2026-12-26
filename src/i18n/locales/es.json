@@ -1743,6 +1743,7 @@
     "remove": "Quitar {{name}} del móvil",
     "removed": "Has quitado {{name}} del móvil",
     "note": "No tienes conexión. Esta información es del {{date}}.",
+    "noteMap": "No tienes conexión. Solo está la información básica de este refugio. Para tenerla toda, descárgalo cuando tengas.",
     "formats": "Sin conexión, PDF, GPX y KML",
     "emptyTitle": "Aún no has descargado ningún refugio",
     "emptyText": "Abre un refugio y toca «Descargar el refugio». Lo podrás ver aunque no tengas cobertura."

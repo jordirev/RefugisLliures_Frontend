@@ -1746,6 +1746,7 @@
     "remove": "Retirer {{name}} du téléphone",
     "removed": "Tu as retiré {{name}} du téléphone",
     "note": "Tu es hors connexion. Ces informations datent du {{date}}.",
+    "noteMap": "Tu es hors connexion. Seules les informations de base de ce refuge sont là. Pour tout avoir, télécharge-le quand tu auras du réseau.",
     "formats": "Hors connexion, PDF, GPX et KML",
     "emptyTitle": "Tu n’as encore téléchargé aucun refuge",
     "emptyText": "Ouvre un refuge et touche « Télécharger le refuge ». Tu pourras le voir même sans réseau."

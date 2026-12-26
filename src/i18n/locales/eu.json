@@ -1747,6 +1747,7 @@
     "remove": "Kendu {{name}} mugikorretik",
     "removed": "{{name}} mugikorretik kendu duzu",
     "note": "Ez duzu konexiorik. Informazio honen data: {{date}}.",
+    "noteMap": "Ez duzu konexiorik. Aterpe honen oinarrizko informazioa baino ez dago. Dena edukitzeko, deskargatu konexioa duzunean.",
     "formats": "Konexiorik gabe, PDF, GPX eta KML",
     "emptyTitle": "Oraindik ez duzu aterperik deskargatu",
     "emptyText": "Ireki aterpe bat eta sakatu «Deskargatu aterpea». Estaldurarik gabe ere ikusi ahal izango duzu."

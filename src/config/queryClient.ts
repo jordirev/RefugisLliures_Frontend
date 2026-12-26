@@ -4,11 +4,11 @@
  */
 
 import NetInfo from '@react-native-community/netinfo';
-import { onlineManager, QueryClient } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { rejectedSession } from '../services/rejectedSession';
 
-// React Query no sap sol si un telèfon té connexió
-onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)));
+let isConnected = true;
+NetInfo.addEventListener((state) => { isConnected = state.isConnected !== false; });
 
 /**
  * Create and configure the QueryClient
@@ -28,7 +28,7 @@ export const queryClient = new QueryClient({
       staleTime: 9 * 60 * 1000, // 9 minutes -> les urls prefirmades de les fotos tenen una caducitat de 10 minuts
       gcTime: 15 * 60 * 1000, // 15 minutes (previously cacheTime)
       // Sense connexió, o si el servidor rebutja la sessió, repetir la petició no hi pot fer res: només fa esperar
-      retry: (failures) => failures < 2 && onlineManager.isOnline() && !rejectedSession.any(),
+      retry: (failures) => failures < 2 && isConnected && !rejectedSession.any(),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       // Al web, sense connexió es quedaria en pausa i una llista sense carregar semblaria buida. Al telèfon ja falla

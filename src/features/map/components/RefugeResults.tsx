@@ -48,16 +48,19 @@ function ResultsHeader() {
   const [open, setOpen] = useState(false);
   const options = SORTS.filter((sort) => sort !== 'distance' || userLocation);
   return (
+    <>
     <Row gap={spacing.s8} style={styles.header}>
       <Text weight="bold" numeric style={styles.flex} testID="results-count">{t('explore.count', { count: results.length, formatted: formatNumber(results.length, i18n.language) })}</Text>
       <TextAction testID="sort" label={t(`explore.sort.${sortBy}${isReversed ? 'Reversed' : ''}`)} icon="chevronDown" onPress={() => setOpen(!open)} />
       {canReverse ? <IconButton testID="sort-reverse" icon={isReversed ? 'arrowDown' : 'arrowUp'} iconSize={20} color={colors.accentText} style={styles.reverse} label={t('explore.sortReverse', { order: opposite })} onPress={reverseSort} /> : null}
+    </Row>
+      {/* Fora de la fila: Android retalla el que diu al lector de pantalla a la mida del pare, i les opcions quedaven totes al mateix lloc */}
       {open ? (
         <View style={styles.menu}>
           <Menu items={options.map((sort) => ({ icon: sort === sortBy ? 'check' : SORT_ICONS[sort], label: t(`explore.sort.${sort}`), testID: `sort-${sort}`, onPress: () => { setSortBy(sort); setOpen(false); } }))} />
         </View>
       ) : null}
-    </Row>
+    </>
   );
 }
 
@@ -90,11 +93,15 @@ function AreaHeader({ area, count }: AreaTitle) {
 const KEEP_PLACE = { minIndexForVisible: 0 };
 /** El que pot trigar la llista a pintar les targetes d'on s'ha deixat la barra. */
 const SETTLE_MS = 1000;
-const Gap = () => <View style={styles.gap} />;
+function Gap() {
+  const { background } = useColors();
+  return <View style={[styles.gap, { backgroundColor: background }]} />;
+}
 
 /** Tots els refugis seguits, o classificats per zones. */
 function ResultList({ byTown }: { byTown: boolean }) {
   const { t } = useTranslation();
+  const { background } = useColors();
   const navigation = useAppNavigation();
   const { results, userLocation, sortBy } = useExplorer();
   const { systemBar, tabScrollEnd } = useScreenInsets();
@@ -132,7 +139,7 @@ function ResultList({ byTown }: { byTown: boolean }) {
     const place = km === null ? placeOf(item) : [item.region || item.departement, t('explore.distance', { km })].filter(Boolean).join(', ');
     return <RefugeListItem refuge={item} place={place} onPress={open} withHeart />;
   }, [open, t, toggleArea, userLocation]);
-  const renderItem = useCallback(({ item }: { item: Line }) => <View onLayout={({ nativeEvent }) => heights.measure(keyOf(item), nativeEvent.layout.height)}>{renderLine(item)}</View>, [heights, renderLine]);
+  const renderItem = useCallback(({ item }: { item: Line }) => <View style={{ backgroundColor: background }} onLayout={({ nativeEvent }) => heights.measure(keyOf(item), nativeEvent.layout.height)}>{renderLine(item)}</View>, [background, heights, renderLine]);
 
   // Per ordre alfabètic, una barra al costat per anar de pressa a una lletra. Per zones, és la lletra de la zona
   const alphabetical = byTown ? sortBy !== 'distance' : sortBy === 'name';
@@ -181,7 +188,7 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const end = layout.tabBarSpace + 72 + tabScrollEnd;
   return (
     <View style={styles.flex}>
-      {/* Amb la barra es va més de pressa que no es pinten les targetes: a sota hi ha l'esquelet, i no un buit */}
+      {/* Amb la barra es va més de pressa que no es pinten les targetes: a sota hi ha l'esquelet, i no un buit. Les files tenen fons perquè no s'hi vegi a través */}
       {isHeld ? <View testID="list-skeleton" pointerEvents="none" style={[styles.beneath, styles.list, styles.besideLetters]}><SkeletonCards /></View> : null}
       {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
       <FlatList key={orderKey} ref={list} data={lines} extraData={grabs} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScroll={hasLetters ? track : undefined} scrollEventThrottle={16} onLayout={({ nativeEvent }) => { size.current.window = nativeEvent.layout.height; }} onContentSizeChange={(_width, height) => { size.current.content = height; }} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, hasLetters ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />

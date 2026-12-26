@@ -1747,6 +1747,7 @@
     "remove": "Treure {{name}} del mòbil",
     "removed": "Has tret {{name}} del mòbil",
     "note": "No tens connexió. Aquesta informació és del {{date}}.",
+    "noteMap": "No tens connexió. Només hi ha la informació bàsica d’aquest refugi. Per tenir-la tota, baixa’l quan en tinguis.",
     "formats": "Sense connexió, PDF, GPX i KML",
     "emptyTitle": "Encara no has baixat cap refugi",
     "emptyText": "Obre un refugi i toca «Baixar el refugi». El podràs veure encara que no tinguis cobertura."

@@ -6,9 +6,11 @@
  * - Generació de query keys
  */
 
-import { onlineManager } from '@tanstack/react-query';
 import { rejectedSession } from '../../services/rejectedSession';
+import NetInfo from '@react-native-community/netinfo';
 import { queryClient, queryKeys } from '../../config/queryClient';
+
+const connection = (NetInfo.addEventListener as jest.Mock).mock.calls[0][0];
 
 describe('queryClient', () => {
   describe('QueryClient configuration', () => {
@@ -38,9 +40,9 @@ describe('queryClient', () => {
       rejectedSession.mark('caducat');
       expect(retry(0, new Error())).toBe(false);
       rejectedSession.clear();
-      onlineManager.setOnline(false);
+      connection({ isConnected: false });
       expect(retry(0, new Error())).toBe(false);
-      onlineManager.setOnline(true);
+      connection({ isConnected: true });
     });
 
     it('should have refetchOnWindowFocus disabled', () => {

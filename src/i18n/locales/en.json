@@ -1733,6 +1733,7 @@
     "remove": "Remove {{name}} from your phone",
     "removed": "You removed {{name}} from your phone",
     "note": "You’re offline. This information is from {{date}}.",
+    "noteMap": "You’re offline. Only this refuge’s basic information is here. To have all of it, download it when you’re back online.",
     "formats": "Offline, PDF, GPX and KML",
     "emptyTitle": "You haven’t downloaded any huts yet",
     "emptyText": "Open a hut and tap “Download the refuge”. You’ll be able to view it even without coverage."

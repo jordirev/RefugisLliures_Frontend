@@ -20,6 +20,7 @@ function setUp(copy: RefugeCopy | null = null) {
     experiences: { listByRefuge: jest.fn().mockResolvedValue([]) },
     doubts: { listByRefuge: jest.fn().mockResolvedValue([]) },
     media: { listByRefuge: jest.fn().mockResolvedValue([]) },
+    offlineMap: { listRefuges: jest.fn().mockResolvedValue([{ id: 'z', name: 'De la zona' }]) },
   };
   return { remote, saved, repositories: withDownloads(remote as any, store) };
 }
@@ -69,6 +70,13 @@ it('si el servidor falla o no contesta, també surt la còpia', async () => {
   await jest.advanceTimersByTimeAsync(8000);
   expect(await answer).toEqual([{ id: 'd' }]);
   jest.useRealTimers();
+});
+
+it('sense connexió ni còpia, surt el que porta la zona del mapa baixada', async () => {
+  connected(false);
+  const { remote, repositories } = setUp();
+  remote.refuges.getById.mockResolvedValue(null as any);
+  expect((await repositories.refuges.getById('z'))!.name).toBe('De la zona');
 });
 
 it('un refugi sense baixar falla sense connexió, i no es queda carregant per sempre', async () => {

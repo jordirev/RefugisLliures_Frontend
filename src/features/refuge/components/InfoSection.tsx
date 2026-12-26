@@ -82,7 +82,8 @@ function PdfRow({ refuge }: { refuge: Location }) {
 function CopyNote({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
   const { copy, offline } = useDownload(refuge);
-  if (!copy || !offline) return null;
+  if (!offline) return null;
+  if (!copy) return <Note kind="info" text={t('downloads.noteMap')} />;
   return <Note kind="info" text={t('downloads.note', { date: formatLongDate(localDay(copy.savedAt), i18n.language) })} />;
 }
 

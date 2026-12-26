@@ -85,9 +85,12 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
       ...remote.refuges,
       async getById(id) {
         const refuge = await read<Location | null>(id, () => remote.refuges.getById(id), (copy) => copy.refuge);
+        if (refuge || !(await isOffline())) return refuge;
+        // El mapa baixat porta la fitxa bàsica dels refugis de la zona: val més això que res
+        const onMap = (await remote.offlineMap.listRefuges().catch(() => [])).find((item) => item.id === id);
         // El servei torna `null` tant si no existeix com si no hi ha xarxa: sense xarxa és un error, no un refugi que falta
-        if (!refuge && (await isOffline())) throw new ApiError('Sense connexió', 'network', 0);
-        return refuge;
+        if (!onMap) throw new ApiError('Sense connexió', 'network', 0);
+        return onMap;
       },
     },
     experiences: { ...remote.experiences, listByRefuge: (id) => read(id, () => remote.experiences.listByRefuge(id), (copy) => copy.experiences) },
