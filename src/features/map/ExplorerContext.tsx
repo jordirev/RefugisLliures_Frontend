@@ -9,6 +9,7 @@ import { queryKeys } from '../../config/queryClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
+import { useServerState } from '../shared/useServerState';
 import { distanceKm } from '../shared/refugeView';
 import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
 import { canReverse as canReverseSort, createSorter, rankNames, type SortBy } from './sorting';
@@ -33,6 +34,7 @@ interface ExplorerValue extends Preferences {
   all: readonly Location[];
   results: readonly Location[];
   isLoading: boolean;
+  /** No s'ha pogut carregar la llista, tot i tenir connexió: `all` només té els baixats. */
   isError: boolean;
   retry: () => void;
   /** La llista classificada per municipis. No canvia l'ordre, ni el mapa. */
@@ -71,7 +73,7 @@ const FAR_KM = 0.05;
 /** La posició amb què s'obre el mapa, abans que ningú l'hagi mogut. */
 const FIRST = 1;
 const NO_REFUGES: readonly Location[] = [];
-/** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
+/** Quan no arriba la llista del servidor: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
   const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
   const whole = copies.map((copy) => copy.refuge);
@@ -87,9 +89,10 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const { firebaseUser, isAuthenticated, isOfflineMode } = useAuth();
   const uid = firebaseUser?.uid;
   const noSignal = useIsOffline();
-  const isOffline = noSignal || isOfflineMode;
+  const isOffline = useServerState() === 'offline' || noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
-  const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
+  const isMissing = !data && (isOffline || isError);
+  const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isMissing, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
   const [byTown, setByTown] = useState(false);
@@ -215,7 +218,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     return () => { stale = true; };
   }, [opensEmpty, focus, moveTo]);
 
-  const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
+  const all = data ?? (isMissing ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
   const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
   const canReverse = canReverseSort(sortBy);
@@ -233,13 +236,13 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   }, [uid]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, recent, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
+    ...preferences, recent, isOffline, all, results, isLoading, isError: isError && isMissing && !isOffline, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => saveRecent([query, ...recent.filter((item) => item !== query)].slice(0, MAX_RECENT)),
     removeRecent: (query) => saveRecent(recent.filter((item) => item !== query)),
-  }), [preferences, recent, saveRecent, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
+  }), [preferences, recent, saveRecent, isOffline, all, results, isLoading, isError, isMissing, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

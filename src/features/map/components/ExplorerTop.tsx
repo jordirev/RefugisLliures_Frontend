@@ -8,6 +8,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
 import { useOfflineMap } from '../offlineMap';
+import { useServerState } from '../../shared/useServerState';
 import { useFilterLabels } from '../useFilterLabels';
 
 /** Prou perquè el mapa ja s'hagi pintat, i abans que ningú arribi al botó. */
@@ -45,7 +46,8 @@ export function ExplorerTop() {
   const { t } = useTranslation();
   const { top } = useScreenInsets();
   const { firebaseUser } = useAuth();
-  const { filters, setFilters, isOffline } = useExplorer();
+  const { filters, setFilters, isOffline, isError, retry } = useExplorer();
+  const isDown = useServerState() === 'down';
   const hasMap = useOfflineMap().ready.length > 0;
   const label = useFilterLabels();
   const active = activeFilters(filters);
@@ -58,6 +60,7 @@ export function ExplorerTop() {
         </ScrollView>
       ) : null}
       {isOffline ? <View style={styles.inset}><Note kind="warning" icon="download" title={t('state.offlineTitle')} text={t(firebaseUser ? (hasMap ? 'state.offlineText' : 'state.offlineNoMap') : 'state.offlineNoSession')} /></View> : null}
+      {isError ? <View style={styles.inset}><Note kind="warning" title={`${t('state.errorRefuges')}.`} text={isDown ? '' : t('state.errorOther')} action={{ label: t('ds.retry'), onPress: retry, testID: 'error-retry' }} /></View> : null}
     </Column>
   );
 }

@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { Icon, Row, Text, spacing, themed, useThemed } from '../design-system';
+import { BelowBannerContext, Icon, Row, Text, spacing, themed, useThemed } from '../design-system';
 import { useIsOffline } from '../features/shared/useConnectivity';
 import { useServerState } from '../features/shared/useServerState';
 import { useTranslation } from '../hooks/useTranslation';
@@ -48,7 +48,9 @@ export function ServerFrame({ children }: { children: React.ReactNode }) {
           </Row>
         </View>
       ) : null}
-      <SafeAreaInsetsContext.Provider value={inner}><View style={styles.frame}>{children}</View></SafeAreaInsetsContext.Provider>
+      <SafeAreaInsetsContext.Provider value={inner}>
+        <BelowBannerContext.Provider value={isDown}><View style={styles.frame}>{children}</View></BelowBannerContext.Provider>
+      </SafeAreaInsetsContext.Provider>
     </View>
   );
 }

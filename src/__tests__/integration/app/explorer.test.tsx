@@ -28,7 +28,7 @@ import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, Sea
 import { useExplorer } from '../../../features/map/ExplorerContext';
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
-import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
+import { downloadRepository, avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 import { ME } from '../../../repositories/mock/seed';
 import { PATIENCE } from '../../../services/serverStatus';
 
@@ -154,13 +154,31 @@ describe('Mapa', () => {
     await waitFor(() => expect(sent('tile').at(-1)).toEqual({ type: 'tile', key: 'k2', uri: null }), WAIT);
   });
 
-  it('si no es poden carregar els refugis, es pot reintentar', async () => {
+  const failedNote = () => screen.queryByText(new RegExp(t('state.errorRefuges')));
+
+  it('si no es poden carregar els refugis, queda el mapa amb els baixats i es pot reintentar', async () => {
     const list = jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
+    const [saved] = await offlineMapRepository.listRefuges();
+    jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([saved]);
+    jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
     await renderScreen(ExplorerScreen);
-    expect(await seeText(t('state.errorRefuges'))).toBeTruthy();
+    await waitFor(() => expect(failedNote()).toBeTruthy(), WAIT);
+    expect(screen.getByTestId('map-tools')).toBeTruthy();
+    expect(await screen.findByText(t('explore.listButton', { count: 1 }), {}, WAIT)).toBeTruthy();
     list.mockRestore();
     await press('error-retry');
-    expect(await screen.findByTestId('explorer-screen', {}, WAIT)).toBeTruthy();
+    await waitFor(() => expect(failedNote()).toBeNull(), WAIT);
+  });
+
+  it('si no es poden carregar i no n\'hi ha cap de baixat, també es veu el mapa i no una llista buida', async () => {
+    jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
+    jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([]);
+    jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await waitFor(() => expect(failedNote()).toBeTruthy(), WAIT);
+    expect(screen.getByTestId('map-tools')).toBeTruthy();
+    expect(screen.queryByTestId('show-list')).toBeNull();
+    expect(screen.queryByTestId('list-skeleton')).toBeNull();
   });
 
   it('sense connexió fa servir els refugis desats', async () => {
