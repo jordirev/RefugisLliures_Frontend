@@ -16,6 +16,7 @@ import * as outbox from '../../../features/shared/outbox';
 import { toISODate } from '../../../utils/dates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { experienceRepository, moderationRepository, refugeRepository, userRepository, visitRepository } from '../../../repositories';
+import { serverStatus } from '../../../services/serverStatus';
 
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID, {}, { timeout: 4000 }));
 
@@ -91,7 +92,7 @@ describe('Explicar una visita', () => {
     const add = jest.spyOn(userRepository, 'addVisited');
     await renderScreen(ExperienceFormScreen, { refugeId: 'boutas' });
     await fill();
-    const offline = jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
+    const offline = jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
     await press('experience-publish');
     expect(await screen.findByText(t('state.queued'))).toBeTruthy();
     await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem('@refugis_outbox')) ?? '[]').map((entry: any) => entry.job.kind)).toEqual(['experience', 'visited']));

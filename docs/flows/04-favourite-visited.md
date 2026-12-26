@@ -68,7 +68,7 @@ sequenceDiagram
 - **A Baixats**, els d'una zona surten plegats sota el nom de la zona.
 - **Límit**: 20 refugis dels baixats un per un (`MAX_COPIES`), uns 200 MB com a molt. Els de les zones no compten. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
 - **On**: `<documents>/refugis-baixats/<id>/`, amb les fotos i un `refuge.json` que s'escriu l'últim (`repositories/http/deviceCopies.ts`). És del telèfon i no del compte: no s'esborra en tancar la sessió.
-- **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la es torna a demanar tot (`App.tsx`).
+- **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor està caigut o falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la, o quan el servidor torna, es torna a demanar tot (`ConnectionFrame.tsx`).
 - **Es posa al dia** sola en obrir la fitxa amb connexió si té més d'un dia.
 - Sense connexió, la fitxa diu de quin dia és la còpia i amaga la setmana (qui hi va canvia cada dia). Desats s'obre per Baixats i els baixats surten també al mapa i a la llista.
 - Un refugi que no és baixat, sense connexió, dona error. Abans es quedava carregant per sempre, perquè `getRefugiById` torna `null` també quan no hi ha xarxa.

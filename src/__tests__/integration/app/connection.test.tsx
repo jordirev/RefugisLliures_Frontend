@@ -1,14 +1,17 @@
 /** La franja que diu que no hi ha connexió o que el servidor no respon. */
 import { mockControl, renderScreen, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { isolateTests } from '../../testHelpers/actions';
+import { isolateTests, press, type } from '../../testHelpers/actions';
 import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { act, screen } from '@testing-library/react-native';
 import { ProfileScreen } from '../../../features/profile';
 import { SavedScreen } from '../../../features/saved';
-import { serverRepository, userRepository } from '../../../repositories';
-import { PATIENCE } from '../../../services/serverStatus';
+import { RefugeScreen } from '../../../features/refuge';
+import { pendingCount, startOutbox } from '../../../features/shared/outbox';
+import { doubtRepository, serverRepository, userRepository } from '../../../repositories';
+import { PATIENCE, serverStatus } from '../../../services/serverStatus';
 import { ConnectionFrame } from '../../../shell/ConnectionFrame';
 import * as auth from '../../../contexts/AuthContext';
 
@@ -16,13 +19,15 @@ isolateTests();
 afterEach(() => { mockControl.offline = false; jest.useRealTimers(); });
 const Framed = () => <ConnectionFrame><ProfileScreen /></ConnectionFrame>;
 const FramedSaved = () => <ConnectionFrame><SavedScreen /></ConnectionFrame>;
+const FramedDoubts = () => <ConnectionFrame><RefugeScreen /></ConnectionFrame>;
+const DOWN = `${t('state.serverDown')} ${t('state.serverDownText')}`;
 const KNOWN = 5_000;
 
 it('surt mentre el servidor està caigut; quan torna, marxa i es carrega el que faltava', async () => {
   mockControl.offline = true;
   const wait = await renderWithClock(Framed, 'profile-screen');
   await wait(PATIENCE + 1_000);
-  expect(screen.getByText(t('state.serverDown'))).toBeTruthy();
+  expect(screen.getByText(DOWN)).toBeTruthy();
   expect(screen.getByText(t('state.errorProfile'))).toBeTruthy();
   expect(screen.queryByTestId('open-my-proposals')).toBeNull();
   mockControl.offline = false;
@@ -67,6 +72,28 @@ it('en tornar la connexió, la franja marxa', async () => {
   expect(screen.getByTestId('banner-offline')).toBeTruthy();
   await tell(true);
   expect(screen.queryByTestId('banner-offline')).toBeNull();
+});
+
+it('amb el servidor caigut es pot continuar escrivint, i s\'envia sol quan torna', async () => {
+  await AsyncStorage.removeItem('@refugis_outbox');
+  const wait = await renderWithClock(FramedDoubts, 'doubt-input', { id: 'armena', section: 'doubts' });
+  mockControl.offline = true;
+  serverStatus.suspect();
+  await wait(KNOWN);
+  expect(screen.getByText(DOWN)).toBeTruthy();
+  const create = jest.spyOn(doubtRepository, 'create');
+  const stop = startOutbox({ invalidateQueries: jest.fn() } as any);
+  await type('doubt-input', 'Hi ha aigua?');
+  await press('doubt-send');
+  await wait(1_000);
+  expect(screen.getByText(t('state.queued'))).toBeTruthy();
+  expect(screen.getByText(t('unsent.waiting'))).toBeTruthy();
+  expect(create).not.toHaveBeenCalled();
+  mockControl.offline = false;
+  await wait(20_000);
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(await pendingCount()).toBe(0);
+  stop();
 });
 
 it.each(['favourites', 'visited'])('a Desats (%s), si ja se sap que el servidor falla, es diu de seguida', async (list) => {

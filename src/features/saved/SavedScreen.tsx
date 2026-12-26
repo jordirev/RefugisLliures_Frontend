@@ -11,7 +11,7 @@ import type { Location } from '../../models';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
 import { formatDay, localDay } from '../../utils/dates';
 import { formatAltitude } from '../../utils/numbers';
-import { useIsOffline } from '../shared/useConnectivity';
+import { useIsCutOff } from '../shared/useConnectivity';
 import { useDownload, useDownloads, useRefreshDownloads } from '../shared/useDownloads';
 import { useReload } from '../shared/useReload';
 import { ErrorState } from '../shared/ErrorState';
@@ -120,7 +120,7 @@ export function SavedScreen() {
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
   const downloads = useDownloads();
   // Sense connexió només es poden obrir els baixats: són els primers que es veuen
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
   const [hadCopies, setHadCopies] = React.useState(false);
   if (downloads.copies.length && !hadCopies) setHadCopies(true); // En treure l'últim no s'ha de saltar a una altra llista
   const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');

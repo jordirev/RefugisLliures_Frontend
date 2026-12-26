@@ -10,6 +10,12 @@ export function useIsOffline(): boolean {
   return offline || noInternet;
 }
 
+/** Cert quan no es pot arribar al servidor, sigui per la connexió o per ell: es treballa amb el que hi ha al telèfon. */
+export function useIsCutOff(): boolean {
+  const isOffline = useIsOffline();
+  return useServerState() === 'down' || isOffline;
+}
+
 /** Avisa quan torna la connexió. */
 export function useReconnect(active: boolean, onReconnect: () => void) {
   useEffect(() => {

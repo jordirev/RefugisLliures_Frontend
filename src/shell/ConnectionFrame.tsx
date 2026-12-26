@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,19 +11,24 @@ import { useTranslation } from '../hooks/useTranslation';
 import { serverRepository } from '../repositories';
 import { serverStatus } from '../services/serverStatus';
 
-/** Quan el servidor torna, es demana de nou el que havia fallat. */
+const COPIED_DATA = new Set(['refuges', 'experiences', 'doubts', 'refugeMedia', 'refugeVisits', 'users', 'proposals']);
+
+/** Mentrestant s'han vist les còpies del telèfon i alguna cosa pot haver fallat: en tornar la connexió o el servidor, es demana de nou. */
 function useRecovery() {
   const state = useServerState();
   const client = useQueryClient();
-  const { firebaseUser, backendUser, refreshUserData } = useAuth();
+  const { firebaseUser, refreshUserData } = useAuth();
   const before = useRef(state);
+  const refreshCopies = useCallback(() => void client.invalidateQueries({ predicate: ({ queryKey }) => COPIED_DATA.has(String(queryKey[0])) }), [client]);
+  useReconnect(true, refreshCopies);
   useEffect(() => {
     const wasFailing = before.current !== 'ok';
     before.current = state;
     if (!wasFailing || state !== 'ok') return;
     void client.refetchQueries({ type: 'active', predicate: (query) => query.state.status === 'error' });
-    if (firebaseUser && !backendUser) void refreshUserData();
-  }, [backendUser, client, firebaseUser, refreshUserData, state]);
+    refreshCopies();
+    if (firebaseUser) void refreshUserData();
+  }, [client, firebaseUser, refreshCopies, refreshUserData, state]);
 }
 
 type Problem = 'offline' | 'down';
@@ -40,7 +45,8 @@ function useProblem(): { kind: Problem; text: string } | null {
     const hint = firebaseUser ? 'state.offlineText' : isOfflineMode ? 'state.offlineNoSession' : 'entry.offlineHint';
     return { kind: 'offline', text: `${t('state.offlineTitle')} ${t(hint)}` };
   }
-  return isDown ? { kind: 'down', text: t('state.serverDown') } : null;
+  if (!isDown) return null;
+  return { kind: 'down', text: firebaseUser ? `${t('state.serverDown')} ${t('state.serverDownText')}` : t('state.serverDown') };
 }
 
 /** Tota l'app, amb una franja a dalt de cada pantalla mentre no hi ha connexió o el servidor no respon. */
