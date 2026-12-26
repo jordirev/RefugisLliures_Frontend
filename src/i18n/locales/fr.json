@@ -1260,7 +1260,7 @@
     "phone": {
       "name": "Ce qui reste sur le téléphone",
       "summary": "Téléchargements, recherches et réglages",
-      "p1": "Le téléphone garde les refuges et les cartes téléchargés, les recherches récentes, les réglages, ton profil et ce que tu as écrit hors connexion et qui reste à envoyer.",
+      "p1": "Le téléphone garde les refuges et les cartes téléchargés, les recherches récentes, les réglages, ton profil, les refuges que tu as visités ou enregistrés et ce que tu as écrit hors connexion et qui reste à envoyer.",
       "p2": "Tu peux l’effacer depuis l’app ou en la désinstallant."
     },
     "usage": {

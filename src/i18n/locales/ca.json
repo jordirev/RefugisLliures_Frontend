@@ -1261,7 +1261,7 @@
     "phone": {
       "name": "El que es queda al telèfon",
       "summary": "Baixades, cerques i configuració",
-      "p1": "Al telèfon hi ha els refugis i els mapes baixats, les cerques recents, la configuració, el teu perfil i el que has escrit sense connexió i encara s’ha d’enviar.",
+      "p1": "Al telèfon hi ha els refugis i els mapes baixats, les cerques recents, la configuració, el teu perfil, els refugis que has visitat o desat i el que has escrit sense connexió i encara s’ha d’enviar.",
       "p2": "Ho pots esborrar des de l’app o desinstal·lant-la."
     },
     "usage": {

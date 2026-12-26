@@ -1,5 +1,6 @@
 /** Quines pantalles hi ha segons la sessió, i la barra de pestanyes. */
 import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 let mockSession: any;
@@ -25,7 +26,7 @@ import { TabsNavigator } from '../../../shell/navigation/TabsNavigator';
 const signedIn = { isLoading: false, isOfflineMode: false, isAuthenticated: true, backendUser: { age_confirmed: true } };
 const names = async (session: object) => {
   mockSession = { ...signedIn, ...session };
-  await render(<RootNavigator />);
+  await render(<QueryClientProvider client={new QueryClient()}><RootNavigator /></QueryClientProvider>);
   return ['Login', 'AgeGate', 'Tabs', 'Terms'].filter((name) => screen.queryByText(name));
 };
 

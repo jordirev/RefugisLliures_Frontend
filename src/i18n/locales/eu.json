@@ -1261,7 +1261,7 @@
     "phone": {
       "name": "Telefonoan geratzen dena",
       "summary": "Deskargak, bilaketak eta ezarpenak",
-      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak, zure profila eta konexiorik gabe idatzi eta oraindik bidali gabe duzuna.",
+      "p1": "Telefonoan daude deskargatutako aterpeak eta mapak, azken bilaketak, ezarpenak, zure profila, bisitatu edo gorde dituzun aterpeak eta konexiorik gabe idatzi eta oraindik bidali gabe duzuna.",
       "p2": "Aplikaziotik ezaba dezakezu, edo aplikazioa desinstalatuz."
     },
     "usage": {

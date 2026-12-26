@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { queryKeys } from '../../config/queryClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserVisits } from '../../hooks/useRefugeVisitsQuery';
 import { useFavouriteRefuges, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import type { Location, VisitedRefuge } from '../../models';
+import { keepList } from '../../services/profileCopy';
 import { toISODate } from '../../utils/dates';
 import { useDownloads } from '../shared/useDownloads';
 
@@ -14,6 +15,17 @@ interface ListQuery { isLoading: boolean; isPending: boolean; isFetching: boolea
 /** Encara no se sap què hi ha: o bé no s'ha demanat, o bé el que es recorda és buit i la sessió diu que no ho és. */
 const isUnknown = (query: ListQuery, wanted: boolean, ids: readonly string[], shown: number) =>
   query.isLoading || (query.isPending && !wanted) || (query.isFetching && shown === 0 && ids.length > 0);
+
+/** Té al dia, al telèfon, les llistes de preferits i visitats, encara que no s'obri mai Desats amb connexió. */
+export function KeepSavedLists() {
+  const { firebaseUser } = useAuth();
+  const uid = firebaseUser?.uid;
+  const { data: favourites } = useFavouriteRefuges(uid);
+  const { data: visited } = useVisitedRefugesWithDates(uid);
+  useEffect(() => { if (uid && favourites) void keepList('favourites', uid, favourites); }, [favourites, uid]);
+  useEffect(() => { if (uid && visited) void keepList('visited', uid, visited); }, [uid, visited]);
+  return null;
+}
 
 /**
  * Preferits i visitats. Només es demana la llista que es veu; en tornar-hi, es fa servir el que ja hi havia.
@@ -42,10 +54,12 @@ export function useSavedLists(list: SavedList) {
     }
     return dates;
   }, [visits]);
-  const visitedList = useMemo(
-    () => (visited.data ?? []).filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')),
-    [visited.data, visitedRefugeIds],
-  );
+  const visitedList = useMemo(() => {
+    const listed = (visited.data ?? []).filter(({ refuge }) => visitedRefugeIds.includes(refuge.id));
+    // Marcat com a visitat sense connexió: si és baixat, ja se'n sap tot menys el dia
+    const downloaded = visited.data ? (copies ?? []).filter(({ refuge: { id } }) => visitedRefugeIds.includes(id) && !listed.some((item) => item.refuge.id === id)) : [];
+    return [...listed, ...downloaded.map(({ refuge }) => ({ refuge, visited_on: null }))].sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? ''));
+  }, [copies, visited.data, visitedRefugeIds]);
   const years = useMemo(() => {
     const groups: VisitedYear[] = [];
     for (const item of visitedList) {

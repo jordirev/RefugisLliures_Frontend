@@ -5,6 +5,7 @@ import { useRefuges } from '../../hooks/useRefugesQuery';
 import type { Location } from '../../models';
 import { useQuery } from '@tanstack/react-query';
 import { contains, MAP_ZONES } from '../../config/mapZones';
+import { queryKeys } from '../../config/queryClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
@@ -70,13 +71,16 @@ const FAR_KM = 0.05;
 /** La posició amb què s'obre el mapa, abans que ningú l'hagi mogut. */
 const FIRST = 1;
 const NO_REFUGES: readonly Location[] = [];
-/** Sense connexió: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
+/** Sense connexió: els refugis del mapa baixat, els visitats i els preferits i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
   const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
   const whole = copies.map((copy) => copy.refuge);
   const ids = new Set(whole.map((refuge) => refuge.id));
   return [...whole, ...onMap.filter((refuge) => !ids.has(refuge.id))];
 }
+
+/** A sota de les baixades: en baixar o treure un refugi, aquesta llista també es torna a llegir. */
+const OFFLINE_KEY = [...queryKeys.downloads(), 'explorer'] as const;
 
 /** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
@@ -85,7 +89,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
-  const downloaded = useQuery({ queryKey: ['offline-refuges'], queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
+  const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
   const [byTown, setByTown] = useState(false);

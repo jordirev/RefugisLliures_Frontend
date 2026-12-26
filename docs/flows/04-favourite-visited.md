@@ -66,6 +66,7 @@ sequenceDiagram
 - **Amb una zona del mapa** (`withDownloads` › `offlineMap.download`): primer el mapa i després la fitxa de cada refugi de la zona, de tres en tres i amb 5 fotos (`ZONE_PHOTOS`). La còpia porta `zoneId`. No es toquen els refugis baixats un per un ni els que ja hi són, i per això es pot continuar una baixada a mitges. Si en falten, la zona ho diu (`needsRefuges`); també les que es van baixar quan només es desava el mapa. En treure la zona se'n van les seves còpies.
 - **A Baixats**, els d'una zona surten plegats sota el nom de la zona.
 - **Límit**: 20 refugis dels baixats un per un (`MAX_COPIES`), uns 200 MB com a molt. Els de les zones no compten. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
+- **Visitats i preferits**: les llistes senceres es desen al telèfon (`KeepSavedLists`, `services/profileCopy.ts`) i surten sense connexió, amb el dia de la visita. També surten al mapa i a la llista, i s'hi pot entrar: si no són baixats, la fitxa només té la informació bàsica. S'esborren en tancar la sessió.
 - **On**: `<documents>/refugis-baixats/<id>/`, amb les fotos i un `refuge.json` que s'escriu l'últim (`repositories/http/deviceCopies.ts`). És del telèfon i no del compte: no s'esborra en tancar la sessió.
 - **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la es torna a demanar tot (`App.tsx`).
 - **Es posa al dia** sola en obrir la fitxa amb connexió si té més d'un dia.
