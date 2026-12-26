@@ -23,9 +23,11 @@ export interface CopyStore {
   sizeMb(ids: readonly string[]): Promise<number>;
 }
 
-/** Un refugi baixat tot sol porta totes les fotos i els vídeos. Una zona en té desenes: només les fotos més noves de cadascun. */
+/** Les fotos ocupen gairebé tot l'espai d'una còpia: només les més noves, i cap vídeo. */
+export const COPY_PHOTOS = 10;
+/** Una zona té desenes de refugis: menys fotos de cadascun. */
 export const ZONE_PHOTOS = 5;
-/** Amb els vídeos (fins a 50 MB cadascun), una còpia pot ocupar molt: per això hi ha un límit. */
+/** Amb les fotos, una còpia pot arribar a uns 10 MB: el conjunt no passa d'uns 200. */
 export const MAX_COPIES = 20;
 /** Amb molt mala cobertura, una petició pot trigar minuts. Si hi ha còpia, no cal esperar-la. */
 const PATIENCE_MS = 8000;
@@ -43,12 +45,12 @@ const writeZones = (zones: Record<string, ZoneRefuges>) => AsyncStorage.setItem(
 
 const isPhoto = (media: ImageMetadata) => media.media_type !== 'video';
 
-/** Deixa només les fotos i els vídeos que hi ha a la còpia, amb l'adreça que digui `localOf`. */
-export function withPhotos(copy: RefugeCopy, localOf: (media: ImageMetadata) => { url: string; thumb_url: string | null } | null): RefugeCopy {
+/** Deixa només les fotos que hi ha a la còpia, amb l'adreça que digui `uriOf`. */
+export function withPhotos(copy: RefugeCopy, uriOf: (media: ImageMetadata) => string | null): RefugeCopy {
   const pick = (list?: ImageMetadata[]) =>
     (list ?? []).flatMap((media) => {
-      const local = localOf(media);
-      return local ? [{ ...media, ...local }] : [];
+      const uri = uriOf(media);
+      return uri ? [{ ...media, url: uri, thumb_url: null }] : [];
     });
   return {
     ...copy,
@@ -84,8 +86,8 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
       remote.refuges.getById(id), remote.experiences.listByRefuge(id), remote.doubts.listByRefuge(id), remote.media.listByRefuge(id),
     ]);
     if (!refuge) throw new ApiError('No s\'ha pogut baixar el refugi', 'request_failed', 0);
-    const newest = [...media].sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
-    await store.write({ refuge, experiences, doubts, media: zoneId ? newest.filter(isPhoto).slice(0, ZONE_PHOTOS) : newest, savedAt: new Date().toISOString(), ...(zoneId ? { zoneId } : null) });
+    const newest = media.filter(isPhoto).sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at)).slice(0, zoneId ? ZONE_PHOTOS : COPY_PHOTOS);
+    await store.write({ refuge, experiences, doubts, media: newest, savedAt: new Date().toISOString(), ...(zoneId ? { zoneId } : null) });
   }
 
   /** Baixa la fitxa sencera dels refugis de la zona que encara no en tenen cap còpia. `true` si ja hi són tots. */
@@ -95,7 +97,7 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
     let done = 0;
     let failed = 0;
     await inParallel(refuges, async ({ id }) => {
-      // Un refugi baixat tot sol ja ho té tot: no es toca
+      // Un refugi baixat tot sol ja té més fotos: no es toca
       const isSaved = !!(await copyOf(id)) || (await saveCopy(id, zoneId).then(() => true, () => false));
       if (isSaved) done += 1;
       else failed += 1;
@@ -137,8 +139,8 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
     isAvailable: store.isAvailable,
     limit: MAX_COPIES,
     list: async () => (await store.readAll()).sort((a, b) => b.savedAt.localeCompare(a.savedAt)),
-    save: (id) => saveCopy(id),
-    refresh: async (id) => saveCopy(id, (await copyOf(id))?.zoneId),
+    // Posar al dia una còpia d'una zona no la converteix en una de baixada tota sola
+    save: async (id) => saveCopy(id, (await copyOf(id))?.zoneId),
     remove: (id) => store.remove(id),
   };
 

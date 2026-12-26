@@ -62,11 +62,10 @@ sequenceDiagram
 
 ## Baixats: un refugi sencer sense connexió
 - **Baixar**: fitxa › «Baixar el refugi» › «Baixar-lo per veure'l sense connexió» (`OfflineRow`, `InfoSection.tsx`). La mateixa fila el treu. A Desats › Baixats, el treu la paperera. Es pot desfer durant 5 s (`useUndoableRemoval`).
-- **Què es desa** (`RefugeCopy`): fitxa, experiències, dubtes i totes les fotos i els vídeos (dels vídeos, també la miniatura). En posar-lo al dia només es baixa el que és nou. Cada fitxer es baixa amb el nom acabat en `.part` i es reanomena en acabar, perquè un tall no en deixi mig. No es desa qui hi va ni el nom dels autors.
+- **Què es desa** (`RefugeCopy`): fitxa, experiències, dubtes i les 10 fotos més noves (`COPY_PHOTOS`), sense vídeos. Cada foto es baixa amb el nom acabat en `.part` i es reanomena en acabar, perquè un tall no en deixi mitja. No es desa qui hi va ni el nom dels autors.
 - **Amb una zona del mapa** (`withDownloads` › `offlineMap.download`): primer el mapa i després la fitxa de cada refugi de la zona, de tres en tres i amb 5 fotos (`ZONE_PHOTOS`). La còpia porta `zoneId`. No es toquen els refugis baixats un per un ni els que ja hi són, i per això es pot continuar una baixada a mitges. Si en falten, la zona ho diu (`needsRefuges`); també les que es van baixar quan només es desava el mapa. En treure la zona se'n van les seves còpies.
-- **D'un refugi baixat amb una zona**, la fitxa ofereix baixar totes les fotos i els vídeos (`downloads.save`): passa a ser com un de baixat tot sol, i es queda si es treu la zona. `downloads.refresh` el posa al dia sense canviar-lo.
 - **A Baixats**, els d'una zona surten plegats sota el nom de la zona.
-- **Límit**: 20 refugis dels baixats un per un (`MAX_COPIES`). No hi ha cap límit de mida: un vídeo pot arribar a 50 MB. Els de les zones no compten. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
+- **Límit**: 20 refugis dels baixats un per un (`MAX_COPIES`), uns 200 MB com a molt. Els de les zones no compten. A Desats es veu quants n'hi ha; un cop ple, la fila de la fitxa porta a Baixats per treure'n algun.
 - **On**: `<documents>/refugis-baixats/<id>/`, amb les fotos i un `refuge.json` que s'escriu l'últim (`repositories/http/deviceCopies.ts`). És del telèfon i no del compte: no s'esborra en tancar la sessió.
 - **Quan surt la còpia** (`repositories/downloads.ts`): sense connexió, si el servidor falla o si triga més de 8 s. Amb connexió mana sempre el servidor, i en recuperar-la es torna a demanar tot (`App.tsx`).
 - **Es posa al dia** sola en obrir la fitxa amb connexió si té més d'un dia.

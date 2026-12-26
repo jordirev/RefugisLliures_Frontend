@@ -30,29 +30,19 @@ import { File } from 'expo-file-system';
 import { deviceCopies } from '../../../repositories/http/deviceCopies';
 import type { RefugeCopy } from '../../../repositories';
 
-const photo = { key: 'fotos/a.jpg', url: 'https://r2/a.jpg', thumb_url: 'https://r2/a-t.webp', uploaded_at: '2026-01-01', creator_uid: 'u', media_type: 'image' };
-const video = { key: 'fotos/b.mp4', url: 'https://r2/b.mp4', thumb_url: 'https://r2/b-t.webp', uploaded_at: '2026-01-02', creator_uid: 'u', media_type: 'video' };
-const copy = { refuge: { id: 'r1', name: 'R' }, experiences: [], doubts: [], media: [video, photo], savedAt: '2026-01-03' } as unknown as RefugeCopy;
+const photo = (name: string) => ({ key: `fotos/${name}.jpg`, url: `https://r2/${name}.jpg`, thumb_url: `https://r2/${name}-t.webp`, uploaded_at: '2026-01-01', creator_uid: 'u', media_type: 'image' });
+const [whole, cut] = [photo('a'), photo('b')];
+const copy = { refuge: { id: 'r1', name: 'R' }, experiences: [], doubts: [], media: [cut, whole], savedAt: '2026-01-03' } as unknown as RefugeCopy;
 const names = () => [...mockDisk.keys()].map((uri) => uri.split('/').pop()).sort();
-beforeEach(() => { mockDisk.clear(); mockFails.clear(); jest.mocked(File.downloadFileAsync).mockClear(); });
 
-it('desa les fotos i els vídeos, i dels vídeos també la miniatura', async () => {
+it('una foto tallada a mitges no surt, i en posar la còpia al dia només es baixa la que faltava', async () => {
+  mockFails.add(cut.url);
   await deviceCopies.write(copy);
-  expect(names()).toEqual(['fotos_a.jpg', 'fotos_b.mp4', 'fotos_b.mp4.thumb', 'refuge.json']);
-  expect((await deviceCopies.read('r1'))!.media).toEqual([
-    expect.objectContaining({ key: 'fotos/b.mp4', url: 'doc/refugis-baixats/r1/fotos_b.mp4', thumb_url: 'doc/refugis-baixats/r1/fotos_b.mp4.thumb' }),
-    expect.objectContaining({ key: 'fotos/a.jpg', url: 'doc/refugis-baixats/r1/fotos_a.jpg', thumb_url: null }),
-  ]);
-});
-
-it('un vídeo tallat a mitges no surt, i en posar-lo al dia només es baixa el que faltava', async () => {
-  mockFails.add(video.url);
-  await deviceCopies.write(copy);
-  expect((await deviceCopies.read('r1'))!.media.map(({ key }) => key)).toEqual(['fotos/a.jpg']);
-  expect(names().some((name) => name!.endsWith('.part'))).toBe(false);
+  expect(names()).toEqual(['fotos_a.jpg', 'refuge.json']);
+  expect((await deviceCopies.read('r1'))!.media).toEqual([expect.objectContaining({ key: whole.key, url: 'doc/refugis-baixats/r1/fotos_a.jpg', thumb_url: null })]);
   mockFails.clear();
   jest.mocked(File.downloadFileAsync).mockClear();
   await deviceCopies.write(copy);
-  expect(jest.mocked(File.downloadFileAsync).mock.calls.map(([url]) => url)).toEqual([video.url]);
+  expect(jest.mocked(File.downloadFileAsync).mock.calls.map(([url]) => url)).toEqual([cut.url]);
   expect((await deviceCopies.read('r1'))!.media).toHaveLength(2);
 });
