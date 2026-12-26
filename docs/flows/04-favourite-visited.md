@@ -10,6 +10,7 @@
 - Preferits, Visitats i Baixats es canvien amb els botons de dalt o lliscant (`SwipeTabs`): la peça dels botons segueix el dit.
 - Només es demana la llista que es veu (`useSavedLists(list)`); les del costat ensenyen l'esquelet fins que s'hi entra. En anar i tornar no es torna a demanar res si no ha canviat ni han passat 9 minuts, i estirar avall només recarrega la visible **[FET]**.
 - **Baixats**: cada còpia es pot actualitzar, i n'hi ha un botó per actualitzar-les totes.
+- **Sense connexió**, a Preferits i a Visitats només hi ha els refugis baixats (sols o amb la zona) que ho són per al compte obert: les baixades són del telèfon, i els ids, de cada sessió. Les llistes senceres no es desen. A Visitats no surt el dia, que només el sap el servidor, ni el resum, que seria fals.
 - La foto de la targeta surt de la memòria del refugi si hi és (`useCover`): en esborrar-ne una, també canvia aquí.
 
 ## Peces

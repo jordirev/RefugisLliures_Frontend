@@ -145,7 +145,7 @@ export function SavedScreen() {
     }
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
-    if (query.isError && !query.data && !(isFavourites && favourites.items.length)) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
+    if (query.isError && !query.data && !(isFavourites ? favourites.items.length : visited.count)) return <ErrorState title={t('state.errorSaved')} onRetry={query.refetch} />;
     if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
@@ -161,7 +161,8 @@ export function SavedScreen() {
     }
     return (
       <>
-        <VisitedSummary count={visited.count} highest={visited.highest} />
+        {/* Només amb els baixats, el total i el més alt serien falsos */}
+        {visited.data ? <VisitedSummary count={visited.count} highest={visited.highest} /> : null}
         {visited.years.map(({ year, items }) => (
           <Column key={year ?? 'none'} gap={spacing.s8}>
             {/* Sense cap data, l'agrupació no diu res i no surt */}

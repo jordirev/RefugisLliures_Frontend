@@ -1,11 +1,11 @@
 /** Baixar un refugi des de la fitxa, trobar-lo a Desats i treure'l. */
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
-import { act } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { gone, press, seeText } from '../../testHelpers/actions';
+import { gone, press, seeText, WAIT } from '../../testHelpers/actions';
 import { RefugeScreen } from '../../../features/refuge';
 import { SavedScreen } from '../../../features/saved';
-import { downloadRepository, experienceRepository } from '../../../repositories';
+import { downloadRepository, experienceRepository, userRepository } from '../../../repositories';
 import { t } from '../../testHelpers/realCatalan';
 
 const goOffline = () => {
@@ -93,4 +93,34 @@ it('els refugis d\'una zona surten a Baixats dins de la zona, i no gasten el lí
   await press('refuge-aula');
   expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'aula' });
   list.mockRestore();
+});
+
+describe('sense connexió, els baixats surten a Preferits i a Visitats', () => {
+  // `aula` és preferit i no visitat, `turguilla` és visitat i no preferit, i `clos`, que no és baixat, és preferit
+  beforeEach(async () => {
+    for (const id of ['armena', 'aula', 'turguilla']) await downloadRepository.save(id);
+    const noNetwork = Object.assign(new Error('x'), { code: 'network' });
+    jest.spyOn(userRepository, 'listFavourites').mockRejectedValue(noNetwork);
+    jest.spyOn(userRepository, 'listVisitedWithDates').mockRejectedValue(noNetwork);
+    goOffline();
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['favourites', ['armena', 'aula'], ['turguilla', 'clos']],
+    ['visited', ['armena', 'turguilla'], ['aula', 'boutas']],
+  ])('%s: només els que ho són', async (list, shown, hidden) => {
+    await renderScreen(SavedScreen, { list });
+    for (const id of shown) expect(await screen.findByTestId(`refuge-${id}`, {}, WAIT)).toBeTruthy();
+    for (const id of hidden) await gone(`refuge-${id}`);
+  });
+
+  it.each(['favourites', 'visited'])('%s: amb un altre compte no hi surten els del primer', async (list) => {
+    const get = userRepository.getById;
+    jest.spyOn(userRepository, 'getById').mockImplementation(async (uid) => ({ ...(await get(uid))!, favourite_refuges: ['turguilla'], visited_refuges: ['aula'] }));
+    await renderScreen(SavedScreen, { list });
+    expect(await screen.findByTestId(list === 'visited' ? 'refuge-aula' : 'refuge-turguilla', {}, WAIT)).toBeTruthy();
+    await gone('refuge-armena');
+    await gone(list === 'visited' ? 'refuge-turguilla' : 'refuge-aula');
+  });
 });

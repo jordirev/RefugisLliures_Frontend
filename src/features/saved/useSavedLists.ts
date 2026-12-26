@@ -27,7 +27,8 @@ export function useSavedLists(list: SavedList) {
   const { data: visits } = useUserVisits(uid, list === 'favourites');
 
   const { data: copies } = useDownloads();
-  // Sense connexió, la llista del servidor pot faltar o no tenir el que s'acaba de desar: els baixats ja són al telèfon
+  // Sense connexió, la llista del servidor pot faltar o no tenir el que s'acaba de desar: els baixats ja són al telèfon.
+  // Les baixades són del telèfon i no de ningú: qui diu de quin compte són preferits o visitats són els ids de la sessió
   const favouriteList = useMemo(() => {
     const listed = (favourites.data ?? []).filter((item) => favouriteRefugeIds.includes(item.id));
     const downloaded = (copies ?? []).map((copy) => copy.refuge).filter(({ id }) => favouriteRefugeIds.includes(id) && !listed.some((item) => item.id === id));
@@ -42,10 +43,12 @@ export function useSavedLists(list: SavedList) {
     }
     return dates;
   }, [visits]);
-  const visitedList = useMemo(
-    () => (visited.data ?? []).filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')),
-    [visited.data, visitedRefugeIds],
-  );
+  const visitedList = useMemo(() => {
+    const listed = (visited.data ?? []).filter(({ refuge }) => visitedRefugeIds.includes(refuge.id));
+    // El dia de la visita només el sap el servidor
+    const downloaded = (copies ?? []).filter(({ refuge: { id } }) => visitedRefugeIds.includes(id) && !listed.some((item) => item.refuge.id === id));
+    return [...listed, ...downloaded.map(({ refuge }) => ({ refuge, visited_on: null }))].sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? ''));
+  }, [copies, visited.data, visitedRefugeIds]);
   const years = useMemo(() => {
     const groups: VisitedYear[] = [];
     for (const item of visitedList) {
