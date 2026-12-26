@@ -1,4 +1,3 @@
-/** El pont entre l'app i la pàgina del mapa, al telèfon i al navegador. */
 import React, { createRef } from 'react';
 import { act, render } from '@testing-library/react-native';
 import type { MapFrameHandle } from '../../../features/map/components/MapFrame.types';
@@ -38,7 +37,6 @@ describe('Al navegador', () => {
   const listeners = new Set<(event: any) => void>();
   const page = { postMessage: jest.fn() };
   const saved = { add: window.addEventListener, remove: window.removeEventListener, location: window.location };
-  // El node de prova no és cap iframe: hi falta `contentWindow`
   beforeAll(() => Object.defineProperty(Object.prototype, 'contentWindow', { get: () => page, configurable: true }));
   afterAll(() => { delete (Object.prototype as any).contentWindow; });
   beforeAll(() => Object.assign(window, { addEventListener: (_type: string, fn: any) => listeners.add(fn), removeEventListener: (_type: string, fn: any) => listeners.delete(fn), location: { origin: 'https://app' } }));

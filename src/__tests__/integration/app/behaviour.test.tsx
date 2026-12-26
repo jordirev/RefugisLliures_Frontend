@@ -1,4 +1,3 @@
-/** El que fa l'app quan es toca: bloquejar en confirmar, desfer, avisar dels errors i omplir sol el que pot. */
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { ready } from '../../testHelpers/actions';

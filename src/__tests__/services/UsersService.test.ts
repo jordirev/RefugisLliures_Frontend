@@ -1,15 +1,9 @@
-/**
- * Tests for UsersService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { UsersService } from '../../services/UsersService';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
-// Mock mappers
 jest.mock('../../services/mappers', () => ({
   mapperUserRefugiInfoDTO: jest.fn((data) => ({
     id: data.id || data.refuge_id,
@@ -34,7 +28,6 @@ const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 const mockedApiClient = apiClient as jest.MockedFunction<typeof apiClient>;
 
-// Mock data
 const mockUserDTO = {
   uid: 'user-123',
   username: 'TestUser',

@@ -2,17 +2,11 @@ import type { Location } from '../../models';
 import { searchable } from '../shared/refugeView';
 import aliases from './aliases.json';
 
-/** `region` és la zona gran on és el lloc. */
 export interface PlaceResult { name: string; region: string; refuges: readonly Location[] }
 
-/**
- * L'altre nom amb què es coneix el refugi. No s'ensenya: només serveix per trobar-lo. El servidor no l'envia, i preguntar-l'hi
- * a cada cerca gastaria el límit de la llista sencera (10 peticions, i una més cada 3 minuts).
- */
 const aliasOf = ({ coord, surname }: Location) =>
   surname ?? (aliases as Record<string, string>)[`${coord?.lat.toFixed(4)},${coord?.long.toFixed(4)}`] ?? '';
 
-/** Preparar els noms de tots els refugis a cada lletra que s'escriu seria car: es guarda el de cadascun. */
 const names = new WeakMap<Location, string>();
 function namesOf(refuge: Location): string {
   let text = names.get(refuge);
@@ -20,7 +14,6 @@ function namesOf(refuge: Location): string {
   return text;
 }
 
-/** Els noms de lloc es repeteixen en molts refugis. */
 const places = new Map<string, string>();
 function searchablePlace(place: string): string {
   let text = places.get(place);
@@ -28,7 +21,6 @@ function searchablePlace(place: string): string {
   return text;
 }
 
-/** Busca pel nom del refugi, per l'altre nom que té i pel municipi, sense mirar accents ni majúscules. */
 export function searchRefuges(refuges: readonly Location[], query: string, limit = 20): { places: PlaceResult[]; refuges: Location[] } {
   const needle = searchable(query);
   if (needle.length < 2) return { places: [], refuges: [] };

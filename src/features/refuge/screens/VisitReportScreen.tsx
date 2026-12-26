@@ -25,11 +25,9 @@ import { useVisitedRefuge } from '../../shared/useSavedRefuge';
 import { useSendExperience } from '../../shared/useSendMedia';
 
 const COMMENT_MAX = 2000;
-/** La ressenya i els canvis s'envien l'un darrere l'altre: amb mala cobertura, cadascun s'espera abans de desar-se. */
 const TWO_SENDS_MS = 30_000;
 const STEPS = ['day', 'data', 'kind', 'inside', 'review'] as const;
 const LAST = STEPS.length - 1;
-/** Els altres camps o no s'editen aquí o no es poden escriure malament. */
 const CHECKED: readonly DraftField[] = ['name', 'altitude'];
 
 function VisitReport({ refuge }: { refuge: Location }) {
@@ -52,7 +50,6 @@ function VisitReport({ refuge }: { refuge: Location }) {
   const [draft, setDraft] = useState(original);
   const [errors, setErrors] = useState<{ condition?: string | null; comment?: string | null }>({});
   const [draftProblems, setDraftProblems] = useState<DraftErrors>({});
-  // El que ja ha arribat no es torna a enviar si falla la resta i es torna a provar
   const sent = useRef({ visit: false, review: false, correction: false });
 
   const set = (change: Partial<RefugeDraft>) => setDraft((current) => ({ ...current, ...change }));
@@ -60,7 +57,6 @@ function VisitReport({ refuge }: { refuge: Location }) {
   const corrected = Object.keys(correction).length > 0;
   const reviewed = condition !== null || !!comment.trim() || files.length > 0;
 
-  // Només cal el dia. Però el servidor no accepta una ressenya sense estat o sense text
   const validate = () => {
     const next = reviewed ? { condition: condition === null ? t('experience.form.conditionRequired') : null, comment: comment.trim() ? null : t('experience.form.commentRequired') } : {};
     setErrors(next);
@@ -79,7 +75,6 @@ function VisitReport({ refuge }: { refuge: Location }) {
       sending.current = false;
     }
   };
-  /** Visita, ressenya i canvis de la fitxa: al servidor són tres coses independents. */
   const sendAll = async () => {
     const day = capabilities.visitDates ? date : null;
     let queued = offline;
@@ -109,7 +104,6 @@ function VisitReport({ refuge }: { refuge: Location }) {
     navigation.popTo('Refuge', { id: refuge.id, section: reviewed ? 'experiences' : 'info' });
   };
   const submit = { validate, action: send, timeoutMs: files.length ? UPLOAD_TIMEOUT_MS : TWO_SENDS_MS, errorText, onDone: done };
-  // Amb el dia n'hi ha prou: si no s'ha tocat res més, es pot desar sense passar pels altres passos
   const quick = step === 0 && !reviewed && !corrected;
 
   return (
@@ -161,7 +155,6 @@ function VisitReport({ refuge }: { refuge: Location }) {
   );
 }
 
-/** «Ja hi he estat», per passos: el dia, si el refugi és com diu la fitxa i, si es vol, la ressenya. Només el dia és obligatori. */
 export function VisitReportScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'VisitReport'>>();

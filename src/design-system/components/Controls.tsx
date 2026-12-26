@@ -21,7 +21,6 @@ export function Chip({ label, selected = false, icon, onPress, testID }: { label
   );
 }
 
-/** Tria amb la imatge del tipus de refugi. */
 export function ImageChip({ label, image, selected, onPress, testID }: { label: string; image: ImageSource | number; selected: boolean; onPress: () => void; testID?: string }) {
   const styles = useThemed(sheet);
   return (
@@ -32,7 +31,6 @@ export function ImageChip({ label, image, selected, onPress, testID }: { label: 
   );
 }
 
-/** Filtre actiu. Tocar-lo el treu, i els altres ocupen el lloc. */
 export function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -66,7 +64,6 @@ export function RadioRow({ title, subtitle, selected, onPress, testID }: { title
   );
 }
 
-/** Fila que es marca, com «Visitat». En marcar-la, la rodona s'omple. */
 export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: { title: string; subtitle?: string; checked: boolean; onToggle: () => void; icon?: { name: IconName; color: string }; testID?: string }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -82,9 +79,7 @@ export function CheckRow({ title, subtitle, checked, onToggle, icon, testID }: {
   );
 }
 
-/** Els quatre estats d'un refugi, amb dibuix, color i nom. Amb una llista se'n poden marcar uns quants. */
 type ConditionPickerProps =
-  /** Una de sola: tornar a tocar la triada la treu. */
   | { value: ConditionLevel | null; onChange: (value: ConditionLevel | null) => void }
   | { value: readonly ConditionLevel[]; onChange: (toggled: ConditionLevel) => void };
 
@@ -107,7 +102,6 @@ export function ConditionPicker({ value, onChange }: ConditionPickerProps) {
   );
 }
 
-/** Quadrícula que perd una columna a les pantalles estretes i en guanya a les tauletes. */
 export function Grid({ columns, gap = spacing.s8, children, style }: { columns: number; gap?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useThemed(sheet);
   const { width } = useWindowDimensions();
@@ -142,7 +136,6 @@ interface StepperProps { value: number; min?: number; max: number; onChange: (va
 const HOLD_DELAY_MS = 350;
 const HOLD_STEP_MS = 110;
 
-/** Comptador amb menys i més. Mantenint el dit a sobre, el número avança sol. */
 export function Stepper({ value, min = 1, max, onChange, decreaseLabel, increaseLabel, format = String }: StepperProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -184,13 +177,11 @@ function StepFill({ filled, index }: { filled: SharedValue<number>; index: numbe
   return <Animated.View style={[styles.stepFill, moving]} />;
 }
 
-/** Passos d'un procés: un tram per pas. L'actual s'omple d'esquerra a dreta i els fets es tornen a obrir. */
-export function Steps({ steps, current, from = current - 1, style }: { steps: readonly StepItem[]; current: number; /** Pas d'on es ve, si la pantalla d'abans era una altra. */ from?: number; style?: StyleProp<ViewStyle> }) {
+export function Steps({ steps, current, from = current - 1, style }: { steps: readonly StepItem[]; current: number; from?: number; style?: StyleProp<ViewStyle> }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
-  // Un sol valor per a tota la barra: endavant s'omple, enrere es buida, i no hi ha res que torni a començar
   const filled = useSharedValue((reduced ? current : from) + 1);
   useEffect(() => {
     filled.value = withTiming(current + 1, { duration: reduced ? 0 : duration.step, easing: Easing.bezier(...EASE_IN_OUT_POINTS) });

@@ -1,15 +1,9 @@
-/**
- * Tests for RefugeProposalsService
- */
-
 import { RefugeProposalsService } from '../../services/RefugeProposalsService';
 import * as apiClient from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 const mockedApiClient = apiClient as jest.Mocked<typeof apiClient>;
 
-// Mock data
 const mockProposalDTO = {
   id: 'proposal-123',
   action: 'create',
@@ -33,7 +27,6 @@ const mockProposalDTO = {
   updated_at: '2024-01-15T10:00:00Z',
 };
 
-// Mock location data with coord for create proposals
 const mockLocation = {
   id: 'new-refuge',
   name: 'New Refuge',
@@ -42,7 +35,6 @@ const mockLocation = {
   region: 'Pyrenees',
 };
 
-// Mock location for update (without coord requirement)
 const mockLocationForUpdate = {
   name: 'Updated Refuge',
   altitude: 2500,

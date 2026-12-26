@@ -238,7 +238,7 @@ Compte: actiu també en producció i llegeix el cos de totes les respostes ([TEC
 La UI canvia abans de la confirmació del servidor i es reverteix si falla:
 - `useFavourite` (estat local optimista) i `useAddFavouriteRefuge`… a `useUsersQuery.ts` (`onMutate` amb snapshot, `onError` amb rollback).
 - `useApproveProposal` / `useRejectProposal` a `useProposalsQuery.ts`.
-- Dubtes i experiències: escriuen a la cache a `onSuccess` (no són optimistes tot i que els comentaris ho diguin) **[FET]**.
+- Dubtes i experiències: escriuen a la cache a `onSuccess` (no són optimistes) **[FET]**.
 
 ```mermaid
 sequenceDiagram

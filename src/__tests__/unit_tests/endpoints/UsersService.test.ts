@@ -1,26 +1,11 @@
-/**
- * Tests unitaris per UsersService
- * 
- * Aquest fitxer cobreix:
- * - createUser: crear un nou usuari
- * - getUserByUid: obtenir un usuari per UID
- * - updateUser: actualitzar dades d'usuari
- * - deleteUser: eliminar un usuari
- * - Casos d'èxit i errors
- * - Gestió de respostes 404, 500, errors de xarxa
- * - Transformació de DTOs a models
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { UsersService, UserCreateData, UserUpdateData } from '../../../services/UsersService';
 import * as apiClient from '../../../services/apiClient';
 import { UserDTO } from '../../../services/dto';
 import { User, Location } from '../../../models';
 
-// Mock de apiClient
 jest.mock('../../../services/apiClient');
 
-// Mock de mappers
 jest.mock('../../../services/mappers/UserMapper', () => ({
   mapUserFromDTO: jest.fn((dto: UserDTO): User => ({
     uid: dto.uid,

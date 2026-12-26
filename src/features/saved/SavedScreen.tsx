@@ -41,7 +41,6 @@ function Favourite({ refuge, visit, onOpen, onRestore }: { refuge: Location; vis
   );
 }
 
-/** Una còpia: es pot tornar a baixar, per si ha canviat, o treure del telèfon. */
 function DownloadedCard({ copy: { refuge, savedAt }, busy, onOpen, onRemove }: { copy: RefugeCopy; busy: boolean; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
   const { t, i18n } = useTranslation();
   const { refresh, isDownloading } = useDownload(refuge);
@@ -60,7 +59,6 @@ function DownloadedCard({ copy: { refuge, savedAt }, busy, onOpen, onRemove }: {
   );
 }
 
-/** Els refugis baixats amb una zona. Es treuen tots alhora des del mapa de zones, o d'un en un des d'aquí. */
 function DownloadedZone({ name, copies, busy, onOpen, onRemove }: { name: string; copies: readonly RefugeCopy[]; busy: boolean; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -119,10 +117,9 @@ export function SavedScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
   const downloads = useDownloads();
-  // Sense connexió només es poden obrir els baixats: són els primers que es veuen
   const offline = useIsOffline();
   const [hadCopies, setHadCopies] = React.useState(false);
-  if (downloads.copies.length && !hadCopies) setHadCopies(true); // En treure l'últim no s'ha de saltar a una altra llista
+  if (downloads.copies.length && !hadCopies) setHadCopies(true);
   const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');
   const { favourites, visited, nextVisit, failed, again, reloadKeys } = useSavedLists(list);
   const reload = useReload(...reloadKeys);
@@ -161,11 +158,9 @@ export function SavedScreen() {
     }
     return (
       <>
-        {/* Només amb els baixats, el total i el més alt serien falsos */}
         {visited.data ? <VisitedSummary count={visited.count} highest={visited.highest} /> : null}
         {visited.years.map(({ year, items }) => (
           <Column key={year ?? 'none'} gap={spacing.s8}>
-            {/* Sense cap data, l'agrupació no diu res i no surt */}
             {year || visited.years.length > 1 ? <Text variant="card" style={styles.year}>{year ?? t('saved.undated')}</Text> : null}
             {items.map(({ refuge, visited_on: date }) => <RefugeListItem key={refuge.id} refuge={refuge} extra={date ? formatDay(date, i18n.language) : undefined} onPress={open} />)}
           </Column>

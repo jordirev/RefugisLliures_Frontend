@@ -1,7 +1,3 @@
-/**
- * Tests for useRefugeVisitsQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,17 +10,15 @@ import {
 } from '../../hooks/useRefugeVisitsQuery';
 import { RefugeVisitService } from '../../services/RefugeVisitService';
 
-// Mock the RefugeVisitService
 jest.mock('../../services/RefugeVisitService');
 
 const mockedService = RefugeVisitService as jest.Mocked<typeof RefugeVisitService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -32,7 +26,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -42,7 +35,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock data
 const mockVisit = {
   date: '2024-01-15',
   refuge_id: 'refuge-1',
@@ -337,7 +329,6 @@ describe('Cache updates on success', () => {
   });
 
   it('should update cache when creating a visit and old data exists', async () => {
-    // Pre-populate cache with existing visits
     queryClient.setQueryData(['refugeVisits', 'refuge', 'refuge-1'], mockVisitsList);
     
     const newVisit = {
@@ -361,12 +352,10 @@ describe('Cache updates on success', () => {
       });
     });
 
-    // Check mutation was called
     expect(mockedService.createRefugeVisit).toHaveBeenCalled();
   });
 
   it('should update existing visit in cache when date matches', async () => {
-    // Pre-populate cache with existing visits
     queryClient.setQueryData(['refugeVisits', 'refuge', 'refuge-1'], mockVisitsList);
     
     const updatedVisit = {
@@ -383,7 +372,7 @@ describe('Cache updates on success', () => {
     await act(async () => {
       await result.current.mutateAsync({
         refugeId: 'refuge-1',
-        visitDate: '2024-01-15', // Same date as mockVisit
+        visitDate: '2024-01-15',
         request: { num_visitors: 5 },
       });
     });
@@ -392,7 +381,6 @@ describe('Cache updates on success', () => {
   });
 
   it('should call mutation when no old data exists on create', async () => {
-    // No pre-populated cache
     const newVisit = mockVisit;
     mockedService.createRefugeVisit.mockResolvedValue(newVisit);
 
@@ -412,7 +400,6 @@ describe('Cache updates on success', () => {
   });
 
   it('should update cache when updating a visit', async () => {
-    // Pre-populate cache with existing visits
     queryClient.setQueryData(['refugeVisits', 'refuge', 'refuge-1'], mockVisitsList);
     
     const updatedVisit = { ...mockVisit, num_visitors: 10 };
@@ -434,7 +421,6 @@ describe('Cache updates on success', () => {
   });
 
   it('should call mutation when no old data exists on update', async () => {
-    // No pre-populated cache
     const updatedVisit = mockVisit;
     mockedService.updateRefugeVisit.mockResolvedValue(updatedVisit);
 

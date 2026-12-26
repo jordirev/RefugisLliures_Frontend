@@ -36,14 +36,11 @@ function Main() {
   useEffect(() => startOutbox(queryClient), []);
   useEffect(() => startSessionCleanup(), []);
   useEffect(() => {
-    // Les descripcions arriben traduïdes: en canviar d'idioma s'han de tornar a demanar
     const refetch = () => { void queryClient.invalidateQueries({ queryKey: queryKeys.refuges }); };
     i18n.on('languageChanged', refetch);
     return () => i18n.off('languageChanged', refetch);
   }, []);
-  // Sense connexió s'han vist les còpies: en tornar-ne a tenir, mana el servidor
   useReconnect(true, refreshCopies);
-  // Si la font no es carrega, l'app s'obre amb la del sistema: el text no pot faltar mai.
   if (!fontsLoaded && !fontError) return <View style={styles.loading} />;
 
   return (

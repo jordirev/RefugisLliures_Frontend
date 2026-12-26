@@ -16,7 +16,6 @@ const release = (files: readonly PreparedMediaFile[]) => files.forEach(({ uri })
 
 // El selector hi copia l'original, amb la ubicació a dins si en té, i ni ell ni el compressor no esborren res
 const PICKER_FOLDER = 'ImagePicker';
-/** Netejar no pot fer fallar res més: el que no es pugui esborrar es torna a provar la pròxima vegada que s'obri l'app. */
 const quietly = (clean: () => void) => {
   if (Platform.OS === 'web') return;
   try { clean(); } catch (error) { console.warn('No s\'han pogut esborrar les còpies temporals', error); }
@@ -33,16 +32,14 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
       mediaTypes: imagesOnly ? ['images'] : ['images', 'videos'],
       allowsMultipleSelection: limit > 1,
       selectionLimit: limit,
-      // Foto de perfil: el retall quadrat el fa el sistema
       allowsEditing: imagesOnly && limit === 1,
       aspect: [1, 1],
       videoMaxDuration: MAX_VIDEO_DURATION_SECONDS,
-      quality: 1, // la compressió la fem nosaltres
+      quality: 1,
       exif: !imagesOnly,
       ...(Platform.OS === 'ios' ? { presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN } : null),
     });
     if (result.canceled || !result.assets?.length) return null;
-    // De l'EXIF només en surt la data: la ubicació i el dispositiu es queden aquí
     return result.assets.map(({ exif, ...asset }): PickedAsset => ({ ...asset, takenAt: takenAtOf(exif) }));
   },
   async prepare(asset, { avatar }) {
@@ -67,7 +64,6 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
       }
       return kept;
     } catch (error) {
-      // Desar-ne només unes quantes seria perdre la resta sense dir-ho
       release(kept);
       throw new MediaUploadError(`No s'han pogut desar els fitxers: ${error}`, 'no_space');
     }

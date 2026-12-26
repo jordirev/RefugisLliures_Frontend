@@ -1,10 +1,8 @@
-/** Les targetes dels filtres es col·loquen soles per ocupar poc lloc. */
 import { packRows } from '../../../design-system';
 
 const width = (row: number[], widths: number[], gap: number) => row.reduce((sum, index) => sum + widths[index], 0) + gap * (row.length - 1);
 
 it('ajunta les que caben juntes en lloc de deixar-ne una de sola pel mig', () => {
-  // En l'ordre original caldrien quatre línies: 0 · 1 · 2 3 · 4
   const widths = [200, 170, 150, 190, 140];
   const rows = packRows(widths, 350, 8);
   expect(rows).toHaveLength(3);

@@ -42,7 +42,6 @@ function LastTime({ icon, value, label, divided }: { icon: IconName; value: stri
 
 interface RefugeHeroProps { refuge: Location; photos: readonly ImageMetadata[]; photosReady: boolean; photosLoading: boolean; experienceCount: number | null; lastExperience: string | null; onOpenPhotos: () => void }
 
-/** Foto, nom i les dades que decideixen si hi vas: altitud, places i estat. */
 export function RefugeHero({ refuge, photos, photosReady, photosLoading, experienceCount, lastExperience, onOpenPhotos }: RefugeHeroProps) {
   const colors = useColors();
   const styles = useThemed(sheet);

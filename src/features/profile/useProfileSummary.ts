@@ -7,13 +7,11 @@ import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import { keepExtras, readExtras } from '../../services/profileCopy';
 import { useIsOffline } from '../shared/useConnectivity';
 
-/** Façana del perfil: qui soc, què he fet i què tinc pendent. Mentre el servidor no contesta, o sense connexió, surt l'última còpia. */
 export function useProfileSummary() {
   const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds } = useAuth();
   const uid = firebaseUser?.uid;
   const { data: proposals } = useMyProposals(!!uid);
   const { data: renovations } = useRenovations();
-  // El de la sessió és del moment d'entrar; aquest es torna a demanar quan es publica o s'elimina alguna cosa
   const { data: fresh } = useUser(uid);
   const { data: copy } = useQuery({ queryKey: ['users', uid, 'profileCopy'], queryFn: () => readExtras(uid!), enabled: !!uid, staleTime: Infinity, networkMode: 'always' });
   const counts = fresh ?? copy?.counts ?? backendUser;
@@ -43,7 +41,6 @@ export function useProfileSummary() {
       photos: counts?.uploaded_photos_keys?.length ?? 0,
     },
     organising: (renovations ?? []).filter((item) => item.creator_uid === uid).length,
-    /** `undefined` si encara no se sap. */
     proposals: waiting ?? copy?.proposals,
     lastRefuges: recent ?? copy?.lastRefuges ?? [],
     offline: useIsOffline(),

@@ -1,12 +1,7 @@
-/**
- * Tests for ExperienceService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { ExperienceService } from '../../services/ExperienceService';
 import { apiGet, apiDelete, apiPost, apiPatch } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
@@ -14,7 +9,6 @@ const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 
-// Mock data
 const mockExperienceDTO = {
   id: 'exp-1',
   refuge_id: 'refuge-1',
@@ -127,7 +121,6 @@ describe('ExperienceService', () => {
       const result = await ExperienceService.createExperience(request);
 
       expect(result).toEqual(mockCreateResponse);
-      // Flux nou: JSON (els fitxers es pugen després amb upload-intents)
       expect(mockedApiPost).toHaveBeenCalledWith(
         `${API_BASE_URL}/experiences/`,
         { refuge_id: 'refuge-1', comment: 'Great experience!', condition: 2 }

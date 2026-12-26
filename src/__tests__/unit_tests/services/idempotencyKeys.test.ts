@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/** Cada `open` és una app acabada d'obrir: memòria buida i el que hi hagi desat al telèfon. */
 const open = () => {
   let client!: typeof import('../../../services/apiClient');
   const send = jest.fn();

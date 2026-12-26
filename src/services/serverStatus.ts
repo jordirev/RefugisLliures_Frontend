@@ -1,17 +1,14 @@
 import NetInfo from '@react-native-community/netinfo';
 import { NO_NETWORK_CODE } from './apiErrors';
 
-/** `down`: el telèfon té internet i el servidor no respon. `offline`: el que falta és internet. */
 export type ServerState = 'ok' | 'down' | 'offline';
 
-/** Quant s'espera abans de dir que alguna cosa triga massa. */
 export const PATIENCE = 20_000;
 const CHECK_LIMIT = 15_000;
 const CHECK_AGAIN = 15_000;
 const CHECK_SOON = 3_000;
 
 let state: ServerState = 'ok';
-/** Cert si està bé, fals si ell mateix diu que no, i error si no ha contestat. Sense ningú que ho miri, no es comprova res. */
 let isUp: (() => Promise<boolean>) | null = null;
 let checking = false;
 let silences = 0;
@@ -57,9 +54,8 @@ async function check() {
   } catch {
     const net = await NetInfo.refresh().catch(() => null);
     if (isUp !== asked) return;
-    if (!net?.isConnected) { silences = 0; set('offline'); return; } // En tornar la connexió ja es torna a demanar tot
+    if (!net?.isConnected) { silences = 0; set('offline'); return; }
     if (net.isInternetReachable === false) { silences = 0; set('offline'); plan(CHECK_AGAIN); return; }
-    // Un silenci pot ser un tall de la connexió. Dos de seguits, amb internet segur, ja no
     if (net.isInternetReachable) silences += 1;
     if (silences >= 2) { set('down'); plan(CHECK_AGAIN); } else plan(CHECK_SOON);
   } finally {
@@ -67,7 +63,6 @@ async function check() {
   }
 }
 
-/** Alguna cosa ha fallat o triga massa: es mira si és el servidor. */
 function suspect() {
   if (!next) void check();
 }
@@ -78,13 +73,11 @@ export const serverStatus = {
     listeners.add(listener);
     return () => { listeners.delete(listener); };
   },
-  /** Comença a vigilar. Torna com parar. */
   start: (ask: () => Promise<boolean>) => {
     isUp = ask;
     return () => { isUp = null; checking = false; worked(); };
   },
   suspect,
-  /** Es mira cada petició a l'API: si va bé, el servidor hi és; si falla o triga massa, es comprova. */
   watch: <T>(work: Promise<T>, hasFailed: (result: T) => boolean = () => false): Promise<T> => {
     if (!isUp) return work;
     const slow = setTimeout(suspect, PATIENCE);

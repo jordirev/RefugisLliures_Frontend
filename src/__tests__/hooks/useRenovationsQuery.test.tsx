@@ -1,7 +1,3 @@
-/**
- * Tests for useRenovationsQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,10 +12,8 @@ import {
 } from '../../hooks/useRenovationsQuery';
 import { RenovationService } from '../../services/RenovationService';
 
-// Mock the RenovationService
 jest.mock('../../services/RenovationService');
 
-// Mock the mappers
 jest.mock('../../services/mappers/RenovationMapper', () => ({
   mapRenovationFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -38,12 +32,11 @@ jest.mock('../../services/mappers/RenovationMapper', () => ({
 
 const mockedService = RenovationService as jest.Mocked<typeof RenovationService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -51,7 +44,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -61,7 +53,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock data
 const mockRenovationDTO = {
   id: 'renovation-1',
   refuge_id: 'refuge-1',

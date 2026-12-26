@@ -1,7 +1,3 @@
-/**
- * Pàgina de Leaflet que va dins del WebView (telèfon) o d'un iframe (web).
- * L'app hi parla amb missatges: `MapCommand` d'anada i `MapEvent` de tornada.
- */
 import { fontFamily, markerPaths, shadows, themes, type RefugeKind, type Scheme } from '../../design-system';
 import { LEAFLET_CSS, LEAFLET_HEAT_JS, LEAFLET_JS, MARKERCLUSTER_CSS, MARKERCLUSTER_JS } from '../../vendor/leaflet/leafletAssets';
 import type { MapBounds } from '../../config/mapZones';
@@ -10,12 +6,10 @@ import { KINDS } from '../shared/refugeView';
 import type { MapLayer, Representation } from './ExplorerContext';
 
 export interface MapPoint { id: string; lat: number; lng: number; kind: RefugeKind; name: string }
-/** Zona d'allaus amb el color del seu nivell. Sense color: se'n sap el límit però no el perill. */
 export interface MapZone { color: string | null; geometry: AvalancheZone['geometry'] }
-/** Zona del mapa que es pot baixar. */
 export interface MapArea { id: string; name: string; bounds: MapBounds; state: 'none' | 'busy' | 'ready' }
 export type MapCommand =
-  | { type: 'areas'; areas: MapArea[]; selected: string | null; /** Alçada que tapa el plafó de sota. */ covered: number }
+  | { type: 'areas'; areas: MapArea[]; selected: string | null; covered: number }
   | { type: 'zones'; zones: MapZone[] }
   | { type: 'points'; points: MapPoint[]; representation: Representation }
   | { type: 'select'; id: string | null }
@@ -36,14 +30,12 @@ export type MapEvent =
 const markerSvg = (kind: RefugeKind) =>
   `<path d="${markerPaths[kind].d}" fill="none" stroke="currentColor" stroke-width="${markerPaths[kind].width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const inlineScript = (code: string) => code.replace(/<\/script/gi, '<\\/script');
-/** Els Pirineus sencers. */
 export const DEFAULT_VIEW = { lat: 42.6, lng: 0.7, zoom: 8 };
 const MARKER_SHADOW = shadows.marker;
 
 export interface MapDocumentOptions { view: { lat: number; lng: number; zoom: number }; layer: MapLayer | 'offline'; picker: boolean; scheme?: Scheme }
 
 export interface MapTheme { scheme: Scheme; vars: Record<string, string>; heat: Record<string, string> }
-/** Els colors del mapa. De nit, el mapa de calor va al revés: on hi ha més refugis és on hi ha més claror. */
 export function mapTheme(scheme: Scheme): MapTheme {
   const colors = themes[scheme];
   return {
@@ -68,11 +60,9 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
 .chosen{width:60px;height:60px;box-sizing:border-box;border-radius:50%;background:var(--ring);border:5px solid var(--accent);color:var(--accent);box-shadow:0 4px 14px rgba(20,31,27,.36);display:flex;align-items:center;justify-content:center;animation:grow .32s cubic-bezier(.23,1,.32,1)}
 .me{width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:var(--accent);border:3px solid var(--ring);box-shadow:0 0 0 8px rgba(25,112,83,.2),${MARKER_SHADOW}}
 .leaflet-marker-icon:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:50%}
-/* Els noms de les zones: la vora del color del fons els fa llegibles damunt del relleu */
 .area{display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;pointer-events:none;color:var(--zoneLine);font:700 12px/1.2 '${fontFamily.bold}',system-ui,sans-serif;text-shadow:0 0 3px var(--ground),0 0 3px var(--ground),0 0 5px var(--ground),0 0 5px var(--ground)}
 .area i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--onAccent);text-shadow:none;display:flex;align-items:center;justify-content:center}
 @keyframes grow{from{transform:scale(.6)}}
-/* De nit, el mapa de carrers es gira de colors; el topogràfic només s'enfosqueix, que girat perdria el relleu */
 [data-scheme=dark][data-layer=osm] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.86) saturate(.6)}
 [data-scheme=dark]:not([data-layer=osm]) .leaflet-tile-pane{filter:brightness(.62) saturate(.75)}
 @media (prefers-reduced-motion:reduce){.chosen{animation:none}}
@@ -99,10 +89,8 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
   function icon(kind){return L.divIcon({className:'hit',iconSize:[44,44],html:'<div class="dot">'+svg(kind,24)+'</div>'})}
   function chosenIcon(kind){return L.divIcon({className:'hit',iconSize:[60,60],html:'<div class="chosen">'+svg(kind,38)+'</div>'})}
   function groupIcon(cluster){var n=cluster.getChildCount();var s=groupSize(n);return L.divIcon({className:'',iconSize:[s,s],html:'<div class="group" style="font-size:'+Math.round(16+(s-44)/8)+'px">'+n+'</div>'})}
-  // Més refugis, bola més gran. S'atura a 86 perquè no tapi les del costat, i a 44 perquè es pugui tocar
   function groupSize(n){return Math.min(86,Math.max(44,Math.round(36+2.7*Math.sqrt(n))))}
   var points=[],byId={},shown=null,mode='cluster',chosen=null,me=null,danger=null;
-  // El mapa de calor ensenya els refugis, ja separats, un zoom abans que els grups: a l'11 les taques quasi no es veuen
   var HEAT_END=11,GROUPS_END=12;
   function plain(){
     var group=L.markerClusterGroup({maxClusterRadius:78,disableClusteringAtZoom:mode==='heatmap'?HEAT_END:GROUPS_END,showCoverageOnHover:false,spiderfyOnMaxZoom:false,iconCreateFunction:groupIcon,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches});
@@ -114,7 +102,6 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
   map.on('zoomend',function(){var now=map.getZoom()<HEAT_END;if(mode==='heatmap'&&now!==hot)draw();hot=now});
   map.on('click',function(){send({type:'background'})});
   ${picker ? "map.on('moveend',function(){var c=map.getCenter();send({type:'move',lat:c.lat,lng:c.lng})});" : ''}
-  // Per saber si el botó d'ubicació ha de tornar a centrar o apagar-la
   function seen(){send({type:'user-seen',seen:!!me&&map.getBounds().contains(me.getLatLng())})}
   map.on('moveend',function(){if(me)seen()});
   var run={
@@ -124,14 +111,12 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
     theme:function(c){root.dataset.scheme=c.theme.scheme;for(var name in c.theme.vars)root.style.setProperty('--'+name,c.theme.vars[name]);gradient=c.theme.heat;if(mode==='heatmap'&&map.getZoom()<HEAT_END)draw()},
     layer:function(c){root.dataset.layer=c.layer;map.removeLayer(base);base=layers[c.layer]().addTo(map)},
     user:function(c){if(me)map.removeLayer(me);me=null;if(c.at)me=L.marker([c.at.lat,c.at.lng],{icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="me"></div>'}),interactive:false,keyboard:false}).addTo(map);seen()},
-    // Van sota els refugis i no es poden tocar: el toc ha d'arribar al mapa
     zones:function(c){if(danger)map.removeLayer(danger);danger=null;if(!c.zones.length)return;danger=L.layerGroup(c.zones.map(function(z){
       var line=getComputedStyle(root).getPropertyValue('--zoneLine');
       return L.geoJSON({type:'Feature',properties:{},geometry:z.geometry},{pane:'zones',interactive:false,style:{color:line,weight:1.2,opacity:.75,fillColor:z.color||line,fillOpacity:z.color?.42:.12,dashArray:z.color?null:'5 5'}})})).addTo(map)},
     view:function(c){map.setView([c.lat,c.lng],c.zoom)},
     tile:function(c){if(waiting[c.key])waiting[c.key](c.uri)}
   };
-  // Les zones per baixar: es toquen, i la triada queda sencera per sobre del plafó
   var areas=null,areaNow=null;
   run.areas=function(c){
     if(areas)map.removeLayer(areas);
@@ -155,7 +140,6 @@ html,body,#map{height:100%;margin:0;background:var(--ground);-webkit-tap-highlig
   map.on('zoomend',function(){if(lastAreas)run.areas(lastAreas)});
   window.__map=function(command){if(run[command.type])run[command.type](command)};
   window.addEventListener('message',function(e){if(e.origin===window.origin&&e.source===window.parent&&e.data&&e.data.source==='refugis-app')window.__map(e.data.command)});
-  // Amagat no té mida: si se'n fes cas, en tornar s'haurien de demanar totes les imatges un altre cop
   new ResizeObserver(function(entries){var box=entries[0].contentRect;if(box.width&&box.height)map.invalidateSize()}).observe(document.getElementById('map'));
   send({type:'ready'});
   ${picker ? "send({type:'move',lat:map.getCenter().lat,lng:map.getCenter().lng});" : ''}

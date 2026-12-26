@@ -1,4 +1,3 @@
-// Mock d'expo-secure-store (memòria)
 jest.mock('expo-secure-store', () => {
   const store = new Map();
   return {
@@ -9,7 +8,6 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-// Mock de @react-native-async-storage/async-storage
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
@@ -22,7 +20,6 @@ jest.spyOn(BackHandler, 'addEventListener').mockImplementation(() => ({
 }));
 jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {});
 
-// Mock @react-navigation/native-stack
 jest.mock('@react-navigation/native-stack', () => {
   const React = require('react');
   
@@ -104,7 +101,6 @@ jest.mock('@react-navigation/native-stack', () => {
   };
 });
 
-// Mock Firebase Auth
 jest.mock('firebase/auth', () => {
   const mockUser = {
     uid: 'mock-uid',
@@ -128,7 +124,6 @@ jest.mock('firebase/auth', () => {
     sendPasswordResetEmail: jest.fn(),
     updateProfile: jest.fn(),
     onAuthStateChanged: jest.fn((auth, callback) => {
-      // Return unsubscribe function
       return jest.fn();
     }),
     OAuthProvider: jest.fn(),
@@ -143,12 +138,10 @@ jest.mock('firebase/auth', () => {
   };
 });
 
-// Mock Firebase App
 jest.mock('firebase/app', () => ({
   initializeApp: jest.fn(() => ({})),
 }));
 
-// Mock expo-file-system (API d'objectes: File / Directory / Paths)
 jest.mock('expo-file-system', () => {
   const joinUri = (parts) =>
     parts
@@ -187,7 +180,6 @@ jest.mock('expo-file-system', () => {
   return { File, Directory, Paths };
 });
 
-// Mock expo-file-system/legacy: només la pujada directa a R2 (MediaUploadService.putFile)
 jest.mock('expo-file-system/legacy', () => ({
   FileSystemUploadType: { BINARY_CONTENT: 0, MULTIPART: 1 },
   createUploadTask: jest.fn((url, fileUri, options, callback) => ({
@@ -204,16 +196,13 @@ jest.mock('expo-asset', () => ({ Asset: { fromModule: jest.fn((id) => ({ uri: `a
 // Mock expo-status-bar: des de la 58.0.6 carrega el nucli natiu d'Expo en importar-se
 jest.mock('expo-status-bar', () => ({ StatusBar: (props) => require('react').createElement('ExpoStatusBar', props) }));
 
-// Mock expo-print: el PDF el fa el telèfon
 jest.mock('expo-print', () => ({ printToFileAsync: jest.fn().mockResolvedValue({ uri: 'file://cache/full.pdf', numberOfPages: 1 }) }));
 
-// Mock expo-sharing
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn().mockResolvedValue(true),
   shareAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
-// Mock react-i18next
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key) => key,
@@ -228,7 +217,6 @@ jest.mock('react-i18next', () => ({
   },
 }));
 
-// Mock @react-navigation/native - fully mocked to avoid BackHandler issues
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
   return {
@@ -297,7 +285,6 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-// Mock react-native-safe-area-context
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -339,19 +326,16 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-// Silenciar advertències de console.warn i console.error en tests
 global.console = {
   ...console,
   warn: jest.fn(),
   error: jest.fn(),
 };
 
-// Cleanup after each test to prevent open handles
 afterEach(() => {
   jest.clearAllMocks();
 });
 
-// Mock de react-native-compressor (mòdul natiu: no existeix a Jest)
 jest.mock('react-native-compressor', () => ({
   Video: {
     compress: jest.fn((uri) => Promise.resolve(`${uri}.compressed.mp4`)),
@@ -363,7 +347,6 @@ jest.mock('react-native-compressor', () => ({
   getFileSize: jest.fn(() => Promise.resolve('1024')),
 }));
 
-// Mock d'expo-image: component host senzill que conserva les props (source, placeholder, cacheKey...)
 jest.mock('expo-image', () => {
   const React = require('react');
   const Image = (props) => React.createElement('ExpoImage', props);
@@ -374,9 +357,7 @@ jest.mock('expo-image', () => {
   return { Image };
 });
 
-// Mock d'expo-image-manipulator (compressió d'imatges al client)
 jest.mock('expo-image-manipulator', () => ({
-  // API contextual: manipulate(uri).resize(...).renderAsync() → image.saveAsync(opcions)
   ImageManipulator: {
     manipulate: jest.fn((uri) => {
       const context = {
@@ -394,7 +375,6 @@ jest.mock('expo-image-manipulator', () => ({
   FlipType: { Vertical: 'vertical', Horizontal: 'horizontal' },
 }));
 
-// Mock global d'expo-image-picker (els tests que el necessiten el poden sobreescriure amb jest.mock local)
 jest.mock('expo-image-picker', () => ({
   requestMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
   getMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
@@ -403,14 +383,7 @@ jest.mock('expo-image-picker', () => ({
   UIImagePickerPresentationStyle: { FULL_SCREEN: 0 },
 }));
 
-// ---------------------------------------------------------------------------------------------
-// Cap test pot fer peticions a la xarxa real (RGPD i tests deterministes).
-// Quan MSW està actiu (`setupMSW()`), un handler comodí final bloqueja i registra les peticions sense handler.
-// Als tests sense MSW (i que no mockin `global.fetch`), qualsevol petició HTTP(S) real es bloqueja aquí i fa
-// fallar el test: usa `setupMSW()` + un handler a `src/__tests__/integration/setup/mswHandlers.ts` o mocka el servei.
-// ---------------------------------------------------------------------------------------------
 const realFetch = global.fetch;
-// Compartit amb `setupMSW()` (src/__tests__/integration/setup/mswServer.ts)
 const blockedRequests = (global.__blockedRequests = []);
 const LOCAL_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/;
 
@@ -433,11 +406,9 @@ afterEach(() => {
   }
 });
 
-// Animacions, gestos i vibració: a Node no hi ha fil d'interfície
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (work, ...args) => work(...args), scheduleOnUI: (work, ...args) => work(...args) }));
 jest.mock('react-native-reanimated', () => {
   const { View, Text, Image, ScrollView } = require('react-native');
-  // FadeIn.duration(200).delay(50)...: cada crida torna el mateix objecte
   const chain = () => new Proxy(function () {}, { get: (_target, key) => (key === 'then' || typeof key === 'symbol' ? undefined : () => chain()) });
   return {
     __esModule: true,
@@ -480,7 +451,6 @@ jest.mock('react-native-webview', () => {
 jest.mock('expo-video', () => ({ VideoView: require('react-native').View, useVideoPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })) })) }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
-// App Check és natiu: els tests envien les peticions sense aquest token
 jest.mock('@react-native-firebase/app-check', () => ({
   getToken: jest.fn().mockResolvedValue({ token: '' }),
   initializeAppCheck: jest.fn(() => ({})),

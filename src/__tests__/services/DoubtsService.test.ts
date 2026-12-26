@@ -1,19 +1,13 @@
-/**
- * Tests for DoubtsService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { DoubtsService } from '../../services/DoubtsService';
 import { apiGet, apiPost, apiDelete } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
 const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 
-// Mock data
 const mockDoubtDTO = {
   id: 'doubt-1',
   refuge_id: 'refuge-1',

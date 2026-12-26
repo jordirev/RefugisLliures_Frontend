@@ -16,7 +16,6 @@ interface FieldFrameProps {
   error?: string | null;
   hint?: string;
   ok?: string | null;
-  /** El que la pantalla ha d'ensenyar sencer en escriure-hi o en obrir-lo. */
   frame: React.Ref<ViewInstance>;
   children: React.ReactNode;
 }
@@ -59,10 +58,8 @@ export interface FieldProps extends Omit<TextInputProps, 'style' | 'editable'> {
   error?: string | null;
   hint?: string;
   ok?: string | null;
-  /** Alçada del text quan n'hi caben unes quantes línies. */
   area?: number;
   password?: boolean;
-  /** El que ajuda a omplir el camp i s'ha de veure mentre s'hi escriu, com les condicions de la contrasenya. */
   below?: React.ReactNode;
 }
 
@@ -122,7 +119,6 @@ interface DisclosureFieldProps {
   testID?: string;
 }
 
-/** Camp que obre les seves opcions a sota, sense tapar la pantalla amb cap finestra. */
 export function DisclosureField({ label, value, placeholder, icon = 'chevronDown', error, hint, ok, open, onToggle, children, testID }: DisclosureFieldProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -159,7 +155,6 @@ const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   frame: { gap: spacing.s6 },
   below: { marginTop: spacing.s6 },
-  // La línia de text és més alta que la lletra: sense això el nom queda lluny del camp
   label: { marginBottom: -2 },
   box: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: 11, paddingHorizontal: 15, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.field },
   boxError: { borderColor: colors.danger },

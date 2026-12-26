@@ -52,12 +52,10 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
     if (experience) {
       await updateExperience({ experienceId: experience.id, refugeId, request: input });
       if (files.length) {
-        // El text ja s'ha desat: si les fotos fallen es diu, però no és un error de tot el formulari
         const media = await sendMedia({ refugeId, experienceId: experience.id }, files).catch(() => null);
         queued = !!media?.queued;
         failed = !media || media.failed.length > 0;
       }
-      // Omplir la data que faltava també la posa al refugi visitat
       if (visited && date && date !== experience.visited_on?.slice(0, 10)) mark(date);
     } else {
       const result = await sendExperience({ refuge_id: refugeId, ...input }, files);
@@ -105,7 +103,6 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   );
 }
 
-/** Explicar com s'ha trobat el refugi, o corregir el que ja s'havia explicat. */
 export function ExperienceFormScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ExperienceForm'>>();
@@ -113,7 +110,6 @@ export function ExperienceFormScreen() {
   const { refuge } = useKnownRefuge(refugeId);
   const { data } = useExperiences(refugeId);
   const experience = experienceId ? data?.find((item) => item.id === experienceId) : undefined;
-  // El formulari s'omple un sol cop: s'espera a saber què s'edita
   if (experienceId && !experience) return <Screen><Header title={t('experience.form.title')} subtitle={refuge?.name} /></Screen>;
   return <ExperienceForm refugeId={refugeId} refugeName={refuge?.name ?? ''} experience={experience} />;
 }

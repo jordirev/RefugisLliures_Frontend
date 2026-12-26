@@ -1,7 +1,3 @@
-/**
- * Mappers per convertir DTOs del backend al format del frontend
- */
-
 import { INFO_COMP_KEYS, type InfoComp, Location, Coord, ImageMetadata, VisitedLocation } from '../../models';
 import { 
   RefugiDTO, 
@@ -11,9 +7,6 @@ import {
   ImageMetadataDTO 
 } from '../dto/RefugiDTO';
 
-/**
- * Converteix les coordenades del DTO al format del frontend
- */
 export function mapCoordFromDTO(coordDTO: CoordDTO): Coord {
   return {
     long: coordDTO.long,
@@ -21,16 +14,10 @@ export function mapCoordFromDTO(coordDTO: CoordDTO): Coord {
   };
 }
 
-/** El servidor hi posa 1 o 0. */
 export function mapInfoCompFromDTO(dto?: Record<string, any> | null): InfoComp | undefined {
   return dto ? (Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, dto[key] === 1])) as InfoComp) : undefined;
 }
 
-/**
- * Converteix un MediaItem del backend al model del frontend.
- * Els camps nous (miniatura, blurhash, mides...) només s'afegeixen si hi són,
- * de manera que els items antics continuen funcionant (fallback a `url`).
- */
 export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetadata {
   const media: ImageMetadata = {
     key: imageDTO.key,
@@ -49,9 +36,6 @@ export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetada
   return media;
 }
 
-/**
- * Converteix un RefugiDTO al format Location del frontend
- */
 export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
   try {
     if (!refugiDTO.coord) {
@@ -72,7 +56,6 @@ export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
       modified_at: refugiDTO.modified_at,
       region: refugiDTO.region,
       departement: refugiDTO.departement,
-      // Sense valoracions no s'inventa cap estat: la interfície diu «Estat sense valorar»
       condition: refugiDTO.condition ?? undefined,
       visitors: refugiDTO.visitors,
       images_metadata: refugiDTO.images_metadata ? refugiDTO.images_metadata.map(mapImageMetadataFromDTO) : undefined,
@@ -83,16 +66,10 @@ export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
   }
 }
 
-/**
- * Converteix un array de RefugiDTO al format Location[]
- */
 export function mapRefugisFromDTO(refugisDTO: RefugiDTO[]): Location[] {
   return refugisDTO.map(mapRefugiFromDTO);
 }
 
-/**
- * Converteix un UserRefugiInfoDTO al format Location del frontend 
- */
 export function mapperUserRefugiInfoDTO(userRefugiInfoDTO: UserRefugiInfoDTO): VisitedLocation {
   const coordData = userRefugiInfoDTO.coord;
   
@@ -112,16 +89,10 @@ export function mapperUserRefugiInfoDTO(userRefugiInfoDTO: UserRefugiInfoDTO): V
   };
 }
 
-/**
- * Converteix un array de UserRefugiInfoDTO al format Location[]
- */
 export function mapperUserRefugiInfoResponseDTO(userRefugiInfoDTOs: UserRefugiInfoDTO[]): VisitedLocation[] {
   return userRefugiInfoDTOs.map(mapperUserRefugiInfoDTO);
 }
 
-/**
- * Converteix les coordenades del frontend al format DTO
- */
 export function mapCoordToDTO(coord: Coord): CoordDTO {
   return {
     long: coord.long,
@@ -129,17 +100,10 @@ export function mapCoordToDTO(coord: Coord): CoordDTO {
   };
 }
 
-/**
- * Converteix la informació complementària del frontend al format DTO
- */
 export function mapInfoCompToDTO(info?: Partial<InfoComp> | null): any {
   return info ? Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, info[key] ? 1 : 0])) : undefined;
 }
 
-/**
- * Converteix un Partial<Location> del frontend al format Partial<RefugiDTO> per al backend
- * Útil per a actualitzacions parcials (només els camps que es volen modificar)
- */
 export function mapPartialRefugiToDTO(location: Partial<Location>, action: string): Partial<RefugiBodyDTO> {
   const dto: Partial<RefugiBodyDTO> = {};
 

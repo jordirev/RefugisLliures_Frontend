@@ -1,4 +1,3 @@
-/** Punt d'un refugi per al GPS (GPX) o Google Earth (KML). */
 import type { Location } from '../../models';
 import { fileNameOf, saveFile } from './saveFile';
 
@@ -37,7 +36,6 @@ const FORMATS = {
 } as const;
 export type PointFormat = keyof typeof FORMATS;
 
-/** Desa el fitxer on digui l'usuari. Torna fals si cancel·la. */
 export function exportPoint(refuge: Location, format: PointFormat): Promise<boolean> {
   const { build, mime } = FORMATS[format];
   return saveFile(fileNameOf(refuge.name, format), mime, build(refuge));

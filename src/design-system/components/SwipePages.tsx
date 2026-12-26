@@ -10,12 +10,10 @@ interface SwipePagesProps {
   onChange: (index: number) => void;
   children: React.ReactElement[];
   position?: SharedValue<number>;
-  /** Què es veu d'una pàgina que encara no s'ha pintat. Si hi és, d'entrada només es pinta la que es veu. */
   placeholder?: React.ReactNode;
   testID?: string;
 }
 
-/** Pàgines de costat que es passen lliscant. */
 export function SwipePages({ index, onChange, children, position: shared, placeholder, testID }: SwipePagesProps) {
   const [width, setWidth] = useState(useWindowDimensions().width);
   const last = children.length - 1;

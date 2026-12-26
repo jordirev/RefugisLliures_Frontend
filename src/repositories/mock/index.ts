@@ -1,16 +1,3 @@
-/**
- * Repositoris en memòria: l'app sencera funciona sense backend.
- * Els canvis duren fins que es recarrega la pàgina.
- *
- * Per provar errors i esperes, des de la consola del navegador:
- *   __refugisMock.latency = 4000   // mil·lisegons
- *   __refugisMock.offline = true   // totes les crides fallen
- *   __refugisMock.hang = true      // el servidor no contesta mai
- *
- * O des de l'adreça: ?sessio=no (sense entrar), ?sessio=edat (falta confirmar l'edat),
- * ?dades=error (el servidor falla), ?dades=buit (compte acabat d'estrenar),
- * ?dades=lent (els refugis triguen 20 s), ?neu=no (fora de la temporada d'allaus).
- */
 import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { serverStatus } from '../../services/serverStatus';
@@ -59,7 +46,6 @@ function required<T>(item: T | undefined, what: string): T {
 const userOf = (uid: string) => required(db.users.find((user) => user.uid === uid), 'Usuari');
 const refugeOf = (id: string) => required(db.refuges.find((refuge) => refuge.id === id), 'Refugi');
 const renovationOf = (id: string) => required(db.renovations.find((item) => item.id === id), 'Reforma');
-/** El text d'una experiència, un dubte o una resposta, amb qui l'ha escrit i de quin refugi és. */
 const textOf = (kind: TextReportKind, id: string) => {
   if (kind === 'experience') {
     const item = required(db.experiences.find((entry) => entry.id === id), 'Text');
@@ -71,8 +57,6 @@ const textOf = (kind: TextReportKind, id: string) => {
 };
 const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.find((refuge) => refuge.id === id)).filter((refuge): refuge is Location => !!refuge);
 
-/* ---------------------------------- Sessió ---------------------------------- */
-
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
 const offlineZones: Record<string, OfflineZoneStatus> = {};
@@ -83,7 +67,6 @@ const setCurrent = (next: SessionUser | null) => {
   listeners.forEach((listener) => listener(next));
 };
 const authError = (code: string) => Object.assign(new Error(code), { code });
-/** Cap contrasenya al codi: amb dades de prova val qualsevol de vuit caràcters o més, i les més curtes fallen. */
 const checkPassword = (password = '') => {
   if (password.length < 8) throw authError('auth/wrong-password');
 };
@@ -108,7 +91,6 @@ const changeList = (uid: string, list: 'favourite_refuges' | 'visited_refuges', 
 };
 
 const copies = new Map<string, RefugeCopy>();
-/** Les còpies de prova són a la memòria: s'obliden en recarregar. */
 const memoryCopies: CopyStore = {
   isAvailable: true,
   readAll: async () => clone([...copies.values()]),
@@ -124,7 +106,7 @@ const remote: Omit<Repositories, 'downloads'> = {
   session: {
     onChange: (callback) => {
       listeners.add(callback);
-      void Promise.resolve().then(() => callback(current)); // com Firebase, sempre asíncron
+      void Promise.resolve().then(() => callback(current));
       return () => listeners.delete(callback);
     },
     currentUser: () => current,
@@ -140,7 +122,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     signUp: async ({ email, username, language }) => {
       await respond(() => Object.assign(userOf(seed.ME), { username, language }));
-      // Com l'API real: després del registre no hi ha sessió fins que es verifica el correu
       pending = { email };
     },
     signOut: async () => {

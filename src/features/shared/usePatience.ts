@@ -5,11 +5,6 @@ import { useIsOffline } from './useConnectivity';
 
 const ASK_AGAIN = 5_000;
 
-/**
- * Mentre s'espera una cosa, es torna a demanar sense dir res. Només es dona per fallida si triga massa
- * o si no hi ha connexió. En tornar a la pantalla es comença de nou.
- * `ask` rep `true` quan ho demana qui fa servir l'app: aleshores s'ha de deixar córrer la petició que hi hagués.
- */
 export function usePatience(waiting: boolean, ask: (fresh: boolean) => void) {
   const offline = useIsOffline();
   const [late, setLate] = useState(false);

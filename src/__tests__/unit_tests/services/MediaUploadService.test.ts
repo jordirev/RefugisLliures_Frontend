@@ -1,13 +1,3 @@
-/**
- * Tests unitaris de MediaUploadService
- *
- * Cobreix:
- * - Llista blanca (MIME + extensió): només fotos i vídeos
- * - Compressió d'imatges (2048 px, WebP) i de vídeos (≤ 60 s, ≤ 50 MB)
- * - upload-intents (cos del contracte, errors 403 amb codi)
- * - confirm (uploaded/failed) i flux complet amb PUT directe
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
@@ -25,7 +15,6 @@ jest.mock('../../../services/apiClient', () => ({
   apiPost: jest.fn(),
 }));
 
-// Info del fitxer local que retorna el mock de File (exists / size)
 let mockFileInfo = { exists: true, size: 300 * 1024 };
 jest.mock('expo-file-system', () => ({
   File: jest.fn().mockImplementation((uri: string) => ({
@@ -99,9 +88,7 @@ describe('MediaUploadService', () => {
       [{ uri: 'file:///a.exe' }],
       [{ uri: 'file:///sense-extensio' }],
       [{ uri: 'file:///a.jpg', mimeType: 'application/octet-stream' }],
-      // MIME vàlid però extensió fora de la llista
       [{ uri: 'file:///a.gif', mimeType: 'image/jpeg' }],
-      // Categories contradictòries
       [{ uri: 'file:///a.mp4', mimeType: 'image/jpeg' }],
       [{ uri: 'file:///a.jpg', mimeType: 'video/mp4' }],
     ])('rebutja %o', (asset) => {
@@ -340,7 +327,6 @@ describe('MediaUploadService', () => {
 
       const result = await MediaUploadService.uploadFiles({ target: 'refuge', refugeId: 'r1', files, onProgress });
 
-      // Cos de l'intent
       expect(mockedApiPost.mock.calls[0][1]).toEqual({
         target: 'refuge',
         refuge_id: 'r1',
@@ -350,7 +336,6 @@ describe('MediaUploadService', () => {
           { content_type: 'video/mp4', size: 300 },
         ],
       });
-      // PUT amb les capçaleres retornades (cap Authorization)
       const uploadTaskCalls = (FileSystemLegacy.createUploadTask as jest.Mock).mock.calls;
       expect(uploadTaskCalls).toHaveLength(2);
       expect(uploadTaskCalls[0][0]).toBe('https://r2/u1');
@@ -359,14 +344,11 @@ describe('MediaUploadService', () => {
         expect.objectContaining({ httpMethod: 'PUT', headers: { 'Content-Type': 'image/webp' } })
       );
       expect(uploadTaskCalls[0][2].headers.Authorization).toBeUndefined();
-      // El servidor ensenya primer l'última que desa: es confirmen a l'inrevés
       expect(mockedApiPost.mock.calls[1][1]).toEqual({ upload_ids: ['u2', 'u1'] });
-      // Resultat
       expect(result.uploaded[0]).toEqual(
         expect.objectContaining({ key: 'refugis-lliures/r1/uuid.webp', thumb_url: 'https://r2/thumb', blurhash: 'LKO2' })
       );
       expect(result.failed).toEqual([{ upload_id: 'u2', reason: 'moderation_blocked' }]);
-      // Progrés fins a 1
       expect(onProgress).toHaveBeenLastCalledWith(1);
     });
 

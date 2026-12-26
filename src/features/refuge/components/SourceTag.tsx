@@ -3,7 +3,6 @@ import { Linking, StyleSheet, type StyleProp, type ViewStyle } from 'react-nativ
 import { Icon, Press, Text, radius, spacing, themed, useColors, useSnackbar, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
-/** Webs d'on s'importen fotos. L'app només obre enllaços d'aquestes. */
 const SOURCES: Record<string, string> = { 'www.pyrenees-refuges.com': 'Pyrénées Refuges' };
 
 export function sourceName(url: string | null | undefined): string | null {
@@ -11,7 +10,6 @@ export function sourceName(url: string | null | undefined): string | null {
   return Object.hasOwn(SOURCES, host) ? SOURCES[host] : null;
 }
 
-/** D'on ve una foto importada. Tocar-la obre la pàgina del refugi en aquella web. */
 export function SourceTag({ url, style }: { url: string | null | undefined; style?: StyleProp<ViewStyle> }) {
   const colors = useColors();
   const styles = useThemed(sheet);

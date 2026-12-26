@@ -1,7 +1,3 @@
-/**
- * Repositoris sobre l'API i Firebase. Deleguen en els serveis (HTTP i codis d'error)
- * i tornen sempre models de domini: cap DTO surt d'aquí.
- */
 import { API_BASE_URL } from '../../config/api';
 import { fetchWithLog } from '../../services/fetchWithLog';
 import { AuthService } from '../../services/AuthService';
@@ -32,10 +28,6 @@ import { deviceOfflineMap } from './deviceOfflineMap';
 import { withDownloads } from '../downloads';
 import { deviceCopies } from './deviceCopies';
 
-/**
- * `UsersService` amaga els errors tornant `null` o `false`. Aquí es tornen a convertir en errors:
- * si no, la pantalla diria «desat» quan el servidor ha fallat.
- */
 async function orFail<T>(work: Promise<T | null | false>): Promise<T> {
   const result = await work;
   if (result === null || result === undefined || result === false) throw new ApiError('El servidor no ha pogut completar la petició', 'request_failed', 0);

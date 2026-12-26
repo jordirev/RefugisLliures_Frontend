@@ -6,7 +6,6 @@ import { serverStatus } from '../../services/serverStatus';
 import { useIsOffline } from './useConnectivity';
 import { useServerState } from './useServerState';
 
-/** Què no s'ha carregat i com tornar-ho a provar. Diu si és que no hi ha connexió, si el servidor no respon o si només ha fallat això. */
 export function ErrorState({ title, onRetry }: { title: string; onRetry: () => void }) {
   const { t } = useTranslation();
   const isOffline = useIsOffline();

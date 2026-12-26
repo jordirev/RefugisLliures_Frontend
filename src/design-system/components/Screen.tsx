@@ -28,10 +28,6 @@ function useKeyboardOpen() {
   return open;
 }
 
-/**
- * Els marges que demana el mòbil. Amb la barra de botons d'Android, res del que es toca hi queda enganxat;
- * amb gestos o a l'iPhone no se suma cap marge de més, i els botons no queden enlaire.
- */
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
   const typing = useContext(KeyboardContext);
@@ -40,30 +36,18 @@ export function useScreenInsets() {
   const systemBar = !typing && insets.bottom >= layout.buttonBar ? insets.bottom : 0;
   return {
     top: Math.max(insets.top + spacing.s4, layout.topInset),
-    // El teclat ja tapa la barra del sistema: no cal deixar-li lloc
     bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
-    /**
-     * Marge de fora del que es desplaça. La barra de botons d'Android és mig transparent i el text s'hi
-     * veuria passar per darrere: s'atura just a sobre. Amb gestos és 0 i arriba fins a baix.
-     */
     systemBar,
-    /** Lloc de més al final del que es desplaça, a més de `systemBar`, perquè no en quedi tapat l'últim tros. */
     scrollEnd: insets.bottom - systemBar,
     tabScrollEnd: tabBarBottom - layout.tabBarBottom - systemBar,
   };
 }
 
-/** Hora i icones del sistema en blanc, per a les pantalles que comencen fosques. Només mentre es veuen. */
 export function LightStatusBar() {
   return useIsFocused() ? <StatusBar style="light" /> : null;
 }
 
-/**
- * Arrel de cada pantalla. Mentre una acció espera el servidor no es pot sortir:
- * ni amb el botó, ni amb el gest d'iOS, ni amb el botó d'enrere d'Android.
- * Amb el teclat obert, el contingut s'encongeix perquè no tapi el que s'escriu.
- */
 export function Screen({ children, style, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
   const styles = useThemed(sheet);
   const submit = useSubmitController();
@@ -82,7 +66,6 @@ export function Screen({ children, style, testID }: { children: React.ReactNode;
   );
 }
 
-/** Torna enrere o, si s'ha entrat per un enllaç directe, a l'inici. */
 export function useGoBack() {
   const navigation = useNavigation<any>();
   return () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Tabs'));
@@ -114,7 +97,6 @@ export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft',
   );
 }
 
-/** Capçalera gran de les pestanyes. */
 export function LargeHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   const styles = useThemed(sheet);
   const { top } = useScreenInsets();
@@ -129,11 +111,8 @@ export function LargeHeader({ title, right }: { title: string; right?: React.Rea
 interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onScroll' | 'ref'> {
   gap?: number;
   padding?: StyleProp<ViewStyle>;
-  /** Deixa lloc per a la barra de pestanyes flotant. */
   tabBar?: boolean;
-  /** Hi ha un `Footer` a sota, que ja deixa lloc per a la barra del sistema. */
   aboveFooter?: boolean;
-  /** Què es fa en estirar avall. Sense, no s'hi pot estirar. */
   reload?: Reload;
 }
 
@@ -162,7 +141,6 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
   );
 }
 
-/** Accions fixes a baix, a prop del polze. */
 export function Footer({ children, note, vertical }: { children: React.ReactNode; note?: string; vertical?: boolean }) {
   const styles = useThemed(sheet);
   const { bottom } = useScreenInsets();
@@ -174,7 +152,6 @@ export function Footer({ children, note, vertical }: { children: React.ReactNode
   );
 }
 
-/** Error de l'últim enviament. Es posa al cos, a prop del que s'estava fent. */
 export function SubmitError() {
   const { t } = useTranslation();
   const { error } = useSubmit();

@@ -1,7 +1,3 @@
-/**
- * Tests unitaris del hook useMediaUpload: triar i preparar fitxers, pujar-los i avisar la resta de l'app.
- * Els avisos els ensenya la pantalla: el hook en torna el motiu.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

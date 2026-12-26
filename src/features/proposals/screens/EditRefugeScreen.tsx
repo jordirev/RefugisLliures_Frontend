@@ -49,7 +49,6 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
     setErrors((current) => ({ ...current, latitude: undefined, longitude: undefined }));
     setOpen('coord');
   }, [picked]);
-  // S'obre un cop pintada la pantalla: així es desplaça fins a l'apartat
   useEffect(() => { if (picked.section) setOpen(picked.section); }, [picked.section]);
   const pickOnMap = () => {
     const { latitude, longitude } = parseCoordinates(draft) ? draft : original;
@@ -66,7 +65,6 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
     if (section === 'altitude') return /^\d+$/.test(source.altitude.trim()) ? formatAltitude(Number(source.altitude), i18n.language) : or(source.altitude);
     if (section === 'amenities') {
       const things = t('editRefugePage.things', { count: source.amenities.length });
-      // Un sol equipament de diferència es diu pel nom; amb més, el nombre ja ho explica
       const different = [...original.amenities, ...draft.amenities].filter((key) => original.amenities.includes(key) !== draft.amenities.includes(key));
       return different.length === 1 ? t(source.amenities.includes(different[0]) ? 'editRefugePage.with' : 'editRefugePage.without', { things, name: t(`amenities.${different[0]}`).toLowerCase() }) : things;
     }
@@ -82,7 +80,6 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
     setCommentError(missing > 0 ? t('editRefugePage.seenShort', { count: missing }) : null);
     return !wrong && changed.length > 0 && missing <= 0;
   };
-  /** La proposta, o `null` si s'ha desat per enviar-la després. */
   const send = async () => {
     const correction = { refugeId: refuge.id, payload: correctionOf(original, draft), comment: comment.trim() };
     let proposal: { id: string } | null = null;

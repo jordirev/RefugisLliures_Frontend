@@ -30,7 +30,6 @@ function Materials({ items }: { items: readonly string[] }) {
   );
 }
 
-/** Una reforma. Canvia segons si hi vas, si l'organitzes o si encara t'hi pots apuntar. */
 export function RenovationScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

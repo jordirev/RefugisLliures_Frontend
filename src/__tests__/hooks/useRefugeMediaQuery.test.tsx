@@ -7,17 +7,15 @@ import {
 } from '../../hooks/useRefugeMediaQuery';
 import { RefugeMediaService } from '../../services/RefugeMediaService';
 
-// Mock the RefugeMediaService
 jest.mock('../../services/RefugeMediaService');
 
 const mockedService = RefugeMediaService as jest.Mocked<typeof RefugeMediaService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -25,7 +23,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -35,7 +32,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock media data
 const mockMediaItem = {
   key: 'media-key-1',
   url: 'https://example.com/image1.jpg',
@@ -87,7 +83,6 @@ describe('useRefugeMedia', () => {
       wrapper: createWrapper(queryClient),
     });
 
-    // Query should not be enabled
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockedService.getRefugeMedia).not.toHaveBeenCalled();
   });
@@ -194,7 +189,6 @@ describe('useDeleteRefugeMedia', () => {
   });
 
   it('should update cache after deletion', async () => {
-    // Set initial cache data
     queryClient.setQueryData(['refugeMedia', 'refuge-1'], mockMediaList);
     
     mockedService.deleteRefugeMedia.mockResolvedValue(undefined);
@@ -210,7 +204,6 @@ describe('useDeleteRefugeMedia', () => {
       });
     });
 
-    // Verify the mutation was called
     expect(mockedService.deleteRefugeMedia).toHaveBeenCalledWith('refuge-1', 'media-key-1');
   });
 

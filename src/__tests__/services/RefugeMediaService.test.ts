@@ -1,15 +1,9 @@
-/**
- * Tests for RefugeMediaService
- */
-
 import { RefugeMediaService } from '../../services/RefugeMediaService';
 import * as apiClient from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 const mockedApiClient = apiClient as jest.Mocked<typeof apiClient>;
 
-// Mock media data (forma MediaItem del contracte)
 const mockMediaItem = {
   key: 'refugis-lliures/1/0d3c.webp',
   url: 'https://example.com/photo1.webp',
@@ -27,7 +21,6 @@ const mockMediaItem = {
 const mockMediaList = [
   mockMediaItem,
   {
-    // Item antic sense miniatura ni blurhash (fallback)
     key: 'refuges/1/photo2.png',
     url: 'https://example.com/photo2.png',
     creator_uid: 'user-2',
@@ -54,7 +47,6 @@ describe('RefugeMediaService', () => {
         expect.stringContaining('/refuges/refuge-1/media/')
       );
       expect(result).toEqual(mockMediaList);
-      // L'item antic no rep camps nous inventats
       expect(result[1].thumb_url).toBeUndefined();
     });
 

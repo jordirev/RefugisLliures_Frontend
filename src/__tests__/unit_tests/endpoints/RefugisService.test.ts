@@ -1,25 +1,11 @@
-/**
- * Tests unitaris per RefugisService
- * 
- * Aquest fitxer cobreix:
- * - getRefugiById: obtenir un refugi per ID
- * - getRefugis: obtenir refugis amb filtres
- * - getFavorites, addFavorite, removeFavorite (placeholders)
- * - Casos d'èxit i errors
- * - Gestió de respostes 404, 500, errors de xarxa
- * - Transformació de DTOs a models
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { RefugisService } from '../../../services/RefugisService';
 import * as apiClient from '../../../services/apiClient';
 import { RefugiDTO, RefugisResponseDTO } from '../../../services/dto/RefugiDTO';
 import { Location } from '../../../models';
 
-// Mock de apiClient
 jest.mock('../../../services/apiClient');
 
-// Mock de mappers
 jest.mock('../../../services/mappers/RefugiMapper', () => ({
   mapRefugisFromDTO: jest.fn((dtos: any[]) => {
     return dtos.map((dto: any) => ({

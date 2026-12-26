@@ -9,20 +9,15 @@ export class SubmitTimeoutError extends Error {
   }
 }
 
-/** L'error ja s'ha dit a la pantalla: només cal tornar-la a deixar tocar. */
 export class SubmitHandledError extends Error {}
 
 export interface SubmitOptions {
-  /** Què es fa quan el servidor ha contestat bé (navegar, tancar...). La pantalla ja està desbloquejada. */
   onDone?: (result: any) => void;
-  /** Converteix l'error en text. `null` vol dir que la pantalla ja l'ensenya al seu camp. */
   errorText?: (error: any) => string | null;
-  /** Límit d'espera. Només es canvia per pujar fitxers, que pot anar per minuts. */
   timeoutMs?: number;
 }
 
 interface SubmitState {
-  /** Botó que espera el servidor, o `null` si la pantalla es pot tocar. */
   busyId: string | null;
   failedId: string | null;
   error: { timeout: boolean; text: string | null } | null;
@@ -32,7 +27,6 @@ interface SubmitState {
 const idle: SubmitState = { busyId: null, failedId: null, error: null, run: () => undefined };
 const SubmitContext = createContext<SubmitState>(idle);
 
-/** Promesa que falla si el servidor no contesta a temps, perquè ningú es quedi tancat sense cobertura. */
 export function withTimeout<T>(promise: Promise<T>, ms = SUBMIT_TIMEOUT_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const limit = new Promise<never>((_, reject) => {
@@ -41,11 +35,6 @@ export function withTimeout<T>(promise: Promise<T>, ms = SUBMIT_TIMEOUT_MS): Pro
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
-/**
- * Estat d'enviament d'una pantalla: només una acció alhora, i mentre dura no es pot tocar res més.
- * `onDone` s'executa després que React hagi desbloquejat la pantalla; si no, el bloqueig
- * del botó d'enrere aturaria la mateixa navegació que ve després d'enviar.
- */
 export function useSubmitController(): SubmitState {
   const [state, setState] = useState<Omit<SubmitState, 'run'>>({ busyId: null, failedId: null, error: null });
   const running = useRef(false);
@@ -93,10 +82,8 @@ export function useSubmitController(): SubmitState {
 
 export const SubmitProvider = SubmitContext.Provider;
 export const useSubmit = () => useContext(SubmitContext);
-/** Cert mentre la pantalla espera el servidor. */
 export const useScreenBlocked = () => useContext(SubmitContext).busyId !== null;
 
-/** Aïlla una part de la pantalla del bloqueig (per exemple, el botó que ha enviat). */
 export function useSubmitOwner(id: string) {
   const submit = useSubmit();
   return { ...submit, isBusy: submit.busyId === id, isBlocked: submit.busyId !== null && submit.busyId !== id };

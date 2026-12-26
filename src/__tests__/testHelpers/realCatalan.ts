@@ -1,7 +1,3 @@
-/**
- * Els tests de pantalla fan servir els textos catalans de debò: així una clau que falta fa fallar el test
- * en lloc de sortir escrita a la pantalla.
- */
 import i18next from 'i18next';
 import ca from '../../i18n/locales/ca.json';
 

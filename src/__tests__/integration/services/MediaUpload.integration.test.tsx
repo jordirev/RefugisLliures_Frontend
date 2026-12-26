@@ -1,11 +1,3 @@
-/**
- * Test d'integració (MSW) del flux de pujada de mitjans:
- *   upload-intents → PUT directe a R2 (URL prefirmada, sense Bearer) → confirm
- *
- * Es fa servir l'apiClient real (Bearer + fetchWithLog) contra handlers MSW que
- * implementen el contracte d'API compartit amb el backend.
- */
-
 // El fitxer local (File) fa 2048 bytes i el PUT natiu (createUploadTask legacy) es redirigeix a fetch perquè MSW l'intercepti
 jest.mock('expo-file-system', () => ({
   File: jest.fn().mockImplementation((uri: string) => ({ uri, exists: true, size: 2048 })),
@@ -26,7 +18,6 @@ jest.mock('expo-file-system/legacy', () => ({
   })),
 }));
 
-// Token de Firebase fix per a l'apiClient
 jest.mock('../../../services/authToken', () => ({
   getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
 }));
@@ -123,7 +114,6 @@ describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
     expect(seen.puts[0].url).toContain(`${MOCK_R2_PUT_BASE}/quarantine/up-0`);
     expect(seen.puts[0].contentType).toBe('image/webp');
     expect(seen.puts[1].contentType).toBe('video/mp4');
-    // La URL prefirmada no ha de portar el token de Firebase
     expect(seen.puts.every((p) => p.auth === null)).toBe(true);
     expect(seen.confirmBody).toEqual({ upload_ids: ['up-1', 'up-0'] });
 
@@ -212,7 +202,6 @@ describe('Integració: pujada de mitjans (intent → PUT → confirm)', () => {
       uploadResult = await result.current.upload({ target: 'refuge', refugeId: '1', uid: 'test-uid-123', files: picked.files });
     });
 
-    // Només s'envia la foto (HEIC → WebP); l'executable es descarta abans de l'intent
     expect(intentBody.files).toEqual([{ content_type: 'image/webp', size: 2048 }]);
     expect(uploadResult.uploaded).toHaveLength(1);
     expect(picked.rejected).toEqual([expect.objectContaining({ code: 'invalid_type' })]);

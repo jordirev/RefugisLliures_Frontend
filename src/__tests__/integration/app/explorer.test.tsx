@@ -1,4 +1,3 @@
-/** Mapa, llista, filtres, cerca, capes i desats. */
 import { mockNavigation, renderScreen, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
@@ -37,7 +36,6 @@ beforeEach(() => { mockSent.length = 0; mockOptions = undefined; mockEmit = () =
 const mapShown = () => screen.findByTestId(/^(refuge|zone)-map$/, {}, WAIT);
 const emit = async (event: MapEvent) => { await mapShown(); await act(async () => { mockEmit(event); }); };
 const sent = (type: string) => mockSent.filter((command) => command.type === type);
-/** Filtres i mapa alhora: comparteixen l'estat com a l'app. */
 const FiltersAndList = () => <><FiltersScreen /><ExplorerScreen /></>;
 const LayersAndMap = () => <><MapLayersScreen /><ExplorerScreen /></>;
 const SearchAndMap = () => <><SearchScreen /><ExplorerScreen /></>;
@@ -68,7 +66,6 @@ describe('Mapa', () => {
     expect(pressed).toHaveLength(0);
     await emit({ type: 'select', id: 'armena' } as MapEvent);
     await screen.findByTestId('selection-card', {}, WAIT);
-    // Amb un refugi triat, els botons del mapa no hi són; en treure'l, tornen
     const tools = () => screen.getByTestId('map-tools', { includeHiddenElements: true }).props;
     expect(tools()).toMatchObject({ pointerEvents: 'none', accessibilityElementsHidden: true });
     let handled: unknown;
@@ -169,7 +166,6 @@ describe('Mapa', () => {
     jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('xarxa'));
     await renderScreen(ExplorerScreen, { mode: 'list' });
     expect(await seeText(t('state.offlineTitle'))).toBeTruthy();
-    // Hi ha refugis desats, però cap zona del mapa: no pot dir que es fa servir el mapa baixat
     expect(screen.getByText(new RegExp(t('state.offlineNoMap').slice(0, 25)))).toBeTruthy();
     expect(await screen.findByTestId('results-count', {}, WAIT)).toBeTruthy();
     expect(saved).toHaveBeenCalled();
@@ -209,12 +205,10 @@ describe('Situar un refugi nou', () => {
     await emit({ type: 'move', lat: 42.7, lng: 0.6 } as MapEvent);
     await emit({ type: 'move', lat: 42.5241, lng: 0.3471 } as MapEvent);
     expect(screen.getByTestId('latitude').props.value).toBe('42.52410');
-    // Al costat de l'Armeña: demana si és el mateix
     expect(await screen.findByTestId('near-same', {}, WAIT)).toBeTruthy();
     await type('latitude', '42.90001');
     await act(async () => { fireEvent(screen.getByTestId('latitude'), 'blur'); });
     expect(sent('view').at(-1)).toMatchObject({ lat: 42.90001, lng: 0.3471 });
-    // El mapa hi arriba i arrodoneix: no canvia el que s'ha escrit
     await emit({ type: 'move', lat: 42.900012, lng: 0.347101 } as MapEvent);
     expect(screen.getByTestId('latitude').props.value).toBe('42.90001');
     await press('pick-locate');
@@ -230,7 +224,6 @@ describe('Corregir on és un refugi', () => {
     await mapShown();
     await emit({ type: 'ready' } as MapEvent);
     expect(mockOptions).toMatchObject({ picker: true, view: { lat: 42.52408, lng: 0.34708, zoom: 15 } });
-    // El mapa arrodoneix en obrir-se: encara no s'ha triat res
     await emit({ type: 'move', lat: 42.524083, lng: 0.347077 } as MapEvent);
     expect(screen.getByTestId('latitude').props.value).toBe('42.52408');
     await press('point-here');
@@ -271,7 +264,6 @@ describe('Llista', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RefugeForm');
   });
 
-  // La llista només pinta les primeres files: cada cas té una sola zona
   it.each([['abcdefg', 'abcde'], ['vwxyz', 'vwxyz']])('una zona amb «%s» n’ensenya «%s»', async (all, first) => {
     const [base] = await refugeRepository.list();
     jest.spyOn(refugeRepository, 'list').mockResolvedValue([...all].map((id) => ({ ...base, id, name: id, region: 'Aston' })));
@@ -283,7 +275,6 @@ describe('Llista', () => {
     const shown = () => screen.getAllByTestId(/^refuge-(?!map|list)/).map((item) => item.props.testID.replace('refuge-', '')).join('');
     await waitFor(() => expect(shown()).toBe(first), WAIT);
     if (all === first) {
-      // Amb 5 justos no hi ha res més per veure
       expect(screen.queryByTestId('more-Aston')).toBeNull();
       return;
     }
@@ -306,7 +297,6 @@ describe('Llista', () => {
     await press('sort-reverse');
     expect(order()).toEqual(['pobre', 'be', 'excellent', 'sense']);
     expect(screen.getByText(t('explore.sort.conditionReversed'))).toBeTruthy();
-    // Un altre criteri torna a començar de més a menys
     await press('sort');
     await press('sort-altitude');
     expect(order()).toEqual(['be', 'pobre', 'excellent', 'sense']);
@@ -344,7 +334,6 @@ describe('Filtres', () => {
     await screen.findByTestId('results-count', {}, WAIT);
     const count = () => screen.getByTestId('results-count').props.children;
     const before = count();
-    // Cap marcat vol dir tots: només es marca el que es vol veure
     expect(screen.getByTestId('kind-open').props.accessibilityState.selected).toBe(false);
     await press('kind-open');
     await press('condition-2');
@@ -385,7 +374,6 @@ describe('Cerca', () => {
   it('la creu d’una cerca recent només treu aquella, i no la busca', async () => {
     const mine = `@refugis_recent_searches:${ME}`;
     await AsyncStorage.setItem(mine, JSON.stringify(['Seira', 'Benasque']));
-    // La llista d'abans no deia de quin compte era
     await AsyncStorage.setItem('@refugis_map_preferences', JSON.stringify({ recent: ['Bielsa'] }));
     await renderScreen(SearchAndMap);
     await screen.findByTestId('recent-Seira', {}, WAIT);
@@ -394,7 +382,6 @@ describe('Cerca', () => {
     expect(screen.queryByTestId('recent-Seira')).toBeNull();
     expect(screen.getByTestId('recent-Benasque')).toBeTruthy();
     expect(screen.getByTestId('search-input').props.value).toBe('');
-    // En tornar a obrir l'app continua fora
     expect(JSON.parse((await AsyncStorage.getItem(mine))!)).toEqual(['Benasque']);
     expect(await AsyncStorage.getItem('@refugis_map_preferences')).not.toContain('Bielsa');
   });
@@ -427,7 +414,6 @@ describe('Capes i mapa sense connexió', () => {
     await press('offline-download');
     expect(download.mock.calls[0][0]).toBe('andorra');
     expect(screen.getByTestId('offline-summary')).toHaveTextContent(/40/);
-    // Mentre una es baixa, una altra espera torn, i se'n pot desdir
     await press('zone-next');
     await press('offline-download');
     expect(await seeText(t('layers.waiting'))).toBeTruthy();
@@ -437,7 +423,6 @@ describe('Capes i mapa sense connexió', () => {
     await press('offline-stop');
     await screen.findByTestId('offline-download', {}, WAIT);
     expect(screen.queryByText(t('layers.failed'))).toBeNull();
-    // Si falla sense que ningú l'aturi, s'avisa
     await press('offline-download');
     await act(async () => { finish(false); });
     expect(await seeText(t('layers.failed'))).toBeTruthy();
@@ -511,7 +496,6 @@ describe('Allaus', () => {
     expect(screen.getByTestId('toggle-avalanches').props.accessibilityState.checked).toBe(true);
     const { zones } = sent('zones').at(-1);
     expect(zones).toHaveLength(40);
-    // D'Aragó no se'n pot ensenyar el nivell: hi ha la zona, sense color
     expect(zones.filter((zone: any) => zone.color === null)).toHaveLength(20);
     await press('toggle-avalanches');
     expect(sent('zones').at(-1).zones).toEqual([]);

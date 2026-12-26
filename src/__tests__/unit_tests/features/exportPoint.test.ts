@@ -1,4 +1,3 @@
-/** El fitxer del punt per al GPS: què porta i on es desa a cada sistema. */
 import { Platform } from 'react-native';
 import { Directory } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';

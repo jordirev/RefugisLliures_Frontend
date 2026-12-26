@@ -1,7 +1,3 @@
-/**
- * Servei per gestionar les propostes de refugis
- */
-
 import { RefugeProposal, Location, RefugeProposalStatus } from '../models';
 import { 
   RefugeProposalDTO, 
@@ -18,7 +14,6 @@ import { ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE
 
 export * from './proposalCodes';
 
-/** Error 409 `possible_duplicates`: porta la llista de refugis semblants (per distància) */
 export class PossibleDuplicatesError extends ApiError {
   duplicates: PossibleDuplicate[];
 
@@ -60,10 +55,6 @@ async function fetchProposals(path: string, filters: Record<string, string | und
 }
 
 export class RefugeProposalsService {
-  /**
-   * Crea una nova proposta de refugi
-   * @throws PossibleDuplicatesError (409), ApiError `user_blocked` o `age_not_confirmed` (403), o Error amb el motiu
-   */
   static async createProposal(data: RefugeProposalCreateDTO): Promise<RefugeProposal> {
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/`, data);
     if (response.status === 403) throw await contentWriteError(response, 'Forbidden');
@@ -82,28 +73,21 @@ export class RefugeProposalsService {
     return mapRefugeProposalFromDTO(await response.json());
   }
 
-  /** Totes les propostes de refugis (només admins) */
   static async listProposals(status?: RefugeProposalStatus): Promise<RefugeProposal[]> {
     return fetchProposals('refuges-proposals', { status }, {
       403: 'No tens permisos per veure les propostes. Només els administradors poden accedir a aquesta funcionalitat.',
     }, "No s'han pogut carregar les propostes");
   }
 
-  /** Les propostes de l'usuari autenticat */
   static async listMyProposals(): Promise<RefugeProposal[]> {
     return fetchProposals('my-refuges-proposals', {}, {}, "No s'han pogut carregar les teves propostes");
   }
 
-  /**
-   * Aprova una proposta de refugi (només admins)
-   * @throws ApiError 409 amb codi `link_already_used`, `refuge_not_found` o `already_reviewed`
-   */
   static async approveProposal(proposalId: string): Promise<boolean> {
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/approve/`, {});
     if (response.status === 409) {
       const body = await readJsonSafe(response);
       const code = extractApiErrorCode(body, [LINK_ALREADY_USED_CODE, REFUGE_NOT_FOUND_CODE]);
-      // Sense codi, és que ja està revisada
       throw code ? new ApiError(body.message || body.error, code, 409, body) : new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409, body);
     }
     if (!response.ok) {
@@ -116,7 +100,6 @@ export class RefugeProposalsService {
     return true;
   }
 
-  /** Rebutja una proposta de refugi (només admins) */
   static async rejectProposal(proposalId: string, reason?: string): Promise<boolean> {
     const body: RefugeProposalRejectDTO = reason ? { reason } : {};
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/reject/`, body);
@@ -130,14 +113,6 @@ export class RefugeProposalsService {
     return true;
   }
 
-  /**
-   * Crea una proposta per crear un nou refugi
-   * 
-   * @param payload - Dades del refugi a crear (format Location del frontend)
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalCreateRefuge(
     payload: Location,
     comment?: string
@@ -151,15 +126,6 @@ export class RefugeProposalsService {
     return await this.createProposal(data);
   }
 
-  /**
-   * Crea una proposta per editar un refugi existent
-   * 
-   * @param refugeId - ID del refugi a editar
-   * @param payload - Dades a modificar del refugi (format Partial<Location> del frontend)
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalEditRefuge(
     refugeId: string,
     payload: Partial<Location>,
@@ -175,14 +141,6 @@ export class RefugeProposalsService {
     return await this.createProposal(data);
   }
 
-  /**
-   * Crea una proposta per eliminar un refugi existent
-   * 
-   * @param refugeId - ID del refugi a eliminar
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalDeleteRefuge(
     refugeId: string,
     comment?: string

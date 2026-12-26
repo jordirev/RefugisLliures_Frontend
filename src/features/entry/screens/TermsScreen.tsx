@@ -5,7 +5,6 @@ import { Body, Card, Column, DisclosureRow, Header, Rows, Screen, Text, spacing 
 import { useTranslation } from '../../../hooks/useTranslation';
 import { MIN_AGE } from '../../../utils/ageUtils';
 
-/** Cada apartat i quants paràgrafs té. Si canvia què fa l'app amb les dades, cal canviar-ne el text i la data. */
 const TERMS = { acceptance: 2, service: 3, permissions: 2, content: 4, reports: 3, mountain: 3, license: 2, changes: 2 } as const;
 const PRIVACY = { controller: 1, collected: 6, location: 3, phone: 2, usage: 3, visible: 1, providers: 6, retention: 4, rights: 3, security: 2 } as const;
 const VALUES = { age: MIN_AGE, email: SUPPORT_EMAIL };

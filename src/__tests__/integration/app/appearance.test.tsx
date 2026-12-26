@@ -1,4 +1,3 @@
-/** Clar o fosc: com el mòbil o sempre el mateix. */
 import React from 'react';
 import { Appearance, Text, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -30,7 +29,6 @@ it('segueix el mòbil, també si canvia amb l\'app oberta, i no perd el que s\'e
   await rerender(<AppearanceProvider><Probe /></AppearanceProvider>);
   expect(scheme()).toBe('dark');
   expect(screen.getByTestId('draft')).toBe(field);
-  // Si no s'ha triat res, el sistema no es toca
   expect(applied).not.toHaveBeenCalled();
 });
 

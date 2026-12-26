@@ -1,7 +1,3 @@
-/**
- * Servei per gestionar les visites a refugis
- */
-
 import { RefugeVisit } from '../models';
 import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
 import {
@@ -17,7 +13,6 @@ import { mapRefugeVisitFromDTO, mapRefugeVisitsFromDTO } from './mappers/RefugeV
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
-/** El backend exigeix la data de la URL estrictament en format YYYY-MM-DD */
 const VISIT_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 function assertVisitDate(visitDate: string): void {
@@ -26,24 +21,14 @@ function assertVisitDate(visitDate: string): void {
   }
 }
 
-/**
- * Interfície per crear una nova visita
- */
 export interface CreateRefugeVisitRequest {
   num_visitors: number;
 }
 
-/**
- * Interfície per actualitzar una visita
- */
 export interface UpdateRefugeVisitRequest {
   num_visitors: number;
 }
 
-/**
- * Interfície extesa de RefugeVisit que inclou refuge_id
- * Utilitzada per les visites d'usuari
- */
 export interface UserRefugeVisit extends RefugeVisit {
   refuge_id: string;
 }
@@ -58,11 +43,7 @@ const REFUGE_NOT_FOUND = { ...NOT_AUTHENTICATED, 404: 'Refugi no trobat' };
 const VISIT_NOT_FOUND = { ...NOT_AUTHENTICATED, 404: 'Refugi o visita no trobats' };
 const NOT_ALLOWED = 'No tens permís per fer aquesta acció';
 
-/**
- * Servei per gestionar les visites a refugis. Tot requereix autenticació, i les dates van en format YYYY-MM-DD.
- */
 export class RefugeVisitService {
-  /** Visites actuals i futures d'un refugi, per data ascendent */
   static async getRefugeVisits(refugeId: string): Promise<RefugeVisit[]> {
     const response = await apiGet(`${API_BASE_URL}/refuges/${pathId(refugeId)}/visits/`);
     if (!response.ok) throw await failure(response, { fixed: REFUGE_NOT_FOUND });
@@ -70,7 +51,6 @@ export class RefugeVisitService {
     return mapRefugeVisitsFromDTO(data.result);
   }
 
-  /** Visites d'un usuari, per data descendent. Només les pot demanar ell mateix */
   static async getUserVisits(uid: string): Promise<UserRefugeVisit[]> {
     const response = await apiGet(`${API_BASE_URL}/users/${pathId(uid)}/visits/`);
     if (!response.ok) {
@@ -80,10 +60,6 @@ export class RefugeVisitService {
     return data.result.map((dto) => ({ ...mapRefugeVisitFromDTO(dto), refuge_id: dto.refuge_id || '' }));
   }
 
-  /**
-   * Apunta l'usuari a una visita, i la crea si no hi havia ningú aquell dia
-   * @throws ApiError amb codi `user_blocked` o `age_not_confirmed` (403); Error si ja hi està apuntat o les dades no valen
-   */
   static async createRefugeVisit(refugeId: string, visitDate: string, { num_visitors }: CreateRefugeVisitRequest): Promise<RefugeVisit> {
     const body: CreateRefugeVisitRequestDTO = { num_visitors };
     const response = await apiPost(visitUrl(refugeId, visitDate), body);
@@ -95,10 +71,6 @@ export class RefugeVisitService {
     return mapRefugeVisitFromDTO(data.visit);
   }
 
-  /**
-   * Canvia amb quantes persones hi va l'usuari
-   * @throws ApiError amb codi `user_blocked` o `age_not_confirmed` (403); Error si no hi està apuntat o les dades no valen
-   */
   static async updateRefugeVisit(refugeId: string, visitDate: string, { num_visitors }: UpdateRefugeVisitRequest): Promise<RefugeVisit> {
     const body: UpdateRefugeVisitRequestDTO = { num_visitors };
     const response = await apiPatch(visitUrl(refugeId, visitDate), body);
@@ -110,7 +82,6 @@ export class RefugeVisitService {
     return mapRefugeVisitFromDTO(data.visit);
   }
 
-  /** Desapunta l'usuari d'una visita */
   static async deleteRefugeVisit(refugeId: string, visitDate: string): Promise<boolean> {
     const response = await apiDelete(visitUrl(refugeId, visitDate));
     if (!response.ok) {

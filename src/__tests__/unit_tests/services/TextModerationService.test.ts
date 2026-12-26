@@ -1,4 +1,3 @@
-/** El contracte amb el backend de les denúncies de textos i de la data de la visita. */
 import { ExperienceService } from '../../../services/ExperienceService';
 import { TextModerationService } from '../../../services/TextModerationService';
 import { UsersService } from '../../../services/UsersService';

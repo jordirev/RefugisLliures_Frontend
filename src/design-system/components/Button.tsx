@@ -30,12 +30,10 @@ const skinsOf = themed((colors): Record<ButtonKind, Skin> => ({
     pending: { background: colors.pending.dangerSoft, text: colors.danger, border: colors.pending.dangerBorder },
   },
   surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: colors.pending.plain, text: colors.accentText } },
-  /** Gris: el que es pot fer però no s'anima a fer. */
   neutral: { background: colors.segment, text: colors.text, pending: { background: colors.pending.plain, text: colors.accentText } },
   plain: { background: colors.transparent, text: colors.accentText, pending: { background: colors.pending.plain, text: colors.accentText } },
 }));
 
-/** Loader dels botons. Amb el moviment reduït fa un pols en lloc de girar. */
 export function Spinner({ color, size = 24 }: { color: string; size?: number }) {
   const reduced = useReducedMotion();
   return (
@@ -48,7 +46,6 @@ export function Spinner({ color, size = 24 }: { color: string; size?: number }) 
   );
 }
 
-/** Icona que deixa lloc al loader si l'espera s'allarga. */
 export function BusyIcon({ busy, name, size, color, spinnerColor = color, strokeWidth }: { busy?: boolean; name: IconName; size: number; color?: string; spinnerColor?: string; strokeWidth?: number }) {
   const colors = useColors();
   const waiting = useDelayed(!!busy);
@@ -60,10 +57,8 @@ export interface ButtonProps {
   onPress?: () => void;
   kind?: ButtonKind;
   icon?: IconName;
-  /** Contingut a l'esquerra del text quan una icona no serveix (el logotip de Google). */
   leading?: React.ReactNode;
   small?: boolean;
-  /** Per a l'acció que s'ha de trobar amb pressa. */
   large?: boolean;
   disabled?: boolean;
   busy?: boolean;
@@ -75,7 +70,6 @@ export interface ButtonProps {
 export function Button({ label, onPress, kind = 'primary', icon, leading, small, large, disabled, busy, style, testID, accessibilityHint }: ButtonProps) {
   const skins = useThemed(skinsOf);
   const skin = skins[kind];
-  // El bloqueig és immediat; l'aspecte d'espera, només si dura
   const waiting = useDelayed(!!busy);
   const look = waiting ? skin.pending : skin;
   const border = waiting ? skin.pending.border : skin.border;
@@ -116,25 +110,20 @@ export function Button({ label, onPress, kind = 'primary', icon, leading, small,
 }
 
 export interface SubmitButtonProps extends Omit<ButtonProps, 'busy' | 'onPress'>, SubmitOptions {
-  /** Acció que espera el servidor. Mentre dura, tota la pantalla queda bloquejada. */
   action: () => Promise<unknown>;
-  /** Validació local: si torna fals, no s'envia res. */
   validate?: () => boolean;
   retryLabel?: string;
 }
 
-/** Botó que confirma contra el servidor: s'aclareix, ensenya el loader i, si falla, convida a tornar-ho a provar. */
 export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, label, retryLabel, ...rest }: SubmitButtonProps) {
   const { t } = useTranslation();
   const id = useId();
   const { run, isBusy, failedId } = useSubmitOwner(id);
   const { show } = useSnackbar();
-  // Sense connexió no hi ha res a corregir al formulari: ho diu un avís, i el botó queda com estava
   const send = async () => {
     try {
       return await action();
     } catch (error) {
-      // `network`: el telèfon es pensa que té connexió, però la petició no ha arribat enlloc
       if ((error as { code?: string })?.code !== 'network' && (await NetInfo.fetch()).isConnected !== false) throw error;
       show(t('state.errorOffline'), undefined, 'warning');
       throw new SubmitHandledError();

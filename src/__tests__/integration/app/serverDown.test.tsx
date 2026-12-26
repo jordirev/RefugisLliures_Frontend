@@ -1,4 +1,3 @@
-/** La franja que diu que el servidor no respon. */
 import { mockControl, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests } from '../../testHelpers/actions';

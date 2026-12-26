@@ -1,11 +1,3 @@
-/**
- * Tests per a la configuració de React Query
- * 
- * Aquest fitxer cobreix:
- * - Configuració del QueryClient
- * - Generació de query keys
- */
-
 import { rejectedSession } from '../../services/rejectedSession';
 import NetInfo from '@react-native-community/netinfo';
 import { queryClient, queryKeys } from '../../config/queryClient';

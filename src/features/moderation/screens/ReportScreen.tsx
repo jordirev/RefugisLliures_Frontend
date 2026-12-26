@@ -16,7 +16,6 @@ import { COMMON_REASONS, MORE_REASONS, TEXT_COMMON_REASONS, TEXT_MORE_REASONS, r
 const DETAILS_MAX = 1000;
 const ERROR_KEYS: Record<string, string> = { own_media: 'own', own_content: 'own', already_reported: 'already', not_found: 'gone' };
 
-/** Denunciar una foto, una experiència, un dubte o una resposta. */
 export function ReportScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();

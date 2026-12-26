@@ -11,12 +11,10 @@ const THUMB = 28;
 
 interface ThumbProps {
   value: number; min: number; max: number; step: number; lower: number; upper: number; width: number; label: string; valueText: string;
-  /** On és el polze, en píxels. La barra també la llegeix, i així van junts. */
   position: SharedValue<number>;
   onChange: (value: number) => void;
 }
 
-/** El polze segueix el dit al fil d'interfície; React només rep els canvis de pas. */
 function Thumb({ value, min, max, step, lower, upper, width, label, valueText, position, onChange }: ThumbProps) {
   const styles = useThemed(sheet);
   const ratio = (value - min) / (max - min);

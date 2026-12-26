@@ -10,7 +10,6 @@ import { PasswordRules } from '../../shared/PasswordRules';
 import { newPasswordError } from '../../shared/validation';
 import { isWrongPassword } from '../wrongPassword';
 
-/** Qui només entra amb Google encara no en té cap: en crea una. */
 function CreatePassword() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
@@ -78,7 +77,6 @@ function ChangePassword() {
 }
 
 export function ChangePasswordScreen() {
-  // Es mira un sol cop: en desar-ne una de nova, la pantalla no ha de canviar mentre es tanca
   const [hasPassword] = useState(() => sessionRepository.usesPassword());
   return hasPassword ? <ChangePassword /> : <CreatePassword />;
 }

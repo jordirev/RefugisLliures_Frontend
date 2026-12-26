@@ -13,9 +13,7 @@ interface SegmentedControlProps<T extends string> {
   options: readonly Option<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** La mateixa que té el `SwipePages` de sota (`usePagePosition`): la peça va amb el dit. */
   position?: SharedValue<number>;
-  /** Cada opció porta `<testID>-<valor>`. */
   testID?: string;
 }
 
@@ -23,10 +21,6 @@ const INSET = 3;
 const GAP = spacing.s2;
 const PAD = spacing.s12;
 
-/**
- * Pastilles d'opcions, totes igual d'amples. Si no hi caben, sobresurten per la dreta
- * i la fila es desplaça sola fins a l'opció triada.
- */
 export function SegmentedControl<T extends string>({ options, value, onChange, position, testID }: SegmentedControlProps<T>) {
   const styles = useThemed(sheet);
   const reduced = useReducedMotion();
@@ -37,7 +31,6 @@ export function SegmentedControl<T extends string>({ options, value, onChange, p
   const index = options.findIndex((option) => option.value === value);
   const item = Math.max((visible - 2 * INSET - GAP * (count - 1)) / count, widest + 2 * PAD);
   const content = 2 * INSET + GAP * (count - 1) + item * count;
-  // Les opcions i la peça agafen la mateixa mida d'aquí: si cadascú es mesurava, el nom no quedava al mig
   const measured = visible > 0 && widest > 0;
   const overflows = measured && content > visible + 1;
   useEffect(() => {
@@ -47,7 +40,6 @@ export function SegmentedControl<T extends string>({ options, value, onChange, p
   }, [overflows, index, item, visible, content, reduced]);
   return (
     <View style={styles.segment} accessibilityRole="tablist" testID={testID} onLayout={(event) => setVisible(event.nativeEvent.layout.width)}>
-      {/* L'etiqueta més llarga, sencera, diu quant ha de fer cada opció */}
       <View testID={testID ? `${testID}-measure` : undefined} style={styles.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(event) => setWidest(event.nativeEvent.layout.width)}>
         {options.map((option) => <Text key={option.value} variant="small" weight="semibold" numberOfLines={1}>{option.label}</Text>)}
       </View>
@@ -67,10 +59,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, p
 }
 
 interface Place { x: number; width: number }
-/** Amplada de la ratlla abans d'estirar-la. Molt petita, l'arrodoniment a píxels es notaria en fer-la gran. */
 const UNIT = 100;
 
-/** La ratlla de la secció activa, que passa d'una pestanya a l'altra amb el dit. Les pestanyes no són iguals: també canvia d'amplada. */
 function TabLine({ places, position }: { places: readonly Place[]; position: SharedValue<number> }) {
   const styles = useThemed(sheet);
   const centers = places.map(({ x, width }) => x + width / 2);
@@ -79,7 +69,6 @@ function TabLine({ places, position }: { places: readonly Place[]; position: Sha
   return <Animated.View style={[styles.line, styles.unit, moving]} />;
 }
 
-/** Seccions d'una fitxa, amb la ratlla a sota de l'activa. */
 export function SectionTabs<T extends string>({ tabs, value, onChange, position }: { tabs: readonly Option<T>[]; value: T; onChange: (value: T) => void; position?: SharedValue<number> }) {
   const styles = useThemed(sheet);
   const [places, setPlaces] = useState<Partial<Record<T, Place>>>({});

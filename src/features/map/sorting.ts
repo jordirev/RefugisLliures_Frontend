@@ -4,7 +4,6 @@ import { distanceKm } from '../shared/refugeView';
 
 export type SortBy = 'distance' | 'name' | 'altitude' | 'condition' | 'places';
 
-/** Els ordres que van de més a menys i es poden girar. Qui no té la dada va sempre al final. */
 const MEASURES: Partial<Record<SortBy, (refuge: Location) => number | null | undefined>> = {
   altitude: (refuge) => refuge.altitude,
   condition: (refuge) => refuge.condition,
@@ -12,12 +11,10 @@ const MEASURES: Partial<Record<SortBy, (refuge: Location) => number | null | und
 };
 export const canReverse = (sort: SortBy) => !!MEASURES[sort];
 
-/** Comparar noms és el que fa lent un ordre: es fa un sol cop per catàleg i, després, només es comparen números. */
 const byName = new Intl.Collator();
 export const rankNames = (refuges: readonly Location[]): ReadonlyMap<string, number> =>
   new Map([...refuges].sort((a, b) => byName.compare(a.name, b.name)).map((refuge, rank) => [refuge.id, rank]));
 
-/** Ordena uns refugis i recorda cada ordre que ja ha fet: tornar-hi és immediat, i és la mateixa llista. */
 export function createSorter(refuges: readonly Location[], names: ReadonlyMap<string, number>) {
   const done = new Map<string, readonly Location[]>();
   const nameOf = (refuge: Location) => names.get(refuge.id) ?? 0;

@@ -13,7 +13,6 @@ import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
-/** Calendari de gent apuntada. Apuntar-s'hi, canviar-ho i desdir-se passa aquí mateix. */
 export function RefugeVisitsScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();

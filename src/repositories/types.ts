@@ -1,9 +1,3 @@
-/**
- * Contractes d'accés a dades (patró Repository).
- *
- * La interfície i els hooks només coneixen aquestes interfícies i els models de domini.
- * D'on surten les dades (API, memòria) es decideix a `index.ts`.
- */
 import type {
   Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
   RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
@@ -15,7 +9,6 @@ import type { UserUpdateData } from '../services/UsersService';
 
 export type { MediaUploadResult, PreparedMediaFile } from '../services/MediaUploadService';
 
-/** La part de l'usuari de Firebase que fa servir l'app. */
 export interface SessionUser {
   uid: string;
   email: string | null;
@@ -35,7 +28,6 @@ export interface SessionRepository {
   sendPasswordReset(email: string): Promise<void>;
   resendVerification(): Promise<void>;
   changePassword(current: string, next: string): Promise<void>;
-  /** Per a qui només entra amb Google: des d'aleshores també pot entrar amb contrasenya. */
   createPassword(next: string): Promise<void>;
   changeEmail(password: string, email: string): Promise<void>;
   isAdmin(): Promise<boolean>;
@@ -120,7 +112,6 @@ export interface MediaRepository {
   keep(files: readonly PreparedMediaFile[]): Promise<PreparedMediaFile[]>;
   /** On és ara un fitxer copiat amb `keep`: la carpeta pot canviar de lloc en actualitzar l'app. */
   locate(file: PreparedMediaFile): PreparedMediaFile;
-  /** Esborra còpies que ja no calen. */
   release(files: readonly PreparedMediaFile[]): void;
   /** Esborra totes les còpies menys aquestes. */
   sweep(inUse: readonly PreparedMediaFile[]): void;
@@ -139,7 +130,6 @@ export interface ModerationRepository {
 }
 
 export interface UserCoordinates { latitude: number; longitude: number }
-/** Una posició per dir a emergències: amb el marge d'error i quant fa que es va prendre. */
 export interface ExactPosition extends UserCoordinates { /** Metres. `null` si el mòbil no ho diu. */ accuracy: number | null; minutesOld: number }
 export interface LocationRepository {
   /** Demana permís si cal. `null` si l'usuari no el dona o el GPS no respon. */
@@ -158,35 +148,28 @@ export interface OfflineMapRepository {
   isAvailable: boolean;
   /** Només les zones de `MAP_ZONES` de les quals hi ha alguna cosa baixada. */
   status(): Promise<Record<string, OfflineZoneStatus>>;
-  /** Quantes imatges té una zona, per calcular-ne la mida. */
   tileCount(zoneId: string): number;
   /** Baixa el que falti d'una zona. `true` si ha acabat, `false` si s'ha aturat o ha fallat alguna peça. */
   download(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean>;
   remove(zoneId: string): Promise<void>;
   /** Peça del mapa com a `data:`, o `null` si no està baixada. */
   readTile(z: number, x: number, y: number): Promise<string | null>;
-  /** Els refugis de les zones baixades. */
   listRefuges(): Promise<Location[]>;
 }
 
-/** Tot el que se sap d'un refugi el dia que es va baixar. */
 export interface RefugeCopy {
   refuge: Location;
   experiences: Experience[];
   doubts: Doubt[];
   media: ImageMetadata[];
   savedAt: string;
-  /** La zona amb què es va baixar. Sense, es va baixar tot sol. */
   zoneId?: string;
 }
 export interface DownloadRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
-  /** Quants se'n poden tenir alhora dels que es baixen un per un. */
   limit: number;
-  /** Del més nou al més vell. */
   list(): Promise<RefugeCopy[]>;
-  /** Baixa el refugi, o posa al dia la còpia que ja hi hagi. */
   save(refugeId: string): Promise<void>;
   remove(refugeId: string): Promise<void>;
 }
@@ -196,7 +179,6 @@ export interface AvalancheRepository {
   listZones(): Promise<AvalancheZone[]>;
 }
 
-/** Què sap fer l'origen de dades. La interfície amaga el que encara no existeix al backend. */
 export interface Capabilities {
   reportText: boolean;
   visitDates: boolean;

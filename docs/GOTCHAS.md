@@ -105,3 +105,7 @@
 60. `Photo` són dues imatges, i no una que canvia de font: en passar de la miniatura a la completa, expo-image ensenyava el fons un instant a Android **[FET]**, vist en un Samsung A55.
 61. App Check depèn de la clau que signa l'app: una build signada amb una clau que no és a la consola (SHA-256 a App Check, SHA-1 a la clau d'API d'Android) no obté token, i amb el backend en `enforce` no pot publicar. Web, iOS i Expo Go tampoc ([firebase-app-check.md](integrations/firebase-app-check.md)).
 62. Hermes, el motor d'Android, no té `Intl.PluralRules`; Node i el navegador sí, i per això cap test ho veia. El singular i el plural els decideix `pluralRule` (`src/i18n/index.ts`), igual a tot arreu **[FET]**: l'ajust anterior per al portuguès es cridava a si mateix sense parar i l'app petava en obrir-se.
+63. L'`id` d'una zona de `src/config/mapZones.ts` no es pot canviar: és el que recorda, a cada telèfon, què hi ha baixat **[FET]**. Cap test ho comprova.
+64. `src/config/protectedAccounts.ts` i `PROTECTED_ACCOUNT_UIDS` del backend han de tenir els mateixos comptes: qui impedeix esborrar-los és el servidor (403 `protected_account`), i l'app només n'amaga el botó **[FET]**.
+65. Si canvia què fa l'app amb les dades, cal canviar el text i la data de `TermsScreen` a tots els idiomes.
+66. `import './src/shell/quietRelease'` ha de ser el primer d'`index.js`: el que s'importi abans pot escriure al registre del telèfon a l'app publicada **[FET]**.

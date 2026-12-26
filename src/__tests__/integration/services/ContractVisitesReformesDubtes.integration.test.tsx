@@ -1,14 +1,3 @@
-/**
- * Test d'integració (MSW) del contracte nou de visites, reformes i dubtes.
- *
- * Es fan servir l'apiClient real (Bearer + fetchWithLog), els serveis i els hooks de
- * React Query contra handlers MSW que reprodueixen les respostes del backend nou:
- * - 403 {error, code, message} amb user_blocked / age_not_confirmed a les escriptures
- * - 403 not_owner en esborrar contingut d'altri
- * - group_link omès, 404 de refugi inexistent, ?active_only=true
- * - esborrar una resposta esborra el subarbre i es refà la consulta del dubte
- */
-
 jest.mock('../../../services/authToken', () => ({
   getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
 }));

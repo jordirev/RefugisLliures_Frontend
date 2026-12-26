@@ -6,7 +6,6 @@ import { PASSWORD_RULES, passwordRulePasses } from '../../utils/accountRules';
 
 const KEYS = { length: 'ruleLength', case: 'ruleCase', number: 'ruleNumber', special: 'ruleSpecial' } as const;
 
-/** Condicions de la contrasenya, que es marquen mentre s'escriu. */
 export function PasswordRules({ password }: { password: string }) {
   const colors = useColors();
   const styles = useThemed(sheet);

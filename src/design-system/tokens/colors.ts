@@ -20,7 +20,6 @@ const AVATAR_HSV: readonly Hsv[] = [
   [165, 24, 74],
 ];
 
-/** Colors pel seu paper a la interfície. Els components només fan servir aquests noms, i cada paper té un valor de dia i un de nit. */
 const light = {
   text: palette.ink,
   textSoft: palette.inkSoft,
@@ -29,20 +28,15 @@ const light = {
   accent: palette.refuge,
   accentText: palette.refugeText,
   accentOnDark: palette.mint,
-  /** Fons fosc de marca, sempre amb text blanc a sobre: portades, avisos i el botó Mapa/Llista. */
   brandDark: palette.pine,
-  /** El verd de marca quan és ell el text o la icona. */
   brandText: palette.pine,
   background: palette.background,
   surface: palette.white as string,
   surfaceAccent: palette.mist,
-  /** Peça que es mou per sobre d'una pista: opció triada i control lliscant. */
   thumb: palette.white as string,
   segmentActive: palette.white as string,
-  /** Superfície translúcida sobre el mapa. */
   material: alpha(palette.white, 0.92),
   attribution: alpha(palette.white, 0.84),
-  /** Vel sobre les imatges de mapa, que de nit enlluernarien. */
   mapShade: 'transparent',
   line: palette.line,
   border: palette.border,
@@ -51,7 +45,6 @@ const light = {
   skeleton: palette.skeleton,
   iconFill: palette.iconFill,
   danger: palette.red,
-  /** Fons vermell amb text blanc a sobre. */
   dangerFill: palette.red,
   dangerSoft: palette.redSoft,
   warning: palette.amber,
@@ -59,15 +52,12 @@ const light = {
   strike: palette.strike,
   photoBackground: palette.photo,
   scrim: alpha(palette.ink, 0.78),
-  /** Fons que deixa veure la pantalla de sota. */
   veil: alpha(palette.ink, 0.6),
   onDarkControl: alpha(palette.white, 0.14),
-  /** Grups de refugis al mapa. */
   cluster: palette.pine,
   heatLow: palette.heatLow as string,
   heatHigh: palette.heatHigh as string,
   pending: palette.pending as Record<keyof typeof palette.pending, string>,
-  /** Un to per tipus de refugi, amb força semblant perquè cap no cridi més que un altre. */
   kind: {
     open: tone([150, 12, 93], [155, 70, 30]),
     shepherd: tone([200, 12, 94], [200, 60, 38]),
@@ -75,7 +65,6 @@ const light = {
     closed: tone([4, 13, 96], [4, 72, 60]),
     orri: tone([265, 9, 95], [265, 40, 46]),
   } as Record<RefugeKind, { ground: string; text: string }>,
-  /** Estat del refugi, de vermell a verd: 0 pobre, 1 correcte, 2 bé, 3 excel·lent. */
   condition: CONDITION_HUES.map(({ hue, day: [s, v] }) => ({ solid: hsv([hue, s, v]), ground: hsv([hue, 9, 95]), text: hsv([hue, Math.min(s + 8, 100), 38]) })),
   /** Perill d'allaus: els colors oficials de l'escala europea, iguals de dia i de nit perquè tothom els reconegui. */
   avalanche: {
@@ -85,7 +74,6 @@ const light = {
     4: tone([0, 100, 90], [0, 0, 100]),
     5: tone([0, 100, 42], [0, 0, 100]),
   } as Record<DangerLevel, { ground: string; text: string }>,
-  /** La neu dels dibuixos: blanca també de nit. */
   snow: palette.white as string,
   avatar: AVATAR_HSV.map(hsv),
   transparent: 'transparent',

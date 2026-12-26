@@ -30,7 +30,6 @@ it.each([
   'refugi/aula/experiencia?experienceId=e%2F1',
   'refugi/aula/visites?date=dem%C3%A0',
   'refugi/aula/visites?date=2026-02-31',
-  // Sense el que la pantalla necessita, petava
   'denunciar',
   'denunciar?target=media&refugeId=aula',
   'denunciar?target=xyz&id=e1&refugeId=aula',

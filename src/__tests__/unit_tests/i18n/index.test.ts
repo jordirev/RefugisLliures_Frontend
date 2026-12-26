@@ -1,27 +1,12 @@
-/**
- * Tests unitaris per al mòdul i18n
- * 
- * Aquest fitxer cobreix:
- * - Inicialització de i18next
- * - Detecció de l'idioma del dispositiu
- * - Canvi d'idioma amb persistència
- * - Obtenció de l'idioma actual
- * - Gestió d'errors
- * - Llenguatges suportats
- * - Fallback a català
- */
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, NativeModules } from 'react-native';
 import i18n from '../../../i18n';
 import { changeLanguage, LANGUAGES, LanguageCode } from '../../../i18n';
 
-// Mock de AsyncStorage
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-// Mock de react-native
 jest.mock('react-native', () => ({
   Platform: {
     OS: 'android',
@@ -43,7 +28,6 @@ jest.mock('react-native', () => ({
 describe('i18n Module', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
-    // Netejar AsyncStorage abans de cada test
     await AsyncStorage.clear();
   });
 
@@ -93,7 +77,6 @@ describe('i18n Module', () => {
     });
 
     it('hauria de tenir català com idioma per defecte (fallback)', () => {
-      // El fallbackLng pot ser un array o string
       const fallback = i18n.options.fallbackLng;
       if (Array.isArray(fallback)) {
         expect(fallback).toContain('ca');
@@ -124,13 +107,11 @@ describe('i18n Module', () => {
 
   describe('Detecció de l\'idioma del dispositiu', () => {
     it('hauria de detectar l\'idioma en Android', () => {
-      // Aquest test comprova que la configuració del mock és correcta
       expect(Platform.OS).toBe('android');
       expect(NativeModules.I18nManager.localeIdentifier).toBe('ca_ES');
     });
 
     it('hauria de tenir un idioma vàlid inicialitzat', () => {
-      // Verificar que l'idioma actual és un dels suportats
       const currentLang = i18n.language;
       expect(Object.keys(LANGUAGES)).toContain(currentLang);
     });
@@ -198,14 +179,11 @@ describe('i18n Module', () => {
     });
 
     it('hauria de gestionar errors en desar a AsyncStorage', async () => {
-      // Simular error en AsyncStorage
       const mockSetItem = jest.spyOn(AsyncStorage, 'setItem');
       mockSetItem.mockRejectedValueOnce(new Error('Storage error'));
       
-      // No hauria de llançar error, sinó canviar l'idioma igualment
       await expect(changeLanguage('es')).resolves.not.toThrow();
       
-      // L'idioma hauria d'haver canviat en memòria
       expect(i18n.language).toBe('es');
       
       mockSetItem.mockRestore();
@@ -284,7 +262,6 @@ describe('i18n Module', () => {
     it('hauria de fer fallback a català si la traducció no existeix', async () => {
       await changeLanguage('ca');
       
-      // Provar amb una clau que existeix
       const translation = i18n.t('tabs.Saved');
       expect(translation).toBe("Desats");
     });
@@ -303,7 +280,6 @@ describe('i18n Module', () => {
       const plural = i18n.t('explore.count', { count: 5 });
       
       expect(singular).toBe('1 refugi');
-      // La pluralització de i18next amb compatibilityJSON v4 pot comportar-se diferent
       expect(plural).toContain('refugi');
     });
   });
@@ -320,21 +296,17 @@ describe('i18n Module', () => {
     });
 
     it('hauria de gestionar errors en desar a AsyncStorage', async () => {
-      // Simular error
       const mockSetItem = jest.spyOn(AsyncStorage, 'setItem');
       mockSetItem.mockRejectedValueOnce(new Error('Storage error'));
       
-      // No hauria de llançar error, sinó canviar l'idioma igualment
       await expect(changeLanguage('fr')).resolves.not.toThrow();
       
-      // L'idioma hauria d'haver canviat en memòria
       expect(i18n.language).toBe('fr');
       
       mockSetItem.mockRestore();
     });
 
     it('hauria de gestionar AsyncStorage sense valor previ', async () => {
-      // Netejar AsyncStorage
       await AsyncStorage.clear();
       
       const savedLanguage = await AsyncStorage.getItem('@refugis_app_language');
@@ -404,13 +376,11 @@ describe('i18n Module', () => {
     it('hauria de gestionar errors en desar a AsyncStorage sense llançar excepció', async () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       
-      // Simular error en AsyncStorage
       const mockSetItem = jest.spyOn(AsyncStorage, 'setItem');
       mockSetItem.mockRejectedValueOnce(new Error('Critical storage error'));
       
       await changeLanguage('es');
       
-      // Hauria d'haver canviat l'idioma malgrat l'error
       expect(i18n.language).toBe('es');
       
       mockSetItem.mockRestore();
@@ -418,11 +388,9 @@ describe('i18n Module', () => {
     });
 
     it('hauria de tenir gestió d\'errors per operacions d\'AsyncStorage', async () => {
-      // Verificar que el codi pot gestionar errors sense trencar
       const mockGetItem = jest.spyOn(AsyncStorage, 'getItem');
       mockGetItem.mockRejectedValueOnce(new Error('Read error'));
       
-      // Només verificar que no llança error
       await expect(AsyncStorage.getItem('@refugis_app_language')).rejects.toThrow('Read error');
       
       mockGetItem.mockRestore();
@@ -449,7 +417,6 @@ describe('i18n Module', () => {
         await changeLanguage(lang);
         expect(i18n.language).toBe(lang);
         
-        // Verificar que es pot traduir
         const translation = i18n.t('tabs.Saved');
         expect(translation).toBeDefined();
         expect(typeof translation).toBe('string');
@@ -463,7 +430,6 @@ describe('i18n Module', () => {
       await changeLanguage('es');
       const esTrans = i18n.t('tabs.Saved');
       
-      // Les traduccions haurien de ser diferents
       expect(caTrans).not.toBe(esTrans);
       expect(caTrans).toBe("Desats");
       expect(esTrans).toBe("Guardados");

@@ -5,7 +5,6 @@ import type { RefugeCopy } from '../types';
 import { inParallel } from '../../utils/inParallel';
 import { withPhotos, type CopyStore } from '../downloads';
 
-/** Una carpeta per refugi, amb les fotos i un `refuge.json` que s'escriu l'últim: sense ell, la còpia no existeix. */
 const ROOT = 'refugis-baixats';
 const INDEX = 'refuge.json';
 const safe = (text: string) => text.replace(/[^\w.-]+/g, '_');
@@ -13,7 +12,6 @@ const root = () => new Directory(Paths.document, ROOT);
 const folderOf = (id: string) => new Directory(Paths.document, ROOT, safe(id));
 const photoIn = (folder: Directory, media: ImageMetadata) => new File(folder, safe(media.key));
 
-/** Es baixa amb un altre nom i es reanomena en acabar: si es talla, no queda mitja foto que sembli sencera. */
 async function fetchPhoto(folder: Directory, media: ImageMetadata) {
   const file = photoIn(folder, media);
   if (file.exists) return;
@@ -35,7 +33,6 @@ async function readFolder(folder: Directory): Promise<RefugeCopy | null> {
   }
 }
 
-/** Refugis baixats, desats com a fitxers al telèfon. */
 export const deviceCopies: CopyStore = {
   isAvailable: Platform.OS !== 'web',
   async readAll() {
@@ -47,7 +44,6 @@ export const deviceCopies: CopyStore = {
   async write(copy) {
     const folder = folderOf(copy.refuge.id);
     folder.create({ intermediates: true, idempotent: true });
-    // Una foto que falla no fa perdre la resta: simplement no hi serà
     await inParallel(copy.media, (media) => fetchPhoto(folder, media).catch(() => undefined));
     await new File(folder, INDEX).write(JSON.stringify(copy));
     const wanted = new Set([INDEX, ...copy.media.map((media) => safe(media.key))]);

@@ -64,19 +64,14 @@ function ResultsHeader() {
   );
 }
 
-/** El títol d'una zona, entre els refugis de la llista. */
 interface AreaTitle { area: string; count: number }
-/** El botó que obre o plega una zona amb molts refugis. */
 interface AreaMore { more: string; count: number; isOpen: boolean }
 type Line = Location | AreaTitle | AreaMore;
 const isTitle = (line: Line): line is AreaTitle => 'area' in line;
 const isMore = (line: Line): line is AreaMore => 'more' in line;
 const keyOf = (line: Line) => (isTitle(line) ? `area-${line.area}` : isMore(line) ? `more-${line.more}` : line.id);
-/** Un nom llarg ocupa dues línies: les targetes d'una mateixa mena fan gairebé la mateixa alçada. */
 const likeOf = (line: Line) => (isTitle(line) ? 'area' : isMore(line) ? 'more' : `${line.name.length > 21}-${line.condition}`);
-/** Refugis que s'ensenyen de cada zona abans de demanar-los tots. */
 const PER_AREA = 5;
-/** Amb menys lletres no cal cap barra: la llista és curta. */
 const MIN_LETTERS = 4;
 const NONE_OPEN: ReadonlySet<string> = new Set();
 
@@ -89,16 +84,13 @@ function AreaHeader({ area, count }: AreaTitle) {
   );
 }
 
-/** Si una targeta de més amunt fa una altra alçada que l'estimada, el que es llegeix no es mou. */
 const KEEP_PLACE = { minIndexForVisible: 0 };
-/** El que pot trigar la llista a pintar les targetes d'on s'ha deixat la barra. */
 const SETTLE_MS = 1000;
 function Gap() {
   const { background } = useColors();
   return <View style={[styles.gap, { backgroundColor: background }]} />;
 }
 
-/** Tots els refugis seguits, o classificats per zones. */
 function ResultList({ byTown }: { byTown: boolean }) {
   const { t } = useTranslation();
   const { background } = useColors();
@@ -141,7 +133,6 @@ function ResultList({ byTown }: { byTown: boolean }) {
   }, [open, t, toggleArea, userLocation]);
   const renderItem = useCallback(({ item }: { item: Line }) => <View style={{ backgroundColor: background }} onLayout={({ nativeEvent }) => heights.measure(keyOf(item), nativeEvent.layout.height)}>{renderLine(item)}</View>, [background, heights, renderLine]);
 
-  // Per ordre alfabètic, una barra al costat per anar de pressa a una lletra. Per zones, és la lletra de la zona
   const alphabetical = byTown ? sortBy !== 'distance' : sortBy === 'name';
   const starts = useMemo(() => {
     const found = alphabetical ? letterStarts(lines.map((line) => (isTitle(line) ? line.area : byTown || isMore(line) ? null : line.name))) : [];
@@ -151,7 +142,6 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const progress = useSharedValue(0);
   useEffect(() => { progress.value = 0; }, [orderKey, progress]);
   const dragging = useRef(false);
-  /** Fins on es pot desplaçar la llista. */
   const size = useRef({ content: 0, window: 0 });
   const [grabs, setGrabs] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
@@ -161,7 +151,6 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const track = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!dragging.current) progress.value = Math.min(1, Math.max(0, event.nativeEvent.contentOffset.y / reach()));
   };
-  // En agafar la barra es torna a estimar l'alçada de les files que encara no s'han vist
   const grab = () => {
     dragging.current = true;
     heights.estimate();
@@ -169,7 +158,6 @@ function ResultList({ byTown }: { byTown: boolean }) {
     clearTimeout(settle.current);
     setIsHeld(true);
   };
-  // El dit envia més posicions que fotogrames hi ha: només es va a l'última, que si no la llista fa tard
   const target = useRef(0);
   const frame = useRef<number | null>(null);
   useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
@@ -188,9 +176,7 @@ function ResultList({ byTown }: { byTown: boolean }) {
   const end = layout.tabBarSpace + 72 + tabScrollEnd;
   return (
     <View style={styles.flex}>
-      {/* Amb la barra es va més de pressa que no es pinten les targetes: a sota hi ha l'esquelet, i no un buit. Les files tenen fons perquè no s'hi vegi a través */}
       {isHeld ? <View testID="list-skeleton" pointerEvents="none" style={[styles.beneath, styles.list, styles.besideLetters]}><SkeletonCards /></View> : null}
-      {/* Un altre ordre és una altra llista: es comença a llegir pel principi */}
       <FlatList key={orderKey} ref={list} data={lines} extraData={grabs} getItemLayout={layoutOf} maintainVisibleContentPosition={KEEP_PLACE} keyExtractor={keyOf} renderItem={renderItem} ItemSeparatorComponent={Gap} onScroll={hasLetters ? track : undefined} scrollEventThrottle={16} onLayout={({ nativeEvent }) => { size.current.window = nativeEvent.layout.height; }} onContentSizeChange={(_width, height) => { size.current.content = height; }} overScrollMode="always" style={{ marginBottom: systemBar }} contentContainerStyle={[styles.list, hasLetters ? styles.besideLetters : null, { paddingBottom: end }]} showsVerticalScrollIndicator={false} initialNumToRender={8} maxToRenderPerBatch={8} windowSize={7} testID="refuge-list" />
       {hasLetters ? <View pointerEvents="box-none" style={[styles.letters, { bottom: end + systemBar }]}><LetterScroller key={orderKey} testID="letters" progress={progress} letterAt={letterAt} onGrab={grab} onDrag={drag} onRelease={release} /></View> : null}
     </View>
@@ -199,7 +185,6 @@ function ResultList({ byTown }: { byTown: boolean }) {
 
 const GROUPS = ['all', 'town'] as const;
 
-/** Els mateixos refugis del mapa, en llista. */
 export function RefugeResults() {
   const { t } = useTranslation();
   const { results, isLoading, byTown, setByTown } = useExplorer();

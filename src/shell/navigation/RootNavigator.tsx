@@ -21,13 +21,11 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const themeOf = themed((colors) => ({ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } }));
 
-/** Mentre no se sap si hi ha sessió: el mateix verd de l'entrada, sense salts de color. */
 function Splash() {
   const styles = useThemed(sheet);
   return <View style={styles.splash}><Logo width={150} /></View>;
 }
 
-/** En enviar el que hi havia pendent: els preferits i visitats es tornen a llegir, i si res ha fallat, es diu. */
 function useOutboxNews(refresh: () => Promise<unknown>) {
   const { t } = useTranslation();
   const { show } = useSnackbar();

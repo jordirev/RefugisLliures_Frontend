@@ -11,7 +11,6 @@ export function ManageProposalsScreen() {
   const navigation = useAppNavigation();
   const admin = useAdminState();
   const all = useProposals(undefined, admin === true);
-  // Sense ser admin no s'ensenya ni la còpia desada
   const query = admin ? all : { ...all, data: undefined, isLoading: admin === undefined };
   return (
     <Screen testID="manage-proposals">

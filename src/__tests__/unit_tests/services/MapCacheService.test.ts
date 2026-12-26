@@ -1,10 +1,8 @@
-/** El mapa baixat per zones: què es baixa, què es reprèn i què es treu. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MAP_ZONES, zoneAt } from '../../../config/mapZones';
 import { fetchAllRefuges } from '../../../services/allRefuges';
 import { MapCacheService } from '../../../services/MapCacheService';
 
-/** Els fitxers del telèfon, en memòria. */
 const mockFiles = new Map<string, number>();
 const mockDownload = jest.fn();
 jest.mock('expo-file-system', () => {
@@ -38,7 +36,6 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   mockDownload.mockReset().mockImplementation(async (_url, uri) => { mockFiles.set(uri, 1024); });
   refuges.mockReset().mockResolvedValue([{ id: 'a', name: 'A', coord: { lat: 42.5, long: 1.5 }, extra: 'no cal' }]);
-  // Les pauses entre lots no han d'allargar la prova
   jest.spyOn(global, 'setTimeout').mockImplementation(((run: () => void) => { queueMicrotask(run); return 0; }) as any);
 });
 afterEach(() => jest.restoreAllMocks());

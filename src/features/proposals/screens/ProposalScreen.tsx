@@ -43,7 +43,6 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
   );
 }
 
-/** Una proposta: qui l'ha enviada en segueix l'estat; qui administra la decideix. */
 export function ProposalScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

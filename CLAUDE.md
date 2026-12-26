@@ -35,7 +35,8 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - `src/screens/` i `src/components/` ja **no existeixen**: els documents que els citen parlen de la interfície anterior, que és a l'historial de git.
 
 ## Convencions
-- Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 5 locales**.
+- **Comentaris: per defecte, cap** (criteri de [`no-comments`](https://github.com/cursor/plugins/blob/main/pstack/skills/no-comments/SKILL.md), de Lauren Tan). El nom, el tipus o un test expliquen el codi. Només es queden els que diuen el que el codi no pot dir: un comportament imposat per una dependència, plataforma o protocol, el contracte d'una API, una llicència o un enllaç que explica una restricció. Una restricció pròpia va a un tipus, a un test o a `docs/GOTCHAS.md`. Els que queden, en català.
+- Català als missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 5 locales**.
 - Estils només amb tokens de `src/design-system`, dins de `themed(...)` perquè hi hagi mode clar i fosc (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
 - Les pantalles no criden serveis: passen per un hook i un repositori. Un repositori torna models i **llança** en error.
 - Tot el que espera el servidor es confirma amb `SubmitButton`; missatges amb `useSnackbar`, errors de formulari al camp.

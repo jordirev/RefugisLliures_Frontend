@@ -4,7 +4,7 @@ import { createNavigatorFactory, TabRouter, useNavigationBuilder, type DefaultNa
 
 export type TabEvents = { tabPress: { data: undefined; canPreventDefault: true } };
 export interface KeptTabBarProps { state: TabNavigationState<ParamListBase>; navigation: NavigationHelpers<ParamListBase, TabEvents> }
-interface TabOptions { /** Es queda pintada a sota de les altres, en lloc d'amagar-se. */ stays?: boolean }
+interface TabOptions { stays?: boolean }
 type Props = DefaultNavigatorOptions<ParamListBase, string | undefined, TabNavigationState<ParamListBase>, TabOptions, TabEvents, NavigationProp<ParamListBase>> & TabRouterOptions & { tabBar: (props: KeptTabBarProps) => React.ReactNode };
 
 /**

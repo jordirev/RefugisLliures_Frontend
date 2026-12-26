@@ -11,7 +11,7 @@
 | Infra HTTP | `src/services/apiClient.ts`, `src/services/fetchWithLog.ts` |
 
 ## Passos
-1. **Fitxer** `src/services/<Nom>Service.ts` amb `export class <Nom>Service { static async ... }` i JSDoc en català (convenció dels existents).
+1. **Fitxer** `src/services/<Nom>Service.ts` amb `export class <Nom>Service { static async ... }` (sense comentaris que repeteixin el codi).
 2. **HTTP**: usa `apiClient`/`apiGet`/... (token + reintent 401). Per APIs externes sense auth, `apiClient(url, { skipAuth: true })` o `fetch` directe.
 3. **Configuració**: per a valors per entorn, afegeix el nom a `.env.example` i decideix el mecanisme:
    - en temps de build/config nativa → `app.config.js` `extra` + `Constants.expoConfig.extra` (com Firebase);

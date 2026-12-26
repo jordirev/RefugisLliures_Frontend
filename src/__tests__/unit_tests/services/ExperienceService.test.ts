@@ -1,18 +1,7 @@
-/**
- * Tests unitaris per ExperienceService
- * 
- * Cobreix:
- * - getExperiencesByRefuge
- * - createExperience
- * - updateExperience
- * - deleteExperience
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { ExperienceService } from '../../../services/ExperienceService';
 import { apiGet, apiClient, apiPost, apiPatch } from '../../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../../services/apiClient', () => ({
   apiGet: jest.fn(),
   apiClient: jest.fn(),
@@ -130,7 +119,6 @@ describe('ExperienceService', () => {
         condition: 2,
       });
 
-      // Flux nou: JSON sense fitxers (els fitxers van per upload-intents)
       expect(apiPost).toHaveBeenCalledWith(
         `${API_BASE_URL}/experiences/`,
         { refuge_id: 'refuge-123', comment: 'Nova experiència', condition: 2 }

@@ -9,10 +9,8 @@ import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { pointAt, PointPicker, usePointPicker, type Point } from '../components/PointPicker';
 import { parseCoordinates } from '../refugeDraft';
 
-/** El mapa necessita tots els decimals per obrir-se al lloc. */
 const startAt = ({ latitude, longitude }: Point): Point => (parseCoordinates({ latitude, longitude }) ? { latitude, longitude } : pointAt(Number(latitude), Number(longitude)));
 
-/** Triar al mapa on és un refugi que ja existeix. El punt torna a la correcció, que és qui l'envia. */
 export function RefugePointScreen() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();

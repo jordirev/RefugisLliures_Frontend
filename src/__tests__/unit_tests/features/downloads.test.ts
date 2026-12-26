@@ -1,4 +1,3 @@
-/** Refugis baixats: què s'hi desa, i quan surt la còpia en comptes del servidor. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { withDownloads, withPhotos, COPY_PHOTOS, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';

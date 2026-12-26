@@ -6,18 +6,14 @@ import { linesOf } from '../../utils/lines';
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => daysBetween(item.ini_date, item.fin_date) + 1;
-/** Qui l'organitza també hi va, i el servidor no el compta entre els apuntats. */
 export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...(item.participants_uids ?? [])])].filter(Boolean);
-/** El material arriba com un sol text: una cosa per línia. */
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
 const sameMonth = (from: string, to: string) => from.slice(0, 7) === to.slice(0, 7);
 
-/** «Dissabte 23 i diumenge 24 de gener», «Del 1 al 3 de maig». */
 export function formatRange(from: string, to: string, locale: string, t: Translate, { weekdays = true } = {}): string {
   const days = daysBetween(from, to) + 1;
   const name = (date: string, short: boolean) => `${weekdays ? `${formatWeekday(date, locale)} ` : ''}${short ? dayOfMonth(date) : formatDay(date, locale)}`;
-  // En anglès el mes va davant del dia: escurçar-lo donaria «23 and 24 January»
   const short = sameMonth(from, to) && !locale.startsWith('en');
   if (days === 1) return capitalize(name(from, false));
   if (days === 2) return capitalize(t('reform.pair', { from: name(from, short), to: name(to, false) }));
@@ -27,7 +23,6 @@ export function formatRange(from: string, to: string, locale: string, t: Transla
 const LINK_MAX = 2048;
 export type GroupLinkProblem = 'required' | 'noCode' | 'invalid';
 
-/** Accepta qualsevol enllaç, i avisa si el de WhatsApp o Telegram no porta cap invitació. */
 export function checkGroupLink(text: string): { link: string } | { problem: GroupLinkProblem } {
   const trimmed = text.trim();
   if (!trimmed) return { problem: 'required' };
@@ -43,5 +38,4 @@ export function checkGroupLink(text: string): { link: string } | { problem: Grou
 }
 
 const APP_BY_SITE: Record<string, string> = { 'chat.whatsapp.com': 'WhatsApp', 'whatsapp.com': 'WhatsApp', 't.me': 'Telegram', 'telegram.me': 'Telegram', 'signal.group': 'Signal' };
-/** L'aplicació del grup, segons el lloc exacte on porta: el nom pot sortir a qualsevol altra part de l'enllaç. */
 export const groupAppOf = (link: string): string | null => APP_BY_SITE[siteOf(link)] ?? null;

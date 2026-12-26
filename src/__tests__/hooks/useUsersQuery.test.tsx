@@ -1,7 +1,3 @@
-/**
- * Tests for useUsersQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,17 +12,15 @@ import {
 import { UsersService } from '../../services/UsersService';
 import { queryKeys } from '../../config/queryClient';
 
-// Mock the UsersService
 jest.mock('../../services/UsersService');
 
 const mockedService = UsersService as jest.Mocked<typeof UsersService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // Prevent garbage collection during tests
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -34,7 +28,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -44,7 +37,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock data
 const mockUser = {
   uid: 'user-123',
   username: 'TestUser',
@@ -189,7 +181,6 @@ describe('useAddFavouriteRefuge', () => {
     const newRefuge = { ...mockRefuge, id: 'refuge-new' };
     mockedService.addFavouriteRefuge.mockResolvedValue(newRefuge);
     
-    // Pre-populate refuges cache
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], [mockRefuge]);
 
     const { result } = await renderHook(() => useAddFavouriteRefuge(), {
@@ -207,7 +198,6 @@ describe('useAddFavouriteRefuge', () => {
   it('should not duplicate refuge in cache if already exists', async () => {
     mockedService.addFavouriteRefuge.mockResolvedValue(mockRefuge);
     
-    // Pre-populate with same refuge
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], [mockRefuge]);
 
     const { result } = await renderHook(() => useAddFavouriteRefuge(), {
@@ -223,7 +213,6 @@ describe('useAddFavouriteRefuge', () => {
   });
 
   it('should rollback on error', async () => {
-    // Pre-populate caches
     queryClient.setQueryData(['users', 'detail', 'user-123'], mockUser);
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], [mockRefuge]);
     
@@ -239,7 +228,6 @@ describe('useAddFavouriteRefuge', () => {
       })
     ).rejects.toThrow();
 
-    // Verify rollback
     const cachedRefuges = queryClient.getQueryData<any[]>(['users', 'user-123', 'favouriteRefuges']);
     expect(cachedRefuges).toHaveLength(1);
   });
@@ -286,7 +274,6 @@ describe('useRemoveFavouriteRefuge', () => {
   });
 
   it('should optimistically remove refuge from cache on mutate', async () => {
-    // Pre-populate caches
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], mockRefugesList);
     queryClient.setQueryData(['users', 'detail', 'user-123'], mockUser);
     mockedService.removeFavouriteRefuge.mockResolvedValue(true);
@@ -304,7 +291,6 @@ describe('useRemoveFavouriteRefuge', () => {
   });
 
   it('should rollback on error', async () => {
-    // Pre-populate caches
     const originalRefuges = [...mockRefugesList];
     queryClient.setQueryData(['users', 'user-123', 'favouriteRefuges'], originalRefuges);
     queryClient.setQueryData(['users', 'detail', 'user-123'], mockUser);
@@ -321,7 +307,6 @@ describe('useRemoveFavouriteRefuge', () => {
       })
     ).rejects.toThrow();
 
-    // Verify rollback
     const cachedRefuges = queryClient.getQueryData<any[]>(['users', 'user-123', 'favouriteRefuges']);
     expect(cachedRefuges).toHaveLength(2);
   });
@@ -339,7 +324,6 @@ describe('useRemoveFavouriteRefuge', () => {
       await expect(result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' })).rejects.toMatchObject({ code: 'request_failed' });
     });
 
-    // Cache should not be modified if success is false
     expect(mockedService.removeFavouriteRefuge).toHaveBeenCalled();
   });
 
@@ -388,7 +372,6 @@ describe('useAddVisitedRefuge', () => {
     const newRefuge = { ...mockRefuge, id: 'refuge-new' };
     mockedService.addVisitedRefuge.mockResolvedValue(newRefuge);
     
-    // Pre-populate refuges cache
     queryClient.setQueryData(['users', 'user-123', 'visitedRefuges'], [mockRefuge]);
 
     const { result } = await renderHook(() => useAddVisitedRefuge(), {
@@ -399,14 +382,12 @@ describe('useAddVisitedRefuge', () => {
       await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-new' });
     });
 
-    // Verify mutation was called
     expect(mockedService.addVisitedRefuge).toHaveBeenCalledWith('user-123', 'refuge-new', undefined);
   });
 
   it('should not duplicate refuge in visited cache if already exists', async () => {
     mockedService.addVisitedRefuge.mockResolvedValue(mockRefuge);
     
-    // Pre-populate with same refuge
     queryClient.setQueryData(['users', 'user-123', 'visitedRefuges'], [mockRefuge]);
 
     const { result } = await renderHook(() => useAddVisitedRefuge(), {
@@ -417,12 +398,10 @@ describe('useAddVisitedRefuge', () => {
       await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' });
     });
 
-    // The mutation should have been called
     expect(mockedService.addVisitedRefuge).toHaveBeenCalledWith('user-123', 'refuge-1', undefined);
   });
 
   it('should rollback on error', async () => {
-    // Pre-populate caches
     queryClient.setQueryData(['users', 'detail', 'user-123'], mockUser);
     queryClient.setQueryData(['users', 'user-123', 'visitedRefuges'], [mockRefuge]);
     
@@ -438,7 +417,6 @@ describe('useAddVisitedRefuge', () => {
       })
     ).rejects.toThrow();
 
-    // Verify rollback - cache should still have only original refuge
     const cachedRefuges = queryClient.getQueryData<any[]>(['users', 'user-123', 'visitedRefuges']);
     expect(cachedRefuges).toHaveLength(1);
   });

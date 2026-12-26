@@ -11,7 +11,6 @@ import { useTranslation } from '../hooks/useTranslation';
 import { serverRepository } from '../repositories';
 import { serverStatus } from '../services/serverStatus';
 
-/** Quan el servidor torna, es demana de nou el que havia fallat. */
 function useRecovery() {
   const state = useServerState();
   const client = useQueryClient();
@@ -26,7 +25,6 @@ function useRecovery() {
   }, [backendUser, client, firebaseUser, refreshUserData, state]);
 }
 
-/** Tota l'app, amb una franja a dalt de cada pantalla mentre el servidor no respon. Sense connexió no surt: no és culpa seva. */
 export function ServerFrame({ children }: { children: React.ReactNode }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -35,7 +33,6 @@ export function ServerFrame({ children }: { children: React.ReactNode }) {
   const isDown = useServerState() === 'down' && !offline;
   useEffect(() => serverStatus.start(serverRepository.isUp), []);
   useRecovery();
-  // La franja ja ocupa el lloc de la barra d'estat: les pantalles no l'han de tornar a deixar
   const inner = useMemo(() => (isDown ? { ...insets, top: 0 } : insets), [insets, isDown]);
   return (
     <View style={styles.frame}>

@@ -17,7 +17,6 @@ const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfa
 const THUMB = 56;
 const SHOWN = 4;
 
-/** Les primeres fotos que esperen, i quantes n'hi ha més. */
 function Thumbs({ files }: { files: readonly PreparedMediaFile[] }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -46,7 +45,6 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   const text = day && job.kind === 'visit' ? t('unsent.visitText', { date: day, count: job.people }) : day ?? written;
   const files = filesOf(job);
   const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? submitErrorText(error, t) : null;
-  // Un vídeo pot trigar minuts. La resta és un moment: dir-ho només faria pampallugues
   const uploading = sending && job.kind === 'media';
   const status = failed ? 'failed' : uploading ? 'uploading' : 'waiting';
   const tone = failed ? colors.danger : colors.warning;
@@ -76,7 +74,6 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   );
 }
 
-/** El que només és al telèfon: espera la connexió o no s'ha pogut enviar. `atRefuge`: ja som a la fitxa, el nom no cal. */
 export function UnsentCards({ items, atRefuge = false }: { items: readonly Unsent[]; atRefuge?: boolean }) {
   return <>{items.map((item) => <UnsentCard key={item.id} item={item} atRefuge={atRefuge} />)}</>;
 }

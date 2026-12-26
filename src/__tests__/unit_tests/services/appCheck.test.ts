@@ -1,4 +1,3 @@
-/** App Check: d'on surt el token i què passa quan no n'hi ha. */
 import { Platform } from 'react-native';
 
 const mockGetToken = jest.fn();
@@ -11,7 +10,6 @@ jest.mock('@react-native-firebase/app-check', () => ({
 }));
 
 const realOS = Platform.OS;
-/** Cada test comença amb el mòdul acabat de carregar: recorda si hi ha App Check. */
 const load = (os = 'android') => {
   let subject: typeof import('../../../services/appCheck');
   (Platform as any).OS = os;

@@ -13,17 +13,15 @@ import {
 import { RefugeProposalsService } from '../../services/RefugeProposalsService';
 import { RefugeProposal } from '../../models';
 
-// Mock the RefugeProposalsService
 jest.mock('../../services/RefugeProposalsService');
 
 const mockedService = RefugeProposalsService as jest.Mocked<typeof RefugeProposalsService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -31,7 +29,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -41,7 +38,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock proposal data
 const mockProposal: RefugeProposal = {
   id: 'proposal-1',
   action: 'create',

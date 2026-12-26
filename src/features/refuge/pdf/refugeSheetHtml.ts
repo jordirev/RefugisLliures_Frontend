@@ -1,7 +1,3 @@
-/**
- * El full del refugi, en HTML per imprimir-lo a PDF: tot el que se'n sap, sense botons ni enllaços.
- * És pur: rep les dades i les imatges ja a punt. El paper sempre és clar, encara que l'app estigui en fosc.
- */
 import type { TFunction } from 'i18next';
 import { alpha, conditionHut, conditionMarks, iconPaths, markerPaths, palette, themes, type ConditionLevel, type IconName } from '../../../design-system';
 import type { Doubt, Experience, ImageMetadata, Location } from '../../../models';
@@ -21,7 +17,6 @@ export interface RefugeSheet {
   refuge: Location;
   experiences: readonly Experience[];
   doubts: readonly Doubt[];
-  /** Les més noves, ja triades. `photoCount` és quantes n'hi ha en total. */
   photos: readonly PdfPhoto[];
   photoCount: number;
   names: Readonly<Record<string, string>>;
@@ -32,7 +27,6 @@ export interface RefugeSheet {
 
 const colors = themes.light;
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-/** Tot el que ha escrit algú passa per aquí: el full no pot executar ni trencar res. */
 const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ENTITIES[char]);
 const cssText = (text: string) => `"${text.replace(/[^\p{L}\p{N} .,·’()/-]/gu, (char) => `\\${char.codePointAt(0)!.toString(16)} `)}"`;
 const paragraphs = (text: string, className = '') => linesOf(text).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
@@ -49,7 +43,6 @@ function toDegrees(value: number, [positive, negative]: readonly [string, string
   const seconds = ((tenths % 600) / 10).toFixed(1).replace('.', decimal);
   return `${Math.floor(tenths / 36000)}° ${Math.floor((tenths % 36000) / 600)}′ ${seconds}″ ${value < 0 ? negative : positive}`;
 }
-/** Graus, minuts i segons. Est i oest s'escriuen E i W, com als mapes i al GPS. */
 export const degreesOf = ({ lat, long }: Location['coord'], locale: string) => {
   const decimal = locale.startsWith('en') ? '.' : ',';
   return `${toDegrees(lat, ['N', 'S'], decimal)}, ${toDegrees(long, ['E', 'W'], decimal)}`;

@@ -44,7 +44,6 @@ describe('Fotos per dates', () => {
     const imported = { ...photo('a', '2026-12-25T10:00:00+01:00'), taken_at: '2012-08-19T20:27:55+02:00' };
     expect(photoDate(imported)).toBe(imported.taken_at);
     expect(groupPhotos([imported], new Date('2026-12-25T12:00:00Z'))[0].id).toBe('summer-2012');
-    // Un rellotge de càmera avançat no pot posar la foto al futur
     expect(photoDate({ ...imported, taken_at: '2031-01-01T00:00:00+01:00' })).toBe(imported.uploaded_at);
     expect(photoDate(photo('b', '2026-01-01'))).toBe('2026-01-01');
   });

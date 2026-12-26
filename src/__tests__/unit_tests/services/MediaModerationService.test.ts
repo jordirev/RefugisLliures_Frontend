@@ -1,7 +1,3 @@
-/**
- * Tests unitaris de MediaModerationService i UsersService.confirmAge
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { MediaModerationService } from '../../../services/MediaModerationService';
 import { UsersService } from '../../../services/UsersService';

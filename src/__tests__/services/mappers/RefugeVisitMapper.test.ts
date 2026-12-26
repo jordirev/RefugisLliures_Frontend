@@ -1,7 +1,3 @@
-/**
- * Tests for RefugeVisitMapper functions
- */
-
 import {
   mapRefugeVisitFromDTO,
   mapRefugeVisitsFromDTO,

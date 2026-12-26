@@ -1,4 +1,3 @@
-/** Escriure sense connexió: res no es perd, i sempre es veu què falta per enviar. */
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';

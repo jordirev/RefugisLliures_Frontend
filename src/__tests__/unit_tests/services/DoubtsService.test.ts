@@ -1,20 +1,7 @@
-/**
- * Tests unitaris per DoubtsService
- * 
- * Cobreix:
- * - getDoubtsByRefuge
- * - createDoubt
- * - deleteDoubt
- * - getAnswersByDoubt
- * - createAnswer
- * - deleteAnswer
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { DoubtsService } from '../../../services/DoubtsService';
 import { apiGet, apiPost, apiDelete } from '../../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../../services/apiClient', () => ({
   apiGet: jest.fn(),
   apiPost: jest.fn(),

@@ -9,20 +9,16 @@ import { useSavedRefuge } from './useSavedRefuge';
 
 interface RefugeListItemProps {
   refuge: Location;
-  /** Substitueix el lloc: «Seira, a 2 km». */
   place?: string;
   extra?: string;
   extraTone?: 'accent' | 'danger';
   onPress?: (id: string) => void;
   withHeart?: boolean;
   right?: React.ReactNode;
-  /** Porta a la fitxa des d'un formulari: una fletxa ho diu. */
   withArrow?: boolean;
-  /** S'executa després de treure'l de desats, per poder-ho desfer. */
   onRemoved?: (refuge: Location) => void;
 }
 
-// El cor té marge propi: les dades poden arribar fins a la vora del dibuix
 const HEART = { marginLeft: -12, marginRight: 8 };
 
 function Heart({ refuge, onRemoved }: { refuge: Location; onRemoved?: (refuge: Location) => void }) {
@@ -30,7 +26,6 @@ function Heart({ refuge, onRemoved }: { refuge: Location; onRemoved?: (refuge: L
   return <HeartButton testID={`save-${refuge.id}`} saved={saved} onToggle={() => { toggle(); if (saved) onRemoved?.(refuge); }} style={HEART} />;
 }
 
-/** Un refugi en una llista, amb el cor si es pot desar. */
 export const RefugeListItem = memo(function RefugeListItem({ refuge, place, extra, extraTone, onPress, withHeart, withArrow, right, onRemoved }: RefugeListItemProps) {
   const { i18n } = useTranslation();
   const cover = useCover(refuge);

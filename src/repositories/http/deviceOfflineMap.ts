@@ -5,7 +5,6 @@ import { MapCacheService } from '../../services/MapCacheService';
 import type { Location } from '../../models';
 import type { OfflineMapRepository } from '../types';
 
-/** El mapa desat al telèfon, per zones. */
 export const deviceOfflineMap: OfflineMapRepository = {
   isAvailable: Platform.OS !== 'web',
   async status() {

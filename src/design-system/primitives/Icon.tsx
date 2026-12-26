@@ -13,7 +13,6 @@ export interface IconProps {
   fill?: string;
 }
 
-/** Icona decorativa: qui la fa servir posa el nom accessible al botó. */
 export const Icon = memo(function Icon({ name, size = 22, color, strokeWidth = 1.75, fill = 'none' }: IconProps) {
   const colors = useColors();
   return (

@@ -1,10 +1,6 @@
 import { useAuth } from '../../contexts/AuthContext';
 import { useRefuge, useRefuges } from '../../hooks/useRefugesQuery';
 
-/**
- * Un refugi per id, amb el que ja se sap de la llista mentre arriba el detall.
- * Amb `summary` no es demana el detall si la llista ja el té: per a targetes.
- */
 export function useKnownRefuge(id: string | undefined, { summary = false } = {}) {
   const { isAuthenticated } = useAuth();
   const list = useRefuges(isAuthenticated);

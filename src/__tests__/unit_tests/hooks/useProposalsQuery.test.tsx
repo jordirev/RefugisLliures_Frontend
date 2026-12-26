@@ -1,17 +1,3 @@
-/**
- * Tests unitaris per a useProposalsQuery hooks
- *
- * Cobreix:
- * - useProposals: fetch de proposals per admin
- * - useMyProposals: fetch de les meves proposals
- * - useRefreshProposals: refresh manual des de l'API
- * - useApproveProposal: aprovar proposals amb actualitzacions optimistes
- * - useRejectProposal: rebutjar proposals amb actualitzacions optimistes
- * - useCreateRefugeProposal: crear propostes de nou refugi
- * - useUpdateRefugeProposal: crear propostes d'actualització
- * - useDeleteRefugeProposal: crear propostes d'eliminació
- */
-
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
@@ -27,7 +13,6 @@ import {
 } from '../../../hooks/useProposalsQuery';
 import { RefugeProposal, Location } from '../../../models';
 
-// Mock del servei
 jest.mock('../../../services/RefugeProposalsService', () => ({
   RefugeProposalsService: {
     listProposals: jest.fn(),
@@ -40,7 +25,6 @@ jest.mock('../../../services/RefugeProposalsService', () => ({
   },
 }));
 
-// Mock de Firebase auth
 jest.mock('../../../services/firebase', () => ({
   auth: {
     currentUser: { uid: 'test-user-uid' },
@@ -86,7 +70,7 @@ const createTestQueryClient = () =>
       queries: {
         retry: false,
         staleTime: 0,
-        gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+        gcTime: Infinity,
       },
       mutations: {
         retry: false,
@@ -114,7 +98,6 @@ describe('useProposalsQuery', () => {
 
   describe('useProposals', () => {
     it('hauria de carregar les proposals correctament', async () => {
-      // La resposta arriba quan ho diu el test: si no, amb l'ordinador ocupat ja hi era abans de mirar-ho
       let answer!: (value: typeof mockProposals) => void;
       (RefugeProposalsService.listProposals as jest.Mock).mockReturnValue(new Promise((resolve) => { answer = resolve; }));
 
@@ -193,7 +176,6 @@ describe('useProposalsQuery', () => {
 
   describe('useApproveProposal', () => {
     beforeEach(() => {
-      // Preparar la cache amb proposals
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       queryClient.setQueryData(['proposals', 'list', { status: 'approved' }], []);
       queryClient.setQueryData(['proposals', 'list', {}], mockProposals);
@@ -293,19 +275,16 @@ describe('useProposalsQuery', () => {
         wrapper: createWrapper(queryClient),
       });
 
-      // La mutació és asíncrona, però l'actualització optimista és immediata
       await act(() => {
         result.current.mutate({ proposalId: 'proposal-1' });
       });
 
-      // Esperar que es completi la mutació
       await waitFor(() => {
         expect(result.current.isSuccess).toBe(true);
       });
     });
 
     it('hauria d\'actualitzar la llista de All quan s\'aprovi', async () => {
-      // Setup: preparar les dades a la cache
       queryClient.setQueryData(['proposals', 'list', {}], mockProposals);
       
       (RefugeProposalsService.approveProposal as jest.Mock).mockResolvedValue(true);
@@ -327,7 +306,6 @@ describe('useProposalsQuery', () => {
 
   describe('useRejectProposal', () => {
     beforeEach(() => {
-      // Preparar la cache amb proposals
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       queryClient.setQueryData(['proposals', 'list', { status: 'rejected' }], []);
     });
@@ -506,11 +484,9 @@ describe('useProposalsQuery', () => {
       });
 
       await waitFor(() => {
-        // Verificar que la mutació ha finalitzat (success o error)
         expect(result.current.isIdle).toBe(false);
       });
       
-      // Verificar que el servei ha estat cridat
       expect(RefugeProposalsService.proposalCreateRefuge).toHaveBeenCalled();
     });
 
@@ -712,7 +688,6 @@ describe('useProposalsQuery', () => {
 
   describe('Actualitzacions optimistes entre llistes', () => {
     it('hauria de moure una proposal de pending a approved', async () => {
-      // Setup
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       queryClient.setQueryData(['proposals', 'list', { status: 'approved' }], []);
       
@@ -733,7 +708,6 @@ describe('useProposalsQuery', () => {
     });
 
     it('hauria de moure una proposal de pending a rejected', async () => {
-      // Setup
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       queryClient.setQueryData(['proposals', 'list', { status: 'rejected' }], []);
       
@@ -754,7 +728,6 @@ describe('useProposalsQuery', () => {
     });
 
     it('hauria de gestionar queries amb dades no-array', async () => {
-      // Setup amb dades no-array
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], null);
       
       (RefugeProposalsService.approveProposal as jest.Mock).mockResolvedValue(true);
@@ -774,7 +747,6 @@ describe('useProposalsQuery', () => {
     });
 
     it('hauria de gestionar proposals no trobades', async () => {
-      // Setup amb proposals sense la que busquem
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], [mockProposals[1]]);
       
       (RefugeProposalsService.approveProposal as jest.Mock).mockResolvedValue(true);
@@ -836,9 +808,7 @@ describe('useProposalsQuery', () => {
   });
 
   describe('Cobertura de branques addicionals', () => {
-    // Test per cobrir línia 132-133: afegir a llista approved durant onMutate
     it('hauria d\'afegir la proposal a la llista approved durant optimistic update', async () => {
-      // Setup: només llista approved (sense pending)
       queryClient.setQueryData(['proposals', 'list', { status: 'approved' }], []);
       
       (RefugeProposalsService.approveProposal as jest.Mock).mockResolvedValue(true);
@@ -857,9 +827,7 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir línia 275-276: afegir a llista rejected durant onMutate
     it('hauria d\'afegir la proposal a la llista rejected durant optimistic update', async () => {
-      // Setup: només llista rejected (sense pending)
       queryClient.setQueryData(['proposals', 'list', { status: 'rejected' }], []);
       
       (RefugeProposalsService.rejectProposal as jest.Mock).mockResolvedValue(true);
@@ -878,9 +846,7 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir línia 279-283: actualitzar in-place a llista All (reject)
     it('hauria d\'actualitzar in-place la proposal quan es rebutja a la llista All', async () => {
-      // Setup: llista sense status (All)
       queryClient.setQueryData(['proposals', 'list', {}], mockProposals);
       
       (RefugeProposalsService.rejectProposal as jest.Mock).mockResolvedValue(true);
@@ -899,7 +865,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir onError de useApproveProposal (restaurar previousData)
     it('hauria de restaurar les dades anteriors quan la aprovació falla', async () => {
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       
@@ -918,7 +883,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir onError de useRejectProposal (restaurar previousData)
     it('hauria de restaurar les dades anteriors quan el rebuig falla', async () => {
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       
@@ -937,7 +901,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir invalidació de proposalType 'create'
     it('hauria d\'invalidar refuges quan s\'aprova una proposta de creació', async () => {
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       
@@ -960,7 +923,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir invalidació de proposalType 'update'
     it('hauria d\'invalidar refuges i favorites quan s\'aprova una proposta d\'actualització', async () => {
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       
@@ -984,7 +946,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir invalidació de proposalType 'delete'
     it('hauria d\'invalidar refuges quan s\'aprova una proposta d\'eliminació', async () => {
       queryClient.setQueryData(['proposals', 'list', { status: 'pending' }], mockProposals);
       
@@ -1008,7 +969,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir update amb my queries
     it('hauria d\'afegir la proposta update a les my queries', async () => {
       queryClient.setQueryData(['proposals', 'my', 'pending'], mockProposals);
       queryClient.setQueryData(['proposals', 'my'], []);
@@ -1046,7 +1006,6 @@ describe('useProposalsQuery', () => {
       });
     });
 
-    // Test per cobrir delete amb my queries
     it('hauria d\'afegir la proposta delete a les my queries', async () => {
       queryClient.setQueryData(['proposals', 'my', 'pending'], mockProposals);
       queryClient.setQueryData(['proposals', 'my'], []);

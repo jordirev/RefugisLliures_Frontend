@@ -1,15 +1,6 @@
-/**
- * Tests unitaris per a authUtils
- *
- * Aquest fitxer cobreix:
- * - isUserAdmin
- * - Gestió d'errors
- */
-
 import { isUserAdmin } from '../../../utils/authUtils';
 import { getAuth } from 'firebase/auth';
 
-// Mock firebase/auth
 jest.mock('firebase/auth', () => ({
   getAuth: jest.fn(),
 }));

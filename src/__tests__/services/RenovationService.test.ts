@@ -1,12 +1,7 @@
-/**
- * Tests for RenovationService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { RenovationService } from '../../services/RenovationService';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
@@ -14,7 +9,6 @@ const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 
-// Mock data
 const mockRenovationDTO = {
   id: 'renovation-1',
   refuge_id: 'refuge-1',

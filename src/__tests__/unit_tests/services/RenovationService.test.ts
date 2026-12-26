@@ -1,23 +1,7 @@
-/**
- * Tests unitaris per RenovationService
- * 
- * Cobreix:
- * - getAllRenovations
- * - getRenovationById
- * - getRenovationsByRefugeId
- * - getRenovationsByUser
- * - createRenovation
- * - updateRenovation
- * - deleteRenovation
- * - joinRenovation
- * - leaveRenovation
- */
-
 import { API_BASE_URL } from '../../../config/api';
 import { RenovationService } from '../../../services/RenovationService';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../../services/apiClient', () => ({
   apiGet: jest.fn(),
   apiPost: jest.fn(),

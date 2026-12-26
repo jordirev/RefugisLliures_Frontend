@@ -22,7 +22,6 @@ export function ProfileScreen() {
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
   const { uid, user, stats, proposals, lastRefuges, offline } = useProfileSummary();
   const { refreshUserData } = useAuth();
-  // Sense el perfil, tot serien zeros
   const waiting = !!uid && !user;
   const { failed: noProfile, again } = usePatience(waiting, () => void refreshUserData());
   const { notices, unseen } = useNotices();

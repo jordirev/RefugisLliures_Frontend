@@ -21,7 +21,6 @@ export function RejectProposalScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'RejectProposal'>>();
   const { show } = useSnackbar();
   const { proposal: found, canReview, isLoading, reject } = useProposal(params.id, true);
-  // En enviar-ho deixa d'estar pendent, i la pantalla encara s'està tancant
   const proposal = useLastSeen(canReview && found ? found : undefined);
   const { name, isKnown } = useAuthor(proposal?.creator_uid);
   const [reason, setReason] = useState<(typeof REASONS)[number]>('unverified');
@@ -33,7 +32,6 @@ export function RejectProposalScreen() {
     setError(next);
     return !next;
   };
-  // El servidor només té un camp: el motiu triat hi va primer
   const submit = () => reject(proposal.id, [reason === 'other' ? null : `${t(`propose.rejectReasons.${reason}`)}.`, text.trim()].filter(Boolean).join(' '));
   return (
     <Screen testID="reject-screen">

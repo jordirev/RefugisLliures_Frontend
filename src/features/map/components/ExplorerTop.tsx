@@ -10,7 +10,6 @@ import { activeFilters } from '../filters';
 import { useOfflineMap } from '../offlineMap';
 import { useFilterLabels } from '../useFilterLabels';
 
-/** Prou perquè el mapa ja s'hagi pintat, i abans que ningú arribi al botó. */
 const PRELOAD_MS = 400;
 
 function SearchBar({ activeCount }: { activeCount: number }) {
@@ -19,7 +18,6 @@ function SearchBar({ activeCount }: { activeCount: number }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const focused = useIsFocused();
-  // Els filtres es deixen preparats: en tocar el botó només cal ensenyar-los
   useEffect(() => {
     if (!focused) return undefined;
     const timer = setTimeout(() => navigation.preload('Filters'), PRELOAD_MS);
@@ -39,7 +37,6 @@ function SearchBar({ activeCount }: { activeCount: number }) {
   );
 }
 
-/** Cerca i filtres actius, iguals al mapa i a la llista. */
 export function ExplorerTop() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();

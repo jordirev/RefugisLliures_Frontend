@@ -1,7 +1,3 @@
-/**
- * Mappers per convertir DTOs del backend al format del frontend
- */
-
 import { User } from '../../models'
 import { UserDTO } from '../dto/UserDTO';
 
@@ -14,9 +10,6 @@ export function mapAvatarMetadataFromDTO(avatarDTO: any | undefined): any | unde
   };
 }
 
-/**
- * Converteix un UserDTO al format User del frontend
- */
 export function mapUserFromDTO(userDTO: UserDTO): User {
   const user: User = {
     uid: userDTO.uid,
@@ -30,7 +23,6 @@ export function mapUserFromDTO(userDTO: UserDTO): User {
     num_renovated_refuges: userDTO.num_renovated_refuges ?? null,
     created_at: userDTO.created_at,
   };
-  // Només s'informa si el backend l'envia (backends antics no el tenen)
   if (typeof userDTO.age_confirmed === 'boolean') {
     user.age_confirmed = userDTO.age_confirmed;
   }

@@ -1,11 +1,7 @@
-/**
- * DTOs per a les respostes del backend d'Usuaris
- */
-
 export interface AvatarMetadataDTO {
   key: string;
   url: string;
-  uploaded_at: string; // ISO date string
+  uploaded_at: string;
 }
 
 export interface UserDTO {
@@ -19,6 +15,6 @@ export interface UserDTO {
     uploaded_photos_keys?: string[] | null;
     num_shared_experiences?: number | null;
     num_renovated_refuges?: number | null;
-    created_at: string; // ISO date string
+    created_at: string;
     age_confirmed?: boolean | null;
 }

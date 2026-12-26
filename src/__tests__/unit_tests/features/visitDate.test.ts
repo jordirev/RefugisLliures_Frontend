@@ -1,4 +1,3 @@
-/** El dia de la visita que s'escriu en una experiència ha d'arribar al servidor. */
 import { httpRepositories } from '../../../repositories/http';
 import { ExperienceService } from '../../../services/ExperienceService';
 

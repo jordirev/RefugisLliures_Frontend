@@ -39,7 +39,6 @@ interface ProposalListProps {
   empty: { title: string; text: string };
   onOpen: (id: string) => void;
   aboveFooter?: boolean;
-  /** Abans de les propostes: les que encara són només al telèfon. */
   waiting?: React.ReactNode;
 }
 

@@ -1,4 +1,3 @@
-/** Cap text pot faltar: ni als vuit idiomes ni entre els que demana el codi. */
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import ca from '../../../i18n/locales/ca.json';
@@ -29,11 +28,9 @@ describe('Textos', () => {
     expect([...other].filter((key) => !known.has(key))).toEqual([]);
   });
 
-  // Un text amb una variable de menys amaga una dada, i amb una de més ensenya «{{nom}}»
   it.each([['es', es], ['en', en], ['fr', fr], ['eu', eu], ['gl', gl], ['oc', oc], ['pt', pt]])('%s demana les mateixes variables que el català', (_name, locale) => {
     const variables = (text: string) => [...String(text).matchAll(/\{\{\s*(\w+)/g)].map((match) => match[1]).sort().join();
     const read = (source: object, key: string) => key.split('.').reduce<any>((node, part) => node?.[part], source);
-    // El singular pot dir «un» en lletres o amb la xifra
     const wrong = flatten(ca).filter((key) => !key.endsWith('_one') && read(locale, key) !== undefined && variables(read(ca, key)) !== variables(read(locale, key)));
     expect(wrong).toEqual([]);
   });

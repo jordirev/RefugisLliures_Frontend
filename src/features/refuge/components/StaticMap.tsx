@@ -7,7 +7,6 @@ import { TILE_SIZE, TILE_ZOOM, tilesAround, type PlacedTile } from '../../shared
 
 const HEIGHT = 168;
 
-/** Una peça del mapa. Si no es pot baixar, surt la de la zona desada al telèfon. */
 function Tile({ x, y, url, left, top }: PlacedTile) {
   const styles = useThemed(sheet);
   const [saved, setSaved] = useState<string | null>(null);
@@ -17,7 +16,6 @@ function Tile({ x, y, url, left, top }: PlacedTile) {
   return <Image testID="static-map-tile" source={{ uri: saved ?? url }} cachePolicy={saved ? 'none' : 'disk'} onError={useSaved} style={[styles.tile, { left, top }]} />;
 }
 
-/** Mapa quiet amb el refugi al mig: quatre imatges i una marca, sense cap WebView. */
 export function StaticMap({ lat, lng, kind, label, onPress }: { lat: number; lng: number; kind: RefugeKind; label: string; onPress: () => void }) {
   const styles = useThemed(sheet);
   const [width, setWidth] = useState(0);

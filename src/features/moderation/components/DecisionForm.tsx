@@ -14,7 +14,6 @@ const ACTIONS: readonly { action: MediaReportAction; key: 'keep' | 'remove' | 's
 const STATEMENT_MAX = 1000;
 const ERROR_KEYS = { already_resolved: 'moderate.gone', not_found: 'moderate.gone', media_review_pending: 'moderate.photoFirst' };
 
-/** Decidir què es fa amb una cosa denunciada i explicar-ne el motiu. `about` tria si els textos parlen d'una foto o d'un text. */
 export function DecisionForm({ about, subtitle, children, consequence, onResolve }: {
   about: 'photo' | 'text'; subtitle?: string; children: React.ReactNode; consequence?: string; onResolve: (action: MediaReportAction, statement: string) => Promise<unknown>;
 }) {
@@ -55,7 +54,6 @@ export function DecisionForm({ about, subtitle, children, consequence, onResolve
   );
 }
 
-/** Mentre es carrega, o si algú altre ja l'ha resolta. */
 export function MissingReport({ about, isLoading }: { about: 'photo' | 'text'; isLoading: boolean }) {
   const { t } = useTranslation();
   return (

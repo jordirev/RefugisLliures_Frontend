@@ -1,18 +1,8 @@
-/**
- * DTOs per a les respostes del backend de Refugis Lliures
- */
-
-/**
- * Coordenades del refugi
- */
 export interface CoordDTO {
   long: number;
   lat: number;
 }
 
-/**
- * Informació complementària del refugi
- */
 export interface InfoCompDTO {
   manque_un_mur: number;
   cheminee: number;
@@ -28,16 +18,12 @@ export interface InfoCompDTO {
   mezzanine_etage: number;
 }
 
-/**
- * Metadades d'una imatge associada al refugi
- */
 export interface ImageMetadataDTO {
   key: string;
   url: string;
-  uploaded_at: string; // ISO date string
+  uploaded_at: string;
   creator_uid: string;
   experience_id?: string | null;
-  // Camps del contracte MediaItem (opcionals per als items antics)
   thumb_url?: string | null;
   media_type?: 'image' | 'video' | null;
   width?: number | null;
@@ -48,9 +34,6 @@ export interface ImageMetadataDTO {
 }
 
 
-/**
- * DTO per a un refugi individual (resposta completa)
- */
 export interface RefugiDTO {
   id: string;
   name: string;
@@ -70,9 +53,6 @@ export interface RefugiDTO {
   images_metadata?: ImageMetadataDTO[];
 }
 
-/**
- * DTO per a la creació o actualització d'un refugi
- */
 export interface RefugiBodyDTO {
   name: string;
   surname?: string | null;
@@ -88,17 +68,11 @@ export interface RefugiBodyDTO {
   condition?: number | null;
 }
 
-/**
- * DTO per a la resposta paginada del backend
- */
 export interface RefugisResponseDTO {
   count: number;
   results: RefugiDTO[];
 }
 
-/**
- * DTO per a un refugi simplificat (llista bàsica)
- */
 export interface RefugiSimpleDTO {
   id: string;
   name: string;
@@ -107,19 +81,12 @@ export interface RefugiSimpleDTO {
   geohash: string;
 }
 
-/**
- * DTO per a la resposta paginada amb refugis simplificats
- */
 export interface RefugisSimpleResponseDTO {
   count: number;
   results: RefugiSimpleDTO[];
 }
 
 
-/**
- * DTO per a la informació bàsica d'un refugi per a usuaris.
- * S'utilitza en la representació de refugis visitats i favorits.
- */
 export interface UserRefugiInfoDTO {
   id: string;
   name: string;
@@ -132,10 +99,6 @@ export interface UserRefugiInfoDTO {
   visited_on?: string | null;
 }
 
-/**
- * DTO per a la resposta paginada amb informació bàsica de refugis per a usuaris
- * S'utilitza en la representació de refugis visitats i favorits.
- */
 export interface UserRefugiInfoResponseDTO {
   count: number;
   results: UserRefugiInfoDTO[];

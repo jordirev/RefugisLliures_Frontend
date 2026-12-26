@@ -6,10 +6,6 @@ import { isRetriable, type CreateExperienceInput, type MediaUploadResult, type P
 import { enqueue, isNoNetwork, isOffline } from './outbox';
 import { sendOrQueue } from './sendOrQueue';
 
-/**
- * Publica fotos i vídeos ara o, si no poden arribar al servidor, els desa per pujar-los després.
- * Si la connexió cau a mitges, només es desen els que faltaven.
- */
 export function useSendMedia() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
@@ -28,7 +24,6 @@ export function useSendMedia() {
   return { sendMedia, progress, isUploading };
 }
 
-/** Publica una experiència nova i les seves fotos. Si les fotos fallen, el text ja hi és i no es desfà. */
 export function useSendExperience() {
   const { mutateAsync: create } = useCreateExperience();
   const { sendMedia } = useSendMedia();

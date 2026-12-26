@@ -1,7 +1,3 @@
-/**
- * Tests for useRefugesQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,17 +7,15 @@ import {
 } from '../../hooks/useRefugesQuery';
 import { RefugisService } from '../../services/RefugisService';
 
-// Mock the RefugisService
 jest.mock('../../services/RefugisService');
 
 const mockedService = RefugisService as jest.Mocked<typeof RefugisService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -29,7 +23,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -39,7 +32,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock refuge data
 const mockRefuge = {
   id: 'refuge-1',
   name: 'Test Refuge',
@@ -133,7 +125,6 @@ describe('useRefuge', () => {
       wrapper: createWrapper(queryClient),
     });
 
-    // Query should not be enabled
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockedService.getRefugiById).not.toHaveBeenCalled();
   });

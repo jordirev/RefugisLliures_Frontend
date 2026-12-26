@@ -1,4 +1,3 @@
-/** El que s'escriu en proposar un refugi o corregir-lo: textos tal com són als camps, i com passen a dades. */
 import type { ConditionLevel, RefugeKind } from '../../design-system';
 import type { InfoComp, Location } from '../../models';
 import { AMENITIES, conditionOf, kindOf, TYPE_BY_KIND, type AmenityKey } from '../shared/refugeView';
@@ -20,13 +19,11 @@ export interface RefugeDraft {
   links: string;
 }
 export type DraftField = keyof RefugeDraft;
-/** Tot el que hi ha escrit al formulari de refugi nou. */
 export interface RefugeForm {
   draft: RefugeDraft;
   comment: string;
   approximate: boolean;
   approximateAltitude: boolean;
-  /** Refugis propers que ja s'ha dit que no són aquest. */
   dismissedIds: readonly string[];
 }
 
@@ -81,7 +78,6 @@ const same = (a: RefugeDraft[DraftField], b: RefugeDraft[DraftField]) =>
 
 export const isChanged = (before: RefugeDraft, after: RefugeDraft, fields: readonly DraftField[]) => fields.some((field) => !same(before[field], after[field]));
 
-/** Només el que ha canviat. Un camp que s'ha buidat s'envia com a `null`, que vol dir «esborra-ho». */
 export function correctionOf(before: RefugeDraft, after: RefugeDraft): Partial<Location> {
   const full = refugeOfDraft(after);
   const changed = (...fields: DraftField[]) => isChanged(before, after, fields);
@@ -102,7 +98,6 @@ export function correctionOf(before: RefugeDraft, after: RefugeDraft): Partial<L
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
-// El servidor vol tres decimals com a mínim: menys són més de cent metres d'error
 const COORDINATE = /^-?\d{1,3}\.\d{3,}$/;
 const inRange = (value: string, max: number) => COORDINATE.test(value.trim()) && Math.abs(Number(value)) <= max;
 export const parseCoordinates = ({ latitude, longitude }: Pick<RefugeDraft, 'latitude' | 'longitude'>) =>

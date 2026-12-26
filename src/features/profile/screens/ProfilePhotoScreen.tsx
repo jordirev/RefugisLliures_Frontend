@@ -6,7 +6,6 @@ import { Avatar, IconButton, LightStatusBar, Press, Screen, duration, easeOut, s
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 
-/** La foto de perfil (o les inicials) en una rodona gran, sobre la pantalla d'on ve. Tocar fora la tanca; la càmera o mantenir-la premuda, l'edita. */
 export function ProfilePhotoScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();

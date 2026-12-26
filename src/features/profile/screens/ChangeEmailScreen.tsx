@@ -9,7 +9,6 @@ import { authErrorText } from '../../../utils/authErrors';
 import { emailError } from '../../shared/validation';
 import { isWrongPassword } from '../wrongPassword';
 
-/** El correu d'un compte de Google és el de Google: per canviar-lo cal poder entrar d'una altra manera. */
 function GoogleEmail() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();

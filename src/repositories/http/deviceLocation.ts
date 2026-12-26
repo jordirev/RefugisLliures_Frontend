@@ -19,7 +19,6 @@ async function isAvailable() {
 
 const lastKnown = () => ExpoLocation.getLastKnownPositionAsync().catch(() => null);
 
-/** Sota sostre o entre parets el GPS pot no respondre mai: ningú s'hi pot quedar esperant. */
 const PATIENCE_MS = 15_000;
 const RETRY_MS = 500;
 

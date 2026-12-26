@@ -1,4 +1,3 @@
-/** Que tot el text es llegeixi, de dia i de nit. */
 import { themes, type Colors, type Scheme } from '../../../design-system/tokens';
 
 const luminance = (hex: string) => {

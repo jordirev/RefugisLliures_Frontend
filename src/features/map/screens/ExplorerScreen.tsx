@@ -17,10 +17,8 @@ import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
 import { useOfflineMap } from '../offlineMap';
 
-/** En tancar el refugi triat, la targeta baixa i s'esvaeix: més de pressa que quan entra. */
 const leave = FadeOutDown.duration(duration.pill).reduceMotion(ReduceMotion.System);
 
-/** Mapa i llista: dues vistes dels mateixos refugis, amb la mateixa cerca i els mateixos filtres. */
 export function ExplorerScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -38,12 +36,10 @@ export function ExplorerScreen() {
   const [userSeen, setUserSeen] = useState(false);
   const canHide = isLocated && userSeen;
 
-  // Un mapa sense cap punt no diu res: si els filtres ho treuen tot, s'ensenya quin convé treure
   const nothingFound = !isLoading && results.length === 0 && activeFilters(filters).length > 0;
   const isList = params?.mode === 'list' || nothingFound;
   const setMode = (mode: 'map' | 'list') => navigation.navigate('Tabs', { screen: 'Map', params: { mode } });
   const choosing = !!selected && !isList;
-  // «Enrere» d'Android treu el refugi triat abans de sortir de l'app
   useFocusEffect(useCallback(() => {
     if (!choosing) return undefined;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -55,7 +51,6 @@ export function ExplorerScreen() {
   const aboveTabs = tabBarBottom + layout.tabBarHeight + spacing.s20 + 2;
   const cardBottom = tabBarBottom + layout.tabBarHeight + 18;
 
-  /** Un toc centra; quan ja se'l veu, un altre toc apaga la ubicació. Si el mapa s'ha mogut lluny, torna a centrar. */
   const findMe = async () => {
     if (locating) return;
     if (canHide) {
@@ -71,10 +66,8 @@ export function ExplorerScreen() {
   if (isError) return <Screen><ErrorState title={t('state.errorRefuges')} onRetry={retry} /></Screen>;
   return (
     <Screen testID="explorer-screen">
-      {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
       <View collapsable={false} style={styles.fill} accessibilityElementsHidden={isList} importantForAccessibility={isList ? 'no-hide-descendants' : 'auto'}>
         <RefugeMap refuges={results} selectedId={selected?.id ?? null} onSelect={select} focus={focus} layer={isOffline && hasSavedMap ? 'offline' : layer} representation={representation} userLocation={userLocation} zones={painted} onUserSeen={setUserSeen} />
-        {/* Amb un refugi triat només hi ha el mapa i la targeta; en tancar-la, tot torna */}
         <Animated.View testID="map-tools" style={[styles.tools, selected ? styles.hidden : null]} pointerEvents={selected ? 'none' : 'box-none'} accessibilityElementsHidden={!!selected} importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}>
           <View style={[styles.controls, { bottom: aboveTabs }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
@@ -84,7 +77,6 @@ export function ExplorerScreen() {
         </Animated.View>
         {selected ? <Animated.View exiting={leave} style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} /></Animated.View> : null}
       </View>
-      {/* Tampoc la llista en obrir un refugi: si es desmuntés, es veuria el mapa un instant i en tornar començaria de dalt */}
       {isList ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
       {!isList ? <View style={styles.top} pointerEvents="box-none"><ExplorerTop /></View> : null}
       {isList && results.length > 0 ? <View style={[styles.toMap, { bottom: cardBottom - 2 }]} pointerEvents="box-none"><ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /></View> : null}

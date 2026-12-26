@@ -1,4 +1,3 @@
-/** La barra de botons d'Android no tapa el final de cap pantalla. */
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
@@ -19,7 +18,6 @@ const room = async (props: Partial<React.ComponentProps<typeof Body>>) => {
 afterEach(() => jest.restoreAllMocks());
 
 it.each([
-  // Els tres botons són mig transparents: el que es desplaça s'atura abans d'arribar-hi
   ['amb barra de tres botons', 48, 48, 38, 48],
   ['amb gestos', 24, 24, 6, 0],
   ['sense barra', 0, 0, 0, 0],

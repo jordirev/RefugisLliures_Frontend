@@ -18,7 +18,6 @@ import { useRefugeSheet } from '../useRefugeSheet';
 
 const SECTIONS: readonly RefugeSection[] = ['info', 'experiences', 'doubts', 'photos'];
 
-/** Fitxa d'un refugi. Les seccions són la mateixa pantalla: canviar-ne no omple l'historial. */
 export function RefugeScreen() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
@@ -29,7 +28,6 @@ export function RefugeScreen() {
   const index = SECTIONS.indexOf(section);
   const position = usePagePosition(index);
   const setSection = (next: RefugeSection) => navigation.setParams({ section: next } as never);
-  // Enrere des d'una altra secció torna primer a Informació, i des d'allà d'on s'havia vingut
   usePreventRemove(section !== 'info', ({ data: { action } }) => {
     if (action.type === 'GO_BACK' || action.type === 'POP') setSection('info');
     else navigation.dispatch(action);

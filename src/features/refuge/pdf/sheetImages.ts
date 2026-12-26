@@ -5,7 +5,6 @@ import { File } from 'expo-file-system';
 import { Image, type ImageSource } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-/** Passa per la memòria d'`expo-image`: una foto ja vista no es torna a baixar i surt sense connexió. */
 async function embed(source: ImageSource | number, maxWidth: number, format: SaveFormat): Promise<string> {
   if (Platform.OS === 'web') return typeof source === 'number' ? new URL(Asset.fromModule(source).uri, window.location.href).href : source.uri ?? '';
   const image = await Image.loadAsync(source, { maxWidth });
@@ -14,7 +13,6 @@ async function embed(source: ImageSource | number, maxWidth: number, format: Sav
   return base64 ? `data:image/${format === SaveFormat.PNG ? 'png' : 'jpeg'};base64,${base64}` : '';
 }
 
-/** Cadena buida si no es pot carregar: una foto que falla no ha de deixar sense full. */
 export const embedPhoto = (source: ImageSource | number, maxWidth: number) => embed(source, maxWidth, SaveFormat.JPEG).catch(() => '');
 export const embedDrawing = (source: ImageSource | number, maxWidth: number) => embed(source, maxWidth, SaveFormat.PNG).catch(() => '');
 

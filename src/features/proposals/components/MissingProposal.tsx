@@ -2,7 +2,6 @@ import React from 'react';
 import { Body, EmptyState, Header, Screen, Skeleton } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
-/** Mentre es carrega, o si no hi és o ja no es pot revisar. */
 export function MissingProposal({ title, isLoading }: { title: string; isLoading: boolean }) {
   const { t } = useTranslation();
   return (

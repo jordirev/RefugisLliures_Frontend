@@ -1,7 +1,3 @@
-/**
- * Tests for RefugeProposalMapper functions
- */
-
 import {
   mapRefugeProposalFromDTO,
   mapRefugeProposalsFromDTO,
@@ -64,13 +60,11 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-1',
           name: 'Test Refuge',
-          // missing coord
         },
       };
 
       const result = mapRefugeProposalFromDTO(dtoWithPartialSnapshot as any);
 
-      // Should return the partial object as-is
       expect(result.refuge_snapshot).toBeDefined();
       expect(result.refuge_snapshot?.name).toBe('Test Refuge');
     });
@@ -136,14 +130,12 @@ describe('RefugeProposalMapper', () => {
         ...validProposalDTO,
         refuge_snapshot: {
           id: 'refuge-1',
-          // missing name and coord
           altitude: 2000,
         },
       };
 
       const result = mapRefugeProposalFromDTO(dtoWithPartialSnapshot as any);
 
-      // Should return the partial object as-is since it doesn't have required fields
       expect(result.refuge_snapshot).toBeDefined();
       expect(result.refuge_snapshot?.id).toBe('refuge-1');
     });
@@ -154,7 +146,6 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-1',
           coord: { long: 1.5, lat: 42.5 },
-          // missing name
         },
       };
 
@@ -165,7 +156,6 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('should handle error during snapshot mapping and return original dto', () => {
-      // Create a DTO that will cause mapRefugiFromDTO to throw
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
       const problematicDTO = {
@@ -173,7 +163,6 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           name: 'Test',
           coord: { long: 1.5, lat: 42.5 },
-          // This is a valid snapshot that should be mapped
         },
       };
 
@@ -186,12 +175,10 @@ describe('RefugeProposalMapper', () => {
     it('should handle empty DTO gracefully without throwing', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      // Create an empty DTO - the mapper returns an object with undefined values
       const emptyDTO = {} as any;
 
       const result = mapRefugeProposalFromDTO(emptyDTO);
       
-      // The mapper should not throw, but return an object with undefined values
       expect(result).toBeDefined();
       expect(result.id).toBeUndefined();
       expect(result.action).toBeUndefined();
@@ -203,8 +190,7 @@ describe('RefugeProposalMapper', () => {
         ...validProposalDTO,
         payload: {
           name: 'New Name',
-          description: null, // explicitly deleted
-          // altitude is missing (not deleted)
+          description: null,
         },
       };
 

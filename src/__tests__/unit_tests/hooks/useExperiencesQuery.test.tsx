@@ -1,13 +1,3 @@
-/**
- * Tests unitaris per als hooks useExperiencesQuery
- * 
- * Aquest fitxer cobreix:
- * - useExperiences: fetch experiències d'un refugi
- * - useCreateExperience: crear una experiència
- * - useUpdateExperience: actualitzar una experiència
- * - useDeleteExperience: eliminar una experiència
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -20,7 +10,6 @@ import {
 import { ExperienceService } from '../../../services/ExperienceService';
 import { MediaUploadService } from '../../../services/MediaUploadService';
 
-// Mock ExperienceService
 jest.mock('../../../services/ExperienceService', () => ({
   ExperienceService: {
     getExperiencesByRefuge: jest.fn(),
@@ -30,14 +19,12 @@ jest.mock('../../../services/ExperienceService', () => ({
   },
 }));
 
-// Mock de la pujada de mitjans (intents → PUT → confirm)
 jest.mock('../../../services/MediaUploadService', () => ({
   MediaUploadService: {
     uploadFiles: jest.fn(),
   },
 }));
 
-// Mock del mapper
 jest.mock('../../../services/mappers/ExperienceMapper', () => ({
   mapExperienceFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -72,7 +59,7 @@ describe('useExperiencesQuery Hooks', () => {
       defaultOptions: {
         queries: {
           retry: false,
-          gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+          gcTime: Infinity,
         },
         mutations: {
           retry: false,
@@ -168,7 +155,6 @@ describe('useExperiencesQuery Hooks', () => {
     });
 
     it('hauria d\'afegir l\'experiència a la cache', async () => {
-      // Primer carreguem experiències existents
       (ExperienceService.getExperiencesByRefuge as jest.Mock).mockResolvedValue([mockExperienceDTO]);
       
       const { result: expResult } = await renderHook(() => useExperiences('refuge-1'), {
@@ -179,7 +165,6 @@ describe('useExperiencesQuery Hooks', () => {
         expect(expResult.current.isSuccess).toBe(true);
       });
 
-      // Ara creem una nova experiència
       const newExperienceDTO = { ...mockExperienceDTO, id: 'experience-new' };
       (ExperienceService.createExperience as jest.Mock).mockResolvedValue({
         experience: newExperienceDTO,
@@ -200,7 +185,6 @@ describe('useExperiencesQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que l'experiència s'ha afegit a la cache
       const cachedData = queryClient.getQueryData(['experiences', 'refuge', 'refuge-1']);
       expect(cachedData).toBeDefined();
     });
@@ -307,7 +291,6 @@ describe('useExperiencesQuery Hooks', () => {
     });
 
     it('hauria d\'eliminar l\'experiència de la cache', async () => {
-      // Primer carreguem experiències existents
       (ExperienceService.getExperiencesByRefuge as jest.Mock).mockResolvedValue([mockExperienceDTO]);
       
       const { result: expResult } = await renderHook(() => useExperiences('refuge-1'), {
@@ -318,7 +301,6 @@ describe('useExperiencesQuery Hooks', () => {
         expect(expResult.current.isSuccess).toBe(true);
       });
 
-      // Ara eliminem l'experiència
       (ExperienceService.deleteExperience as jest.Mock).mockResolvedValue(undefined);
 
       const { result: deleteResult } = await renderHook(() => useDeleteExperience(), {
@@ -332,7 +314,6 @@ describe('useExperiencesQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que l'experiència s'ha eliminat de la cache
       const cachedData = queryClient.getQueryData<any[]>(['experiences', 'refuge', 'refuge-1']);
       expect(cachedData?.find(e => e.id === 'experience-1')).toBeUndefined();
     });

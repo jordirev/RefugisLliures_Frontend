@@ -12,7 +12,6 @@ import { LightStatusBar } from './Screen';
 
 const logo = require('../../assets/images/logo-white.png');
 
-/** Fons verd fosc amb corbes de nivell: entrada, perfil i «Sobre l'app». */
 export function ContourBackground({ strength = 0.32, fade = true }: { strength?: number; fade?: boolean }) {
   const colors = useColors();
   return (
@@ -23,7 +22,6 @@ export function ContourBackground({ strength = 0.32, fade = true }: { strength?:
   );
 }
 
-/** El contingut es perd a poc a poc sota la barra flotant. */
 export function BottomFade({ height = 210 }: { height?: number }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -54,7 +52,6 @@ export function IconBadge({ icon, tone = 'onBrand' }: { icon: IconName; tone?: '
   return <View style={[styles.badge, { backgroundColor: background }]}><Icon name={icon} size={32} color={color} strokeWidth={1.6} /></View>;
 }
 
-/** Què hi ha en un refugi, en una quadrícula separada per línies fines. */
 export function FeatureGrid({ items }: { items: readonly { icon: IconName; label: string }[] }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -86,7 +83,6 @@ export function FeatureGrid({ items }: { items: readonly { icon: IconName; label
 
 export interface MenuItem { icon: IconName; label: string; onPress: () => void; tone?: 'default' | 'danger'; testID?: string }
 
-/** Menú de tres punts. Creix des del botó que l'obre. */
 export function Menu({ items }: { items: readonly MenuItem[] }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -103,7 +99,6 @@ export function Menu({ items }: { items: readonly MenuItem[] }) {
   );
 }
 
-/** Pantalla que encara no té res: imatge, què hi haurà i què fer. */
 export function EmptyState({ image, imageHeight = 260, icon, title, text, children }: { image?: number; imageHeight?: number; icon?: { name: IconName; tone: 'danger' | 'accent' }; title: string; text: string; children?: React.ReactNode }) {
   const styles = useThemed(sheet);
   return (
@@ -138,7 +133,6 @@ const sheet = themed((colors) => StyleSheet.create({
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
   menu: { width: 232, borderRadius: radius.card, backgroundColor: colors.surface, boxShadow: shadows.high, overflow: 'hidden', transformOrigin: 'bottom right' },
   menuItem: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingHorizontal: 18 },
-  // La il·lustració ja porta pintat el fons lila de dia
   emptyImage: { borderRadius: radius.sheet, overflow: 'hidden', alignItems: 'center', backgroundColor: themes.light.kind.orri.ground },
   emptyPicture: { width: 300 },
 }));

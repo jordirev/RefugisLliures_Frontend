@@ -1,13 +1,6 @@
-/**
- * Mappers per convertir DTOs del backend al format del frontend
- */
-
 import { Doubt, Answer } from '../../models';
 import { DoubtDTO, AnswerDTO } from '../dto/DoubtDTO';
 
-/**
- * Converteix un AnswerDTO al format Answer del frontend
- */
 export function mapAnswerFromDTO(answerDTO: AnswerDTO): Answer {
   return {
     id: answerDTO.id,
@@ -18,9 +11,6 @@ export function mapAnswerFromDTO(answerDTO: AnswerDTO): Answer {
   };
 }
 
-/**
- * Converteix un DoubtDTO al format Doubt del frontend
- */
 export function mapDoubtFromDTO(doubtDTO: DoubtDTO): Doubt {
   return {
     id: doubtDTO.id,

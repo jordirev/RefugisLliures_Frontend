@@ -9,21 +9,17 @@ import { useExplorer } from '../ExplorerContext';
 import { ALTITUDE_LIMITS, filterRefuges, NO_FILTERS, PLACES_LIMITS, type RefugeFilters } from '../filters';
 
 const toggled = <T,>(list: readonly T[], item: T): T[] => (list.includes(item) ? list.filter((other) => other !== item) : [...list, item]);
-/** El que més es busca abans de sortir. La resta es veu a la fitxa. */
 const FILTER_AMENITIES: readonly AmenityKey[] = ['eau', 'cheminee', 'poele', 'matelas', 'couvertures', 'bas_flancs', 'bois'];
 
 export function FiltersScreen() {
   const { t, i18n } = useTranslation();
   const goBack = useGoBack();
   const { all, filters, setFilters } = useExplorer();
-  // Esborrany: tornar enrere sense tocar «Mostrar» deixa els filtres com estaven
   const [draft, setDraft] = useState(filters);
-  // El mapa la prepara abans que es toqui el botó: mentre no es veu, segueix els filtres que hi ha posats
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) setDraft(filters);
   }, [filters, focused]);
-  // El recompte pot anar un pas enrere: el dit no ha d'esperar que es repassin tots els refugis
   const counted = useDeferredValue(draft);
   const count = useMemo(() => filterRefuges(all, counted).length, [all, counted]);
   const change = useCallback((next: Partial<RefugeFilters>) => setDraft((current) => ({ ...current, ...next })), []);

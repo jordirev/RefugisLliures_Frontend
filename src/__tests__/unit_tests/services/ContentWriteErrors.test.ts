@@ -1,12 +1,3 @@
-/**
- * Tests unitaris del contracte nou de visites, reformes i dubtes:
- * - 403 `user_blocked` / `age_not_confirmed` a les escriptures (ApiError.code)
- * - 403 `not_owner` en esborrar dubtes i respostes
- * - Renovations: 404 de refugi, `active_only`, `group_link` opcional, expulsat
- * - Visites: data YYYY-MM-DD i màxim de visitants
- * - Helpers: buildApiError i submitErrorText
- */
-
 import { RefugeVisitService } from '../../../services/RefugeVisitService';
 import { MAX_NUM_VISITORS } from '../../../utils/visitLimits';
 import { RenovationService } from '../../../services/RenovationService';
@@ -75,7 +66,7 @@ describe('Contracte visites / reformes / dubtes', () => {
     });
 
     it('decideix pel codi i no pel text del missatge', () => {
-      expect(submitErrorText({ code: 'unknown', message: 'user_blocked' }, t)).toBe('user_blocked'); // missatge del servei, no la traducció
+      expect(submitErrorText({ code: 'unknown', message: 'user_blocked' }, t)).toBe('user_blocked');
     });
 
     it('usa claus addicionals i el fallback', () => {

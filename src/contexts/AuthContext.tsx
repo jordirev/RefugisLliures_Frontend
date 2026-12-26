@@ -21,11 +21,9 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   signup: (email: string, password: string, username: string, language: string, birthDate?: string) => Promise<void>;
-  /** Confirma l'edat mínima (usuaris existents i de Google). Llança ApiError `underage` si < 16 */
   confirmAge: (birthDate: string) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
-  /** Torna `null` si no s'ha pogut. */
   refreshUserData: () => Promise<User | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   changeEmail: (password: string, newEmail: string) => Promise<void>;
@@ -36,7 +34,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/** L'app agafa l'idioma del compte. Si en aquest telèfon se n'ha triat un que el compte no té, el torna a provar de desar. */
 async function syncLanguage(uid: string, accountLanguage?: string) {
   const pending = await applyAccountLanguage(accountLanguage);
   if (!pending) return;
@@ -55,7 +52,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [favouriteRefugeIds, setFavouriteRefugeIds] = useState<string[]>([]);
   const [visitedRefugeIds, setVisitedRefugeIds] = useState<string[]>([]);
-  /** De qui és la sessió ara mateix: una resposta lenta d'un altre compte s'ha de descartar. */
   const sessionUid = useRef<string | null>(null);
 
   const showUser = (user: User | null) => {
@@ -68,17 +64,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (backendUser && backendUser.uid === firebaseUser?.uid) void keepUser({ ...backendUser, favourite_refuges: favouriteRefugeIds, visited_refuges: visitedRefugeIds });
   }, [backendUser, favouriteRefugeIds, firebaseUser, visitedRefugeIds]);
 
-  // Subscriure's als canvis d'autenticació de Firebase
   useEffect(() => {
-    // El que arriba quan ja s'ha tancat la sessió, o n'hi ha una altra, no compta
     let current: SessionUser | null = null;
     const load = async (user: SessionUser, copy: User | null) => {
       try {
-        // Sense token no cal preguntar res
         await user.getIdToken();
         if (current !== user) return;
         let userData = await userRepository.getById(user.uid);
-        // Un compte acabat de crear pot trigar uns segons a ser al servidor
         for (let retries = 0; !userData && !copy && retries < 3; retries += 1) {
           await new Promise(resolve => setTimeout(resolve, 1000));
           if (current !== user) return;
@@ -100,22 +92,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const previous = sessionUid.current;
       sessionUid.current = user?.uid ?? null;
       current = user;
-      // Les dades d'un compte no les ha de veure el següent. Es fa aquí i no al logout perquè una
-      // sessió invàlida també es tanca sola
       if (previous && previous !== sessionUid.current) {
         queryClient.clear();
         showUser(null);
       }
       setFirebaseUser(user);
       if (user) {
-        // Amb la còpia del telèfon no cal esperar el servidor, i sense connexió és l'únic que hi ha
         const copy = await readUser(user.uid);
         if (current !== user) return;
         if (copy) {
           showUser(copy);
           void load(user, copy);
         } else {
-          // Si el servidor no contesta s'obre igualment: cada pantalla ja diu què li falta
           let limit: ReturnType<typeof setTimeout> | undefined;
           await Promise.race([load(user, null), new Promise((resolve) => { limit = setTimeout(resolve, PATIENCE); })]);
           clearTimeout(limit);
@@ -153,23 +141,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signup = async (email: string, password: string, username: string, language: string, birthDate?: string) => {
     await keepLanguageChoice(language as LanguageCode);
     await sessionRepository.signUp({ email, password, username, language, birthDate });
-    // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const logout = async () => {
     await sessionRepository.signOut();
-    // L'idioma triat era d'aquest compte: no s'ha de desar al del següent que entri
     await forgetLanguageChoice();
-    // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
   const deleteAccount = async (password?: string) => {
     await sessionRepository.deleteAccount(password);
-    // L'estat s'actualitzarà automàticament pel listener onAuthStateChange
   };
 
-  // Recarrega només les dades de l'usuari (sense refugis favorits/visitats)
-  // Usada per a actualitzacions rápides de perfil sense fer múltiples crides API
   const refreshUserData = async () => {
     if (firebaseUser) {
       try {
@@ -191,7 +173,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       throw new Error('No user is logged in');
     }
     const updated = await userRepository.confirmAge(firebaseUser.uid, birthDate);
-    // El backend retorna l'usuari serialitzat (age_confirmed: true); si no, actualització local
     setBackendUser((prev) =>
       updated ? { ...updated, age_confirmed: true } : prev ? { ...prev, age_confirmed: true } : prev
     );
@@ -211,31 +192,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
       throw new Error('No user is logged in');
     }
 
-    // Actualitzar nom d'usuari al backend
     const updatedUser = await userRepository.update(firebaseUser.uid, { username: newUsername });
 
     if (!updatedUser) {
       throw new Error('Failed to update username');
     }
 
-    // Actualitzar l'estat local
     setBackendUser(updatedUser);
     
-    // Invalidar tota la cache d'usuaris (detall, lots de participants, perfils...) perquè
-    // arreu es mostri el nom nou
     void queryClient.invalidateQueries({ queryKey: queryKeys.users });
   };
 
-  // Entrar en mode offline (permet accés sense autenticació)
   const enterOfflineMode = () => {
     setIsOfflineMode(true);
     setIsLoading(false);
   };
 
-  // Sortir del mode offline i tornar al login
   const exitOfflineMode = async () => {
     setIsOfflineMode(false);
-    // Forcçar logout si estava en mode offline
     if (!firebaseUser) {
       showUser(null);
     }

@@ -1,14 +1,3 @@
-/**
- * Tests unitaris per al hook useAuth (del AuthContext)
- * 
- * Aquest fitxer cobreix:
- * - Accés al context d'autenticació
- * - Estats de l'usuari (firebaseUser, backendUser, isLoading, isAuthenticated)
- * - Funcions d'autenticació (login, signup, logout, etc.)
- * - Gestió de tokens
- * - Errors quan s'usa fora del provider
- */
-
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
@@ -18,7 +7,6 @@ import { AuthService } from '../../../services/AuthService';
 import { UsersService } from '../../../services/UsersService';
 import { applyAccountLanguage } from '../../../i18n';
 
-// Mocks
 jest.mock('../../../services/AuthService');
 jest.mock('../../../services/UsersService');
 jest.mock('../../../i18n', () => ({
@@ -69,9 +57,6 @@ describe('useAuth Hook', () => {
     );
   };
 
-  // Note: Testing error when used outside provider is difficult with renderHook
-  // as it wraps in a test component. This is better tested in integration tests.
-
   describe('Correu comprovat', () => {
     const session = (extra: object) => ({ uid: 'u1', email: 'Ona@example.com', emailVerified: false, providerData: [{ providerId: 'password', email: 'ona@example.com' }], getIdToken: jest.fn().mockResolvedValue('t'), ...extra });
     const startWith = async (user: object) => {
@@ -101,7 +86,7 @@ describe('useAuth Hook', () => {
     it('hauria de tenir l\'estat inicial correcte', async () => {
       (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => {
         callback(null);
-        return jest.fn(); // unsubscribe function
+        return jest.fn();
       });
 
       const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
@@ -601,12 +586,10 @@ describe('useAuth Hook', () => {
 
       const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
 
-      // Esperar a que es processi el primer intent
       await act(async () => {
         jest.runOnlyPendingTimers();
       });
 
-      // Avançar els timers per simular el retry
       await act(async () => {
         jest.advanceTimersByTime(1000);
       });
@@ -625,9 +608,6 @@ describe('useAuth Hook', () => {
     });
   });
 
-  // NOTE: Els tests de refugis favorits i visitats han estat eliminats
-  // ja que ara es gestionen amb hooks separats (useFavourite i useVisited)
-  // i no formen part de l'AuthContext.
 });
 
 describe('Canvi de compte', () => {
@@ -651,7 +631,6 @@ describe('Canvi de compte', () => {
     await act(async () => { answerSlow({ ...mockBackendUser, uid: 'marta', username: 'marta' }); });
     expect(result.current.backendUser?.username).toBe('pau');
 
-    // El mateix compte una altra vegada no perd res; en sortir, sí
     client.setQueryData(['secret'], 'd\'en Pau');
     await act(async () => { await session(person('pau')); });
     expect(client.getQueryData(['secret'])).toBe('d\'en Pau');

@@ -1,16 +1,9 @@
-/**
- * React Query hooks de moderació: denúncies de fotos i de textos, i avisos
- */
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { moderationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import type { MediaReportAction, MediaReportReason, TextReportKind } from '../models';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
-/**
- * Denúncies per a admins (pendents o resoltes)
- */
 export function useMediaReports(status: 'pending' | 'resolved', enabled = true) {
   return useQuery({
     queryKey: queryKeys.mediaReports(status),
@@ -22,7 +15,6 @@ export function useMediaReports(status: 'pending' | 'resolved', enabled = true) 
   });
 }
 
-/** Denúncies de textos per a admins. */
 export function useTextReports(status: 'pending' | 'resolved', enabled = true) {
   return useQuery({
     queryKey: queryKeys.textReports(status),
@@ -32,7 +24,6 @@ export function useTextReports(status: 'pending' | 'resolved', enabled = true) {
   });
 }
 
-/** Resoldre totes les denúncies d'un text. Retirar una experiència també n'esborra les fotos. */
 export function useResolveTextReport() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -53,9 +44,6 @@ export function useResolveTextReport() {
   });
 }
 
-/**
- * Resoldre una denúncia (dismiss | remove | remove_and_strike)
- */
 export function useResolveMediaReport() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -81,9 +69,6 @@ export function useResolveMediaReport() {
   });
 }
 
-/**
- * Avisos de moderació de l'usuari (perfil)
- */
 export function useModerationNotices(uid: string | undefined) {
   return useQuery({
     queryKey: uid ? queryKeys.moderationNotices(uid) : ['users', 'undefined', 'moderationNotices'],
@@ -96,7 +81,6 @@ export function useModerationNotices(uid: string | undefined) {
   });
 }
 
-/** Denunciar qualsevol cosa publicada. Les fotos i els textos van a llocs diferents del servidor. */
 export function useReportContent() {
   return useMutation({
     mutationFn: ({ target, id, refugeId, reason, details }: { target: 'media' | TextReportKind; id: string; refugeId: string; reason: MediaReportReason; details?: string }) =>

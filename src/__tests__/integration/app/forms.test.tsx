@@ -1,4 +1,3 @@
-/** Proposar i corregir refugis, i organitzar reformes. */
 import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
@@ -41,7 +40,6 @@ describe('Proposar un refugi', () => {
     await renderScreen(RefugeFormScreen);
     await place('42,5241', '0,3471');
     await press('refuge-armena');
-    // Amb navigate i no replace, enrere torna aquí amb el punt posat
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'armena' });
     expect(mockNavigation.replace).not.toHaveBeenCalled();
     expect(screen.getByTestId('latitude').props.value).toBe('42.5241');
@@ -52,7 +50,6 @@ describe('Proposar un refugi', () => {
     await renderScreen(RefugeFormScreen);
     await place('42.5241', '0.3471');
     await waitFor(() => expect(screen.getByTestId('refuge-armena')).toBeTruthy(), WAIT);
-    // Mentre pregunta, no es pot passar al pas següent
     expect(screen.queryByTestId('place-here')).toBeNull();
     await press('near-other');
     expect(screen.queryByTestId('refuge-region')).toBeNull();
@@ -79,15 +76,12 @@ describe('Proposar un refugi', () => {
     await renderScreen(RefugeFormScreen);
     await place('42.51578', '0.35481');
     await press('place-here');
-    // Dades: el municipi surt del refugi veí i el nom és obligatori
     await waitFor(() => expect(screen.getByTestId('refuge-region').props.value).toBe('Seira'), WAIT);
     await press('refuge-next');
     expect(screen.getByTestId('refuge-name')).toBeTruthy();
     await type('refuge-name', 'Cabana de prova');
-    // De «no se sap» a zero, i dues places més
     await press('stepper-plus'); await press('stepper-plus'); await press('stepper-plus');
     await press('refuge-next');
-    // «No guardat» ja ve triat; l'estat és opcional, i tornar-lo a tocar el treu
     const checked = (id: string) => screen.getByTestId(id).props.accessibilityState.checked;
     expect([checked('kind-open'), checked('condition-2')]).toEqual([true, false]);
     await press('condition-2');
@@ -101,13 +95,11 @@ describe('Proposar un refugi', () => {
     await press('amenity-bois');
     await press('amenity-bois');
     await press('broken-wall');
-    // El botó d'enrere del telèfon torna un pas
     const [, onBack] = mockPreventRemove.mock.calls.filter(([active]) => active).at(-1)!;
     await act(async () => { onBack({ data: { action: {} } }); });
     expect(await screen.findByTestId('kind-orri', {}, WAIT)).toBeTruthy();
     await press('refuge-next');
     await press('refuge-next');
-    // Revisió: cada fila torna al seu pas
     await press('summary-data');
     expect(await screen.findByTestId('refuge-name', {}, WAIT)).toBeTruthy();
     await press('refuge-next'); await press('refuge-next'); await press('refuge-next');
@@ -135,7 +127,6 @@ describe('Refugi nou sense cobertura', () => {
     const propose = jest.spyOn(proposalRepository, 'proposeCreate');
     await queue();
     const [{ id }] = await outbox.unsent();
-    // Es torna a obrir i s'envia: continua sense cobertura
     jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
     await renderScreen(RefugeFormScreen, { step: '5', queued: id });
     await press('refuge-submit');
@@ -308,7 +299,6 @@ describe('Reformes', () => {
     expect(await seeText(t('reform.form.whereNone'))).toBeTruthy();
     await type('renovation-refuge', 'turguilla');
     await press('pick-turguilla');
-    // La targeta obre la fitxa per sobre: el formulari es queda com era
     await press('refuge-turguilla');
     expect(mockNavigation.push).toHaveBeenCalledWith('Refuge', { id: 'turguilla' });
     await press('calendar-next');
@@ -382,7 +372,6 @@ describe('Reformes', () => {
     get.mockResolvedValue({ ...base, participants_uids: others(6) });
     await renderScreen(RenovationScreen, { id: 'r3' });
     expect(await seeText('+3')).toBeTruthy();
-    // Només qui l'organitza pot obrir la llista
     expect(screen.queryByTestId('see-people')).toBeNull();
     get.mockRestore();
   });
@@ -392,7 +381,6 @@ describe('Reformes', () => {
     await renderScreen(RenovationScreen, { id: 'r4' });
     await press('edit-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm', { id: 'r4' });
-    // Els noms no es veuen fins que toca les cares
     expect(screen.queryAllByTestId(/^kick-/)).toHaveLength(0);
     await press('see-people');
     const [kick] = await screen.findAllByTestId(/^kick-/, {}, WAIT);
@@ -416,7 +404,6 @@ describe('Reformes', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Renovation', { id: 'r1' });
     await press('create-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm');
-    // Les dues llistes són de costat: es passa de l'una a l'altra amb els botons o lliscant
     expect(screen.getByTestId('renovation-list-pages')).toBeTruthy();
     await press('renovation-list-mine');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });

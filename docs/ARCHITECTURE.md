@@ -105,7 +105,8 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - Detall: [flows/02](flows/02-login-logout-session.md), [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md).
 
 ## 7. Convencions
-- **Idioma**: comentaris, JSDoc i missatges d'error dels serveis en **català**; identificadors en anglès; UI via i18n (amb excepcions hard-coded, vegeu [TECH_DEBT](TECH_DEBT.md); detall a [architecture/i18n.md](architecture/i18n.md)).
+- **Comentaris: per defecte, cap** (criteri de [`no-comments`](https://github.com/cursor/plugins/blob/main/pstack/skills/no-comments/SKILL.md), de Lauren Tan). El nom, el tipus o un test expliquen el codi. Només es queden els que diuen el que el codi no pot dir: un comportament imposat per una dependència, plataforma o protocol, el contracte d'una API, una llicència o un enllaç que explica una restricció. Una restricció pròpia va a un tipus, a un test o a `docs/GOTCHAS.md`. Els que queden, en català.
+- **Idioma**: missatges d'error dels serveis en **català**; identificadors en anglès; UI via i18n (amb excepcions hard-coded, vegeu [TECH_DEBT](TECH_DEBT.md); detall a [architecture/i18n.md](architecture/i18n.md)).
 - **Noms**: pantalles `XScreen.tsx` amb export amb nom; serveis `XService` classe estàtica; hooks `useX` / `useXQuery.ts`; DTO `XDTO`; mapper `mapXFromDTO`.
 - **Models** mantenen snake_case del backend (`creator_uid`, `ini_date`); el refugi és `Location`.
 - **Missatges**: `useSnackbar()`; els errors d'un formulari, al costat del camp. Cap finestra emergent.
