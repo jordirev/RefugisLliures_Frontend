@@ -202,6 +202,11 @@ export interface Capabilities {
   visitDates: boolean;
 }
 
+export interface ServerRepository {
+  /** Fals si el servidor diu que no està bé. Si no contesta, falla. */
+  isUp(): Promise<boolean>;
+}
+
 export interface Repositories {
   capabilities: Capabilities;
   session: SessionRepository;
@@ -218,4 +223,5 @@ export interface Repositories {
   offlineMap: OfflineMapRepository;
   downloads: DownloadRepository;
   avalanches: AvalancheRepository;
+  server: ServerRepository;
 }

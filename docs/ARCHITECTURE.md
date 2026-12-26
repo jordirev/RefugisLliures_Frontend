@@ -66,7 +66,7 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 - **Una sola pila** (`src/shell/navigation/RootNavigator.tsx`) amb tres etapes segons la sessió: entrada, confirmar l'edat i app. No hi ha overlays per estat ni finestres emergents: cada cosa és una pantalla i «enrere» sempre hi funciona.
 - **Pestanyes**: Mapa, Desats, Reformes i Perfil (`TabsNavigator.tsx`).
 - **Rutes i paràmetres**: `RootStackParamList` a `navigation/types.ts`. A les pantalles, `useAppNavigation()`.
-- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte; al web cada pantalla es pot obrir directament.
+- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte, i els que no porten el que la pantalla necessita (`REQUIRED`) o porten una opció que no existeix (`CHOICES`): s'obre la pantalla principal; al web cada pantalla es pot obrir directament.
 - React Navigation 7: `navigate` a una ruta que ja és a la pila no torna enrere; usa `popTo(...)`.
 - Bloqueig d'«enrere»: `usePreventRemove` mentre s'espera el servidor i entre els passos de «Refugi nou».
 
@@ -90,7 +90,8 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **Còpies del selector**: `expo-image-picker` copia l'original a la memòria cau, amb la ubicació a dins si en té, i no l'esborra mai. `devicePhotos.prepare` el treu un cop comprimit; la resta (la versió comprimida i els vídeos) la treu `mediaRepository.clearPicked` en obrir l'app, en tancar la sessió i en eliminar el compte (`src/shell/sessionCleanup.ts`).
 - **No bloqueja**: mentre es puja un vídeo es pot continuar escrivint. Només hi ha una passada d'enviament alhora.
 - **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
-- **Llistes que no carreguen**: `networkMode: 'always'` fa que una petició sense connexió falli de seguida, en lloc de quedar en pausa i semblar una llista buida. `ErrorState` diu que no hi ha connexió, o que el servidor no respon.
+- **Llistes que no carreguen**: `networkMode: 'always'` fa que una petició sense connexió falli de seguida, en lloc de quedar en pausa i semblar una llista buida. `ErrorState` diu si no hi ha connexió, si el servidor no respon o si només ha fallat allò. A Desats i a Perfil, `usePatience` ho torna a demanar sense dir res i només avisa al cap de 20 segons (`PATIENCE`), o de seguida si no hi ha connexió. Sense el perfil no se sap quins refugis són de qui ha entrat: Desats ho tracta com a no carregat, no com a buit.
+- **Servidor caigut**: `serverStatus` mira cada petició d'`apiClient`. Si en falla una, torna un 5xx o triga més de 20 segons, demana `/api/health/`. Si diu que no està bé, o calla dues vegades seguides amb internet segur (`NetInfo.refresh`), `ServerFrame` posa una franja a dalt de totes les pantalles. Sense internet no surt. Es torna a comprovar cada 15 segons; quan respon, la franja marxa i es demana de nou el que havia fallat.
 - **Zones**: en baixar una zona del mapa també es desa la fitxa de cada refugi, amb 5 fotos (`ZONE_PHOTOS`). Vegeu `docs/flows/04-favourite-visited.md`.
 - **El que no es pot desar**: `SubmitButton` ho diu amb un avís (`state.errorOffline`) si l'enviament falla sense connexió, i deixa la pantalla com estava.
 - **Un refugi sense còpia pròpia**: si és en una zona de la qual només hi ha el mapa, la fitxa ensenya el que hi venia (tipus, altitud, places, estat i coordenades) i ho diu (`downloads.noteMap`). El seu mapa petit (`StaticMap`) agafa les peces de la zona desada quan no les pot baixar. L'avís del mapa només parla d'un mapa baixat si n'hi ha cap zona sencera.

@@ -9,6 +9,12 @@ it('els enllaços bons obren la seva pantalla', () => {
   expect(last('proposta/p1')).toMatchObject({ name: 'Proposal', params: { id: 'p1' } });
   expect(last('refugi/aula/visites?date=2026-12-24')).toMatchObject({ name: 'RefugeVisits', params: { id: 'aula', date: '2026-12-24' } });
   expect(open('desats')).toBeDefined();
+  expect(open('desats?list=visited')).toBeDefined();
+  expect(open('reformes?list=mine')).toBeDefined();
+  expect(last('refugi/aula?section=photos')).toMatchObject({ params: { section: 'photos' } });
+  expect(last('denunciar?target=media&id=refuges%2Faula%2Ff1.webp&refugeId=aula')).toMatchObject({ name: 'Report', params: { target: 'media' } });
+  expect(last('refugi/aula/editar/mapa?latitude=42.5&longitude=1')).toMatchObject({ name: 'RefugePoint', params: { latitude: '42.5' } });
+  expect(last('refugi/aula/editar')).toMatchObject({ name: 'EditRefuge' });
 });
 
 it('el que hi ha darrere del «?» no canvia l\'id de la ruta', () => {
@@ -24,4 +30,15 @@ it.each([
   'refugi/aula/experiencia?experienceId=e%2F1',
   'refugi/aula/visites?date=dem%C3%A0',
   'refugi/aula/visites?date=2026-02-31',
+  // Sense el que la pantalla necessita, petava
+  'denunciar',
+  'denunciar?target=media&refugeId=aula',
+  'denunciar?target=xyz&id=e1&refugeId=aula',
+  'refugi/aula/editar/mapa',
+  'refugi/aula/editar/mapa?latitude=42.5',
+  'refugi/aula/editar/mapa?latitude=nord&longitude=1',
+  'refugi/aula/editar/mapa?latitude=42.5&latitude=43&longitude=1',
+  'desats?list=xyz',
+  'reformes?list=xyz',
+  'refugi/aula?section=xyz',
 ])('%s no s\'obre', (path) => expect(open(path)).toBeUndefined());

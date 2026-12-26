@@ -4,6 +4,7 @@ import { User } from '../models';
 import { applyAccountLanguage, forgetLanguageChoice, keepLanguageChoice, LanguageCode } from '../i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
+import { PATIENCE } from '../services/serverStatus';
 import { forgetProfile, keepUser, readUser } from '../services/profileCopy';
 import { hasVerifiedEmail } from '../utils/verifiedSession';
 
@@ -24,7 +25,8 @@ interface AuthContextType {
   confirmAge: (birthDate: string) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
-  refreshUserData: () => Promise<void>;
+  /** Torna `null` si no s'ha pogut. */
+  refreshUserData: () => Promise<User | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   changeEmail: (password: string, newEmail: string) => Promise<void>;
   updateUsername: (newUsername: string) => Promise<void>;
@@ -113,7 +115,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           showUser(copy);
           void load(user, copy);
         } else {
-          await load(user, null);
+          // Si el servidor no contesta s'obre igualment: cada pantalla ja diu què li falta
+          let limit: ReturnType<typeof setTimeout> | undefined;
+          await Promise.race([load(user, null), new Promise((resolve) => { limit = setTimeout(resolve, PATIENCE); })]);
+          clearTimeout(limit);
           if (current !== user) return;
         }
       } else {
@@ -171,11 +176,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const userData = await userRepository.getById(firebaseUser.uid);
         if (userData && sessionUid.current === firebaseUser.uid) {
           showUser(userData);
+          if (!backendUser) await syncLanguage(firebaseUser.uid, userData.language);
+          return userData;
         }
       } catch (error) {
         console.error('Error refreshing user data:', error);
       }
     }
+    return null;
   };
 
   const confirmAge = async (birthDate: string) => {

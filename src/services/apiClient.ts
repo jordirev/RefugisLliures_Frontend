@@ -5,6 +5,7 @@ import { ApiError, APP_CHECK_FAILED_CODE, NO_NETWORK_CODE, RATE_LIMITED_CODE, re
 import { idempotencyKeys } from './idempotencyKeys';
 import { rejectedSession } from './rejectedSession';
 import { requestPace } from './requestPace';
+import { serverStatus } from './serverStatus';
 import i18n from '../i18n';
 
 /**
@@ -36,9 +37,9 @@ interface ApiClientOptions extends RequestInit {
 
 /** Si `fetch` falla no hi ha hagut resposta: porta un codi perquè qui escriu ho pugui desar i enviar després. */
 const reach = (input: RequestInfo, init: RequestInit) =>
-  fetchWithLog(input, init).catch((error: any) => {
+  serverStatus.watch(fetchWithLog(input, init).catch((error: any) => {
     throw error?.name === 'AbortError' ? error : new ApiError(error?.message ?? String(error), NO_NETWORK_CODE, 0);
-  });
+  }), (response) => response?.status >= 500);
 
 /**
  * Realitza una petició HTTP amb gestió automàtica de tokens

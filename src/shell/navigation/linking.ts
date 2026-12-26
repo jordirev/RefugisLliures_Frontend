@@ -1,12 +1,35 @@
 import { getStateFromPath, type LinkingOptions } from '@react-navigation/native';
 import { isDay } from '../../utils/dates';
 import { isSafeId } from '../../utils/ids';
-import type { RootStackParamList } from './types';
+import type { RefugeSection, ReportTarget, RootStackParamList, TabParamList } from './types';
 
 const ID_PARAMS = ['id', 'refugeId', 'experienceId'];
 type LinkState = NonNullable<ReturnType<typeof getStateFromPath>>;
+type ListOf<Tab extends 'Saved' | 'Renovations'> = NonNullable<NonNullable<TabParamList[Tab]>['list']>;
 
-/** Un enllaç el pot escriure qualsevol: els ids i el dia han de tenir el seu format, vinguin de la ruta o de darrere del «?». */
+/** Sense això, la pantalla no es pot pintar. Navegant hi és sempre: només falta en una adreça escrita a mà. */
+const REQUIRED: Record<string, readonly string[]> = { Report: ['target', 'id', 'refugeId'], RefugePoint: ['latitude', 'longitude'] };
+const SAVED: readonly ListOf<'Saved'>[] = ['favourites', 'visited', 'downloaded'];
+const RENOVATIONS: readonly ListOf<'Renovations'>[] = ['all', 'mine'];
+const SECTIONS: readonly RefugeSection[] = ['info', 'experiences', 'doubts', 'photos'];
+const TARGETS: readonly ReportTarget[] = ['media', 'experience', 'doubt', 'answer'];
+const CHOICES: Record<string, { key: string; values: readonly string[] }> = {
+  Saved: { key: 'list', values: SAVED },
+  Renovations: { key: 'list', values: RENOVATIONS },
+  Refuge: { key: 'section', values: SECTIONS },
+  Report: { key: 'target', values: TARGETS },
+};
+const isCoordinate = (value: unknown, max: number) => typeof value === 'string' && value.trim() !== '' && Math.abs(Number(value)) <= max;
+
+function hasWhatItNeeds(name: string, params: Record<string, unknown>): boolean {
+  const choice = CHOICES[name];
+  return (REQUIRED[name] ?? []).every((key) => typeof params[key] === 'string' && params[key] !== '')
+    && (!choice || params[choice.key] === undefined || choice.values.includes(params[choice.key] as string))
+    && (params.latitude === undefined || isCoordinate(params.latitude, 90))
+    && (params.longitude === undefined || isCoordinate(params.longitude, 180));
+}
+
+/** Un enllaç el pot escriure qualsevol: hi ha d'haver el que la pantalla necessita, i amb el seu format, vingui de la ruta o de darrere del «?». */
 function isSafeState(state: LinkState): boolean {
   return state.routes.every((route) => {
     const params = (route.params ?? {}) as Record<string, unknown>;
@@ -14,6 +37,7 @@ function isSafeState(state: LinkState): boolean {
     const ids = route.name === 'Report' ? ID_PARAMS.filter((key) => key !== 'id') : ID_PARAMS;
     return ids.every((key) => params[key] === undefined || isSafeId(params[key]))
       && (params.date === undefined || isDay(params.date))
+      && hasWhatItNeeds(route.name, params)
       && (!route.state || isSafeState(route.state as LinkState));
   });
 }

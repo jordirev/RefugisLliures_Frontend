@@ -13,6 +13,7 @@
  */
 import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
+import { serverStatus } from '../../services/serverStatus';
 import { toISODate } from '../../utils/dates';
 import { withDownloads, type CopyStore } from '../downloads';
 import type { OfflineZoneStatus, RefugeCopy, Repositories, SessionUser } from '../types';
@@ -27,7 +28,8 @@ const startsSignedOut = startsWith('sessio=no');
 mockControl.offline = startsWith('dades=error');
 
 const clone = <T,>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
-async function respond<T>(work: () => T): Promise<T> {
+const respond = <T,>(work: () => T): Promise<T> => serverStatus.watch(answer(work));
+async function answer<T>(work: () => T): Promise<T> {
   if (mockControl.hang) return new Promise<T>(() => undefined);
   await new Promise((resolve) => setTimeout(resolve, mockControl.latency));
   if (mockControl.offline) throw new ApiError('Sense connexió amb el servidor', 'network', 0);
@@ -365,6 +367,7 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   avalanches: { listZones: () => respond(() => (startsWith('neu=no') ? [] : seed.avalancheZones)) },
+  server: { isUp: () => (mockControl.hang ? new Promise(() => undefined) : Promise.resolve(!mockControl.offline)) },
 };
 
 export const mockRepositories: Repositories = withDownloads(remote, memoryCopies);

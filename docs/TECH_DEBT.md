@@ -16,7 +16,6 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
 | R6 | `UsersService` torna `null`/`false` i el repositori en fa un error sense codi: la bústia de sortida no hi reconeix `rate_limited` i gasta un intent | `src/repositories/http/index.ts` (`orFail`) | Baix |
 | R7 | Rebutjar una proposta ja revisada (409) dona un `Error` sense codi: el missatge `already_reviewed` no surt mai amb el servidor real | `src/services/RefugeProposalsService.ts` (`rejectProposal`) | Baix |
-| R8 | Obrir directament `refugi/:id/editar/mapa` sense coordenades (adreça web o enllaç `refugislliures://`) peta: la pantalla llegeix `latitude` sense comprovar que hi sigui | `src/features/proposals/screens/RefugePointScreen.tsx` (`startAt`) | Baix |
 
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |
