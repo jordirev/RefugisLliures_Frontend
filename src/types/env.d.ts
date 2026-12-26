@@ -7,4 +7,6 @@ declare module '@env' {
   export const FIREBASE_APP_ID: string;
   export const FIREBASE_MEASUREMENT_ID: string;
   export const FIREBASE_WEB_CLIENT_ID: string;
+  /** Secret i només en desenvolupament: llegeix-lo sempre rere `__DEV__`. */
+  export const FIREBASE_APP_CHECK_DEBUG_TOKEN: string | undefined;
 }

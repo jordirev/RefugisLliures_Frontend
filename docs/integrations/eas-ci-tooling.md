@@ -15,7 +15,7 @@
 - Perfils: `development` (dev client, APK intern), `preview` (APK intern), `production` (app-bundle, store).
 - Workflow EAS: build Android de producció, **només manual** (`eas workflow:run .eas/workflows/create-production-builds.yml`). Fusionar a `main` no llança cap build **[FET]**.
 - Els tres perfils fixen la mateixa versió de pnpm que `packageManager` (`package.json`): puja-les juntes **[FET]**.
-- `GOOGLE_SERVICES_JSON_BASE64` (variable d'EAS) genera `google-services.json` a `app.config.js:9-26`. Les variables `FIREBASE_*` a EAS: **[NO VERIFICAT]**.
+- `GOOGLE_SERVICES_JSON_BASE64` (variable d'EAS, de tipus fitxer o text en Base64) genera `google-services.json` a `app.config.js:9-26`. Les variables `FIREBASE_*` a EAS: **[NO VERIFICAT]**.
 
 ## pnpm (`pnpm-workspace.yaml`)
 - `nodeLinker: hoisted`: `node_modules` pla, com el de npm. `transformIgnorePatterns` de Jest i les builds natives a Windows en depenen **[FET]**.
