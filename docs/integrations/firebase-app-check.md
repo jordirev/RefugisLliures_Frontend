@@ -17,10 +17,11 @@ Demostra al backend que una petició ve de l'app autèntica i d'un telèfon ínt
 ## Consola (26/12/2026)
 - Projecte `refugislliures-6934c`, app `com.refugislliures.app`, proveïdor Play Integrity, token d'1 h.
 - SHA-256 registrada: la de la clau d'EAS. Una build signada amb una altra clau no obté token.
+- **Clau d'API d'Android** (Google Cloud → *Credenciales* → «Android key»): només admet les apps de la seva llista, amb paquet i SHA-1. Hi ha la del keystore local i la d'EAS. Si hi falta la de la build, App Check falla al primer pas i el logcat (`RNFBAppCheck`) diu `403 Permission denied on the service`; no és cap problema del telèfon ni de Play Integrity **[FET]**. La SHA-1 de la configuració de Firebase és una altra llista: afegir-la allà no l'afegeix aquí.
 - `PLAY_RECOGNIZED` desmarcat i «Integritat del dispositiu» com a mínim, perquè l'app encara no és a Google Play.
 - **«Enforce» de la consola, desactivat**: només afecta els serveis de Firebase, no el nostre backend.
 
-**En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
+**En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte **i a la clau d'API d'Android**, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
 
 ## Provar en desenvolupament
 Una build de desenvolupament (`__DEV__`) fa servir el proveïdor de proves:
