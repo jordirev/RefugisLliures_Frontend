@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
@@ -34,6 +34,11 @@ function RefugePicker({ refuge, onPick, error }: { refuge: Location | null; onPi
   const { all } = useExplorer();
   const [text, setText] = useState('');
   const results = useMemo(() => (refuge ? [] : searchRefuges(all, text, SUGGESTIONS).refuges), [all, refuge, text]);
+  // El teclat taparia el refugi triat i el calendari, que és el que ve després
+  const pick = (item: Location) => {
+    Keyboard.dismiss();
+    onPick(item);
+  };
   const detail = (item: Location) => [placeOf(item), typeof item.altitude === 'number' ? formatAltitude(item.altitude, i18n.language) : null].filter(Boolean).join(', ');
   return (
     <Column gap={spacing.s8}>
@@ -47,7 +52,7 @@ function RefugePicker({ refuge, onPick, error }: { refuge: Location | null; onPi
         hint={!refuge && text.trim().length > 1 && !results.length ? t('reform.form.whereNone') : undefined}
         autoCorrect={false}
       />
-      {results.length ? <Card><Rows>{results.map((item) => <ListRow key={item.id} testID={`pick-${item.id}`} icon="pin" title={item.name} subtitle={detail(item)} right={null} onPress={() => onPick(item)} />)}</Rows></Card> : null}
+      {results.length ? <Card><Rows>{results.map((item) => <ListRow key={item.id} testID={`pick-${item.id}`} icon="pin" title={item.name} subtitle={detail(item)} right={null} onPress={() => pick(item)} />)}</Rows></Card> : null}
       {refuge ? <PickedRefuge refuge={refuge} /> : null}
     </Column>
   );
