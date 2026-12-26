@@ -62,7 +62,6 @@ const getDeviceLanguage = (): LanguageCode => {
  */
 const pluralRule = (code: string) => ({
   select: (count: number) => (count === 1 || (code.startsWith('fr') && count >= 0 && count < 2) ? 'one' : 'other'),
-  resolvedOptions: () => ({ pluralCategories: ['one', 'other'] }),
 });
 
 // Initialize i18next
