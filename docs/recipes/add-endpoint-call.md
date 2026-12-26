@@ -64,4 +64,4 @@ export function useRenovationSummary(id?: string) {
 - Servei: `src/__tests__/unit_tests/services/` amb `fetch`/`apiClient` mockejat, o integració amb MSW afegint el handler a `src/__tests__/integration/setup/mswHandlers.ts`.
 - Mapper: `src/__tests__/unit_tests/mappers/`.
 - Hook: `src/__tests__/unit_tests/hooks/` amb `QueryClientProvider` de prova.
-- Executa `npm run test:unit` / `npx jest <path>`.
+- Executa `pnpm run test:unit` / `pnpm jest <path>`.

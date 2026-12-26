@@ -36,7 +36,7 @@ Regles: sense cometes ni espais al voltant del valor; `.env` ja és al `.gitigno
 
 Com es llegeixen (detall a [integrations/firebase-auth-google.md](../integrations/firebase-auth-google.md#configuració-només-noms)):
 - Les `FIREBASE_*` de config arriben a l'app via `app.config.js` → `expo.extra` → `Constants.expoConfig.extra` (cal regenerar la build nativa en canviar-les).
-- `FIREBASE_WEB_CLIENT_ID` es llegeix amb `@env` (react-native-dotenv) en temps de bundle (cal `npx expo start -c`).
+- `FIREBASE_WEB_CLIENT_ID` es llegeix amb `@env` (react-native-dotenv) en temps de bundle (cal `pnpm expo start -c`).
 
 ## 4. Fitxers natius
 - **Android**: `google-services.json` (descarregat de *Project settings → Your apps → Android*) a l'arrel del projecte en local. A EAS es genera des de la variable `GOOGLE_SERVICES_JSON_BASE64` (`app.config.js:9-26`). Està al `.gitignore`.
@@ -44,8 +44,8 @@ Com es llegeixen (detall a [integrations/firebase-auth-google.md](../integration
 
 ## 5. Arrencar i verificar
 ```bash
-npx expo start -c          # neteja la cache després de tocar .env
-npm run android            # si has canviat variables FIREBASE_* o google-services.json
+pnpm expo start -c          # neteja la cache després de tocar .env
+pnpm run android            # si has canviat variables FIREBASE_* o google-services.json
 ```
 `AuthProvider` ja embolcalla l'app a `App.js`; no cal integrar res més.
 
@@ -68,7 +68,7 @@ npm run android            # si has canviat variables FIREBASE_* o google-servic
 ## 6. Solució de problemes
 | Error | Causa probable | Solució |
 |---|---|---|
-| `Missing App configuration value: "projectId"` / `projectId is undefined` | `.env` absent, incomplet o build nativa antiga | Revisa `.env`, `npx expo start -c` i, si cal, `npm run android` |
+| `Missing App configuration value: "projectId"` / `projectId is undefined` | `.env` absent, incomplet o build nativa antiga | Revisa `.env`, `pnpm expo start -c` i, si cal, `pnpm run android` |
 | `auth/configuration-not-found` | Proveïdor no habilitat o config d'un altre projecte | Habilita Email/Password; revisa `FIREBASE_PROJECT_ID` |
 | `auth/invalid-api-key` | API key mal copiada | Torna-la a copiar, sense espais ni cometes |
 | `auth/email-already-in-use` | Email ja registrat (la UI ho mostra com a error genèric de registre) | Fes login o recupera la contrasenya |
@@ -78,7 +78,7 @@ npm run android            # si has canviat variables FIREBASE_* o google-servic
 | 401 persistents del backend | Projecte Firebase diferent entre front i back | Fes servir el mateix projecte; `apiClient` ja refresca el token un cop en 401 |
 
 ## 7. Emulador d'Auth (tests E2E)
-`firebase.json` configura l'emulador d'Auth (port 9099, UI 4000). `npm run test:e2e` l'arrenca amb `firebase emulators:exec`; `npm run test:e2e:ui` l'obre per inspeccionar. Vegeu [integrations/eas-ci-tooling.md](../integrations/eas-ci-tooling.md#tests-jest).
+`firebase.json` configura l'emulador d'Auth (port 9099, UI 4000). `pnpm run test:e2e` l'arrenca amb `firebase emulators:exec`; `pnpm run test:e2e:ui` l'obre per inspeccionar. Vegeu [integrations/eas-ci-tooling.md](../integrations/eas-ci-tooling.md#tests-jest).
 
 ## Referències
 [Firebase Auth](https://firebase.google.com/docs/auth) · [Verificar ID tokens](https://firebase.google.com/docs/auth/admin/verify-id-tokens)

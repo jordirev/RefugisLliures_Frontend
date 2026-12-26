@@ -15,7 +15,7 @@ Abans de començar, assegura't de tenir:
 Instal·la EAS CLI globalment al teu sistema:
 
 ```bash
-npm install -g eas-cli
+pnpm add -g eas-cli
 ```
 
 ## 2. Configuració del Projecte
@@ -220,7 +220,7 @@ eas login
 ### Error: El build falla per dependències
 Assegura't que totes les dependències estiguin instal·lades:
 ```bash
-npm install
+pnpm install
 ```
 
 ### Error: Problemes amb Google Sign-In
@@ -252,7 +252,7 @@ Els builds al cloud poden trigar. Considera usar el pla de pagament d'Expo per b
 
 ```bash
 # Instal·lar EAS CLI
-npm install -g eas-cli
+pnpm add -g eas-cli
 
 # Login
 eas login

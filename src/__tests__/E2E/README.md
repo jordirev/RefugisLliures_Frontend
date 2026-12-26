@@ -6,7 +6,7 @@ Aquest directori conté els tests E2E de l'aplicació Refugis Lliures, utilitzan
 
 1. **Firebase CLI**: Necessites tenir Firebase CLI instal·lat globalment:
    ```bash
-   npm install -g firebase-tools
+   pnpm add -g firebase-tools
    ```
 
 2. **Firebase Emulator**: Necessites tenir configurats els emuladors de Firebase al teu projecte.
@@ -52,7 +52,7 @@ Assegura't que tens un fitxer `firebase.json` a l'arrel del projecte amb aquesta
 
 2. **Executar els tests E2E** (en una altra terminal):
    ```bash
-   npm test -- __tests__/E2E
+   pnpm test __tests__/E2E
    ```
 
 ### Opció 2: Script automàtic (recomanat)
@@ -62,7 +62,7 @@ Pots afegir aquest script al teu `package.json`:
 ```json
 {
   "scripts": {
-    "test:e2e": "firebase emulators:exec --only auth 'npm test -- __tests__/E2E'",
+    "test:e2e": "firebase emulators:exec --only auth 'pnpm test __tests__/E2E'",
     "test:e2e:ui": "firebase emulators:start --only auth"
   }
 }
@@ -70,7 +70,7 @@ Pots afegir aquest script al teu `package.json`:
 
 I després executar:
 ```bash
-npm run test:e2e
+pnpm run test:e2e
 ```
 
 ## Estructura dels tests
