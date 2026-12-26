@@ -1021,6 +1021,7 @@
   },
   "contentErrors": {
     "rateLimited": "You have made too many requests in a row. Wait a moment and try again.",
+    "temporarilyBlocked": "We detected automated use, so access is paused for a while. Try again later.",
     "appCheckFailed": "We couldn't verify that this is the original app. Update it and try again.",
     "notAllowedTitle": "Action not allowed",
     "userBlocked": "Your account is blocked for breaching the rules and cannot publish content",

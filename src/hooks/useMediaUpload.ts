@@ -38,6 +38,8 @@ const UPLOAD_ERRORS: Record<string, string> = {
   not_owner: 'media.errors.notOwner',
   too_many_pending_uploads: 'media.errors.tooManyPendingUploads',
   not_found: 'media.errors.notFound',
+  rate_limited: 'contentErrors.rateLimited',
+  temporarily_blocked: 'contentErrors.temporarilyBlocked',
   no_space: 'media.errors.noSpace',
 };
 /** Clau i18n d'un codi d'error de pujada (client o backend). */

@@ -15,6 +15,7 @@
 import { apiClient, getDefaultHeaders, apiGet, apiPost, apiPatch, apiPut, apiDelete } from '../../../services/apiClient';
 import { AuthService } from '../../../services/AuthService';
 import { rejectedSession } from '../../../services/rejectedSession';
+import { requestPace } from '../../../services/requestPace';
 import { fetchWithLog } from '../../../services/fetchWithLog';
 
 // Mock de les dependències
@@ -32,6 +33,7 @@ describe('apiClient', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     rejectedSession.clear();
+    requestPace.reset();
     console.log = jest.fn();
     console.error = jest.fn();
   });
@@ -44,6 +46,66 @@ describe('apiClient', () => {
       answer({ code: 'rate_limited', message: 'Massa peticions', retry_after: 42 });
       await expect(apiGet('https://api.test.com/refuges/')).rejects.toMatchObject({ code: 'rate_limited', status: 429, details: { retry_after: 42 } });
       expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
+    });
+
+    it('el bloqueig automàtic es llança amb el codi', async () => {
+      mockedFetchWithLog.mockResolvedValue(new Response(JSON.stringify({ code: 'temporarily_blocked', message: 'Aturat', retry_after: 3600 }), { status: 403 }));
+      await expect(apiPost('https://api.test.com/doubts/', {})).rejects.toMatchObject({ code: 'temporarily_blocked', status: 403 });
+    });
+
+    it('una lectura espera els segons que diu el servidor i hi torna; una escriptura, no', async () => {
+      jest.useFakeTimers();
+      try {
+        const wait = () => new Response(JSON.stringify({ code: 'rate_limited', retry_after: 1 }), { status: 429 });
+        mockedFetchWithLog.mockReset().mockResolvedValueOnce(wait()).mockResolvedValue(new Response('{}', { status: 200 }));
+        const reading = apiGet('https://api.test.com/refuges/1/');
+        await jest.advanceTimersByTimeAsync(900);
+        expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
+        await jest.advanceTimersByTimeAsync(200);
+        expect((await reading).status).toBe(200);
+        expect(mockedFetchWithLog).toHaveBeenCalledTimes(2);
+
+        mockedFetchWithLog.mockReset().mockResolvedValue(wait());
+        await expect(apiPost('https://api.test.com/doubts/', {})).rejects.toMatchObject({ code: 'rate_limited' });
+        expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('després d\'un 429, les lectures surten d\'una en una i el servidor ja no en rebutja cap', async () => {
+      jest.useFakeTimers();
+      try {
+        // Un servidor com el de debò: 20 seguides i 2 per segon
+        let tokens = 20;
+        let last = Date.now();
+        let rejected = 0;
+        mockedFetchWithLog.mockReset().mockImplementation(async () => {
+          tokens = Math.min(20, tokens + (Date.now() - last) / 500);
+          last = Date.now();
+          if (tokens < 1) {
+            rejected += 1;
+            return new Response(JSON.stringify({ code: 'rate_limited', retry_after: 1 }), { status: 429 });
+          }
+          tokens -= 1;
+          return new Response('{}', { status: 200 });
+        });
+        let done = 0;
+        // Com baixar una zona de 180 refugis: tres alhora, i quatre lectures de cada un
+        const worker = async () => {
+          for (let i = 0; i < 60; i += 1) {
+            await Promise.all([1, 2, 3, 4].map(() => apiGet('https://api.test.com/x/')));
+            done += 1;
+          }
+        };
+        const all = Promise.all([worker(), worker(), worker()]);
+        await jest.advanceTimersByTimeAsync(10 * 60_000);
+        await all;
+        expect(done).toBe(180);
+        expect(rejected).toBeLessThan(30);
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('un altre 429 arriba sencer al servei', async () => {
