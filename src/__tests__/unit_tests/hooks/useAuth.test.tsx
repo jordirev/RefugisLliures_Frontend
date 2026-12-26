@@ -57,6 +57,15 @@ describe('useAuth Hook', () => {
     );
   };
 
+  it('sortir del mode sense connexió sense cap compte torna a l\'entrada', async () => {
+    (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { callback(null); return jest.fn(); });
+    const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
+    await act(async () => { result.current.enterOfflineMode(); });
+    expect(result.current.isOfflineMode).toBe(true);
+    await act(async () => { await result.current.exitOfflineMode(); });
+    expect(result.current).toMatchObject({ isOfflineMode: false, isAuthenticated: false, backendUser: null });
+  });
+
   describe('Correu comprovat', () => {
     const session = (extra: object) => ({ uid: 'u1', email: 'Ona@example.com', emailVerified: false, providerData: [{ providerId: 'password', email: 'ona@example.com' }], getIdToken: jest.fn().mockResolvedValue('t'), ...extra });
     const startWith = async (user: object) => {

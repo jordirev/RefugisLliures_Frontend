@@ -5,12 +5,14 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../../features/proposals';
+import { ExperienceFormScreen } from '../../../features/refuge';
+import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as outbox from '../../../features/shared/outbox';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
-import { locationRepository, proposalRepository, renovationRepository } from '../../../repositories';
+import { experienceRepository, locationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
 
 isolateTests();
 const SEEN = 'Hi vam ser dissabte i ho vam comprovar amb calma tots quatre junts.';
@@ -112,6 +114,9 @@ describe('Proposar un refugi', () => {
     await press('refuge-submit');
     await press('duplicate-neis');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'neis' });
+    propose.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'user_blocked', status: 403 }));
+    await press('refuge-submit');
+    expect(await seeText(t('contentErrors.userBlocked'))).toBeTruthy();
     await press('refuge-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(propose).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Cabana de prova', places: 2, condition: 2, region: 'Seira', links: ['https://exemple.cat/cabana'], info_comp: expect.objectContaining({ eau: 1, bois: 0, manque_un_mur: 1 }) }), 'Hi vam dormir.');
@@ -410,5 +415,75 @@ describe('Reformes', () => {
     await screen.unmount();
     await renderScreen(RenovationsScreen, { list: 'mine' });
     expect((await screen.findAllByText(new RegExp(`${t('reform.sectionOrganising')}|${t('reform.mineEmptyTitle')}`), {}, WAIT)).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Quan el servidor no deixa fer-ho, la pantalla diu per què i no se\'n va', () => {
+  const blocked = Object.assign(new Error('x'), { code: 'user_blocked', status: 403 });
+  const says = async () => {
+    expect(await seeText(t('contentErrors.userBlocked'))).toBeTruthy();
+    for (const leave of [mockNavigation.popTo, mockNavigation.replace, mockNavigation.goBack]) expect(leave).not.toHaveBeenCalled();
+  };
+
+  it('proposar eliminar un refugi', async () => {
+    jest.spyOn(proposalRepository, 'proposeDelete').mockRejectedValue(blocked);
+    await renderScreen(DeleteRefugeScreen, { id: 'gabriel' });
+    await type('delete-comment', SEEN);
+    await press('delete-refuge-submit');
+    await says();
+  });
+
+  it('corregir un refugi', async () => {
+    jest.spyOn(proposalRepository, 'proposeUpdate').mockRejectedValue(blocked);
+    await renderScreen(EditRefugeScreen, { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+    await type('correct-comment', SEEN);
+    await press('correct-submit');
+    await says();
+  });
+
+  it.each([
+    [blocked, 'contentErrors.userBlocked'],
+    [Object.assign(new Error('x'), { code: 'already_reviewed', status: 409 }), 'propose.alreadyReviewed'],
+  ])('rebutjar una proposta', async (failure, key) => {
+    jest.spyOn(proposalRepository, 'reject').mockRejectedValue(failure);
+    const [pending] = await proposalRepository.listAll('pending');
+    await renderScreen(RejectProposalScreen, { id: pending.id });
+    await press('reject-submit');
+    expect(await seeText(t(key))).toBeTruthy();
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+
+  it('publicar una experiència', async () => {
+    jest.spyOn(experienceRepository, 'create').mockRejectedValue(blocked);
+    await renderScreen(ExperienceFormScreen, { refugeId: 'aula' });
+    await press('condition-2');
+    await type('experience-comment', 'Tot en ordre.');
+    await press('experience-publish');
+    await says();
+  });
+
+  it('desar una reforma', async () => {
+    const year = new Date().getFullYear() + 1;
+    const mine = await renovationRepository.create({ refuge_id: 'gabriel', ini_date: `${year}-09-04`, fin_date: `${year}-09-05`, description: 'Pintar', group_link: 'https://t.me/+gabriel' });
+    jest.spyOn(renovationRepository, 'update').mockRejectedValue(blocked);
+    await renderScreen(RenovationFormScreen, { id: mine.id });
+    await type('renovation-what', 'Pintar-ho tot');
+    await press('renovation-submit');
+    await says();
+  });
+
+  it('apuntar-se a una reforma', async () => {
+    jest.spyOn(renovationRepository, 'join').mockRejectedValue(blocked);
+    await renderScreen(RenovationScreen, { id: 'r1' });
+    await press('join-renovation');
+    await says();
+  });
+
+  it('desar el perfil', async () => {
+    jest.spyOn(userRepository, 'update').mockRejectedValue(blocked);
+    await renderScreen(EditProfileScreen);
+    await type('edit-username', 'Marta S.');
+    await press('save-profile');
+    await says();
   });
 });

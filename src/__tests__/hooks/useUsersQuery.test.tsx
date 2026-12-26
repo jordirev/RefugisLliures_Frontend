@@ -232,6 +232,14 @@ describe('useAddFavouriteRefuge', () => {
     expect(cachedRefuges).toHaveLength(1);
   });
 
+  it('no repeteix un refugi que ja era a la llista', async () => {
+    queryClient.setQueryData(queryKeys.favouriteRefuges('user-123'), mockRefugesList);
+    mockedService.addFavouriteRefuge.mockResolvedValueOnce(mockRefuge as any);
+    const { result } = await renderHook(() => useAddFavouriteRefuge(), { wrapper: createWrapper(queryClient) });
+    await act(async () => { await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' }); });
+    expect(queryClient.getQueryData(queryKeys.favouriteRefuges('user-123'))).toEqual(mockRefugesList);
+  });
+
   it('should handle error when adding favourite', async () => {
     mockedService.addFavouriteRefuge.mockRejectedValue(new Error('Failed to add'));
 

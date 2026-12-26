@@ -62,6 +62,12 @@ describe('Cerca', () => {
     const eycherque = refuge("Cabane de l'Eycherque", { coord: { lat: 42.737955, long: 1.923847 } });
     expect(ids(searchRefuges([...list, eycherque], 'cayrol').refuges)).toEqual(["Cabane de l'Eycherque"]);
   });
+  it('primer els municipis amb més refugis, i els refugis del municipi per ordre alfabètic', () => {
+    const bielsa = [refuge('Zeta', { region: 'Bielsa' }), refuge('Alba', { region: 'Bielsa' }), refuge('Mig', { region: 'Bielsa' })];
+    const result = searchRefuges([refuge('Sol', { region: 'Vall de Biel' }), ...bielsa], 'biel');
+    expect(result.places.map((place) => place.name)).toEqual(['Bielsa', 'Vall de Biel']);
+    expect(ids(result.refuges)).toEqual(['Alba', 'Mig', 'Sol', 'Zeta']);
+  });
   it('amb una lletra no busca', () => expect(searchRefuges(list, 'a')).toEqual({ places: [], refuges: [] }));
 });
 

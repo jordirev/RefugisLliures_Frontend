@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '../../../config/api';
 import { UsersService, UserCreateData, UserUpdateData } from '../../../services/UsersService';
 import * as apiClient from '../../../services/apiClient';
+import { ApiError, NO_NETWORK_CODE } from '../../../services/apiErrors';
 import { UserDTO } from '../../../services/dto';
 import { User, Location } from '../../../models';
 
@@ -1028,5 +1029,11 @@ describe('UsersService', () => {
 
       expect(result).toBeNull();
     });
+  });
+
+  it('sense xarxa ho diu, en lloc de fer veure que el servidor ha dit que no', async () => {
+    const noNetwork = new ApiError('tall', NO_NETWORK_CODE, 0);
+    (apiClient.apiGet as jest.Mock).mockRejectedValueOnce(noNetwork);
+    await expect(UsersService.getFavouriteRefuges('u1')).rejects.toBe(noNetwork);
   });
 });

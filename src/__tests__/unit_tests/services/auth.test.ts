@@ -112,6 +112,16 @@ describe('AuthService - Tests Unitaris', () => {
       expect(mockUser.delete).toHaveBeenCalled();
     });
 
+    it.each(['eu', 'gl', 'oc', 'pt'] as const)('si el servidor no coneix %s, crea el compte en català', async (language) => {
+      (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
+      (UsersService.createUser as jest.Mock).mockResolvedValueOnce(null).mockResolvedValueOnce({ uid: mockUser.uid });
+
+      await AuthService.signUp({ ...signUpData, language });
+
+      expect((UsersService.createUser as jest.Mock).mock.calls.map(([data]) => data.language)).toEqual([language, 'ca']);
+      expect(mockUser.delete).not.toHaveBeenCalled();
+    });
+
     it('hauria d\'enviar birth_date i esborrar l\'usuari de Firebase si el backend respon underage', async () => {
       (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
       (firebase.updateProfile as jest.Mock).mockResolvedValue(undefined);
@@ -429,6 +439,14 @@ describe('AuthService - Tests Unitaris', () => {
 
       expect(token).toBeNull();
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+    });
+
+    it('si no la pot tancar, tampoc dona cap token ni peta', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('expired'), { code: 'auth/user-token-expired' }));
+      (firebase.signOut as jest.Mock).mockRejectedValueOnce(new Error('x'));
+
+      expect(await getAuthToken()).toBeNull();
     });
 
     it('no tanca la sessió per un error de xarxa', async () => {
