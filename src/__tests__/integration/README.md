@@ -10,7 +10,7 @@ src/__tests__/integration/
 ```
 
 ```bash
-npx jest src/__tests__/integration
+pnpm jest src/__tests__/integration
 ```
 
 ## Afegir-ne un

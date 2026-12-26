@@ -43,13 +43,13 @@ Tests end-to-end amb **Firebase Emulator** que cobreixen fluxos complets:
 
 ```bash
 # Tots els tests unitaris
-npm run test:unit
+pnpm run test:unit
 
 # Només tests d'autenticació
-npm test -- __tests__/unit_tests/services/auth.test.ts
+pnpm test __tests__/unit_tests/services/auth.test.ts
 
 # Amb coverage
-npm test -- __tests__/unit_tests/services/auth.test.ts --coverage
+pnpm test __tests__/unit_tests/services/auth.test.ts --coverage
 ```
 
 ### Tests E2E (requereixen Firebase Emulator)
@@ -57,7 +57,7 @@ npm test -- __tests__/unit_tests/services/auth.test.ts --coverage
 #### 1. Instal·lar Firebase CLI (només cal fer-ho una vegada)
 
 ```bash
-npm install -g firebase-tools
+pnpm add -g firebase-tools
 ```
 
 Verifica la instal·lació:
@@ -82,7 +82,7 @@ Selecciona:
 
 **Opció A: Emulador automàtic** (recomanat)
 ```bash
-npm run test:e2e
+pnpm run test:e2e
 ```
 Aquest script inicia l'emulador, executa els tests i el tanca automàticament.
 
@@ -90,14 +90,14 @@ Aquest script inicia l'emulador, executa els tests i el tanca automàticament.
 
 Terminal 1 - Iniciar emulador:
 ```bash
-npm run test:e2e:ui
+pnpm run test:e2e:ui
 # o
 firebase emulators:start --only auth
 ```
 
 Terminal 2 - Executar tests:
 ```bash
-npm test -- __tests__/E2E
+pnpm test __tests__/E2E
 ```
 
 #### 4. Accedir a la UI de l'emulador
@@ -134,7 +134,7 @@ Els tests unitaris d'autenticació tenen un **coverage molt alt**:
 
 Per veure el coverage detallat:
 ```bash
-npm run test:coverage
+pnpm run test:coverage
 ```
 
 Després obre: `coverage/lcov-report/index.html`
@@ -145,7 +145,7 @@ Després obre: `coverage/lcov-report/index.html`
 
 **Solució**: Instal·la Firebase CLI globalment:
 ```bash
-npm install -g firebase-tools
+pnpm add -g firebase-tools
 ```
 
 ### Error: "connect ECONNREFUSED ::1:9099"
@@ -174,7 +174,7 @@ firebase emulators:start --only auth
 1. Els tests s'executen amb Jest
 2. El mock de `@react-native-google-signin/google-signin` es defineix abans d'importar `AuthService`
 
-## Scripts npm disponibles
+## Scripts disponibles
 
 ```json
 {
@@ -182,7 +182,7 @@ firebase emulators:start --only auth
   "test:watch": "jest --watch",             // Mode watch
   "test:coverage": "jest --coverage",       // Amb coverage
   "test:unit": "jest __tests__/unit_tests",  // Només unitaris
-  "test:e2e": "firebase emulators:exec --only auth \"npm test -- __tests__/E2E\"",  // E2E automàtic
+  "test:e2e": "firebase emulators:exec --only auth \"pnpm test __tests__/E2E\"",  // E2E automàtic
   "test:e2e:ui": "firebase emulators:start --only auth"  // Emulador amb UI
 }
 ```

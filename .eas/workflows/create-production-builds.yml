@@ -1,9 +1,8 @@
 name: Create Production Builds
 
+# Només manual: eas workflow:run .eas/workflows/create-production-builds.yml
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch: {}
 
 jobs:
   build_android:

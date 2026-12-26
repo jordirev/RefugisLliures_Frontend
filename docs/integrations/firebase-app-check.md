@@ -28,7 +28,7 @@ Una build local no la signa EAS i Play Integrity no l'accepta. En desenvolupamen
 1. Firebase → App Check → Apps → menú `⋮` de l'app Android → *Administrar tokens de depuració* → *Afegir* → *Generar token*. Copia'l abans de desar: després no es torna a ensenyar.
 2. Al `.env` de l'ordinador: `FIREBASE_APP_CHECK_DEBUG_TOKEN=<token>`.
 
-**Amb el mòbil per USB:** `npm run android` i, si Metro ja estava obert, `npx expo start -c`. L'ordinador ha de signar amb la clau que admet la clau d'API d'Android ([GOTCHAS #47](../GOTCHAS.md)). Sense el token al `.env`, el SDK en genera un d'aleatori i l'escriu al logcat (`DebugAppCheckProvider`); no val fins que es dona d'alta.
+**Amb el mòbil per USB:** `pnpm run android` i, si Metro ja estava obert, `pnpm expo start -c`. L'ordinador ha de signar amb la clau que admet la clau d'API d'Android ([GOTCHAS #47](../GOTCHAS.md)). Sense el token al `.env`, el SDK en genera un d'aleatori i l'escriu al logcat (`DebugAppCheckProvider`); no val fins que es dona d'alta.
 
 **Des de Postman o un script:** afegeix també `FIREBASE_ANDROID_APP_ID` al `.env` (Configuració del projecte → app Android → *ID de l'app*). `node getAppCheckToken.js` escriu la capçalera, que val 1 h.
 

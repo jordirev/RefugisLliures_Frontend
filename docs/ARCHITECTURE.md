@@ -57,7 +57,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 | Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts` |
 
 - **Funcions pures a part**: filtres, cerca, dates, esborranys i textos de propostes viuen fora dels components (`features/map/filters.ts`, `features/proposals/refugeDraft.ts`...) i tenen tests propis.
-- **Sense backend**: `EXPO_PUBLIC_USE_MOCKS=1 npm start -- --web` (vegeu [guides/getting-started.md](guides/getting-started.md)).
+- **Sense backend**: `EXPO_PUBLIC_USE_MOCKS=1 pnpm start --web` (vegeu [guides/getting-started.md](guides/getting-started.md)).
 - **Funcions que depenen de la versió del backend**: `capabilities` a `repositories/types.ts`. Posar-hi `false` les amaga de tota l'app.
 
 Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/design-patterns.md).
@@ -124,8 +124,8 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - Integració: `src/__tests__/integration/{components,screens,services}` amb MSW (inclou el flux intent→PUT→confirm, `services/MediaUpload.integration.test.tsx`) (`setup/mswServer.ts`, `mswHandlers.ts`) i mocks de Firebase (`setup/firebaseMocks.ts`).
 - E2E: `src/__tests__/E2E/auth.e2e.test.ts` contra l'emulador d'Auth (`firebase.json`).
 - Duplicats: `src/__tests__/services`, `src/__tests__/hooks`, `src/__tests__/services/mappers` repeteixen tests de `unit_tests/` **[FET]**.
-- Comandes: `npm test`, `npm run test:unit`, `npm run test:integration`, `npm run test:coverage`, `npm run test:e2e`.
-- CI executa `npm run test:coverage -- -u` → **actualitza snapshots** i no detecta regressions visuals **[FET]**.
+- Comandes: `pnpm test`, `pnpm run test:unit`, `pnpm run test:integration`, `pnpm run test:coverage`, `pnpm run test:e2e`.
+- CI executa `pnpm run test:coverage -u` → **actualitza snapshots** i no detecta regressions visuals **[FET]**.
 
 ## 10. Gotchas / què NO fer
 Llista completa: [GOTCHAS.md](GOTCHAS.md). Top 5:
