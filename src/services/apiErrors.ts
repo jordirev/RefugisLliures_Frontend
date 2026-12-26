@@ -13,6 +13,12 @@ export const NO_NETWORK_CODE = 'network';
 /** 429 del límit de peticions: cal esperar. No és el de la quota de pujades (`too_many_pending_uploads`). */
 export const RATE_LIMITED_CODE = 'rate_limited';
 
+/** 403 del bloqueig automàtic: massa peticions sense esperar. Passa sol al cap d'una estona. */
+export const TEMPORARILY_BLOCKED_CODE = 'temporarily_blocked';
+
+/** No és culpa del que s'envia: el mateix, més tard, s'acceptarà. */
+export const mustWait = (error: any) => error?.code === RATE_LIMITED_CODE || error?.code === TEMPORARILY_BLOCKED_CODE;
+
 /** 403 d'App Check: el servidor no ha pogut comprovar que la petició ve de l'app autèntica. */
 export const APP_CHECK_FAILED_CODE = 'app_check_failed';
 

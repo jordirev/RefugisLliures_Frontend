@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Location } from '../../models';
+import { mustWait, TEMPORARILY_BLOCKED_CODE } from '../../services/apiErrors';
 import { invalidateMediaQueries } from '../../hooks/mediaInvalidation';
 import type { RefugeForm } from '../proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, NO_NETWORK_CODE, proposalRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput, type PreparedMediaFile } from '../../repositories';
@@ -208,17 +209,19 @@ export const forgetAccount = (uid: string) => locked(async () => {
 /** El missatge no ha arribat al servidor, o no se sap: no és culpa del que s'ha escrit. */
 export const isNoNetwork = (error: any) => error?.code === NO_NETWORK_CODE;
 /** Un 4xx no s'arregla tornant-hi: es marca perquè algú ho miri i no bloqueja la resta. */
-const isRejected = (error: any) => typeof error?.status === 'number' && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429;
+const isRejected = (error: any) => typeof error?.status === 'number' && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429 && !mustWait(error);
 
 async function flushAll(client: QueryClient): Promise<number> {
   const outcome = { sent: 0, failed: 0 };
   let hasArrived = false;
   passed.clear();
+  // El límit del servidor és per tipus: si diu que cal esperar, la resta de coses del mateix tipus tampoc hi cabrien
+  const waiting = new Set<OutboxJob['kind']>();
   // Pujar un vídeo pot durar minuts: mentrestant la bústia queda lliure i s'hi pot continuar escrivint
   for (;;) {
     const uid = signedIn();
     // El que va escriure un altre compte espera que aquest compte torni, i el que ha fallat, que algú el revisi
-    const entry = uid ? (await locked(read)).find((item) => (item.uid === uid || !item.uid) && !item.failed && !passed.has(item.id)) : undefined;
+    const entry = uid ? (await locked(read)).find((item) => (item.uid === uid || !item.uid) && !item.failed && !passed.has(item.id) && !waiting.has(item.job.kind)) : undefined;
     if (!entry) break;
     // La sessió pot haver canviat mentre es llegia: el que és d'un compte no s'envia amb un altre
     if (signedIn() !== uid) continue;
@@ -243,7 +246,11 @@ async function flushAll(client: QueryClient): Promise<number> {
         added.push({ id: newId(), uid, attempts: 0, job: step.refused.job, failed: true, error: { code: step.refused.code } });
       } else if (!step.next) outcome.sent += 1;
     } else if (isCut) change = { job, tried: true };
-    else if (!isRejected(error) && entry.attempts + 1 < MAX_ATTEMPTS) change = { job, attempts: entry.attempts + 1 };
+    // No compta com a intent: no ha fallat res, i esperar més no ho ha de donar per perdut
+    else if (mustWait(error)) {
+      change = { job };
+      waiting.add(entry.job.kind);
+    } else if (!isRejected(error) && entry.attempts + 1 < MAX_ATTEMPTS) change = { job, attempts: entry.attempts + 1 };
     else {
       change = { job, failed: true, error: isRejected(error) ? { code: error.code, message: error.message } : undefined };
       outcome.failed += 1;
@@ -262,7 +269,7 @@ async function flushAll(client: QueryClient): Promise<number> {
       mediaRepository.release(filesOf(entry.job).filter((file) => !inUse.has(file.uri)));
     });
     if (step && entry.job.kind === 'media') invalidateMediaQueries(client, { refugeId: entry.job.refugeId, uid });
-    if (isCut) break;
+    if (isCut || error?.code === TEMPORARILY_BLOCKED_CODE) break;
   }
   if (hasArrived) ['doubts', 'experiences', 'refugeVisits', 'users', 'proposals'].forEach((key) => client.invalidateQueries({ queryKey: [key] }));
   if (outcome.sent || outcome.failed) finished.forEach((notify) => notify(outcome));

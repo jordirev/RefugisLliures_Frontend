@@ -1035,6 +1035,7 @@
   },
   "contentErrors": {
     "rateLimited": "Has fet massa peticions seguides. Espera una mica i torna-ho a provar.",
+    "temporarilyBlocked": "Hem detectat un ús automatitzat i l'accés queda aturat una estona. Torna-ho a provar més tard.",
     "appCheckFailed": "No s'ha pogut comprovar que l'app és l'original. Actualitza-la i torna-ho a provar.",
     "notAllowedTitle": "Acció no permesa",
     "userBlocked": "El teu compte està bloquejat per incompliment de les normes i no pot publicar contingut",
