@@ -231,6 +231,20 @@ describe('i18n Module', () => {
     expect([count(0, 'pt'), count(1, 'pt'), count(2, 'pt'), count(0, 'fr')]).toEqual(['0 refúgios', '1 refúgio', '2 refúgios', '0 refuge']);
   });
 
+  // Hermes, el motor d'Android, no té `Intl.PluralRules`: amb el portuguès, l'app petava en obrir-se
+  it('compta en tots els idiomes encara que el mòbil no tingui regles de plurals', () => {
+    const real = Intl.PluralRules;
+    Object.assign(Intl, { PluralRules: undefined });
+    try {
+      for (const lng of Object.keys(LANGUAGES)) {
+        const [none, one, two] = [0, 1, 2].map((count) => i18n.t('explore.count', { count, lng }));
+        expect(none).toBe((lng === 'fr' ? one : two).replace(/[12]/, '0'));
+      }
+    } finally {
+      Object.assign(Intl, { PluralRules: real });
+    }
+  });
+
   describe('getCurrentLanguage function', () => {
     it('hauria de retornar l\'idioma actual', () => {
       const currentLang = getCurrentLanguage();

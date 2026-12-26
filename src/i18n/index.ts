@@ -56,6 +56,15 @@ const getDeviceLanguage = (): LanguageCode => {
   }
 };
 
+/**
+ * Singular o plural, sense `Intl.PluralRules`: el motor d'Android (Hermes) no el té. Els vuit idiomes només tenen
+ * aquestes dues formes, i el zero va en plural a tots menys en francès («0 refuge»).
+ */
+const pluralRule = (code: string) => ({
+  select: (count: number) => (count === 1 || (code.startsWith('fr') && count >= 0 && count < 2) ? 'one' : 'other'),
+  resolvedOptions: () => ({ pluralCategories: ['one', 'other'] }),
+});
+
 // Initialize i18next
 const initI18n = async () => {
   let savedLanguage: string | null = null;
@@ -92,10 +101,7 @@ const initI18n = async () => {
       },
     });
 
-  // `pt` tot sol és el portuguès del Brasil, on el zero va en singular. A Portugal va en plural: «0 refúgios»
-  const plurals = i18n.services.pluralResolver;
-  const getRule = plurals.getRule.bind(plurals);
-  plurals.getRule = (code: string, options?: object) => getRule(code === 'pt' ? 'pt-PT' : code, options);
+  i18n.services.pluralResolver.getRule = pluralRule;
 
   return i18n;
 };
