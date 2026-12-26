@@ -82,6 +82,9 @@ export default {
       ],
       ["expo-image-picker", { "cameraPermission": false, "microphonePermission": false }],
       "@react-native-google-signin/google-signin",
+      // App Check (mòduls natius: cal una build nova)
+      "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
       "expo-video",
       "expo-image",
       "expo-sharing",

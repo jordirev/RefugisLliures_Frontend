@@ -43,6 +43,7 @@ App mòbil Expo / React Native (TypeScript). Documentació generada a partir del
 ### Integracions externes
 - [integrations/backend-api.md](integrations/backend-api.md) — API REST del backend (costat client)
 - [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md) — Firebase Auth i Google Sign-In
+- [integrations/firebase-app-check.md](integrations/firebase-app-check.md) — App Check: el token que demostra que la petició ve de l'app
 - [integrations/maps-leaflet-tiles.md](integrations/maps-leaflet-tiles.md) — Leaflet/WebView, OpenTopoMap/OSM, cache offline
 - [integrations/external-apis-device.md](integrations/external-apis-device.md) — Open-Elevation, Windy, Wikiloc, capacitats natives
 - [integrations/eas-ci-tooling.md](integrations/eas-ci-tooling.md) — Expo/EAS, GitHub Actions, Sonar, Codecov, Jest

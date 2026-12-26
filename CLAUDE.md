@@ -6,7 +6,7 @@ Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[IN
 ## Stack
 - Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
 - Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + pestanyes pròpies, `createKeptTabs`, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
-- Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
+- Firebase Auth (JS SDK) + Google Sign-In natiu; App Check natiu (`src/services/appCheck.ts`, `apiClient` l'envia a cada `POST`); backend REST a Render (URL a `src/config/api.ts`).
 - Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
 - i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`, `eu`.
 - Tests: Jest 30 (`@react-native/jest-preset`), React Native Testing Library 14 sobre `test-renderer` (APIs asíncrones: sempre `await render/fireEvent`), MSW 3 i emulador d'Auth (firebase-tools 15).
@@ -66,7 +66,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - `docs/ARCHITECTURE.md` — stack, estructura, capes, navegació, estat, convencions, excepcions, tests.
 - `docs/GOTCHAS.md` — què NO fer · `docs/TECH_DEBT.md` — bugs i deute per severitat.
 - `docs/flows/` — 01 registre · 02 login/sessió · 03 perfil/compte · 04 preferits/visitats · 05 ocupació · 06 renovations · 07 mapa · 08 detall refugi · 09 fotos · 10 propostes · 11 experiències · 12 dubtes.
-- `docs/integrations/` — backend-api · firebase-auth-google · maps-leaflet-tiles · external-apis-device · eas-ci-tooling.
+- `docs/integrations/` — backend-api · firebase-auth-google · firebase-app-check · maps-leaflet-tiles · external-apis-device · eas-ci-tooling.
 - `docs/recipes/` — add-endpoint-call · add-service · add-model · add-screen.
 - `docs/guides/` — getting-started · firebase-setup · google-signin-setup (passos d'execució/configuració).
 - `docs/architecture/` — design-patterns · i18n (detall d'ARCHITECTURE).

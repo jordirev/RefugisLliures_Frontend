@@ -13,6 +13,9 @@ export const NO_NETWORK_CODE = 'network';
 /** 429 del límit de peticions: cal esperar. No és el de la quota de pujades (`too_many_pending_uploads`). */
 export const RATE_LIMITED_CODE = 'rate_limited';
 
+/** 403 d'App Check: el servidor no ha pogut comprovar que la petició ve de l'app autèntica. */
+export const APP_CHECK_FAILED_CODE = 'app_check_failed';
+
 /**
  * Error d'API amb codi i status HTTP
  */
