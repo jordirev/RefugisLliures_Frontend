@@ -1,32 +1,49 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
-import { Logo, SnackbarHost, colors, layout, useScreenInsets } from '../../design-system';
+import { Logo, SnackbarHost, layout, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
-import { FiltersScreen, MapLayersScreen, SearchScreen } from '../../features/map';
-import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../features/refuge';
+import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
+import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
-import { AboutScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, SettingsScreen } from '../../features/profile';
-import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../features/proposals';
+import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
+import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
+import { useTranslation } from '../../hooks/useTranslation';
+import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
 import { linking } from './linking';
 import { TabsNavigator } from './TabsNavigator';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } };
+const themeOf = themed((colors) => ({ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.accent } }));
 
 /** Mentre no se sap si hi ha sessió: el mateix verd de l'entrada, sense salts de color. */
 function Splash() {
+  const styles = useThemed(sheet);
   return <View style={styles.splash}><Logo width={150} /></View>;
 }
 
+/** En enviar el que hi havia pendent: els preferits i visitats es tornen a llegir, i si res ha fallat, es diu. */
+function useOutboxNews(refresh: () => Promise<void>) {
+  const { t } = useTranslation();
+  const { show } = useSnackbar();
+  const latest = useRef(refresh);
+  useEffect(() => { latest.current = refresh; });
+  useEffect(() => onOutboxFlushed(({ sent, failed }) => {
+    if (sent) void latest.current();
+    if (failed) show(t('unsent.notice', { count: failed }), undefined, 'warning');
+  }), [show, t]);
+}
+
 function useSessionStage() {
-  const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode } = useAuth();
+  const { isLoading, isAuthenticated, isOfflineMode, backendUser, exitOfflineMode, refreshUserData } = useAuth();
   useReconnect(isOfflineMode, exitOfflineMode);
+  useReconnect(isAuthenticated, refreshUserData);
+  useOutboxNews(refreshUserData);
   if (isLoading) return 'loading';
   if (isOfflineMode) return 'app';
   if (!isAuthenticated) return 'entry';
@@ -34,6 +51,8 @@ function useSessionStage() {
 }
 
 export function RootNavigator() {
+  const theme = useThemed(themeOf);
+  const styles = useThemed(sheet);
   const stage = useSessionStage();
   const navigation = useNavigationContainerRef<RootStackParamList>();
   const [onTabs, setOnTabs] = useState(true);
@@ -59,9 +78,11 @@ export function RootNavigator() {
             <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="Filters" component={FiltersScreen} />
             <Stack.Screen name="MapLayers" component={MapLayersScreen} />
+            <Stack.Screen name="OfflineZones" component={OfflineZonesScreen} />
             <Stack.Screen name="Refuge" component={RefugeScreen} />
             <Stack.Screen name="RefugeVisits" component={RefugeVisitsScreen} />
             <Stack.Screen name="ExperienceForm" component={ExperienceFormScreen} />
+            <Stack.Screen name="VisitReport" component={VisitReportScreen} />
             <Stack.Screen name="UploadPhotos" component={UploadPhotosScreen} />
             <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{ animation: 'fade', contentStyle: styles.dark }} />
             <Stack.Screen name="Report" component={ReportScreen} />
@@ -69,9 +90,12 @@ export function RootNavigator() {
             <Stack.Screen name="Renovation" component={RenovationScreen} />
             <Stack.Screen name="RenovationForm" component={RenovationFormScreen} />
             <Stack.Screen name="Notices" component={NoticesScreen} />
+            <Stack.Screen name="Unsent" component={UnsentScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: styles.clear }} />
             <Stack.Screen name="Language" component={LanguageScreen} />
+            <Stack.Screen name="Appearance" component={AppearanceScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
@@ -83,6 +107,7 @@ export function RootNavigator() {
             <Stack.Screen name="RejectProposal" component={RejectProposalScreen} />
             <Stack.Screen name="RefugeForm" component={RefugeFormScreen} />
             <Stack.Screen name="EditRefuge" component={EditRefugeScreen} />
+            <Stack.Screen name="RefugePoint" component={RefugePointScreen} />
             <Stack.Screen name="DeleteRefuge" component={DeleteRefugeScreen} />
             <Stack.Screen name="Reports" component={ReportsScreen} />
             <Stack.Screen name="ReviewReport" component={ReviewReportScreen} />
@@ -96,8 +121,9 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandDark },
   content: { backgroundColor: colors.background },
   dark: { backgroundColor: colors.photoBackground },
-});
+  clear: { backgroundColor: 'transparent' },
+}));

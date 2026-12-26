@@ -8,13 +8,21 @@ import ca from './locales/ca.json';
 import es from './locales/es.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
+import eu from './locales/eu.json';
+import gl from './locales/gl.json';
+import oc from './locales/oc.json';
+import pt from './locales/pt.json';
 
-// Supported languages
+// Idiomes de l'app, en l'ordre en què s'ensenyen: alfabètic, pel nom que es veu. L'aranès és `oc`, el codi de l'occità
 export const LANGUAGES = {
+  oc: { name: 'Aranés', nativeName: 'Aranés' },
   ca: { name: 'Català', nativeName: 'Català' },
-  es: { name: 'Español', nativeName: 'Español' },
   en: { name: 'English', nativeName: 'English' },
+  es: { name: 'Español', nativeName: 'Español' },
+  eu: { name: 'Euskara', nativeName: 'Euskara' },
   fr: { name: 'Français', nativeName: 'Français' },
+  gl: { name: 'Galego', nativeName: 'Galego' },
+  pt: { name: 'Português', nativeName: 'Português' },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;
@@ -69,6 +77,10 @@ const initI18n = async () => {
         es: { translation: es },
         en: { translation: en },
         fr: { translation: fr },
+        eu: { translation: eu },
+        gl: { translation: gl },
+        oc: { translation: oc },
+        pt: { translation: pt },
       },
       lng: initialLanguage,
       fallbackLng: 'ca',
@@ -79,6 +91,11 @@ const initI18n = async () => {
         useSuspense: false, // Important for React Native
       },
     });
+
+  // `pt` tot sol és el portuguès del Brasil, on el zero va en singular. A Portugal va en plural: «0 refúgios»
+  const plurals = i18n.services.pluralResolver;
+  const getRule = plurals.getRule.bind(plurals);
+  plurals.getRule = (code: string, options?: object) => getRule(code === 'pt' ? 'pt-PT' : code, options);
 
   return i18n;
 };
@@ -93,6 +110,25 @@ export const changeLanguage = async (language: LanguageCode) => {
     // Even if storage fails, change the language in memory
     await i18n.changeLanguage(language);
   }
+};
+
+/**
+ * Idioma triat en aquest telèfon que el compte encara no té: el servidor no ha respost, o encara no coneix l'idioma.
+ * Mentre hi és, mana per sobre del que digui el compte.
+ */
+const PENDING_LANGUAGE_KEY = '@refugis_app_language_pending';
+
+export const keepLanguageChoice = (language: LanguageCode) => AsyncStorage.setItem(PENDING_LANGUAGE_KEY, language).catch(() => undefined);
+export const forgetLanguageChoice = () => AsyncStorage.removeItem(PENDING_LANGUAGE_KEY).catch(() => undefined);
+
+/** Posa l'idioma del compte, tret que se n'hagi triat un altre aquí: llavors el torna, perquè es desi al compte. */
+export const applyAccountLanguage = async (accountLanguage?: string | null): Promise<LanguageCode | null> => {
+  const account = accountLanguage?.toLowerCase();
+  const pending = (await AsyncStorage.getItem(PENDING_LANGUAGE_KEY).catch(() => null)) as LanguageCode | null;
+  if (pending && pending !== account) return pending;
+  if (pending) await forgetLanguageChoice();
+  if (account && account in LANGUAGES) await changeLanguage(account as LanguageCode);
+  return null;
 };
 
 // Function to get current language

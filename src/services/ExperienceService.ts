@@ -1,6 +1,5 @@
 import { apiGet, apiClient, apiPost, apiPatch } from './apiClient';
 import { buildApiError, CONTENT_WRITE_ERROR_CODES } from './apiErrors';
-import type { PreparedMediaFile } from './MediaUploadService';
 import { 
   ExperienceDTO, 
   ExperienceListResponseDTO,
@@ -8,6 +7,7 @@ import {
   ExperienceUpdateResponseDTO,
   ExperienceDeleteResponseDTO
 } from './dto/ExperienceDTO';
+import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
 /**
@@ -20,12 +20,6 @@ export interface CreateExperienceRequest {
   comment: string;
   /** Valoració de l'estat del refugi (0-3). Obligatori en crear (sense valor, el backend respon 400) */
   condition: number;
-  /**
-   * Fitxers ja validats i comprimits (useMediaUpload.pickMedia). NO s'envien amb
-   * l'experiència: el hook crea l'experiència (JSON) i després fa upload-intents
-   * amb target=experience.
-   */
-  files?: PreparedMediaFile[];
 }
 
 /**
@@ -37,8 +31,6 @@ export interface UpdateExperienceRequest {
   comment?: string;
   /** Valoració de l'estat del refugi (0-3). Al backend és opcional en editar, però l'app l'envia sempre */
   condition: number;
-  /** Fitxers nous (es pugen amb upload-intents, vegeu CreateExperienceRequest) */
-  files?: PreparedMediaFile[];
 }
 
 /**
@@ -70,7 +62,7 @@ export class ExperienceService {
    */
   static async getExperiencesByRefuge(refugeId: string): Promise<ExperienceDTO[]> {
     try {
-      const url = `${API_BASE_URL}/experiences/?refuge_id=${refugeId}`;
+      const url = `${API_BASE_URL}/experiences/?refuge_id=${pathId(refugeId)}`;
       const response = await apiGet(url);
       
       if (response.status === 400) {
@@ -169,7 +161,7 @@ export class ExperienceService {
     request: UpdateExperienceRequest
   ): Promise<ExperienceUpdateResponseDTO> {
     try {
-      const url = `${API_BASE_URL}/experiences/${experienceId}/`;
+      const url = `${API_BASE_URL}/experiences/${pathId(experienceId)}/`;
       
       assertValidCondition(request.condition);
       const body: { comment?: string; condition: number; visited_on?: string } = { condition: request.condition };
@@ -232,7 +224,7 @@ export class ExperienceService {
    */
   static async deleteExperience(experienceId: string): Promise<void> {
     try {
-      const url = `${API_BASE_URL}/experiences/${experienceId}/`;
+      const url = `${API_BASE_URL}/experiences/${pathId(experienceId)}/`;
       const response = await apiClient(url, {
         method: 'DELETE',
       });

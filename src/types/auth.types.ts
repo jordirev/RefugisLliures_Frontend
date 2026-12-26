@@ -25,7 +25,7 @@ export interface SignUpData {
   email: string;
   password: string;
   username: string;
-  language: 'ca' | 'es' | 'en' | 'fr';
+  language: 'ca' | 'es' | 'en' | 'fr' | 'eu' | 'gl' | 'oc' | 'pt';
 }
 
 /**

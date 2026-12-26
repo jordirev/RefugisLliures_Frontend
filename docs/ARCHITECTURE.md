@@ -7,7 +7,7 @@
 |---|---|---|
 | Framework | Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Strict TypeScript API de RN (tipus `*Instance` per als refs), Hermes v1 per defecte, New Architecture i edge-to-edge obligatoris | `package.json`, `app.config.js:36` |
 | Llenguatge | TypeScript 6 a `src/` (`App.js`, `index.js` en JS); `tsconfig.json` fixa `strict: false` i `types: ["jest","node"]` | `tsconfig.json` |
-| Navegació | React Navigation 7 (native-stack + bottom-tabs) | `src/shell/navigation/` |
+| Navegació | React Navigation 7 (native-stack + pestanyes pròpies amb `TabRouter`, `createKeptTabs.tsx`) | `src/shell/navigation/` |
 | Interfície | Sistema de disseny propi amb tokens; Reanimated 4 per al moviment, Gesture Handler per als gestos | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | Estat del servidor | TanStack React Query 5 | `src/config/queryClient.ts` |
 | Estat de sessió | React Context (`AuthContext`) | `src/contexts/AuthContext.tsx` |
@@ -21,7 +21,7 @@
 
 ## 2. Estructura
 ```
-index.js                substitueix global.fetch per fetchWithLog i registra App
+index.js                en desenvolupament, substitueix global.fetch per fetchWithLog; registra App
 App.js                  exporta src/shell/App
 app.config.js           config Expo + injecció de Firebase (extra) i google-services.json
 src/
@@ -51,6 +51,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 | Pantalla | Pinta i navega. Cap color, cap servei, textos amb `t()` | `src/features/refuge/screens/RefugeScreen.tsx` |
 | Façana | Ajunta les consultes i accions d'una pantalla en un sol objecte | `src/features/refuge/useRefugeSheet.ts` |
 | Hook de dades | `queryKey` + repositori; les mutacions invaliden claus a `onSuccess` | `src/hooks/useRenovationsQuery.ts` |
+| Refugis baixats | `withDownloads` embolcalla les lectures d'un refugi: mana el servidor i, si no contesta, surt la còpia | `src/repositories/downloads.ts` |
 | Repositori | Interfície per domini; torna **models**, mai DTO, i **llança** en error | `src/repositories/types.ts` |
 | Servei | HTTP i codis d'error; torna DTO | `src/services/RenovationService.ts` |
 | Mapper | Funció pura DTO→model | `src/services/mappers/RenovationMapper.ts` |
@@ -65,22 +66,38 @@ Patrons aplicats amb diagrames: [architecture/design-patterns.md](architecture/d
 - **Una sola pila** (`src/shell/navigation/RootNavigator.tsx`) amb tres etapes segons la sessió: entrada, confirmar l'edat i app. No hi ha overlays per estat ni finestres emergents: cada cosa és una pantalla i «enrere» sempre hi funciona.
 - **Pestanyes**: Mapa, Desats, Reformes i Perfil (`TabsNavigator.tsx`).
 - **Rutes i paràmetres**: `RootStackParamList` a `navigation/types.ts`. A les pantalles, `useAppNavigation()`.
-- **Adreces**: `navigation/linking.ts`; al web cada pantalla es pot obrir directament.
+- **Adreces**: `navigation/linking.ts`, que descarta els enllaços amb un id o un dia sense el format correcte; al web cada pantalla es pot obrir directament.
 - React Navigation 7: `navigate` a una ruta que ja és a la pila no torna enrere; usa `popTo(...)`.
 - Bloqueig d'«enrere»: `usePreventRemove` mentre s'espera el servidor i entre els passos de «Refugi nou».
 
 ## 5. Estat
 | Tipus | On | Notes |
 |---|---|---|
-| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged` amb 3 reintents de `GET /users/{uid}/` (L53-110) |
+| Sessió (Firebase user, backendUser, ids preferits/visitats, mode offline) | `AuthContext` | Listener `onAuthStateChanged`. Si hi ha còpia del perfil al telèfon (`services/profileCopy.ts`), surt a l'instant i `GET /users/{uid}/` l'actualitza després; si no, s'espera el servidor, amb 3 reintents |
 | Dades del servidor | React Query | `staleTime` 9 min, `gcTime` 15 min, `retry` 2, mutacions `retry` 0 (`queryClient.ts:20-33`) |
 | Preferències | AsyncStorage | idioma `@refugis_app_language`, cache de mapes |
 | UI | estat local de components | |
 
 Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a refuges, users, renovations, proposals; la resta (experiences, doubts, refugeVisits, refugeMedia) i molts hooks usen arrays literals **[FET]**.
 
+### Sense connexió
+Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`): envia ara o ho desa a la **bústia de sortida** (`outbox.ts`, AsyncStorage `@refugis_outbox`).
+- **Què hi entra**: dubtes, respostes, experiències, fotos i vídeos, apuntar-se a una nit, refugi visitat, preferits, correccions i refugis nous. Un tipus nou s'afegeix a `OutboxJob`, a `senders` i a `unsent.kind` de les 5 locales.
+- **Què no**: la foto de perfil, editar el text d'una experiència, reformes, denúncies, el perfil i tot el que elimina.
+- **Quan es desa**: si el telèfon no té connexió, si `fetch` falla (`ApiError` amb `code: 'network'`, que posa `apiClient`) o si el servidor no contesta en 11 segons. Les fotos van per `useSendMedia`, sense aquest límit: una pujada es dona per tallada quan passa 30 segons sense avançar.
+- **Quan s'envia**: en obrir l'app o tornar-hi, en recuperar la connexió, en entrar amb el compte i cada minut mentre en quedi. Cal que l'app sigui oberta. La `Idempotency-Key` evita que es dupliqui.
+- **Fotos i vídeos**: `enqueue` en fa una còpia a `documents/per-enviar` (`mediaRepository.keep`), perquè Android pot buidar la memòria cau; si no hi caben tots, no es desa res i es diu. Es pugen d'un en un i es desa el progrés: després d'un tall continua pel que faltava. Si ja s'havia pujat i no se sap si s'ha publicat, només es torna a confirmar (`uploadId`), i el servidor no el duplica. Una foto rebutjada es queda marcada i no atura la resta. Una experiència amb fotos es converteix en una feina `media` quan el text ja és al servidor. Les còpies s'esborren en publicar-se; les del que s'ha descartat, en tornar a obrir l'app, perquè es pugui desfer.
+- **No bloqueja**: mentre es puja un vídeo es pot continuar escrivint. Només hi ha una passada d'enviament alhora.
+- **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
+- **Llistes que no carreguen**: `networkMode: 'always'` fa que una petició sense connexió falli de seguida, en lloc de quedar en pausa i semblar una llista buida. `ErrorState` diu que no hi ha connexió, o que el servidor no respon.
+- **Zones**: en baixar una zona del mapa també es desa la fitxa de cada refugi, amb 5 fotos (`ZONE_PHOTOS`). Vegeu `docs/flows/04-favourite-visited.md`.
+- **El que no es pot desar**: `SubmitButton` ho diu amb un avís (`state.errorOffline`) si l'enviament falla sense connexió, i deixa la pantalla com estava.
+- **Un refugi sense còpia pròpia**: si és en una zona de la qual només hi ha el mapa, la fitxa ensenya el que hi venia (tipus, altitud, places, estat i coordenades) i ho diu (`downloads.noteMap`). El seu mapa petit (`StaticMap`) agafa les peces de la zona desada quan no les pot baixar. L'avís del mapa només parla d'un mapa baixat si n'hi ha cap zona sencera.
+- **On es veu**: `UnsentCards`, al refugi, a «Les meves propostes» i a Perfil › «Per enviar», amb botons per tornar-ho a provar i descartar.
+- **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.
+
 ## 6. Autenticació i autorització (resum)
-- Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts:36-79`).
+- Token: `AuthService.getAuthToken()` = `auth.currentUser.getIdToken()`; `apiClient` l'afegeix i reintenta un cop en 401 (`src/services/apiClient.ts`). També posa `Idempotency-Key` a cada `POST`.
 - Admin a la UI: `useIsAdmin()` decideix si es veuen les opcions d'administració. **L'autorització real és al backend.**
 - Propietat (editar/eliminar experiències, dubtes, fotos, renovations) només es comprova **visualment** comparant `uid`s.
 - Detall: [flows/02](flows/02-login-logout-session.md), [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md).
@@ -90,7 +107,7 @@ Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a r
 - **Noms**: pantalles `XScreen.tsx` amb export amb nom; serveis `XService` classe estàtica; hooks `useX` / `useXQuery.ts`; DTO `XDTO`; mapper `mapXFromDTO`.
 - **Models** mantenen snake_case del backend (`creator_uid`, `ini_date`); el refugi és `Location`.
 - **Missatges**: `useSnackbar()`; els errors d'un formulari, al costat del camp. Cap finestra emergent.
-- **Logs**: `console.log/error` abundants; `fetchWithLog` registra totes les peticions.
+- **Logs**: només en desenvolupament (`fetchWithLog` hi registra totes les peticions); `shell/quietRelease.ts` els fa callar a l'app publicada.
 - **Estils**: només tokens ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)).
 
 ## 8. Excepcions al patró [FET]
@@ -114,7 +131,7 @@ Claus de query: registre `queryKeys` (`src/config/queryClient.ts:39-67`) per a r
 Llista completa: [GOTCHAS.md](GOTCHAS.md). Top 5:
 1. No retornis `null` en errors dels serveis: llança, o les mutacions no faran rollback.
 2. No cridis serveis de mutació des de la UI sense hook: perdràs les invalidacions.
-3. Buida la cache de React Query en canviar d'usuari (avui no es fa).
+3. La cache de React Query es buida en canviar de compte; el que desis en un altre lloc l'has de netejar tu.
 4. No confiïs en comprovacions de propietat/admin de la UI: el backend és qui autoritza (i té forats, vegeu docs del backend).
 5. Afegeix cada text a les quatre locales.
 

@@ -28,11 +28,11 @@ interface Experience {
 | Mètode del servei | Endpoint | Cos | Resposta |
 |---|---|---|---|
 | `getExperiencesByRefuge(refugeId)` | `GET /api/experiences/?refuge_id={id}` | — | `{ experiences: ExperienceDTO[] }` |
-| `createExperience({refuge_id, comment, condition})` | `POST /api/experiences/` | JSON `{refuge_id, comment, condition}` (`condition` 0-3 obligatori; 403 `user_blocked`/`age_not_confirmed` → `ApiError`) (els `files` del request **no** s'envien) | `{ experience, message? }` |
+| `createExperience({refuge_id, comment, condition})` | `POST /api/experiences/` | JSON `{refuge_id, comment, condition}` (`condition` 0-3 obligatori; 403 `user_blocked`/`age_not_confirmed` → `ApiError`) | `{ experience, message? }` |
 | `updateExperience(id, {comment?, condition})` | `PATCH /api/experiences/{id}/` | JSON `{comment, condition}` (403 `user_blocked`/`age_not_confirmed` → `ApiError`) | `{ experience?, message? }` |
 | `deleteExperience(id)` | `DELETE /api/experiences/{id}/` | — | `{ success, message }` |
 
-- Els fitxers (`PreparedMediaFile[]`, de `useMediaUpload().pickMedia`) els puja el **hook** després de crear l'experiència: `MediaUploadService.uploadFiles({target:'experience', refugeId, experienceId, files})` (intents → PUT R2 → confirm). El hook retorna `uploaded_files` (claus), `failed_files` (`[{upload_id, reason}]`) i `uploadError` (error global de pujada; l'experiència ja existeix).
+- Els fitxers (`PreparedMediaFile[]`, de `useMediaUpload().pickMedia`) van a part, quan l'experiència ja existeix: `useSendExperience()` la crea i després puja els fitxers amb `useSendMedia()` (`target: 'experience'`; intents → PUT R2 → confirm). Sense connexió, tot plegat va a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió).
 - **Eliminar una foto d'una experiència** no es fa amb aquests endpoints sinó amb el de media del refugi: `DELETE /api/refuges/{id}/media/{key}/` (`RefugeMediaService.deleteRefugeMedia`, vegeu [flows/09](../flows/09-refuge-photos-gallery.md)).
 - El backend ja no accepta multipart a `POST`/`PATCH /api/experiences/` (només JSON; els camins antics s'han retirat): els fitxers només van per `upload-intents`.
 
@@ -52,20 +52,18 @@ Clau de llista: `queryKeys.refugeExperiences(refugeId)` = `['experiences', 'refu
 | Hook | Ús | Efecte a la cache en `onSuccess` |
 |---|---|---|
 | `useExperiences(refugeId)` | `const { data, isLoading, error } = useExperiences(id)` | — |
-| `useCreateExperience()` | `mutateAsync({ refuge_id, comment, condition, files })` | crea (JSON) i puja els fitxers; afegeix la nova al principi de la llista (amb els `MediaItem` pujats); si hi ha fitxers `invalidateMediaQueries` (refugi, refugeMedia, experiències, llista, usuari); si no, `['users','detail']` |
-| `useUpdateExperience()` | `mutateAsync({ experienceId, refugeId, request: { comment, condition, files } })` | PATCH sempre; puja els fitxers amb `target=experience`; substitueix l'experiència si la resposta la porta; si hi ha fitxers `invalidateMediaQueries` |
+| `useCreateExperience()` | `mutateAsync({ refuge_id, comment, condition })` | l'afegeix al principi de la llista; invalida `['users','detail']` |
+| `useUpdateExperience()` | `mutateAsync({ experienceId, refugeId, request: { comment, condition } })` | substitueix l'experiència si la resposta la porta |
 | `useDeleteExperience()` | `mutateAsync({ experienceId, refugeId })` | la treu de la llista; invalida refugi, media, llista de refugis i usuari |
 
 No són optimistic updates: escriuen a la cache després de la resposta.
 
 ```tsx
 const { data: experiences } = useExperiences(refugeId);
-const create = useCreateExperience();
-const { pickMedia, rightsModalProps } = useMediaUpload({ showAlert }); // renderitza <RightsDeclarationModal {...rightsModalProps} />
+const picker = useMediaPicker();
+const sendExperience = useSendExperience();
 
-const onPick = async () => setFiles((await pickMedia()) ?? []);
 const onSubmit = async (comment: string) => {
-  const result = await create.mutateAsync({ refuge_id: refugeId, comment, files });
-  if (result.uploadError || result.failed_files.length) showAlert(t('common.warning'), t('experiences.warnings.someFilesFailedToUpload'));
+  const { queued, mediaFailed } = await sendExperience({ refuge_id: refugeId, comment, condition }, picker.files);
 };
 ```

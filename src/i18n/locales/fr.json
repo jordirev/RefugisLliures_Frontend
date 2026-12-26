@@ -299,7 +299,7 @@
     "amenities": {
       "manque_un_mur": "Manque un mur",
       "cheminee": "Cheminée",
-      "poele": "Poêle",
+      "poele": "Poêle à bois",
       "couvertures": "Couvertures",
       "latrines": "Latrines",
       "bois": "Bois proche",
@@ -379,6 +379,39 @@
       "poor": "Pauvre"
     }
   },
+  "avalanche": {
+    "title": "Avalanches",
+    "badge": "Avalanches",
+    "danger": "Danger d’avalanche {{level}}, {{name}}",
+    "see": "Danger d’avalanche : consulte le bulletin",
+    "byAltitude": "{{above}} au-dessus de {{limit}}, {{below}} en dessous",
+    "download": "Télécharger le bulletin en PDF ({{provider}})",
+    "open": "Ouvrir le bulletin officiel ({{provider}})",
+    "zoneNote": "C’est le danger général de la zone {{zone}}, pas celui de ce point précis. Lis le bulletin avant de partir.",
+    "outside": "Aucun bulletin d’avalanche ne couvre ce refuge",
+    "outsideText": "Cela ne veut pas dire qu’il n’y a pas de danger.",
+    "failed": "Impossible de charger le danger d’avalanche",
+    "failedText": "Touche pour réessayer.",
+    "layer": "Danger d’avalanche",
+    "layerText": "Colore chaque zone selon le niveau du jour",
+    "layerNote": "La couleur vaut pour toute la zone. Elle ne dit pas quelles pentes sont sûres.",
+    "unknown": "Les zones sans couleur ont un bulletin, mais le niveau n’est visible que sur le site officiel.",
+    "sources": "Données : {{providers}}",
+    "level": {
+      "1": "faible",
+      "2": "limité",
+      "3": "marqué",
+      "4": "fort",
+      "5": "très fort"
+    },
+    "problem": {
+      "new_snow": "Neige fraîche",
+      "wind_slab": "Neige ventée",
+      "persistent_weak_layers": "Couches fragiles persistantes",
+      "wet_snow": "Neige humide",
+      "gliding_snow": "Glissements de fond"
+    }
+  },
   "layers": {
     "title": "Carte et calques",
     "representation": {
@@ -404,8 +437,6 @@
     "legend": "Signification des repères",
     "group": "Un groupe de {{count}}",
     "offline": "Hors connexion",
-    "whole": "Toutes les Pyrénées",
-    "wholeText": "Carte détaillée et tous les refuges",
     "download": "Télécharger",
     "resume": "Reprendre",
     "stop": "Arrêter",
@@ -415,9 +446,22 @@
     "progressLeft_other": "{{percent}} %, il reste environ {{count}} minutes",
     "ready": "Téléchargé le {{date}}, {{size}} Mo",
     "partial": "Téléchargement partiel, {{percent}} %",
+    "needsRefuges": "Il manque les informations des refuges, {{percent}} %",
+    "contents": "La carte et les informations de chaque refuge, avec les expériences, les questions et les 5 photos les plus récentes",
     "failed": "Le téléchargement s’est arrêté. Vérifie la connexion et reprends-le.",
-    "note": "Entre 80 et 200 Mo. Tu peux continuer à utiliser l’app pendant le téléchargement.",
-    "notHere": "Impossible de télécharger des cartes ici. Fais-le depuis le téléphone."
+    "notHere": "Impossible de télécharger des cartes ici. Fais-le depuis le téléphone.",
+    "zones": "Télécharger la carte par zones",
+    "zonesText": "Choisis la partie à garder hors connexion",
+    "zonesReady_one": "{{count}} zone téléchargée, {{size}} Mo",
+    "zonesReady_other": "{{count}} zones téléchargées, {{size}} Mo",
+    "downloading": "Téléchargement de {{name}}, {{percent}} %",
+    "pickZone": "Touche la zone de la carte à télécharger.",
+    "zoneRefuges_one": "{{count}} refuge",
+    "zoneRefuges_other": "{{count}} refuges",
+    "size": "Prendra environ {{size}} Mo",
+    "waiting": "En attente",
+    "previousZone": "Zone précédente",
+    "nextZone": "Zone suivante"
   },
   "alerts": {
     "navigation": "Navigation vers {{name}}",
@@ -557,6 +601,7 @@
       "networkError": "Erreur de connexion. Vérifiez votre connexion Internet",
       "generic": "Une erreur s'est produite. Veuillez réessayer",
       "googleLoginFailed": "Erreur lors de l'authentification avec Google",
+      "otherGoogleAccount": "Tu as choisi un autre compte Google. Choisis celui que tu utilises ici.",
       "googleSigninNotAvailable": "Google Sign In n'est pas disponible dans Expo Go. Utilisez une version native pour activer cette fonctionnalité.",
       "deleteFailed": "Le compte n'a pas pu être supprimé. Veuillez réessayer.",
       "deleteUnauthorized": "Votre session n'a pas pu être vérifiée. Reconnectez-vous et réessayez."
@@ -829,100 +874,6 @@
       "description": "Cette application a été le résultat de mon Projet de Fin d'Études à l'Université Polytechnique de Catalogne (UPC), où j'ai pu combiner mes deux passions : la montagne et le logiciel. Depuis mon plus jeune âge, la montagne a occupé une place très importante dans ma vie et, surtout, les refuges libres. J'y ai vécu de grandes expériences et partagé de nombreux moments avec des gens passionnés par la montagne et c'est pourquoi j'ai décidé de créer cette application et d'apporter ma pierre à l'édifice dans ce monde de la montagne. J'espère qu'elle pourra vous être utile et vous accompagner lors de vos prochaines sorties !"
     }
   },
-  "termsAndConditions": {
-    "title": "Conditions Générales d'Utilisation",
-    "updateDate": "Date de dernière mise à jour : 4 janvier 2026",
-    "acceptButton": "Accepter et Fermer",
-    "acceptance": {
-      "title": "1. Acceptation des Conditions",
-      "content": "En téléchargeant, installant ou utilisant l'application RefugisLliures, vous acceptez d'être lié par ces conditions. Si vous n'êtes pas d'accord avec une partie de ces conditions, vous ne pourrez pas accéder au service."
-    },
-    "description": {
-      "title": "2. Description du Service",
-      "content": "RefugisLliures est une plateforme de visualisation et de gestion de données sur les refuges libres. Le service utilise des données en temps réel et des fonctionnalités de cartographie pour améliorer l'expérience utilisateur en environnement montagnard."
-    },
-    "permissions": {
-      "title": "3. Utilisation des Permissions et du Dispositif",
-      "intro": "Pour le bon fonctionnement de l'application, les permissions suivantes sont requises :",
-      "location": {
-        "title": "Localisation :",
-        "content": "Pour afficher votre position sur la carte par rapport aux refuges."
-      },
-      "media": {
-        "title": "Multimédia/Caméra :",
-        "content": "Pour permettre le téléversement de photos des refuges."
-      },
-      "network": {
-        "title": "État du réseau :",
-        "content": "Pour gérer la synchronisation des données avec Firebase et Cloudflare."
-      }
-    },
-    "responsibility": {
-      "title": "4. Responsabilité de l'Utilisateur",
-      "content": "L'utilisateur s'engage à faire un usage licite de l'application. Étant donné que les informations concernent des refuges de montagne, RefugisLliures n'est pas responsable de l'exactitude des coordonnées ni de l'état physique des refuges. L'utilisation de l'application ne remplace pas les outils de navigation professionnels ni le bon sens dans les activités à risque."
-    },
-    "privacy": {
-      "title": "Politique de Confidentialité (Conforme au RGPD)",
-      "dataController": {
-        "title": "1. Responsable du Traitement",
-        "content": "Le responsable du traitement de vos données est le titulaire du projet RefugisLliures (Jordi Revilla)."
-      },
-      "dataCollection": {
-        "title": "2. Données que Nous Collectons",
-        "intro": "Nous collectons uniquement les données strictement nécessaires au fonctionnement de l'application :",
-        "identification": {
-          "title": "Données d'Identification :",
-          "content": "Nom et adresse email via Firebase Authentication."
-        },
-        "location": {
-          "title": "Données de Localisation :",
-          "content": "Uniquement si l'utilisateur donne son consentement explicite."
-        },
-        "userContent": {
-          "title": "Contenu de l'Utilisateur :",
-          "content": "Photographies soumises par l'utilisateur (stockées sur Cloudflare)."
-        },
-        "usage": {
-          "title": "Données d'Usage :",
-          "content": "Statistiques anonymes via Google Analytics."
-        }
-      },
-      "dataPurpose": {
-        "title": "3. Finalité du Traitement",
-        "intro": "Les données sont utilisées exclusivement pour :",
-        "point1": "Gérer votre profil utilisateur et l'authentification.",
-        "point2": "Vous permettre d'interagir avec les refuges (ajouter des photos, des commentaires, etc.).",
-        "point3": "Améliorer l'application grâce à des analyses statistiques."
-      },
-      "thirdParties": {
-        "title": "4. Tiers et Transfert de Données",
-        "intro": "Nous ne partageons pas vos données avec des tiers à des fins commerciales. Cependant, nous utilisons les fournisseurs de services suivants (sous-traitants) qui sont conformes au cadre du RGPD :",
-        "firebase": {
-          "title": "Firebase (Google) :",
-          "content": "Pour la base de données et l'authentification."
-        },
-        "cloudflare": {
-          "title": "Cloudflare :",
-          "content": "Pour l'optimisation et le stockage de contenu multimédia."
-        },
-        "analytics": {
-          "title": "Google Analytics :",
-          "content": "Pour le suivi des erreurs et les métriques d'utilisation."
-        }
-      },
-      "rights": {
-        "title": "5. Droits ARCO (Accès, Rectification, Annulation et Opposition)",
-        "intro": "En tant qu'utilisateur, vous avez le droit de :",
-        "point1": "Savoir quelles données nous avons sur vous.",
-        "point2": "Demander la rectification ou la suppression de vos données (y compris votre compte Firebase).",
-        "point3": "Limiter le traitement de vos données."
-      },
-      "security": {
-        "title": "6. Sécurité",
-        "content": "Toutes les données sont transmises de manière sécurisée via les protocoles HTTPS et stockées dans des infrastructures aux normes de sécurité élevées (Firebase/Cloudflare)."
-      }
-    }
-  },
   "media": {
     "errors": {
       "invalidType": "Seules les photos (JPEG, PNG, WebP, HEIC) et les vidéos (MP4, MOV, WebM) peuvent être envoyées",
@@ -936,7 +887,8 @@
       "notFound": "Le refuge ou l'expérience n'existe plus",
       "uploadFailed": "Les fichiers n'ont pas pu être envoyés. Réessayez",
       "notAllowedTitle": "Action non autorisée",
-      "rejectedTitle": "Certains fichiers ne seront pas envoyés"
+      "rejectedTitle": "Certains fichiers ne seront pas envoyés",
+      "noSpace": "Il n’y a pas assez de place sur ton téléphone pour enregistrer les fichiers. Libère de l’espace ou choisis-en moins."
     },
     "failureReasons": {
       "missing_object": "Le fichier n'est pas arrivé au serveur",
@@ -945,7 +897,8 @@
       "processing_error": "Erreur lors du traitement du fichier",
       "moderation_blocked": "Bloqué par la modération",
       "put_failed": "Erreur réseau lors de l'envoi du fichier",
-      "unknown": "Erreur inconnue"
+      "unknown": "Erreur inconnue",
+      "missing_file": "Le fichier n’est plus sur le téléphone"
     },
     "permissions": {
       "title": "Autorisations nécessaires",
@@ -1088,6 +1041,7 @@
     "refugeNotFound": "Le refuge n'existe plus"
   },
   "ds": {
+    "letters": "Aller à une lettre",
     "retry": "Réessayer",
     "back": "Retour",
     "save": "Enregistrer",
@@ -1124,8 +1078,7 @@
     "0": "Mauvais",
     "1": "Correct",
     "2": "Bon",
-    "3": "Excellent",
-    "unrated": "État non évalué"
+    "3": "Excellent"
   },
   "proposal": {
     "status": {
@@ -1226,30 +1179,132 @@
   },
   "legal": {
     "title": "Conditions et confidentialité",
-    "updated": "Mis à jour le 4 janvier 2026",
     "terms": "Conditions",
     "privacy": "Confidentialité",
-    "acceptance": "Ce que tu acceptes en utilisant l’app",
-    "description": "Ce qu’elle offre et ce qu’elle n’offre pas",
-    "permissions": "Position, photos et réseau",
-    "responsibility": "Les informations ont pu changer",
-    "collected": "Nom, e-mail, position et photos",
-    "usage": "Compte, contenu et améliorations",
-    "thirdParty": "Firebase, Cloudflare et Google Analytics",
-    "rights": "Accéder, corriger et supprimer",
-    "security": "Comment nous protégeons les données",
-    "controller": "Qui est responsable des données",
-    "name": {
-      "acceptance": "Acceptation des conditions",
-      "description": "Description du service",
-      "permissions": "Autorisations de l’appareil",
-      "responsibility": "Ta responsabilité",
-      "controller": "Qui traite les données",
-      "collected": "Données que nous collectons",
-      "usage": "À quoi elles servent",
-      "thirdParty": "Services tiers",
-      "rights": "Tes droits",
-      "security": "Sécurité"
+    "updated": "Mis à jour le 25 décembre 2026",
+    "acceptance": {
+      "name": "Qui peut l’utiliser",
+      "summary": "Acceptation et âge minimum",
+      "p1": "En créant un compte ou en utilisant Refugis Lliures, tu acceptes ces conditions et la politique de confidentialité. Si tu n’es pas d’accord, n’utilise pas l’app.",
+      "p2": "Tu dois avoir {{age}} ans ou plus. Nous te le demandons à l’inscription."
+    },
+    "service": {
+      "name": "Ce qu’est l’app",
+      "summary": "Ce qu’elle offre et n’offre pas",
+      "p1": "C’est une app gratuite pour trouver des refuges libres des Pyrénées et partager des informations : photos, expériences, questions, chantiers et qui compte y aller.",
+      "p2": "Ce n’est pas un service de réservation. Dire que tu y vas prévient seulement les autres.",
+      "p3": "Elle peut connaître des interruptions. Hors connexion, tu n’y trouveras que ce que tu as téléchargé."
+    },
+    "permissions": {
+      "name": "Autorisations du téléphone",
+      "summary": "Position, photos et vidéos",
+      "p1": "Position : nous la demandons seulement quand tu touches « Ma position » ou ouvres l’écran d’urgence. Elle sert à te situer sur la carte et à indiquer la distance de chaque refuge.",
+      "p2": "Photos et vidéos : l’app ne reçoit que celles que tu choisis. Elle ne demande pas l’accès à la galerie, à l’appareil photo ni au micro."
+    },
+    "content": {
+      "name": "Ce que tu publies",
+      "summary": "À qui c’est et ce qui n’est pas admis",
+      "p1": "Ce que tu publies t’appartient. Tu nous autorises à le conserver, à en adapter la taille et à le montrer dans l’app, gratuitement et seulement pour fournir le service. Cette autorisation prend fin quand tu le supprimes.",
+      "p2": "Les corrections et les nouveaux refuges approuvés font partie de la fiche du refuge et y restent.",
+      "p3": "N’ajoute que du contenu à toi ou que tu as le droit d’utiliser, avec l’accord des personnes qui y figurent.",
+      "p4": "Les contenus sexuels, violents, haineux ou illégaux ne sont pas admis, ni la publicité, ni les fausses informations sur un refuge."
+    },
+    "reports": {
+      "name": "Signalements et blocages",
+      "summary": "Ce qui se passe si quelqu’un ne respecte pas les règles",
+      "p1": "Tu peux signaler toute photo, vidéo ou tout texte qui ne respecte pas les règles. Une personne l’examine.",
+      "p2": "Si nous retirons un de tes contenus, tu verras dans ton profil ce qui s’est passé et pourquoi, et tu pourras contester par e-mail.",
+      "p3": "Après trois infractions confirmées, le compte est bloqué. En cas d’abus sur mineur, il l’est immédiatement."
+    },
+    "mountain": {
+      "name": "Ta responsabilité",
+      "summary": "Les informations peuvent avoir changé",
+      "p1": "Les informations sur les refuges viennent d’autres utilisateurs et de sources publiques, et peuvent avoir changé. Vérifie-les avant de partir.",
+      "p2": "Les coordonnées, les cartes, l’altitude et le risque d’avalanche sont indicatifs. L’app ne remplace ni le bulletin officiel, ni une carte, ni ton jugement.",
+      "p3": "Rien de cela ne limite tes droits de consommateur."
+    },
+    "license": {
+      "name": "Licence et sources",
+      "summary": "À qui sont l’app, les cartes et les données",
+      "p1": "L’app est publiée sous licence Creative Commons BY-NC-SA 4.0.",
+      "p2": "Les cartes viennent d’OpenStreetMap et d’OpenTopoMap, et une bonne partie des données des refuges, de refuges.info et de pyrenees-refuges.com. Chaque source garde sa licence."
+    },
+    "changes": {
+      "name": "Changements et droit applicable",
+      "summary": "Comment ces conditions sont mises à jour",
+      "p1": "Si nous changeons ces textes, la date en haut changera aussi.",
+      "p2": "Le droit espagnol s’applique. Si tu es consommateur, tu gardes la protection de la loi du pays où tu vis."
+    },
+    "controller": {
+      "name": "Qui traite les données",
+      "summary": "Responsable et contact",
+      "p1": "Le responsable de tes données est Jordi Reverter. Pour toute question, écris à {{email}}."
+    },
+    "collected": {
+      "name": "Données que nous recueillons",
+      "summary": "Compte, activité et photos",
+      "p1": "Compte : nom d’utilisateur, e-mail, langue et, si tu en mets une, photo de profil. Firebase conserve le mot de passe et nous ne le voyons pas.",
+      "p2": "Âge : nous enregistrons que tu as confirmé avoir {{age}} ans ou plus, pas ta date de naissance.",
+      "p3": "Activité : les refuges enregistrés et visités, quand tu comptes y aller, et les expériences, questions, chantiers, propositions et signalements que tu fais.",
+      "p4": "Photos et vidéos que tu ajoutes. Pour les photos, nous gardons aussi le jour où elles ont été prises. Nous retirons de tous les fichiers la position et les données du téléphone.",
+      "p5": "Un journal des actions, comme ajouter ou supprimer une photo, pour la sécurité.",
+      "p6": "Il n’y a ni publicité, ni analyse d’audience, ni suivi."
+    },
+    "location": {
+      "name": "Ta position",
+      "summary": "Elle ne quitte pas le téléphone",
+      "p1": "Ta position reste sur le téléphone : nous ne l’envoyons pas à notre serveur et ne la conservons pas.",
+      "p2": "Pour afficher la carte, le téléphone demande les images à OpenStreetMap ou à OpenTopoMap. Ces services voient ton adresse IP et la zone que tu regardes.",
+      "p3": "Si tu proposes un refuge ou en corriges l’emplacement, nous envoyons les coordonnées que tu as choisies."
+    },
+    "phone": {
+      "name": "Ce qui reste sur le téléphone",
+      "summary": "Téléchargements, recherches et réglages",
+      "p1": "Le téléphone garde les refuges et les cartes téléchargés, les recherches récentes, les réglages, ton profil et ce que tu as écrit hors connexion et qui reste à envoyer.",
+      "p2": "Tu peux l’effacer depuis l’app ou en la désinstallant."
+    },
+    "usage": {
+      "name": "À quoi elles servent",
+      "summary": "Le service et la sécurité",
+      "p1": "À te fournir le service : le compte, ce que tu publies et combien de personnes iront à chaque refuge. Nous le faisons parce que tu nous le demandes en t’inscrivant.",
+      "p2": "À la sécurité et à l’examen des signalements. Nous le faisons par intérêt légitime et par obligation légale.",
+      "p3": "Nous ne vendons pas tes données et ne les utilisons ni pour la publicité ni pour entraîner une intelligence artificielle."
+    },
+    "visible": {
+      "name": "Qui voit quoi",
+      "summary": "Ce que voient les autres utilisateurs",
+      "p1": "Les autres utilisateurs voient ton nom, ta photo de profil et ce que tu publies. Ils ne voient pas ton e-mail."
+    },
+    "providers": {
+      "name": "Services tiers",
+      "summary": "Google, Neon, Cloudflare et Render",
+      "p1": "Google (Firebase) : se connecter et gérer le compte.",
+      "p2": "Neon : la base de données, à Francfort.",
+      "p3": "Cloudflare : les photos et les vidéos.",
+      "p4": "Render : le serveur de l’app.",
+      "p5": "Open-Elevation et, s’il ne répond pas, Open-Meteo : l’altitude d’un nouveau point. Notre serveur la demande en n’envoyant que les coordonnées, sans dire pour qui. Open-Meteo peut les conserver 90 jours.",
+      "p6": "Certains sont des entreprises des États-Unis. Ils peuvent traiter des données hors de l’Union européenne avec les garanties exigées par le RGPD."
+    },
+    "retention": {
+      "name": "Combien de temps nous les gardons",
+      "summary": "Et si tu supprimes ton compte",
+      "p1": "Le compte et ce que tu publies, jusqu’à ce que tu les supprimes.",
+      "p2": "En supprimant le compte, on efface le profil, les photos, les vidéos, les expériences, les questions et les chantiers que tu organises. Les propositions restent sans ton nom.",
+      "p3": "Le journal des actions et les jours où tu as dit aller à un refuge, 12 mois. Les signalements, 2 ans.",
+      "p4": "Les preuves de contenu illégal grave, jusqu’à 5 ans."
+    },
+    "rights": {
+      "name": "Tes droits",
+      "summary": "Accéder, corriger et supprimer",
+      "p1": "Tu peux demander une copie de tes données, les corriger, les effacer, en limiter l’usage ou t’y opposer. Écris à {{email}} et nous te répondrons dans un délai d’un mois.",
+      "p2": "Tu peux aussi supprimer ton compte toi-même, depuis les réglages.",
+      "p3": "Si tu penses que nous n’avons pas bien fait, tu peux saisir l’Agence espagnole de protection des données (aepd.es) ou, en France, la CNIL (cnil.fr)."
+    },
+    "security": {
+      "name": "Sécurité",
+      "summary": "Comment nous protégeons les données",
+      "p1": "Toutes les données circulent chiffrées. Les photos sont dans un stockage privé, accessible par des liens qui expirent au bout d’une heure.",
+      "p2": "La session est conservée chiffrée sur le téléphone."
     }
   },
   "explore": {
@@ -1264,12 +1319,27 @@
     "sort": {
       "distance": "Plus proches",
       "name": "Nom",
-      "altitude": "Plus hauts"
+      "altitude": "Plus hauts",
+      "altitudeReversed": "Plus bas",
+      "condition": "Meilleur état",
+      "conditionReversed": "Moins bon état",
+      "places": "Plus de places",
+      "placesReversed": "Moins de places"
     },
     "sortLabel": "Trier par",
+    "sortReverse": "Changer l’ordre : {{order}}",
+    "group": {
+      "all": "Tous ensemble",
+      "town": "Par zone",
+      "unknown": "Sans zone",
+      "more": "Tout voir ({{count}})",
+      "less": "Voir moins"
+    },
     "distance": "à {{km}} km",
     "layersButton": "Calques et cartes hors connexion",
     "locate": "Ma position",
+    "emergency": "Urgence : le 112 et votre position",
+    "hideLocation": "Masquer ma position",
     "locateDenied": "Nous n’avons pas ta position. Active l’autorisation dans les réglages du téléphone.",
     "propose": "Proposer un nouveau refuge",
     "viewRefuge": "Voir le refuge",
@@ -1281,6 +1351,7 @@
       "places": "Communes",
       "refuges": "Refuges",
       "recent": "Recherches récentes",
+      "removeRecent": "Supprimer « {{query}} » des recherches récentes",
       "placeCount_one": "{{count}} refuge, {{region}}",
       "placeCount_other": "{{count}} refuges, {{region}}",
       "none": "Aucun résultat pour « {{query}} »",
@@ -1290,7 +1361,7 @@
     "filter": {
       "clear": "Les retirer",
       "kind": "Type",
-      "minCondition": "État minimum",
+      "condition": "État",
       "any": "N’importe lequel",
       "altitude": "Altitude",
       "places": "Places",
@@ -1307,7 +1378,7 @@
       "show_one": "Afficher {{count}} refuge",
       "show_other": "Afficher {{count}} refuges",
       "pillKinds": "{{count}} types",
-      "pillCondition": "{{name}} ou mieux",
+      "pillConditions": "{{count}} états",
       "pillUpTo": "Jusqu’à {{value}}",
       "pillFrom": "À partir de {{value}}",
       "pillPlaces": "{{value}} places"
@@ -1315,7 +1386,7 @@
   },
   "amenities": {
     "cheminee": "Cheminée",
-    "poele": "Vaisselle",
+    "poele": "Poêle à bois",
     "eau": "Eau à proximité",
     "bois": "Bois à proximité",
     "matelas": "Matelas",
@@ -1331,7 +1402,9 @@
     "offlineTitle": "Pas de réseau.",
     "offlineText": "Tu utilises la carte téléchargée. Ce que tu écris sera envoyé au retour du réseau.",
     "offlineNoMap": "Tu n’as téléchargé aucune carte. Ce que tu écris sera envoyé au retour du réseau.",
-    "queued": "Enregistré sur le téléphone. Envoyé dès qu’il y aura du réseau.",
+    "offlineNoSession": "Tu n’es pas connecté à ton compte. Ce que tu écris sera envoyé quand tu t’y connecteras.",
+    "queued": "Enregistré sur le téléphone. Ça partira tout seul dès qu’il y aura du réseau.",
+    "queuedNoSession": "Enregistré sur le téléphone. Ça partira quand tu te connecteras à ton compte.",
     "errorRefuges": "Impossible de charger les refuges",
     "errorRefuge": "Impossible de charger le refuge",
     "errorRenovations": "Impossible de charger les travaux",
@@ -1339,8 +1412,10 @@
     "errorProposals": "Impossible de charger les propositions",
     "errorReports": "Impossible de charger les signalements",
     "errorVisits": "Impossible de charger qui y va",
+    "reloadFailed": "Impossible d’actualiser. On garde ce qu’on avait déjà.",
     "errorGeneric": "Impossible de charger cet écran",
     "errorText": "Le serveur ne répond pas. Ce n’est pas de ta faute. Attends un instant et réessaie.",
+    "errorOffline": "Tu n’as pas de connexion pour l’instant. Réessaie quand tu en auras une.",
     "loadingRefuges": "Chargement des refuges",
     "noResults_one": "Aucun refuge ne correspond au filtre",
     "noResults_other": "Aucun refuge ne correspond aux {{count}} filtres",
@@ -1349,6 +1424,25 @@
     "noResultsNone": "Essaie avec moins de filtres.",
     "removeOne": "Retirer « {{name}} »",
     "clearAll": "Effacer tous les filtres"
+  },
+  "visitReport": {
+    "title": "Tu y as été",
+    "intro": "Seul le jour est nécessaire. Le reste est facultatif et aide ceux qui iront après.",
+    "asListed": "Est-ce comme sur la fiche ?",
+    "onlyWrong": "Ne change que ce qui ne va pas. Si tout est correct, continue.",
+    "steps": {
+      "day": "Jour",
+      "data": "Données",
+      "kind": "Type",
+      "inside": "Équipement",
+      "review": "Avis"
+    },
+    "reviewed": "Un administrateur vérifiera les changements avant qu’ils n’apparaissent sur la fiche.",
+    "seenOn": "Vu lors de la visite du {{date}}.",
+    "save": "Enregistrer la visite",
+    "done": "Visite enregistrée",
+    "doneWithChanges": "Merci ! Nous vérifierons les changements de la fiche.",
+    "partly": "Ton avis est publié, mais les changements de la fiche n’ont pas pu être envoyés. Réessaie."
   },
   "refugePage": {
     "sections": {
@@ -1361,6 +1455,7 @@
     "photoCount_other": "{{count}} photos",
     "openPhotos": "Voir les photos",
     "addFirstPhoto": "Ajouter la première photo",
+    "photosLoading": "Chargement des photos",
     "hint": {
       "open": "Ouvert toute l’année, sans gardien",
       "shepherd": "Le berger y habite l’été",
@@ -1388,14 +1483,15 @@
     },
     "inside": "Ce que tu y trouveras",
     "insideNone": "Nous ne savons pas ce qu’il y a dedans. Si tu y es allé, propose-le.",
+    "insidePropose": "Proposer ce qu’il y a",
     "brokenWall": "Il manque un mur : il n’abrite pas du vent.",
     "description": "Description",
     "arrive": "Comment y aller",
     "openMap": "Voir le refuge sur la carte",
     "coordinates": "Coordonnées",
     "copied": "Coordonnées copiées",
-    "more": "Itinéraires, météo et téléchargements",
-    "moreText": "Wikiloc, Windy, GPX et KML",
+    "more": "Télécharger le refuge",
+    "moreText": "PDF, GPX et KML",
     "routes": "Itinéraires à proximité",
     "opensAt": "S’ouvre sur {{site}}",
     "weather": "Prévisions météo",
@@ -1419,7 +1515,7 @@
     "been": "J’y suis allé",
     "saved": "Ajouté à tes refuges",
     "unsaved": "Retiré de tes refuges",
-    "condition": "état"
+    "condition": "État"
   },
   "visits": {
     "title": "Qui y va",
@@ -1478,7 +1574,6 @@
       "published": "Expérience publiée",
       "updated": "Expérience enregistrée",
       "mediaFailed": "C’est publié, mais les photos n’ont pas pu être envoyées. Ajoute-les depuis Photos.",
-      "offlineMedia": "Sans réseau, seul le texte est envoyé. Tu pourras ajouter les photos plus tard.",
       "whenMissing": "Choisis le jour"
     },
     "visited": {
@@ -1508,6 +1603,10 @@
   "photo": {
     "add": "Ajouter des photos ou vidéos",
     "addShort": "Ajouter",
+    "position": "Photo {{index}} sur {{total}}",
+    "moveBefore": "Déplacer avant",
+    "moveAfter": "Déplacer après",
+    "orderHint": "Maintiens une photo appuyée et déplace-la pour les ordonner. La première s’affichera en premier.",
     "remove": "Retirer la photo",
     "alt": "Photo de {{name}}",
     "altVideo": "Vidéo de {{name}}",
@@ -1521,7 +1620,8 @@
     "emptyText": "Une photo de l’intérieur et une de l’extérieur aident beaucoup ceux qui n’y sont jamais allés.",
     "upload": {
       "title": "Ajouter des photos",
-      "confirmTitle": "En publiant, tu confirmes que",
+      "rulesTitle": "Conditions de publication",
+      "rulesText": "En publiant, tu confirmes que tu les respectes.",
       "rule1": "Elles sont à toi ou tu as l’accord de leur auteur.",
       "rule2": "Les personnes visibles sont d’accord. Pour les mineurs, leurs tuteurs.",
       "rule3": "Elles ne montrent rien d’illégal, de sexuel ou de violent, ni les données d’autrui.",
@@ -1532,7 +1632,6 @@
       "done_one": "Photo publiée",
       "done_other": "{{count}} photos publiées",
       "partial": "{{uploaded}} publiées et {{failed}} non : {{reason}}",
-      "denied": "L’app n’a pas accès à tes photos. Autorise-la dans les réglages du téléphone.",
       "preparing": "Préparation des fichiers"
     },
     "rejected": {
@@ -1542,6 +1641,7 @@
       "too_many_files": "« {{name}} » ne sera pas envoyé : 10 fichiers maximum.",
       "other": "« {{name}} » n’a pas pu être préparé et ne sera pas envoyé."
     },
+    "source": "Photo de {{name}}. Ouvre la page du refuge",
     "viewer": {
       "close": "Fermer",
       "count": "{{index}} sur {{total}}",
@@ -1563,6 +1663,12 @@
     "useMine": "Utiliser ma position",
     "useRefuge": "Utiliser celle du refuge",
     "noLocation": "Impossible de trouver ta position. Lis celle du refuge si tu en es proche.",
+    "locating": "Recherche de votre position…",
+    "searchAgain": "Rechercher à nouveau ma position",
+    "noLocationAlone": "Nous n’avons pas trouvé votre position. Appelez quand même et dites d’où vous veniez, où vous alliez et ce que vous voyez autour de vous.",
+    "accuracy": "Marge d’erreur : environ {{meters}} m",
+    "oldMinutes": "Cette position date d’il y a {{minutes}} min. Si vous avez bougé, dites-le.",
+    "oldHours": "Cette position date d’il y a {{hours}} h. Si vous avez bougé, dites-le.",
     "radioTitle": "Pas de réseau ?",
     "radioText": "Ce refuge dispose d’un interphone de secours, rouge, sur le mur.",
     "offline": "Cet écran fonctionne hors connexion."
@@ -1617,6 +1723,35 @@
       "privacy_personal_data": "Il y a des données personnelles de quelqu’un",
       "intellectual_property": "C’est un texte copié sans autorisation"
     }
+  },
+  "downloads": {
+    "refresh": "Mettre à jour {{name}}",
+    "refreshAll": "Tout mettre à jour",
+    "refreshed": "{{name}} est à jour",
+    "allRefreshed": "Tous les refuges téléchargés sont à jour",
+    "someFailed_one": "Un refuge n’a pas pu être mis à jour",
+    "someFailed_other": "{{count}} refuges n’ont pas pu être mis à jour",
+    "offlineRefresh": "Il faut une connexion pour mettre à jour",
+    "count": "{{used}} sur {{max}} téléchargés un par un",
+    "full": "Tu as déjà {{max}} refuges téléchargés, le maximum",
+    "fullText": "Retires-en un dans « Favoris » pour télécharger celui-ci.",
+    "title": "Téléchargés",
+    "save": "Le télécharger pour le voir hors connexion",
+    "saveText": "Les informations, les expériences, les questions et les 10 photos les plus récentes",
+    "saving": "Téléchargement…",
+    "saved": "Téléchargé sur le téléphone",
+    "savedText": "Téléchargé le {{date}}",
+    "updating": "Mise à jour…",
+    "done": "{{name}} est maintenant visible hors connexion",
+    "failed": "Impossible de télécharger le refuge",
+    "offline": "Il faut une connexion pour télécharger le refuge",
+    "remove": "Retirer {{name}} du téléphone",
+    "removed": "Tu as retiré {{name}} du téléphone",
+    "note": "Tu es hors connexion. Ces informations datent du {{date}}.",
+    "noteMap": "Tu es hors connexion. Seules les informations de base de ce refuge sont là. Pour tout avoir, télécharge-le quand tu auras du réseau.",
+    "formats": "Hors connexion, PDF, GPX et KML",
+    "emptyTitle": "Tu n’as encore téléchargé aucun refuge",
+    "emptyText": "Ouvre un refuge et touche « Télécharger le refuge ». Tu pourras le voir même sans réseau."
   },
   "saved": {
     "title": "Favoris",
@@ -1674,7 +1809,7 @@
     "you": "Toi",
     "youOrganiser": "Toi, qui organises",
     "signedUp": "Inscrit",
-    "seeAll": "Voir les {{count}} personnes",
+    "seePeople": "Voir qui vient et retirer des personnes",
     "leave": "Je ne pourrai pas venir",
     "left": "Tu n’es plus inscrit",
     "edit": "Modifier les travaux",
@@ -1703,7 +1838,7 @@
       "bring": "Que faut-il apporter ?",
       "bringHint": "Une chose par ligne. Elle s’affichera en liste.",
       "group": "Lien du groupe",
-      "groupHint": "Seuls les inscrits le verront.",
+      "groupHint": "Ce doit être un groupe WhatsApp ou Telegram. Seuls les inscrits le verront.",
       "groupRequired": "Ajoute un lien pour que les gens s’organisent",
       "groupNoCode": "Il manque le code d’invitation. Copie le lien depuis WhatsApp ou Telegram, dans « Inviter avec un lien ».",
       "groupInvalid": "Cela ne ressemble pas à un lien",
@@ -1714,6 +1849,8 @@
     }
   },
   "profilePage": {
+    "openPhoto": "Agrandir la photo de profil",
+    "photoOf": "Photo de profil de {{name}}",
     "since": "Sur l’app depuis {{date}}",
     "sinceVowel": "Sur l’app depuis {{date}}",
     "settings": "Réglages",
@@ -1732,11 +1869,11 @@
     "proposalsPending_other": "{{count}} en attente",
     "proposalsRejected_one": "{{count}} refusée",
     "proposalsRejected_other": "{{count}} refusées",
+    "offline": "Pas de connexion. Ce sont les données de la dernière fois que tu en avais une.",
     "proposalsNone": "Nouveaux refuges et corrections",
     "notices": "Avis de modération",
     "noticesNew_one": "{{count}} nouvel avis",
     "noticesNew_other": "{{count}} nouveaux avis",
-    "noticesNone": "Aucun avis",
     "noticesOld_one": "{{count}} avis",
     "noticesOld_other": "{{count}} avis",
     "lastRefuges": "Derniers refuges",
@@ -1764,14 +1901,15 @@
     "account": "Compte",
     "editProfile": "Modifier le profil",
     "editProfileText": "Nom et photo",
-    "email": "E-mail",
-    "password": "Mot de passe",
     "language": "Langue",
+    "appearance": "Apparence",
     "admin": "Administration",
     "adminProposals": "Propositions à examiner",
     "adminReports": "Signalements",
     "info": "Informations",
     "help": "Aide",
+    "suggest": "Proposer un changement dans l’app",
+    "suggestSubject": "Proposition d’amélioration",
     "about": "À propos de l’app",
     "terms": "Conditions et confidentialité",
     "signOut": "Se déconnecter",
@@ -1809,6 +1947,12 @@
     "submit": "Enregistrer le mot de passe",
     "saved": "Mot de passe changé"
   },
+  "newPass": {
+    "title": "Créer un mot de passe",
+    "text": "Tu te connectes avec Google. Avec un mot de passe, tu pourras aussi te connecter avec {{email}}.",
+    "saved": "Mot de passe créé",
+    "forEmail": "C’est celui de ton compte Google. Pour le changer, crée d’abord un mot de passe."
+  },
   "removeAccount": {
     "title": "Supprimer le compte",
     "beforeTitle": "Tu veux tout retrouver comme tu l’as laissé ?",
@@ -1845,7 +1989,7 @@
     "q2": "Pourquoi ma proposition est-elle en attente ?",
     "a2": "Un administrateur les lit une par une. Tu verras le résultat dans Profil, sous « Mes propositions ».",
     "q3": "Comment fonctionnent les cartes hors connexion ?",
-    "a3": "Sur la carte, touche le bouton des calques et télécharge la carte des Pyrénées. Tu pourras ensuite l’ouvrir sans réseau.",
+    "a3": "Sur la carte, touche le bouton des calques puis « Télécharger la carte par zones ». Choisis où tu vas et tu pourras l’ouvrir sans réseau. Tu auras aussi les informations et les photos des refuges de la zone.",
     "q4": "S’inscrire, est-ce réserver ?",
     "a4": "Non. Les refuges non gardés sont ouverts à tous et ne se réservent pas. S’inscrire prévient seulement les autres de ta présence.",
     "emergency": "Urgence en montagne",
@@ -1854,9 +1998,13 @@
     "moreText": "Écris-nous et nous t’aiderons.",
     "mail": "Envoyer un e-mail",
     "mailSubject": "Aide avec Refugis Lliures",
+    "mailAccount": "Mon compte dans l’app : {{email}}",
     "mailFailed": "Impossible d’ouvrir la messagerie. Écris à {{email}}"
   },
   "aboutPage": {
+    "altitudes": "Altitudes quand Open-Elevation ne répond pas, d’après le modèle Copernicus DEM. Licence CC BY 4.0",
+    "license": "Licence",
+    "licenseText": "Tu peux la partager et l’adapter si tu cites l’auteur, sans usage commercial et sous la même licence.",
     "text": "Un lieu pour trouver et entretenir les cabanes et orris ouverts des Pyrénées. Il est né d’un projet de fin d’études à l’UPC, réalisé par Jordi Reverter.",
     "sources": "D’où viennent les données",
     "warning": "Les informations peuvent avoir changé. Vérifie-les avant de partir."
@@ -1895,13 +2043,14 @@
     "at": "{{altitude}}, à {{place}}",
     "field": {
       "name": "Nom",
+      "surname": "Autre nom",
       "coord": "Coordonnées",
       "altitude": "Altitude",
       "places": "Places",
       "type": "Type",
       "condition": "État",
-      "region": "Région",
-      "departement": "Commune",
+      "region": "Commune",
+      "departement": "Région",
       "description": "Description",
       "links": "Liens",
       "amenities": "Équipement",
@@ -1938,6 +2087,8 @@
     "rejected": "Proposition refusée",
     "alreadyReviewed": "Quelqu’un l’a déjà examinée",
     "gone": "Cette proposition est introuvable",
+    "unreadable": "Cette proposition contient des données que l’application ne sait pas afficher : {{fields}}. Vérifiez-les avant de l’approuver.",
+    "outdated": "Le refuge a changé depuis l’envoi de la proposition. Si vous l’approuvez, ceci changera aussi de nouveau : {{fields}}.",
     "rejectTitle": "Refuser la proposition",
     "rejectReasons": {
       "unverified": "Invérifiable",
@@ -1982,7 +2133,9 @@
     "altitude": "Altitude, en mètres",
     "altitudeError": "Un nombre entre 0 et 8800",
     "sleeps": "Places pour dormir",
-    "sleepsError": "Un nombre entier",
+    "sleepsUnknown": "On ne sait pas",
+    "sleepsLess": "Une place de moins",
+    "sleepsMore": "Une place de plus",
     "kind": "De quel type est-il ?",
     "condition": "Dans quel état est-il ?",
     "inside": "Que trouve-t-on ?",
@@ -2012,6 +2165,8 @@
     "autofillAltitude": "Nous avons rempli l’altitude d’après le point sur la carte. Elle est approximative : vérifie-la."
   },
   "editRefugePage": {
+    "pickOnMap": "Choisir sur la carte",
+    "pointTitle": "Où se trouve le refuge ?",
     "title": "Corriger",
     "intro_zero": "Touche la donnée erronée.",
     "intro_one": "Touche la donnée erronée. Tu as modifié {{count}} donnée.",
@@ -2080,6 +2235,7 @@
         "answer": "Les réponses qui en dépendent seront aussi supprimées."
       },
       "edited": "L’auteur l’a modifié depuis. Il dit maintenant :",
+      "older": "Dans un autre signalement, il disait :",
       "deleted": "Ce texte n’existe plus.",
       "unavailable": "Le texte n’est plus disponible."
     },
@@ -2094,5 +2250,60 @@
       "kept": "Photo gardée",
       "removed": "Photo retirée"
     }
+  },
+  "appearance": {
+    "auto": "Comme le téléphone",
+    "light": "Claire",
+    "dark": "Sombre",
+    "note": "« Comme le téléphone » change toute seule quand le téléphone passe du clair au sombre."
+  },
+  "pdf": {
+    "save": "Télécharger la fiche en PDF",
+    "saveText": "Toutes les informations, à imprimer ou à envoyer",
+    "making": "Préparation du PDF…",
+    "failed": "Impossible de créer le PDF. Réessaie avec une connexion.",
+    "without": "Il n’y a pas : {{list}}.",
+    "insideUnknown": "On ne sait pas encore ce qu’il y a dedans.",
+    "degrees": "en degrés, minutes et secondes",
+    "newest": "Les {{shown}} plus récentes sur {{total}}.",
+    "asOf": "Données du {{date}}."
+  },
+  "unsent": {
+    "title": "À envoyer",
+    "waiting": "Attend le réseau",
+    "waitingText": "C’est seulement sur ton téléphone. Ça partira tout seul dès qu’il y aura du réseau.",
+    "failed": "Envoi impossible",
+    "failedText": "C’est toujours enregistré sur ton téléphone.",
+    "retry": "Réessayer",
+    "sendNow": "Envoyer maintenant",
+    "review": "Le vérifier",
+    "discard": "Supprimer",
+    "discarded": "Supprimé",
+    "countWaiting_one": "{{count}} élément attend le réseau",
+    "countWaiting_other": "{{count}} éléments attendent le réseau",
+    "countFailed_one": "{{count}} élément n’a pas pu être envoyé",
+    "countFailed_other": "{{count}} éléments n’ont pas pu être envoyés",
+    "notice_one": "Un élément n’a pas pu être envoyé. Il est dans Profil, « À envoyer ».",
+    "notice_other": "{{count}} éléments n’ont pas pu être envoyés. Ils sont dans Profil, « À envoyer ».",
+    "visitText_one": "Nuit du {{date}}, {{count}} personne",
+    "visitText_other": "Nuit du {{date}}, {{count}} personnes",
+    "emptyTitle": "Rien à envoyer",
+    "emptyText": "Ce que tu écris sans réseau apparaîtra ici jusqu’à l’envoi.",
+    "kind": {
+      "doubt": "Question",
+      "answer": "Réponse",
+      "experience": "Expérience",
+      "visit": "Nuit au refuge",
+      "visited": "Refuge visité",
+      "favourite": "Ajouter aux favoris",
+      "unfavourite": "Retirer des favoris",
+      "correction": "Correction de la fiche",
+      "refuge": "Nouveau refuge",
+      "media": "Photos et vidéos"
+    },
+    "uploading": "Envoi en cours",
+    "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
+    "files_one": "{{count}} fichier",
+    "files_other": "{{count}} fichiers"
   }
 }

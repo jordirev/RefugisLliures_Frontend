@@ -1,12 +1,19 @@
 # Flux 3 — Perfil, avatar, configuració, idioma i esborrat de compte
 
 ## Interfície actual (desembre 2026)
-- **Pantalles** (`src/features/profile`): `ProfileScreen`, `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
+- **Pantalles** (`src/features/profile`): `ProfileScreen`, `ProfilePhotoScreen` (la foto rodona i gran sobre un vel que deixa veure el perfil; es tanca tocant fora i s'edita amb el botó de la càmera o mantenint-la premuda), `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
+- «Avisos de moderació» només surt al perfil si n'hi ha algun, vist o no.
 - **Hooks**: `useProfileSummary`, `useNotices`.
+- «**Per enviar**» (`UnsentScreen`) només surt si hi ha alguna cosa pendent a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). Si alguna ha fallat, la pestanya porta el punt vermell.
+- **Sense connexió** el perfil ensenya l'última còpia (nom, foto si és a la memòria cau, xifres, propostes i últims refugis) i ho diu. És a `services/profileCopy.ts`: dues entrades d'AsyncStorage, amb l'`uid`, sense correu ni claus. S'actualitza amb cada resposta del servidor i s'esborra en tancar la sessió **[FET]**.
 - L'avatar es canvia des d'«Editar el perfil», sense retall previ. Canviar d'idioma torna a demanar els refugis, perquè les descripcions arriben traduïdes (`Accept-Language` a `apiClient`).
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Aparença** (Configuració): com el mòbil, clara o fosca. És del telèfon, no del compte.
+- **Correu i contrasenya** surten sempre a Configuració, també amb un compte de Google.
+- **Proposar un canvi a l'app** (Sobre l'app) obre un correu a `SUPPORT_EMAIL` amb l'assumpte «Proposta de millora» i, al text, el compte de la sessió: el remitent el tria l'app de correu i un `mailto:` no el pot canviar. A sobre hi ha la llicència Creative Commons (`LICENSE`).
+- **Idioma**: aranès, català, anglès, castellà, basc, francès, gallec i portuguès, per ordre alfabètic del nom que es veu ([i18n](../architecture/i18n.md)).
 
 ## Pantalles i peces
 | Funcionalitat | Entrada | Servei / Firebase |
@@ -104,7 +111,7 @@ sequenceDiagram
 - **Idioma**: `UsersService.updateUser` retorna `null` en lloc de llançar → `onError` no s'executa; `onSuccess` fa `reloadUser`, que torna a llegir l'idioma **antic** del backend i reverteix la UI **[FET + INFERÈNCIA]** (`LanguageSelector.tsx:37-49`, `src/hooks/useUsersQuery.ts:376-381`).
 - Idioma enviat en **majúscules** (`'CA'`, `LanguageSelector.tsx:35`) però en minúscules al registre i a Google (`AuthService.ts:82,180`); el lector fa `toLowerCase()` (`AuthContext.tsx:86`) **[FET]**. El backend valida `ca|es|en|fr` **[NO VERIFICAT si accepta majúscules]**.
 - Canviar email **no** actualitza res al backend; la branca `BACKEND_UPDATE_FAILED` (`ChangeEmailScreen.tsx:101`) és codi mort **[FET]**.
-- Canviar email/contrasenya s'ofereix també a usuaris de Google, però la reautenticació usa `EmailAuthProvider` **[FET]** → no pot funcionar **[INFERÈNCIA]**.
+- Els comptes de Google no tenen contrasenya: «Crear una contrasenya» (`AuthService.createPassword`, `linkWithCredential`), sense tornar a triar el compte. Si Firebase troba la sessió massa antiga (`auth/requires-recent-login`), es renova amb el compte recordat (`signInSilently`), i només si no n'hi ha cap surt el selector; triar-ne un altre no canvia res i dona `auth/user-mismatch`. Per canviar el correu abans n'han de tenir una **[FET]**. La creació s'ha vist funcionar amb un compte real; la renovació silenciosa, **[NO VERIFICAT]**.
 - `updateUsername` envia el valor sense `trim()` (`EditProfileScreen.tsx:73`) i no actualitza el `displayName` de Firebase **[FET]**.
 - La pujada de l'avatar ara passa per `useMediaUpload` (invalida `['users','detail',uid]`); l'esborrat continua cridant `UsersService.deleteAvatar` directament amb callback de refetch **[FET]**.
 - ~~Claus `profile.avatar.expoGo*`~~: ja no s'usen (a Expo Go l'avatar es tria amb `expo-image-picker`).

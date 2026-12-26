@@ -1,17 +1,70 @@
 /** La fitxa del refugi: experiències, fotos, dubtes, com arribar-hi i emergències. */
-import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import { printToFileAsync } from 'expo-print';
 import { Linking } from 'react-native';
 import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
-import { doubtRepository, experienceRepository, locationRepository, mediaRepository, visitRepository } from '../../../repositories';
+import { doubtRepository, experienceRepository, locationRepository, mediaRepository, offlineMapRepository, visitRepository } from '../../../repositories';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
 const open = (section?: string) => renderScreen(RefugeScreen, { id: 'armena', section });
+
+it('mentre arriben les fotos, el comptador ho diu amb un loader', async () => {
+  let arrive!: (photos: Awaited<ReturnType<typeof mediaRepository.listByRefuge>>) => void;
+  jest.spyOn(mediaRepository, 'listByRefuge').mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+  await open();
+  const counter = await screen.findByTestId('refuge-photos', {}, WAIT);
+  expect([counter.props.accessibilityState.busy, !!screen.getByText(t('refugePage.photosLoading'))]).toEqual([true, true]);
+  await act(async () => { arrive([]); });
+  expect(await seeText(t('refugePage.addFirstPhoto'))).toBeTruthy();
+});
+
+describe('Canviar de secció', () => {
+  const back = () => screen.getAllByTestId('header-back').length;
+  it('la informació es queda muntada a sota, sense que es pugui tocar ni llegir', async () => {
+    await open('experiences');
+    await screen.findByTestId('tell-experience', {}, WAIT);
+    expect(screen.queryByTestId('refuge-going')).toBeNull();
+    expect(screen.getByTestId('refuge-going', { includeHiddenElements: true })).toBeTruthy();
+    expect(back()).toBe(1);
+    await press('section-info');
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
+  });
+
+  it('enrere torna primer a Informació, i des d\'allà surt de la fitxa', async () => {
+    const guard = () => mockPreventRemove.mock.calls.filter(([, callback]) => String(callback).includes('GO_BACK')).at(-1)!;
+    await open('doubts');
+    await screen.findByTestId('doubt-list', {}, WAIT);
+    const [active, leave] = guard();
+    expect(active).toBe(true);
+    leave({ data: { action: { type: 'GO_BACK' } } });
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
+    // Sortir cap a una altra pantalla no s'atura
+    const elsewhere = { type: 'POP_TO' };
+    leave({ data: { action: elsewhere } });
+    expect(mockNavigation.dispatch).toHaveBeenCalledWith(elsewhere);
+    await screen.unmount();
+    await open('info');
+    await screen.findByTestId('refuge-going', {}, WAIT);
+    expect(guard()[0]).toBe(false);
+  });
+
+  it('en baixar, la capçalera amb el nom surt a sobre de les pestanyes', async () => {
+    await open();
+    await screen.findByTestId('refuge-going', {}, WAIT);
+    const scrollTo = (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('refuge-info'), { nativeEvent: { contentOffset: { x: 0, y } } }); });
+    await act(async () => { fireEvent(screen.getByTestId('refuge-hero'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 600 } } }); });
+    await scrollTo(100);
+    expect(back()).toBe(1);
+    await scrollTo(600);
+    expect(back()).toBe(2);
+  });
+});
 
 describe('Experiències', () => {
   it('ensenya el resum i les targetes, i les fotos obren el visor', async () => {
@@ -89,13 +142,33 @@ describe('Fotos', () => {
     expect(await screen.findByLabelText(t('photo.altVideo', { name: 'Pau Ferrer' }), {}, WAIT)).toBeTruthy();
   });
 
+  it('la importada porta una etiqueta que obre la seva pàgina, i ensenya el dia que es va fer', async () => {
+    const source = 'https://www.pyrenees-refuges.com/cabane/x-1';
+    const base = { url: 'https://x/a.webp', uploaded_at: '2026-12-25T10:00:00+01:00', creator_uid: 'pau', media_type: 'image' as const };
+    jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([
+      { ...base, key: 'a', taken_at: '2012-08-19T20:27:55+02:00', external_source_url: source },
+      { ...base, key: 'b', external_source_url: 'https://example.com/x' },
+    ]);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const { unmount } = await open('photos');
+    // La d'una web que no és a la llista no en porta
+    expect(await screen.findAllByTestId('photo-source', {}, WAIT)).toHaveLength(1);
+    await press('photo-source');
+    expect(openURL).toHaveBeenCalledWith(source);
+    await unmount();
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: 'a' });
+    expect(await screen.findByText('Pyrénées Refuges', {}, WAIT)).toBeTruthy();
+    expect(await seeText('19 d’agost de 2012')).toBeTruthy();
+    expect(screen.queryByText('Pau Ferrer')).toBeNull();
+  });
+
   const openViewer = async (photoKey: string) => {
     await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey });
     await screen.findByTestId('photo-more', {}, WAIT);
   };
   it('el visor comença a la foto triada, i passar-les canvia el comptador', async () => {
     await openViewer('mock/ext');
-    const area = screen.getByTestId('photo-viewer').children[1] as any;
+    const area = screen.getByTestId('photo-area');
     await act(async () => { fireEvent(area, 'layout', { nativeEvent: { layout: { width: 750, height: 900 } } }); });
     const before = screen.getByTestId('photo-count').props.children;
     const list = screen.getByTestId('photo-pages');
@@ -147,12 +220,32 @@ describe('Pujar fotos', () => {
     expect(await seeText(t('media.failureReasons.moderation_blocked').toLowerCase())).toBeTruthy();
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
   });
+});
 
-  it('sense permís per a la galeria ho explica', async () => {
-    jest.spyOn(mediaRepository, 'pick').mockResolvedValue('denied');
+describe('Ordenar les fotos abans de publicar', () => {
+  const action = (index: number, actionName: string) => act(async () => { fireEvent(screen.getByTestId(`media-${index}`), 'accessibilityAction', { nativeEvent: { actionName } }); });
+  it('l\'ordre triat és el que s\'envia', async () => {
+    const asset = (uri: string) => ({ uri, fileName: uri, mimeType: 'image/jpeg' });
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue([asset('a.jpg'), asset('b.jpg'), asset('c.jpg')] as any);
+    const upload = jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [], failed: [] });
     await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
     await press('add-media');
-    expect(await seeText(t('photo.upload.denied'))).toBeTruthy();
+    expect(await seeText(t('photo.orderHint'))).toBeTruthy();
+    await action(2, 'before');
+    await action(1, 'before');
+    await press('upload-submit');
+    await waitFor(() => expect(upload).toHaveBeenCalled(), WAIT);
+    expect(upload.mock.calls[0][0].files.map((file) => file.uri)).toEqual(['c.jpg', 'a.jpg', 'b.jpg']);
+  });
+});
+
+describe('Condicions per publicar fotos', () => {
+  it('surten plegades i es llegeixen en tocar-les', async () => {
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    expect(await screen.findByText(t('photo.upload.rulesText'), {}, WAIT)).toBeTruthy();
+    expect(screen.queryByText(t('photo.upload.rule3'))).toBeNull();
+    await press('upload-rules');
+    expect(screen.getByText(t('photo.upload.rule3'))).toBeTruthy();
   });
 });
 
@@ -215,6 +308,26 @@ describe('Informació del refugi', () => {
     await press('save-kml');
   });
 
+  it('fa el full en PDF amb el que ha explicat la gent; si no ho pot saber, no en fa cap a mitges', async () => {
+    const print = jest.mocked(printToFileAsync);
+    await open();
+    await press('refuge-more');
+    await press('save-pdf');
+    expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
+    const { html, width, height } = print.mock.calls[0][0]!;
+    expect([width, height]).toEqual([595, 842]);
+    const [first] = await experienceRepository.listByRefuge('armena');
+    for (const text of ['Refuge de Armeña', first.comment.slice(0, 20), 'data:image/jpeg;base64,Zm90bw==']) expect(html).toContain(text);
+    print.mockClear();
+    await screen.unmount();
+    jest.spyOn(experienceRepository, 'listByRefuge').mockRejectedValue(new Error('x'));
+    await open();
+    await press('refuge-more');
+    await press('save-pdf');
+    expect(await seeText(t('pdf.failed'))).toBeTruthy();
+    expect(print).not.toHaveBeenCalled();
+  });
+
   it('obre els webs de fora amb l\'adreça bona, i ho diu si no pot', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await open();
@@ -224,6 +337,17 @@ describe('Informació del refugi', () => {
     openURL.mockRejectedValue(new Error('x'));
     await press('open-windy');
     expect(await seeText(t('refugePage.linkFailed'))).toBeTruthy();
+  });
+
+  it('sense connexió, el mapa petit agafa les peces de la zona baixada', async () => {
+    const readTile = jest.spyOn(offlineMapRepository, 'readTile').mockResolvedValue('data:image/png;base64,PEÇA');
+    await open();
+    await fireEvent(await screen.findByTestId('static-map', undefined, WAIT), 'layout', { nativeEvent: { layout: { width: 360, height: 168 } } });
+    const [tile] = await screen.findAllByTestId('static-map-tile', undefined, WAIT);
+    const [, z, x, y] = /org\/(\d+)\/(\d+)\/(\d+)\.png/.exec(tile.props.source.uri)!.map(Number);
+    await fireEvent(tile, 'error', { error: 'sense connexió' });
+    expect(readTile).toHaveBeenCalledWith(z, x, y);
+    await waitFor(() => expect(screen.getAllByTestId('static-map-tile')[0].props.source.uri).toContain('PEÇA'), WAIT);
   });
 
   it('porta al mapa, a emergències, a corregir-lo i a desar-lo', async () => {
@@ -254,11 +378,43 @@ describe('Emergència', () => {
   });
 
   it('si el GPS falla ho diu i conserva les del refugi', async () => {
-    jest.spyOn(locationRepository, 'getCurrent').mockRejectedValue(new Error('gps'));
+    jest.spyOn(locationRepository, 'getExact').mockRejectedValue(new Error('gps'));
     await renderScreen(EmergencyScreen, { refugeId: 'armena' });
     await press('emergency-location');
     expect(await seeText(t('emergency.noLocation'))).toBeTruthy();
-    expect(screen.getByText(t('emergency.say'))).toBeTruthy();
+    expect(await seeText(t('emergency.say'))).toBeTruthy();
+  });
+
+  it('des del mapa busca on soc sense que calgui tocar res, i ja es pot trucar', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    let answer: (position: any) => void = () => undefined;
+    jest.spyOn(locationRepository, 'getExact').mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    await renderScreen(EmergencyScreen);
+    expect(await screen.findByTestId('emergency-locating', {}, WAIT)).toBeTruthy();
+    await press('call-112');
+    expect(openURL).toHaveBeenCalledWith('tel:112');
+    await act(async () => answer({ latitude: 42.6312, longitude: 0.6574, accuracy: 8.4, minutesOld: 0 }));
+    expect(await seeText(t('emergency.sayMine'))).toBeTruthy();
+    expect(screen.getByText('42.63120')).toBeTruthy();
+    expect(screen.getByText(t('emergency.accuracy', { meters: 8 }))).toBeTruthy();
+    expect(screen.queryByTestId('emergency-locating')).toBeNull();
+  });
+
+  it('avisa si la posició és antiga, en lloc de dir que és la d’ara', async () => {
+    const exact = jest.spyOn(locationRepository, 'getExact').mockResolvedValue({ latitude: 42.6, longitude: 0.6, accuracy: 10, minutesOld: 14 });
+    await renderScreen(EmergencyScreen);
+    expect(await seeText(t('emergency.oldMinutes', { minutes: 14 }))).toBeTruthy();
+    expect(screen.queryByText(t('emergency.accuracy', { meters: 10 }))).toBeNull();
+    exact.mockResolvedValue({ latitude: 42.6, longitude: 0.6, accuracy: 10, minutesOld: 180 });
+    await press('emergency-location');
+    expect(await seeText(t('emergency.oldHours', { hours: 3 }))).toBeTruthy();
+  });
+
+  it('sense posició ni refugi, diu què s’ha d’explicar', async () => {
+    jest.spyOn(locationRepository, 'getExact').mockResolvedValue(null);
+    await renderScreen(EmergencyScreen);
+    expect(await seeText(t('emergency.noLocationAlone'))).toBeTruthy();
+    expect(screen.getByTestId('call-112')).toBeTruthy();
   });
 });
 
@@ -267,6 +423,7 @@ describe('Apuntar-se una nit', () => {
     const remove = jest.spyOn(visitRepository, 'remove');
     const today = getTodayMadridDateString();
     await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await ready('visit-join');
     await press('visit-join');
     await press('visit-change');
     await act(async () => { fireEvent.press(screen.getByLabelText(t('visits.more'))); });
@@ -275,6 +432,21 @@ describe('Apuntar-se una nit', () => {
     await screen.findByTestId('visit-done', {}, WAIT);
     await press('visit-leave');
     await waitFor(() => expect(remove).toHaveBeenCalledWith('armena', today), WAIT);
+    await gone('visit-done');
+  });
+
+  it('una llista de visites que arriba tard no esborra que t\'hi has apuntat', async () => {
+    const today = getTodayMadridDateString();
+    const before = await visitRepository.listByRefuge('armena');
+    let arrive!: (visits: typeof before) => void;
+    jest.spyOn(visitRepository, 'listByRefuge').mockReturnValueOnce(new Promise((resolve) => { arrive = resolve; }));
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await ready('visit-join');
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    await act(async () => { arrive(before); await new Promise((resolve) => setTimeout(resolve, 50)); });
+    expect(screen.getByTestId('visit-done')).toBeTruthy();
+    await press('visit-leave');
     await gone('visit-done');
   });
 });

@@ -3,7 +3,8 @@
  * Les dates són relatives a avui: així sempre hi ha una setmana amb gent apuntada.
  */
 import { Image } from 'react-native';
-import type { Doubt, Experience, ImageMetadata, InfoComp, Location, MediaReport, ModerationNotice, RefugeProposal, RefugeVisit, Renovation, TextReport, User } from '../../models';
+import type { AvalancheLevel, AvalancheZone, Doubt, Experience, ImageMetadata, InfoComp, Location, MediaReport, ModerationNotice, RefugeProposal, RefugeVisit, Renovation, TextReport, User } from '../../models';
+import zones from './avalancheZones.json';
 import { addDays, addMonths, toISODate, weekOf } from '../../utils/dates';
 
 export const ME = 'marta';
@@ -50,13 +51,13 @@ const OPEN = 'non gardé';
 const SHEPHERD = 'cabane ouverte mais ocupee par le berger l ete';
 const CLOSED = 'fermée';
 const EMERGENCY = 'emergence';
-const refuge = (id: string, name: string, municipality: string, region: string, lat: number, long: number, altitude: number, places: number, condition: number | undefined, type = OPEN, extra: Partial<Location> = {}): Location => ({
-  id, name, departement: municipality, region, coord: { lat, long }, altitude, places, condition, type, info_comp: info('cheminee'), description: '', links: [], images_metadata: [], ...extra,
+const refuge = (id: string, name: string, town: string, area: string, lat: number, long: number, altitude: number, places: number, condition: number | undefined, type = OPEN, extra: Partial<Location> = {}): Location => ({
+  id, name, region: town, departement: area, coord: { lat, long }, altitude, places, condition, type, info_comp: info('cheminee'), description: '', links: [], images_metadata: [], ...extra,
 });
 
 const armenaPhotos = [
   photo('ext', 'pau', '2026-07-12'), photo('int', ME, '2026-12-12', { experience_id: 'e1' }), photo('cui', ME, '2026-12-12', { experience_id: 'e1' }),
-  photo('rad', 'julia', '2026-12-02'), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03'), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
+  photo('rad', 'julia', '2026-12-02'), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03', { taken_at: '2012-08-19T20:27:55+02:00', external_source_url: 'https://www.pyrenees-refuges.com/cabane/cabane-d-en-dela-903' }), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
 ];
 
 const named: Location[] = [
@@ -145,7 +146,7 @@ export const proposals: RefugeProposal[] = [
   proposal('p2', 'create', ME, daysAgo(21), 'rejected', null, { name: 'Orri de la Coma', coord: { lat: 42.61, long: 1.51 }, type: 'orri' }, 'És a la dreta del camí.', 'Ja existia amb un altre nom'),
   proposal('p3', 'update', ME, daysAgo(39), 'approved', 'aula', { info_comp: { eau: 1 } }, 'Hi ha una font a cinc minuts.'),
   proposal('p4', 'update', 'pau', daysAgo(3), 'pending', 'armena', armenaChange, 'Hi ha una latrina nova des de l’octubre. Hem comptat 18 places.'),
-  proposal('p5', 'create', 'nuria', daysAgo(4), 'pending', null, { name: 'Cabana de la Colladeta', coord: { lat: 42.51578, long: 0.35481 }, altitude: 1855, places: 6, departement: 'Seira', region: 'Aragó', type: OPEN, condition: 1, info_comp: { cheminee: 1, eau: 1 }, description: 'Cabana petita de pedra amb una taula i lloc per a sis persones.' }, 'Hi vaig dormir a l’octubre.'),
+  proposal('p5', 'create', 'nuria', daysAgo(4), 'pending', null, { name: 'Cabana de la Colladeta', coord: { lat: 42.51578, long: 0.35481 }, altitude: 1855, places: 6, region: 'Seira', departement: 'Aragó', type: OPEN, condition: 1, info_comp: { cheminee: 1, eau: 1 }, description: 'Cabana petita de pedra amb una taula i lloc per a sis persones.' }, 'Hi vaig dormir a l’octubre.'),
   proposal('p6', 'delete', 'arnau', daysAgo(8), 'pending', 'gabriel', null, 'És una casa particular, i els propietaris demanen que no s’hi vagi.'),
   proposal('p7', 'update', 'julia', daysAgo(11), 'pending', 'clarans', { description: 'Cabana de fusta amb una estufa petita i sis llocs per dormir.' }, 'La descripció era d’una altra cabana.'),
 ];
@@ -162,3 +163,12 @@ export const textReports: (TextReport & { mine?: boolean })[] = [
 export const notices: ModerationNotice[] = [
   { id: 'n1', type: 'media_removed', media_key: 'mock/fac', refuge_id: 'turguilla', action: 'remove_and_strike', reason: 'misleading_irrelevant', statement: 'No mostra aquest refugi. És el Refuge de Armeña.', strikes: 1, created_at: daysAgo(5) },
 ];
+
+/** Zones reals (EAWS, CC0) simplificades, amb el butlletí del 25/12/2026. D'Aragó no en podem ensenyar el nivell. */
+export const avalancheZones: AvalancheZone[] = zones.map(({ id, name, provider, level, high, low, pdf, polys }) => ({
+  id, name, provider: { name: provider[0], url: provider[1] }, level: level as AvalancheLevel | null, bulletin_url: pdf,
+  byAltitude: high && low && high !== low ? { limit: 2000, above: high as AvalancheLevel, below: low as AvalancheLevel } : null,
+  problems: level && level > 1 ? ['wind_slab', 'persistent_weak_layers'] : [],
+  valid_to: new Date(Date.now() + 12 * 3_600_000).toISOString(),
+  geometry: { type: 'MultiPolygon', coordinates: polys },
+}));

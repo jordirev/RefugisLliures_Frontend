@@ -32,17 +32,18 @@ export function useUser(uid: string | undefined) {
 
 /**
  * Hook to fetch favourite refuges for a user
+ * `wanted`: false mentre la llista no es veu, i no es demana
  * staleTime set to 9 minutes (URLs expire after 10 minutes)
  * Always refetches on mount if data is stale to ensure fresh presigned URLs
  */
-export function useFavouriteRefuges(uid: string | undefined) {
+export function useFavouriteRefuges(uid: string | undefined, wanted = true) {
   return useQuery({
     queryKey: uid ? queryKeys.favouriteRefuges(uid) : ['users', 'undefined', 'favouriteRefuges'],
     queryFn: async () => {
       if (!uid) throw new Error('User UID is required');
       return await userRepository.listFavourites(uid);
     },
-    enabled: !!uid,
+    enabled: !!uid && wanted,
     staleTime: 9 * 60 * 1000, // 9 minutes - invalidate before URLs expire (10 min)
     refetchOnMount: 'always', // Always refetch to get fresh presigned URLs
   });
@@ -209,12 +210,12 @@ export function useVisitedRefuges(uid: string | undefined) {
   });
 }
 
-/** Refugis visitats amb el dia de la visita, si el servidor el té. S'invalida amb la llista de visitats. */
-export function useVisitedRefugesWithDates(uid: string | undefined) {
+/** Refugis visitats amb el dia de la visita, si el servidor el té. S'invalida amb la llista de visitats. Si `wanted` és false, no es demana. */
+export function useVisitedRefugesWithDates(uid: string | undefined, wanted = true) {
   return useQuery({
     queryKey: [...queryKeys.visitedRefuges(uid ?? 'undefined'), 'dates'],
     queryFn: () => userRepository.listVisitedWithDates(uid!),
-    enabled: !!uid,
+    enabled: !!uid && wanted,
     staleTime: 9 * 60 * 1000,
     refetchOnMount: 'always',
   });

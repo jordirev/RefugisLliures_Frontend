@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { Body, Button, Card, Column, Header, Note, Row, Screen, Text, radius, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { locationRepository, type UserCoordinates } from '../../../repositories';
+import { locationRepository, type ExactPosition } from '../../../repositories';
 import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
+import { placeOf } from '../../shared/refugeView';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
 function Coordinate({ label, value }: { label: string; value: number }) {
@@ -18,25 +19,48 @@ function Coordinate({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Tot el que cal dir al 112, amb números grossos. No demana res a la xarxa. */
+/** A partir d'aquí, la persona es pot haver mogut prou perquè calgui dir-ho. */
+const OLD_MINUTES = 2;
+
+/** Fins a quin punt es pot refiar qui llegeix les coordenades. */
+function Trust({ position }: { position: ExactPosition }) {
+  const { t } = useTranslation();
+  const { accuracy, minutesOld } = position;
+  if (minutesOld >= OLD_MINUTES) {
+    return <Note kind="warning" text={minutesOld < 60 ? t('emergency.oldMinutes', { minutes: minutesOld }) : t('emergency.oldHours', { hours: Math.round(minutesOld / 60) })} />;
+  }
+  return accuracy === null ? null : <Text variant="small" tone="soft">{t('emergency.accuracy', { meters: Math.max(1, Math.round(accuracy)) })}</Text>;
+}
+
+/**
+ * Tot el que cal dir al 112, amb números grossos. No demana res a la xarxa.
+ * Des d'un refugi comença amb les coordenades del refugi; des del mapa, busca les de la persona.
+ */
 export function EmergencyScreen() {
   const { t, i18n } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Emergency'>>();
-  const { refuge } = useKnownRefuge(params.refugeId);
-  const [mine, setMine] = useState<UserCoordinates | null>(null);
-  const [locating, setLocating] = useState(false);
+  const refugeId = params?.refugeId;
+  const { refuge } = useKnownRefuge(refugeId);
+  const [mine, setMine] = useState<ExactPosition | null>(null);
+  const [locating, setLocating] = useState(!refugeId);
   const [failed, setFailed] = useState(false);
-  const locate = async () => {
+  const find = useCallback(async () => {
+    const position = await locationRepository.getExact().catch(() => null);
+    setLocating(false);
+    setMine((current) => position ?? current);
+    setFailed(!position);
+  }, []);
+  const locate = () => {
     setLocating(true);
     setFailed(false);
-    const position = await locationRepository.getCurrent().catch(() => null);
-    setLocating(false);
-    setMine(position);
-    setFailed(!position);
+    void find();
   };
+  useEffect(() => {
+    if (!refugeId) void find();
+  }, [refugeId, find]);
   const latitude = mine?.latitude ?? refuge?.coord.lat;
   const longitude = mine?.longitude ?? refuge?.coord.long;
-  const place = refuge ? [refuge.name, refuge.departement, typeof refuge.altitude === 'number' ? formatAltitude(refuge.altitude, i18n.language) : null].filter(Boolean).join(', ') : '';
+  const place = refuge ? [refuge.name, placeOf(refuge), typeof refuge.altitude === 'number' ? formatAltitude(refuge.altitude, i18n.language) : null].filter(Boolean).join(', ') : '';
   return (
     <Screen testID="emergency-screen">
       <Header title={t('emergency.title')} subtitle={refuge?.name} />
@@ -48,12 +72,12 @@ export function EmergencyScreen() {
               <Text>{t(mine ? 'emergency.sayMine' : 'emergency.say')}</Text>
               <Coordinate label={t('emergency.latitude')} value={latitude} />
               <Coordinate label={t('emergency.longitude')} value={longitude} />
-              {!mine ? <Text weight="semibold">{place}</Text> : null}
+              {mine ? <Trust position={mine} /> : <Text weight="semibold">{place}</Text>}
             </Column>
           </Card>
-        ) : null}
-        {failed ? <Note kind="warning" text={t('emergency.noLocation')} /> : null}
-        <Button testID="emergency-location" kind="secondary" icon="locate" busy={locating} label={t(mine ? 'emergency.useRefuge' : 'emergency.useMine')} onPress={mine ? () => setMine(null) : locate} />
+        ) : locating && !refugeId ? <Text testID="emergency-locating" align="center" accessibilityLiveRegion="polite">{t('emergency.locating')}</Text> : null}
+        {failed ? <Note kind="warning" text={t(refugeId ? 'emergency.noLocation' : 'emergency.noLocationAlone')} /> : null}
+        <Button testID="emergency-location" kind="secondary" icon="locate" busy={locating} label={t(!refugeId ? 'emergency.searchAgain' : mine ? 'emergency.useRefuge' : 'emergency.useMine')} onPress={mine && refugeId ? () => setMine(null) : locate} />
         {refuge?.emergency_radio ? (
           <Card>
             <Row gap={spacing.s14} style={styles.radio}>

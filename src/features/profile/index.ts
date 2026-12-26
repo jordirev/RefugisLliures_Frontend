@@ -1,7 +1,10 @@
 export { ProfileScreen } from './screens/ProfileScreen';
+export { ProfilePhotoScreen } from './screens/ProfilePhotoScreen';
+export { UnsentScreen } from './screens/UnsentScreen';
 export { NoticesScreen } from './screens/NoticesScreen';
 export { SettingsScreen } from './screens/SettingsScreen';
 export { EditProfileScreen } from './screens/EditProfileScreen';
+export { AppearanceScreen } from './screens/AppearanceScreen';
 export { LanguageScreen } from './screens/LanguageScreen';
 export { ChangeEmailScreen } from './screens/ChangeEmailScreen';
 export { ChangePasswordScreen } from './screens/ChangePasswordScreen';

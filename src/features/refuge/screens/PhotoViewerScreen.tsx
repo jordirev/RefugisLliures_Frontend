@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RootStackParamList } from '../../../shell/navigation/types';
-import { Avatar, Column, IconButton, LightStatusBar, Menu, Row, Screen, Text, colors, spacing, useGoBack, useScreenInsets, type MenuItem } from '../../../design-system';
+import { Avatar, Column, IconButton, LightStatusBar, Menu, Row, Screen, Text, spacing, useGoBack, useScreenInsets, themed, useThemed, type MenuItem } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useMediaReports } from '../../../hooks/useMediaModerationQuery';
@@ -12,26 +11,22 @@ import { useDeleteRefugeMedia } from '../../../hooks/useRefugeMediaQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ImageMetadata } from '../../../models';
 import { formatLongDate } from '../../../utils/dates';
-import { isVideo, mediaSource } from '../../shared/refugeView';
+import { fullSource, isVideo } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
+import { VideoPlayer } from '../../shared/VideoPlayer';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
-import { ZoomablePhoto } from '../components/ZoomablePhoto';
+import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
+import { SourceTag, sourceName } from '../components/SourceTag';
+import { photoDate } from '../photoGroups';
 import { useRefugePhotos } from '../useRefugeSheet';
 
-function Video({ uri, width, height, active }: { uri: string; width: number; height: number; active: boolean }) {
-  const player = useVideoPlayer(uri);
-  React.useEffect(() => {
-    if (!active) player.pause();
-  }, [active, player]);
-  return <VideoView player={player} style={{ width, height }} contentFit="contain" nativeControls fullscreenOptions={{ enable: true }} />;
-}
-
 function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; width: number; height: number; active: boolean; onZoom: (zoomed: boolean) => void }) {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { name } = useAuthor(photo.creator_uid);
   return (
     <View style={[styles.page, { width, height }]}>
-      {isVideo(photo) ? (active ? <Video uri={photo.url} width={width} height={height} active={active} /> : null) : <ZoomablePhoto source={mediaSource(photo, 'full')} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
+      {isVideo(photo) ? (active ? <VideoPlayer uri={photo.url} active={active} style={{ width, height }} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
     </View>
   );
 }
@@ -39,12 +34,13 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
 function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }) {
   const { t, i18n } = useTranslation();
   const { name, avatar } = useAuthor(photo.creator_uid);
+  const imported = sourceName(photo.external_source_url) !== null;
   return (
     <Row gap={spacing.s12}>
-      <Avatar {...avatar} size={42} />
-      <Column flex={1}>
-        <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>
-        <Text variant="small" tone="onBrandSoft">{formatLongDate(photo.uploaded_at, i18n.language)}</Text>
+      {imported ? null : <Avatar {...avatar} size={42} />}
+      <Column flex={1} gap={imported ? spacing.s4 : 0}>
+        {imported ? <SourceTag url={photo.external_source_url} /> : <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>}
+        <Text variant="small" tone="onBrandSoft">{formatLongDate(photoDate(photo), i18n.language)}</Text>
       </Column>
       <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t('photo.viewer.more')} onPress={onMore} />
     </Row>
@@ -52,6 +48,7 @@ function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }
 }
 
 export function PhotoViewerScreen() {
+  const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const goBack = useGoBack();
@@ -98,7 +95,7 @@ export function PhotoViewerScreen() {
         <Text weight="semibold" tone="onBrand" align="center" numeric style={styles.flex} testID="photo-count">{photos.length ? t('photo.viewer.count', { index: index + 1, total: photos.length }) : ''}</Text>
         <View style={styles.side} />
       </Row>
-      <View style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
+      <View testID="photo-area" style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
         {photo && height ? (
           <FlatList
             ref={list}
@@ -134,7 +131,7 @@ export function PhotoViewerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   screen: { backgroundColor: colors.photoBackground },
   header: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s8 },
@@ -143,4 +140,4 @@ const styles = StyleSheet.create({
   gone: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingTop: spacing.s16, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   menu: { position: 'absolute', right: spacing.s16 },
-});
+}));

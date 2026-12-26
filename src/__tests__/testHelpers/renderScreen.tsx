@@ -7,7 +7,7 @@ import { render } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 export const mockNavigation = {
-  navigate: jest.fn(), popTo: jest.fn(), goBack: jest.fn(), replace: jest.fn(), push: jest.fn(), reset: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), dispatch: jest.fn(),
+  navigate: jest.fn(), preload: jest.fn(), popTo: jest.fn(), goBack: jest.fn(), replace: jest.fn(), push: jest.fn(), reset: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()), canGoBack: jest.fn(() => true), isFocused: jest.fn(() => true), getState: jest.fn(() => ({ routes: [{ name: 'Tabs' }, { name: 'X' }], index: 1 })), getParent: jest.fn(),
 };
 let mockParams: Record<string, unknown> | undefined;
@@ -30,6 +30,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+import { AppearanceProvider } from '../../contexts/AppearanceContext';
 import { AuthProvider, useAuth } from '../../contexts/AuthContext';
 import { SnackbarHost, SnackbarProvider } from '../../design-system';
 import { ExplorerProvider } from '../../features/map';
@@ -47,7 +48,7 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
   mockParams = params;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
+    <AppearanceProvider><QueryClientProvider client={client}>
       <AuthProvider>
         <SnackbarProvider>
           <ExplorerProvider>
@@ -56,6 +57,6 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
           </ExplorerProvider>
         </SnackbarProvider>
       </AuthProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider></AppearanceProvider>,
   );
 }

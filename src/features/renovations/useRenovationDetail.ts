@@ -23,9 +23,10 @@ export function useRenovationDetail(id: string) {
     renovation, refuge, people, role, uid,
     isError: query.isError && !renovation,
     retry: query.refetch,
-    join: () => joinRenovation(id),
-    leave: () => removeParticipant({ renovationId: id, participantUid: uid! }),
-    cancel: () => deleteRenovation({ id, refugeId: renovation?.refuge_id }),
-    removePerson: (person: string, text: string) => remove(`${id}:${person}`, text, () => removeParticipant({ renovationId: id, participantUid: person })),
+    // S'envia l'id de la reforma que s'està veient, no el de la ruta
+    join: () => joinRenovation(renovation!.id),
+    leave: () => removeParticipant({ renovationId: renovation!.id, participantUid: uid! }),
+    cancel: () => deleteRenovation({ id: renovation!.id, refugeId: renovation!.refuge_id }),
+    removePerson: (person: string, text: string) => remove(`${id}:${person}`, text, () => removeParticipant({ renovationId: renovation!.id, participantUid: person })),
   };
 }

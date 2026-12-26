@@ -9,6 +9,8 @@
 - **NO posis `animationName` dins de `StyleSheet.create`**: Reanimated avisa per consola i l'animació no va. Va a un `const motion` a part.
 - **NO facis esperar el servidor amb un `Button`**: `SubmitButton` és qui bloqueja la pantalla i posa el límit de 15 segons.
 - **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
+- **Posa `collapsable={false}` a una `View` que canvia d'opacitat o d'accessibilitat i té fills**, si la pantalla es pot tancar en aquell moment. Android la crea o la treu segons aquests estils i mou els fills de pare; si `react-native-screens` ja els està animant, l'app peta amb «child already has a parent». Va passar en publicar fotos, al botó de confirmar.
+- **NO esperis `getCurrentPositionAsync` per ensenyar la ubicació**: el GPS pot trigar uns quants segons. `locate()` ensenya l'última posició coneguda i després l'afina.
 - **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
 
 ## Serveis i xarxa
@@ -17,15 +19,18 @@
 3. **NO fixis `Content-Type` amb `FormData`**: deixa que RN posi el boundary. Per a fotos/vídeos **no** facis multipart: usa `useMediaUpload` (URL PUT prefirmada).
 3b. **El PUT a la URL prefirmada de R2 no ha de passar per `apiClient`** ni portar `Authorization`; envia exactament les `headers` de l'intent (el `Content-Type` i la mida estan signats) (`MediaUploadService.putFile`) **[FET]**.
 4. L'URL del backend és **només** a `src/config/api.ts` (`API_BASE_URL`): importa-la, també als tests, i no la tornis a escriure enlloc. No hi ha manera d'apuntar a un backend local per configuració **[FET]**.
-5. `fetchWithLog` substitueix `global.fetch` també en producció i llegeix el cos de totes les respostes (`index.js:4-17`, `src/services/fetchWithLog.ts:33-45`) **[FET]**: no hi posis lògica pesada.
+5. `fetchWithLog` només registra en desenvolupament; a l'app publicada passa la petició tal qual i `src/shell/quietRelease.ts` fa callar `console` **[FET]**. Tot i així, no escriguis correus ni respostes senceres al registre.
+5b. **NO posis un id tal qual dins d'una adreça**: `pathId(id)`, i `pathSegment(clau)` per a les claus de fitxer (`src/services/apiPath.ts`). Un id pot venir d'un enllaç que ha escrit algú altre **[FET]**.
 6. Codifica els paràmetres de query (`encodeURIComponent`); `ExperienceService.ts:49` i `DoubtsService.ts:40` no ho fan **[FET]**.
+
+6b. Si el servidor rebutja un token acabat de refrescar, `rejectedSession.ts` ho recorda i `apiClient` no torna a refrescar ni React Query a reintentar (`queryClient.ts`). Un compte d'un altre projecte de Firebase feia desenes de peticions **[FET]**.
 
 ## React Query
 7. **NO cridis serveis de mutació directament des de la UI**: passa per un hook amb invalidacions. Fotos/vídeos/avatar: `useMediaUpload`; esborrat: `useDeleteRefugeMedia`; invalidacions comunes a `src/hooks/mediaInvalidation.ts`. Queda pendent l'esborrat d'avatar (`AvatarPopup`) **[FET]**.
 8. Crida `mutate()` amb el **tipus exacte** que espera `mutationFn` (bug resolt a `useDeleteRenovation`: ara es passa `{ id, refugeId }`) **[FET]**.
 9. Usa el registre `queryKeys` (`src/config/queryClient.ts`); claus divergents dupliquen dades. (`PhotoViewerModal` ja usa `useUser` → `['users','detail',uid]`.)
 10. **NO facis `.sort()` in-place** sobre arrays que vénen de la cache o de props (`useUsersQuery.ts:391`, `useRefugesQuery.ts:46`) **[FET]**.
-11. En canviar d'usuari, la cache **no es buida** (cap `queryClient.clear()` a `src/`) **[FET]**: si afegeixes dades per usuari, inclou l'`uid` a la clau.
+11. Quan canvia el compte, `AuthContext` buida tota la cache **[FET]**. El que desis fora de React Query (AsyncStorage, variables de mòdul) no: posa l'`uid` a la clau i neteja-ho a `src/shell/sessionCleanup.ts` o a `features/shared/accountData.ts`.
 12. Si una mutació canvia comptadors de l'usuari al backend (fotos, experiències, renovations), invalida `['users','detail']`.
 
 ## React / hooks
@@ -37,6 +42,7 @@
 
 ## Auth i seguretat
 17. La UI **no és una barrera de seguretat**: botons d'eliminar/editar i el mode admin depenen de comparacions locals de `uid` i de paràmetres de ruta. El backend és qui autoritza **[FET]**.
+17b. Una pantalla que aprova, rebutja o esborra envia l'id del que **ensenya**, no el de la ruta, i les d'administració no pinten res de la cache fins que `useAdminState()` diu que és admin **[FET]**.
 18. La sessió Firebase **és persistent** (Keystore/Keychain via `secureAuthStorage`): no guardis tokens ni contrasenyes en cap altre lloc; les accions sensibles han de reautenticar (vegeu `AuthService.deleteAccount`).
 19. `isUserAdmin()` no força refresc del token: un rol nou no es veu immediatament **[FET]**.
 20. **NO llegeixis ni imprimeixis** `.env`, `google-services.json` ni `GoogleService-Info.plist`. Només s'esmenten noms de variables (`.env.example`).
@@ -52,7 +58,7 @@
 26. **NO filtris errors per text** per decidir si és èxit: `RefugeForm.tsx:515-541` mostra èxit si el missatge conté "coord" **[FET]**.
 
 ## Mapa
-27. Les tiles offline es descarreguen però **no s'usen**; Leaflet ja és local (`src/vendor/leaflet`). No prometis funcionalitat offline del mapa **[FET]**.
+27. El mapa sense connexió es baixa per zones (`config/mapZones.ts`) i funciona al web amb dades de prova, però **no s'ha provat en un telèfon** **[NO VERIFICAT]**.
 28. L'efecte que injecta marcadors ignora llistes buides (`LeafletWebMap.tsx:54`) **[FET]**.
 
 ## Mitjans (feature `images`)
@@ -60,7 +66,7 @@
 33. Mostra `<RightsDeclarationModal {...rightsModalProps} />` a qualsevol pantalla que usi `useMediaUpload`; si no, la promesa de `pickMedia` queda penjada esperant la declaració **[FET]**.
 34. Un `<Modal>` sempre queda per sobre de la pila: **tanca'l abans de `navigate`** (p. ex. visor → `ReportMedia`). Les rutes que han de tapar els overlays d'`AppNavigator` s'han d'afegir a `ROUTES_ABOVE_OVERLAYS` **[FET]**.
 35. Renderitza mitjans amb `MediaImage`/`MediaThumbnail` (expo-image, `cacheKey` = clau R2, `blurhash`): una `Image` amb la URL prefirmada no aprofita mai la cache perquè la URL canvia **[FET]**.
-36. `react-native-compressor` és un mòdul natiu: requereix build EAS/dev client; el codi el carrega amb `require` i, si falla, puja el vídeo original **[FET]**. Als tests està mockejat a `jest.setup.js` (també `expo-image`, `expo-image-manipulator`, `expo-image-picker`).
+36. `react-native-compressor` és un mòdul natiu: requereix build EAS/dev client; el codi el carrega amb `require` i, si no hi és, puja el vídeo original. Si la compressió d'una foto o d'un vídeo falla, el fitxer **no es puja**: l'original pot dur la ubicació **[FET]**. Als tests està mockejat a `jest.setup.js` (també `expo-image`, `expo-image-manipulator`, `expo-image-picker`).
 37. Els codis d'error (`age_not_confirmed`, `user_blocked`, `not_owner`, `underage`, `expelled`) es llegeixen de l'`ApiError.code`, mai del text **[FET]**. Les escriptures de visites, reformes i dubtes (`POST`/`PATCH`) poden respondre 403 amb `user_blocked`/`age_not_confirmed`: el servei ha de llançar `ApiError` (`buildApiError`) i la UI usar `getContentErrorMessage` (`src/utils/apiErrorMessage.ts`) en lloc de `error.message` **[FET]**.
 37b. `RenovationDTO.group_link` és **opcional**: el backend l'omet a qui no és creador/participant/admin i a les reformes d'un creador esborrat. No facis `.trim()`/`.startsWith()` sense comprovar-lo **[FET]**.
 
@@ -80,3 +86,20 @@
 41. RNTL 14: `render`, `renderHook`, `fireEvent.*`, `rerender`, `unmount` i `act` són **asíncrons**: sempre `await` (`await render(<X/>)`, `await fireEvent.press(el)`, `await act(() => ...)`) i el test/callback ha de ser `async`. Un `await` oblidat no falla: l'assert s'executa abans de l'actualització. No usis `forEach(async ...)` per prémer elements: usa `for...of` **[FET]**.
 42. RNTL 14 només veu elements **host** (View, Text...): `UNSAFE_root`, `UNSAFE_getBy*`, `findAllByType` i `update` han desaparegut. Usa `container`/`root` i, per cercar per component, l'ajudant `src/__tests__/testHelpers/findByType.ts` (`findAllByType(container, TouchableOpacity)`), que retorna l'host més extern; les seves `props` són les de l'host, no les del component **[FET]**.
 43. `GET /refuges/` **sense filtres només dona `id`, `name`, `coord` i `geohash`**; amb qualsevol filtre dona el refugi sencer, però un filtre d'altitud o places exclou els que no en tenen. Per a la llista completa fes servir `RefugisService.getAllRefugis()` (`src/services/allRefuges.ts`), que ajunta les dues respostes **[FET]**.
+44. expo-image: el `blurhash` va a `placeholder`, mai dins de `source`. A `source`, descodifica la foto a 16 × 16 píxels i es veu pixelada **[FET]**.
+45. Un `StyleSheet.create` amb colors al nivell del mòdul no canvia de mode: ha d'anar dins de `themed((colors) => ...)` i llegir-se amb `useThemed` **[FET]**.
+46. Amb l'app de vora a vora, Android no aparta la finestra del teclat: `Screen` ho fa amb `KeyboardAvoidingView` (`padding`). No hi afegeixis cap altre marge **[FET]**.
+47. `expo prebuild` posa una clau de proves pròpia a `android/app/debug.keystore`, que no és la de l'ordinador: l'APK no s'instal·la sobre l'anterior (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) i Google Sign-In falla, perquè el seu SHA-1 no és a Firebase. Després de cada prebuild: `cp ~/.android/debug.keystore android/app/debug.keystore` **[FET]**.
+48. Una `View` que només fa de contenidor desapareix a Android (s'aplana), i el `zIndex` dels seus fills passa a competir amb els germans del pare. A `createKeptTabs`, la pestanya activa (`zIndex: 1`) tapava la barra de navegació; al web no es veu. Si a dins hi ha `zIndex`, el contenidor porta `collapsable={false}` i `zIndex: 0` **[FET]**.
+49. Una transició de Reanimated s'atura mentre React pinta, i `left`, `right` o `width` fan recalcular la mida a cada fotograma: una peça que es mou just quan canvia la pantalla va a batzegades. Es mou amb `transform` i l'`Animated` natiu (`SlidingPiece`) **[INFERÈNCIA]**.
+50. A Android, el `marginBottom` del `contentContainerStyle` d'un `ScrollView` o `FlatList` no allarga el que es pot desplaçar: el final queda sota la barra del sistema, i al web no es veu. El lloc de més va sempre com a `paddingBottom` (`Body` ja ho fa) **[FET]**.
+51. Els noms dels camps de lloc enganyen: a `Location`, **`region` és el municipi** (Benasque, Laruns) i **`departement`, la zona gran** (Ariège, Aragón, Andorra). Per ensenyar-ho, `placeOf` (de més concret a menys) **[FET]**.
+52. En un HTML per a `expo-print`, tot el text de la gent passa per `esc()` i les imatges van a dins en base64 (iOS no llegeix fitxers locals). No hi facis servir `linear-gradient` amb transparència: hi ha lectors de PDF que no el pinten i el títol queda il·legible; vegeu `shade()` a `refugeSheetHtml.ts` **[FET]**.
+53. Un `FlatList` només sap on són les files que ja ha pintat: `scrollToIndex` lluny es queda curt. Cal `getItemLayout`, amb `RowHeights` si les files tenen alçades diferents **[FET]**.
+54. La barra de tres botons d'Android és mig transparent: el que es desplaça s'hi veu passar per darrere. Un `ScrollView` o `FlatList` que no sigui un `Body` i arribi fins a baix porta `marginBottom: systemBar` (de fora) i `scrollEnd` o `tabScrollEnd` al `paddingBottom` (de dins), tots de `useScreenInsets()`. Amb un `Footer` a sota no cal res **[FET]**, al codi.
+55. **Lliscar amb el dit i pintar alhora va a batzegades**: Reanimated para els seus canvis mentre React pinta. `usePageSwipe` avisa (`onChange`) quan la pàgina ja és a lloc, no en aixecar el dit, i dins de `SwipedProvider` els `Press` esperen 100 ms a respondre, perquè la targeta de sota el dit no s'encongeixi a cada passada **[INFERÈNCIA]**.
+56. A Android, si una `View` rodona passa de fons transparent a un color sense tornar-se a muntar, perd les puntes i surt quadrada. `DayMark` ho evita amb una `key` que canvia amb el color **[FET]**, vist en un Samsung A55.
+57. expo-image desa a disc les il·lustracions de l'app pel seu número de recurs, que canvia quan s'afegeixen fitxers natius, i només les oblida si canvia el `versionCode`. En instal·lar a mà una versió sobre una altra amb el mateix `versionCode`, unes surten en lloc de les altres (Tancat amb la imatge d'Orri): puja'l a `android/app/build.gradle` abans de cada `assemble` **[FET]**.
+58. Al mòbil, `flex: 1` fa que la mida de partida sigui 0 i guanya a `width`, encara que després es posi `flexGrow: 0` i `flexBasis: 'auto'` (Yoga, `processFlexBasis`). Al web no passa, i per això la prova al navegador no ho ensenya: les opcions de `SegmentedControl` hi van quedar amuntegades. Fes servir `flex` o `width`, no tots dos **[FET]**.
+59. Android tria el color del fons de la barra del sistema segons el mode **del mòbil** quan s'obre l'app: amb el mòbil en fosc i l'app en clar, quedava grisa. `App` hi posa `NavigationBar` (expo-navigation-bar) amb el mode de l'app, com amb `StatusBar`.
+60. `Photo` són dues imatges, i no una que canvia de font: en passar de la miniatura a la completa, expo-image ensenyava el fons un instant a Android **[FET]**, vist en un Samsung A55.

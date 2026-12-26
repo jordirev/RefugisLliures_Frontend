@@ -1,48 +1,26 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import { SUPPORT_EMAIL } from '../../../config/legal';
 import { Body, Card, Column, DisclosureRow, Header, Rows, Screen, Text, spacing } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { MIN_AGE } from '../../../utils/ageUtils';
 
-const L = 'termsAndConditions';
-const P = `${L}.privacy`;
+/** Cada apartat i quants paràgrafs té. Si canvia què fa l'app amb les dades, cal canviar-ne el text i la data. */
+const TERMS = { acceptance: 2, service: 3, permissions: 2, content: 4, reports: 3, mountain: 3, license: 2, changes: 2 } as const;
+const PRIVACY = { controller: 1, collected: 6, location: 3, phone: 2, usage: 3, visible: 1, providers: 6, retention: 4, rights: 3, security: 2 } as const;
+const VALUES = { age: MIN_AGE, email: SUPPORT_EMAIL };
 
-/** Cada apartat legal: el títol i els paràgrafs. Una parella és un punt amb el nom en negreta. */
-type Paragraph = string | readonly [string, string];
-interface Clause { id: string; body: readonly Paragraph[] }
-
-const pair = (key: string): Paragraph => [`${key}.title`, `${key}.content`];
-const TERMS: readonly Clause[] = [
-  { id: 'acceptance', body: [`${L}.acceptance.content`] },
-  { id: 'description', body: [`${L}.description.content`] },
-  { id: 'permissions', body: [`${L}.permissions.intro`, pair(`${L}.permissions.location`), pair(`${L}.permissions.media`), pair(`${L}.permissions.network`)] },
-  { id: 'responsibility', body: [`${L}.responsibility.content`] },
-];
-const PRIVACY: readonly Clause[] = [
-  { id: 'controller', body: [`${P}.dataController.content`] },
-  { id: 'collected', body: [`${P}.dataCollection.intro`, ...['identification', 'location', 'userContent', 'usage'].map((key) => pair(`${P}.dataCollection.${key}`))] },
-  { id: 'usage', body: [`${P}.dataPurpose.intro`, `${P}.dataPurpose.point1`, `${P}.dataPurpose.point2`, `${P}.dataPurpose.point3`] },
-  { id: 'thirdParty', body: [`${P}.thirdParties.intro`, ...['firebase', 'cloudflare', 'analytics'].map((key) => pair(`${P}.thirdParties.${key}`))] },
-  { id: 'rights', body: [`${P}.rights.intro`, `${P}.rights.point1`, `${P}.rights.point2`, `${P}.rights.point3`] },
-  { id: 'security', body: [`${P}.security.content`] },
-];
-
-function Clauses({ title, clauses }: { title: string; clauses: readonly Clause[] }) {
+function Clauses({ title, clauses }: { title: string; clauses: Readonly<Record<string, number>> }) {
   const { t } = useTranslation();
   return (
     <Column gap={spacing.s8}>
       <Text variant="card">{title}</Text>
       <Card>
         <Rows>
-          {clauses.map((clause) => (
-            <DisclosureRow key={clause.id} testID={`legal-${clause.id}`} title={t(`legal.name.${clause.id}`)} subtitle={t(`legal.${clause.id}`)}>
-              <Column gap={spacing.s8} style={styles.clause}>
-                {clause.body.map((item) =>
-                  typeof item === 'string' ? (
-                    <Text key={item}>{t(item)}</Text>
-                  ) : (
-                    <Text key={item[0]}><Text weight="semibold">{t(item[0])}</Text> {t(item[1])}</Text>
-                  ),
-                )}
+          {Object.entries(clauses).map(([id, paragraphs]) => (
+            <DisclosureRow key={id} testID={`legal-${id}`} title={t(`legal.${id}.name`)} subtitle={t(`legal.${id}.summary`)}>
+              <Column gap={spacing.s10} style={styles.clause}>
+                {Array.from({ length: paragraphs }, (_, index) => <Text key={index}>{t(`legal.${id}.p${index + 1}`, VALUES)}</Text>)}
               </Column>
             </DisclosureRow>
           ))}

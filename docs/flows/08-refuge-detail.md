@@ -2,11 +2,19 @@
 
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `RefugeScreen` amb quatre seccions (Informació, Experiències, Dubtes, Fotos) i `EmergencyScreen`.
+- **Emergència** (`Emergency`, `refugeId` opcional): des de la fitxa comença amb les coordenades del refugi; des del botó 112 del mapa (`EmergencyButton`) busca les de la persona en obrir-se. La posició ve de `locationRepository.getExact()`: GPS precís, 15 s d'espera com a màxim i, si no respon, l'última coneguda. La pantalla en diu el marge d'error o, si té 2 minuts o més, quant fa. El botó de trucar hi és sempre, també mentre es busca **[FET]**. No s'ha provat amb el GPS d'un telèfon **[NO VERIFICAT]**.
 - **Hooks**: `useRefugeSheet`.
 - És una sola ruta (`Refuge`, amb `id` i `section`). Sense valoracions l'estat és «Sense valorar»: ja no es calcula a partir dels equipaments.
+- **Informació** (`InfoLayer`) no es desmunta en canviar de secció: les altres s'hi posen al damunt amb una fosa, i en tornar-hi és al mateix punt.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+- **Enrere** des d'Experiències, Dubtes o Fotos torna a Informació; des d'Informació, al mapa.
+- **Ja hi he estat** obre `VisitReportScreen`, en cinc passos: dia, dades (nom, municipi, regió, altitud i places), tipus i descripció, què hi ha i ressenya. Només cal el dia, i es pot desar des del primer pas. Els enllaços no s'hi editen. En desar, van per separat: la ressenya i, si s'ha canviat res, una proposta d'edició.
+- Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» té la còpia per veure'l sense connexió, el PDF, el GPX i el KML.
+- **Comptador de fotos** (`RefugeHero`): mentre arriba la llista diu «Carregant fotos», i porta un loader fins que la foto de dalt es veu sencera.
+- **Full en PDF** (`features/refuge/pdf`): `useRefugePdf` reuneix refugi, experiències, dubtes i les 9 fotos més noves; `refugeSheetHtml` en fa un HTML (pur, sempre en mode clar) i `expo-print` l'imprimeix en A4. Les imatges i les lletres van a dins del mateix HTML. Si no es poden llegir les experiències, els dubtes o la llista de fotos, no se'n fa cap; una foto que falla s'omet, i el mapa només hi surt si en té totes les peces. No porta el perill d'allaus, que canvia cada dia. **[NO VERIFICAT]** en un telèfon: només s'ha imprès amb Chrome.
+- Si no se sap què hi ha a dins, un botó (`propose-inside`) obre la correcció pels equipaments.
 
 ## Entrades
 - Overlay des del bottom sheet: `src/components/AppNavigator.tsx:275-300`.

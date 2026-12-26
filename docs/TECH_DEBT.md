@@ -6,13 +6,13 @@
 ## Redisseny (desembre 2026)
 Les files d'aquest document que citen `src/screens` o `src/components` parlen de codi esborrat; es conserven per saber què s'havia trobat.
 
-Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta).
+Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta). També **A7** (la cache es buida quan canvia el compte), **B2** (l'app publicada no registra res) i **B11**.
 
 | # | Deute nou | On | Severitat |
 |---|---|---|---|
 | R1 | Queden claus de text de la interfície anterior, ja esborrada (`visited`, `refuge`, `createRefuge`, `profile.stats`) | `src/i18n/locales` | Baix |
 | R2 | L'app demana `visited_on` i `/text-reports/`, que el backend té a [#96](https://github.com/jordirev/RefugisLliures_Backend/pull/96) i [#97](https://github.com/jordirev/RefugisLliures_Backend/pull/97) però **no estan desplegats** (23/12/2026). **No publicar l'app abans que el backend**: la data es perdria sense cap error i denunciar un text fallaria. `capabilities` permet tornar-ho a amagar | `src/repositories/http/index.ts` | Alt |
-| R3 | Descarregar una zona del mapa demana moltes tiles seguides a OpenTopoMap, i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
+| R3 | Descarregar zones del mapa demana moltes tiles seguides a OpenTopoMap (uns 20-60 MB per zona), i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
 | R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
 
@@ -23,7 +23,6 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | ~~A3~~ | ~~Esborrar compte: backend primer, sense reautenticació → compte de Firebase orfe~~ **Resolt** (octubre 2026, backend U7): reautentica i el backend esborra dades i compte de Firebase; el client no crida `user.delete()`. Cal desplegar-ho alhora que el backend | `src/services/AuthService.ts` (`deleteAccount`) | FET |
 | A4 | Errors de proposta amb "coord" al missatge es mostren com a **èxit**; errors d'eliminació silenciats | `src/components/RefugeForm.tsx:515-541`, `src/components/AppNavigator.tsx:98-108` | FET |
 | A5 | `condition = 0` substituïda per heurística (`||` en lloc de `??`) | `src/services/mappers/RefugiMapper.ts:111` | FET |
-| A6 | Mapes offline no funcionals: tiles descarregades no usades (Leaflet ja és local) | `src/services/MapCacheService.ts:212-234`, `src/components/LeafletWebMap.tsx:221-228` | FET |
 | A7 | Cache de React Query no es buida al logout → dades per usuari (p. ex. `is_visitor`) visibles al següent usuari | cap `clear/removeQueries` a `src/`; `src/hooks/useRefugeVisitsQuery.ts:20` | FET + INFERÈNCIA |
 
 ## Mitjà
@@ -79,6 +78,8 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | ~~I7~~ | ~~`react-test-renderer` obsolet~~ **Resolt**: tests migrats a `@testing-library/react-native` 14 amb `test-renderer` (render/fireEvent/act asíncrons) | `package.json`, tests | FET |
 | I5 | En mode offline no hi ha `backendUser`: l'AgeGate no s'aplica fins que hi ha connexió | `src/components/AppNavigator.tsx` | Baix |
 | I8 | TypeScript 6 activa `strict` per defecte: `tsconfig.json` el fixa a `false` per mantenir el comportament anterior. Activar-lo implica arreglar ~50 errors de nul·labilitat a `src/` i ~70 als tests | `tsconfig.json` | Baix |
+| I9 | Cicle d'imports `apiClient` → `AuthService` → `UsersService` → `apiClient`: funciona, però Metro n'avisa en cada arrencada | `src/services/` | Baix |
+| I10 | **Resolt** (25-12-2026): un enviament que es repeteix perquè se'n va perdre la resposta ja no crea duplicats. L'app envia `Idempotency-Key` i el servidor la reconeix ([backend-api](integrations/backend-api.md)). Provat contra producció amb dubtes i la connexió tallada | — | — |
 
 ## Codi mort / sense ús
 `src/utils/mockData.ts` (no importat; no encaixa amb `Location`) · `useCreateRefuge/useUpdateRefuge/useDeleteRefuge` (`useRefugesQuery.ts:76-130`) · `useRefugeMedia` (`useRefugeMediaQuery.ts`; `useUploadRefugeMedia` eliminat, `useDeleteRefugeMedia` ja s'usa) · `useUserVisits` (`useRefugeVisitsQuery.ts:32`) · `MapCacheService.getTileUrl/hasTile/getTileLocalPath` · `AppNavigator.handleToggleFavorite` (no-op) · prop `onNavigate` · `Share` a `QuickActionsMenu.tsx:11` · imports `@env` a `src/services/firebase.ts:26-34` · paràmetres `authToken?` de `UsersService` i estat `authToken` del context · `const stack` a `App.js:36` · dependència `expo-auth-session` (`expo-image-manipulator` ja s'usa per comprimir) · `export *` de mòduls amb `default` a `src/hooks/index.ts:7-8`.

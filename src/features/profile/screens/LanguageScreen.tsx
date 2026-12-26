@@ -4,9 +4,9 @@ import { Body, Card, Header, ListRow, Rows, Screen, Text, spacing } from '../../
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useUpdateUserProfile } from '../../../hooks/useUsersQuery';
-import { changeLanguage, LANGUAGES, type LanguageCode } from '../../../i18n';
+import { changeLanguage, forgetLanguageChoice, keepLanguageChoice, LANGUAGES, type LanguageCode } from '../../../i18n';
 
-const ORDER: readonly LanguageCode[] = ['ca', 'es', 'fr', 'en'];
+const ORDER = Object.keys(LANGUAGES) as LanguageCode[];
 
 export function LanguageScreen() {
   const { t, i18n } = useTranslation();
@@ -15,7 +15,9 @@ export function LanguageScreen() {
   const pick = (language: LanguageCode) => {
     void changeLanguage(language);
     // També al compte: si no, en tornar a entrar l'app recuperaria l'idioma antic
-    if (firebaseUser) updateProfile({ uid: firebaseUser.uid, data: { language } });
+    if (!firebaseUser) return;
+    void keepLanguageChoice(language);
+    updateProfile({ uid: firebaseUser.uid, data: { language } }, { onSuccess: (saved) => { if (saved?.language === language) void forgetLanguageChoice(); } });
   };
   return (
     <Screen testID="language-screen">

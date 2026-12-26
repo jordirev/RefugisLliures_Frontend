@@ -1,9 +1,10 @@
 # Flux 10 — Crear, editar i eliminar refugis via propostes, i revisió admin
 
 ## Interfície actual (desembre 2026)
-- **Pantalles** (`src/features/proposals`): `RefugeFormScreen` (cinc passos), `EditRefugeScreen`, `DeleteRefugeScreen`, `MyProposalsScreen`, `ManageProposalsScreen`, `ProposalScreen`, `RejectProposalScreen`.
+- **Pantalles** (`src/features/proposals`): `RefugeFormScreen` (cinc passos), `EditRefugeScreen`, `RefugePointScreen`, `DeleteRefugeScreen`, `MyProposalsScreen`, `ManageProposalsScreen`, `ProposalScreen`, `RejectProposalScreen`.
 - **Hooks**: `useProposal`.
-- A «Refugi nou» l'esborrany es conserva fins que s'envia. Regió i municipi s'omplen amb el refugi més proper (menys de 5 km) i l'altitud amb `GET /refuges/elevation/`, tot marcat com a aproximat. Una correcció envia només el que ha canviat (`correctionOf`).
+- A «Refugi nou» l'esborrany es conserva fins que s'envia. Si n'hi ha un a menys de 500 m, la seva targeta n'obre la fitxa, i enrere torna al mateix pas. «No, és un altre» deixa al mapa i no torna a preguntar per aquell refugi (`dismissedIds`), però sí per un altre de proper; només «És aquí» passa al pas següent. **Sense cobertura**, un refugi nou i una correcció de la fitxa van a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió); mentrestant surten a «Les meves propostes» (`UnsentCards`). Un refugi que no s'ha pogut enviar es pot obrir al formulari per revisar-lo. Regió i municipi s'omplen amb el refugi més proper (menys de 5 km) i l'altitud amb `GET /refuges/elevation/`, tot marcat com a aproximat. Una correcció envia només el que ha canviat (`correctionOf`). Les places per dormir es posen amb el comptador de les visites (`PlacesStepper`): «–» vol dir que no se sap i s'envia buit, que no és el mateix que zero. Les coordenades es poden corregir escrivint-les o al mapa: `RefugePointScreen` s'obre on és ara el refugi i torna el punt a `EditRefuge` amb `popTo` i paràmetres. El mapa amb la marca (`PointPicker`, `usePointPicker`) és el mateix que el del primer pas de «Refugi nou» (`PlaceStep`).
+- El **tipus** és obligatori i comença a «No guardat»; l'**estat** és opcional i es treu tornant-lo a tocar. Anar enrere anima els passos al revés.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
@@ -68,6 +69,11 @@ Nom obligatori (≤100 al formulari; el backend admet 255); lat/long amb ≥3 de
 - **POST crear, 403 `user_blocked` / `age_not_confirmed`**: `ApiError` amb `code`; `RefugeForm` usa `getContentErrorMessage` (`contentErrors.*`).
 - **Aprovar, 409**: per `code`: `link_already_used` (enllaç d'un altre refugi; la proposta continua pendent), `refuge_not_found` (el refugi s'ha esborrat entretant) i, sense codi, proposta ja revisada (`already_reviewed`, missatge per defecte). `ProposalDetailScreen` mostra `proposals.errors.linkAlreadyUsed` / `refugeNotFound`.
 - **`creator_uid` `'unknown'`** (usuari esborrat): no es consulta l'usuari; el detall i la targeta mostren "Usuari desconegut" (amb el comentari si n'hi ha). `comment` pot ser `null`.
+
+## Revisió (`ProposalScreen`, `RejectProposalScreen`)
+- `payload` es comprova en arribar (`services/mappers/proposalFields.ts`): els camps desconeguts o d'un altre tipus s'aparten a `unreadable_fields`, i la revisió n'avisa.
+- També avisa dels camps de la proposta que algú altre ha canviat al refugi des que es va enviar i que aprovar-la tornaria a canviar (`outdatedFieldsOf`). Els equipaments i els enllaços no hi surten: el backend només n'aplica el que l'autor va canviar i conserva la resta.
+- S'aprova i es rebutja l'id de la proposta que es veu. Rebutjar només s'ofereix a un admin i si encara està pendent.
 
 ## Gotchas i bugs
 - **Errors mostrats com a èxit**: a `RefugeForm.tsx:515-541`, qualsevol error amb "coord" al missatge mostra l'alerta d'**èxit** i torna enrere; un 400 del backend de tipus "Dades invàlides: coord: ..." es reportaria com a èxit **[FET]**. El mateix patró silencia errors a `AppNavigator.tsx:98-108` **[FET segons informe]**.

@@ -5,14 +5,20 @@
 ## Arquitectura
 - `src/features/map/mapDocument.ts` genera la pàgina de Leaflet; `components/MapFrame.tsx` la carrega en `react-native-webview` i `MapFrame.web.tsx` en un `iframe` **[FET]**. `components/RefugeMap.tsx` és el component que fan servir les pantalles.
 - Llibreries **empaquetades dins l'app** (RGPD): Leaflet 1.9.4, leaflet.heat 0.2.0 i leaflet.markercluster 1.5.3 a `src/vendor/leaflet/leafletAssets.ts`; **cap petició a unpkg.com ni a cap CDN** **[FET]**.
-- Tiles: OpenStreetMap (per defecte) o OpenTopoMap (capa de relleu i pas «On és» de «Refugi nou»). L'atribució es veu sempre sobre el mapa **[FET]**.
+- Tiles: OpenStreetMap (per defecte) o OpenTopoMap (capa de relleu i pas «On és» de «Refugi nou»). L'atribució es veu sempre sobre el mapa, en una sola línia **[FET]**.
 
 ## Comunicació app ↔ mapa
-Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `tile`) i `MapEvent` (`ready`, `select`, `move`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
+Missatges tipats en els dos sentits: `MapCommand` (`points`, `select`, `layer`, `user`, `view`, `theme`, `tile`) i `MapEvent` (`ready`, `select`, `move`, `user-seen`...), a `mapDocument.ts`. Només s'envia el que el mapa pinta de cada refugi (id, coordenades, tipus i nom).
+
+## Una sola càrrega i mode fosc
+- La pestanya del mapa no se separa mai de la finestra (`src/shell/navigation/createKeptTabs.tsx`, opció `stays`): les altres s'hi posen al damunt. Amb el navegador de pestanyes de React Navigation, Android desenganxa la pestanya que no es veu, i el mapa es tornava a pintar en tornar-hi **[INFERÈNCIA]**.
+- La pàgina ignora una mida de zero: si no, Leaflet llençaria les imatges i les tornaria a demanar.
+- De nit, les imatges d'OSM es giren de color amb un filtre CSS i les d'OpenTopoMap només s'enfosqueixen. No es demana cap imatge diferent.
 
 ## Cache offline (`src/services/MapCacheService.ts`)
-- Tiles a `documentDirectory/map_cache/{z}_{x}_{y}.png` (`expo-file-system`, API `File`/`Directory`/`Paths`); metadades a AsyncStorage `map_cache_metadata`; llista de refugis a `map_cache_refuges` (L39-41).
-- `downloadTilesForArea` amb lots de 5 i 100 ms d'espera (L167-192); refugis via `fetch` directe a `GET /api/refuges/` (L326-327).
+- El Pirineu es divideix en 22 zones (`src/config/mapZones.ts`). Cada una pesa uns 20-60 MB **[INFERÈNCIA]** (unes 45 KB per tile); el mapa sencer n'ocuparia uns 2 GB. Les tiles van a `documentDirectory/map_cache/{z}_{x}_{y}.png`, i les compartides entre dues zones només es baixen una vegada.
+- `downloadZone` baixa per lots amb una pausa entremig, es pot parar i continua per on anava. Una zona és completa quan té totes les tiles i la llista de refugis. `adoptWholeMap` reconeix el mapa sencer de les versions anteriors.
+- `MapCacheService` només baixa el mapa. La informació i les fotos dels refugis de la zona les hi afegeix `withDownloads` (`src/repositories/downloads.ts`).
 - Sense connexió, i si hi ha zona descarregada, la capa `offline` demana cada tile a l'app (`MapEvent` → `MapCommand 'tile'`), que la llegeix del telèfon (`src/features/map/offlineMap.ts`) **[FET]**; **[NO VERIFICAT]** en un telèfon real.
 
 ## Gotchas

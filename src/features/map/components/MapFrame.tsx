@@ -1,7 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView, type WebViewProps } from 'react-native-webview';
-import { colors } from '../../../design-system';
+import { themed, useThemed } from '../../../design-system';
 import { buildMapDocument } from '../mapDocument';
 import type { MapFrameHandle, MapFrameProps } from './MapFrame.types';
 
@@ -10,6 +10,7 @@ const Web = WebView as unknown as React.ComponentType<WebViewProps & React.RefAt
 
 /** El mapa al telèfon. La pàgina es crea un sol cop; després tot són missatges. */
 export const MapFrame = forwardRef<MapFrameHandle, MapFrameProps>(function MapFrame({ options, onEvent, title }, ref) {
+  const styles = useThemed(sheet);
   const [html] = useState(() => buildMapDocument(options));
   const view = useRef<WebView>(null);
   useImperativeHandle(ref, () => ({
@@ -39,4 +40,4 @@ export const MapFrame = forwardRef<MapFrameHandle, MapFrameProps>(function MapFr
   );
 });
 
-const styles = StyleSheet.create({ map: { flex: 1, backgroundColor: colors.surfaceAccent } });
+const sheet = themed((colors) => StyleSheet.create({ map: { flex: 1, backgroundColor: colors.surfaceAccent } }));

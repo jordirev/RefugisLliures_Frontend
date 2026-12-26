@@ -17,7 +17,7 @@ jest.mock('@react-navigation/native-stack', () => {
   const { Text } = jest.requireActual('react-native');
   return { createNativeStackNavigator: () => ({ Navigator: ({ children }: any) => children, Group: ({ children }: any) => children, Screen: ({ name }: any) => <Text>{name}</Text> }) };
 });
-jest.mock('@react-navigation/bottom-tabs', () => ({ createBottomTabNavigator: () => ({ Navigator: ({ tabBar }: any) => tabBar({ state: mockTabState, navigation: mockTabs }), Screen: () => null }) }));
+jest.mock('../../../shell/navigation/createKeptTabs', () => ({ createKeptTabs: () => ({ Navigator: ({ tabBar }: any) => tabBar({ state: mockTabState, navigation: mockTabs }), Screen: () => null }) }));
 
 import { RootNavigator } from '../../../shell/navigation/RootNavigator';
 import { TabsNavigator } from '../../../shell/navigation/TabsNavigator';

@@ -2,11 +2,14 @@ import React, { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
+import NetInfo from '@react-native-community/netinfo';
 import { useTranslation } from '../../hooks/useTranslation';
-import { colors, duration, layout, radius, shadows, spacing } from '../tokens';
-import { Icon, Press, Text, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
+import { duration, layout, radius, shadows, spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
+import { useSnackbar } from './Feedback';
+import { Icon, Press, SubmitHandledError, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
 
-export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'plain' | 'plainDanger';
+export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'neutral' | 'plain';
 
 interface Skin {
   background: string;
@@ -16,21 +19,21 @@ interface Skin {
   pending: { background: string; text: string; border?: string };
 }
 
-const { pending } = colors;
-const SKINS: Record<ButtonKind, Skin> = {
-  primary: { background: colors.accent, text: colors.textOnBrand, pending: { background: pending.primary, text: colors.accentText } },
-  secondary: { background: colors.surfaceAccent, text: colors.brandDark, pending: { background: pending.secondary, text: colors.accentText } },
-  danger: { background: colors.danger, text: colors.textOnBrand, pending: { background: pending.danger, text: colors.danger } },
+const skinsOf = themed((colors): Record<ButtonKind, Skin> => ({
+  primary: { background: colors.accent, text: colors.textOnBrand, pending: { background: colors.pending.primary, text: colors.accentText } },
+  secondary: { background: colors.surfaceAccent, text: colors.brandText, pending: { background: colors.pending.secondary, text: colors.accentText } },
+  danger: { background: colors.dangerFill, text: colors.textOnBrand, pending: { background: colors.pending.danger, text: colors.danger } },
   dangerSoft: {
     background: colors.dangerSoft,
     text: colors.danger,
     border: colors.danger,
-    pending: { background: pending.dangerSoft, text: colors.danger, border: pending.dangerBorder },
+    pending: { background: colors.pending.dangerSoft, text: colors.danger, border: colors.pending.dangerBorder },
   },
-  surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: pending.plain, text: colors.accentText } },
-  plain: { background: colors.transparent, text: colors.accentText, pending: { background: pending.plain, text: colors.accentText } },
-  plainDanger: { background: colors.transparent, text: colors.danger, pending: { background: pending.danger, text: colors.danger } },
-};
+  surface: { background: colors.surface, text: colors.text, shadow: shadows.low, pending: { background: colors.pending.plain, text: colors.accentText } },
+  /** Gris: el que es pot fer però no s'anima a fer. */
+  neutral: { background: colors.segment, text: colors.text, pending: { background: colors.pending.plain, text: colors.accentText } },
+  plain: { background: colors.transparent, text: colors.accentText, pending: { background: colors.pending.plain, text: colors.accentText } },
+}));
 
 /** Loader dels botons. Amb el moviment reduït fa un pols en lloc de girar. */
 export function Spinner({ color, size = 24 }: { color: string; size?: number }) {
@@ -43,6 +46,13 @@ export function Spinner({ color, size = 24 }: { color: string; size?: number }) 
       </Svg>
     </Animated.View>
   );
+}
+
+/** Icona que deixa lloc al loader si l'espera s'allarga. */
+export function BusyIcon({ busy, name, size, color, spinnerColor = color, strokeWidth }: { busy?: boolean; name: IconName; size: number; color?: string; spinnerColor?: string; strokeWidth?: number }) {
+  const colors = useColors();
+  const waiting = useDelayed(!!busy);
+  return waiting ? <Spinner color={spinnerColor ?? colors.accentText} size={size} /> : <Icon name={name} size={size} color={color} strokeWidth={strokeWidth} />;
 }
 
 export interface ButtonProps {
@@ -63,9 +73,12 @@ export interface ButtonProps {
 }
 
 export function Button({ label, onPress, kind = 'primary', icon, leading, small, large, disabled, busy, style, testID, accessibilityHint }: ButtonProps) {
-  const skin = SKINS[kind];
-  const look = busy ? skin.pending : skin;
-  const border = busy ? skin.pending.border : skin.border;
+  const skins = useThemed(skinsOf);
+  const skin = skins[kind];
+  // El bloqueig és immediat; l'aspecte d'espera, només si dura
+  const waiting = useDelayed(!!busy);
+  const look = waiting ? skin.pending : skin;
+  const border = waiting ? skin.pending.border : skin.border;
   return (
     <Press
       testID={testID}
@@ -79,20 +92,21 @@ export function Button({ label, onPress, kind = 'primary', icon, leading, small,
         styles.button,
         small ? styles.small : null,
         large ? styles.large : null,
-        { backgroundColor: look.background, boxShadow: busy ? 'none' : skin.shadow ?? 'none' },
+        { backgroundColor: look.background, boxShadow: waiting ? 'none' : skin.shadow ?? 'none' },
         border ? { borderWidth: 1.5, borderColor: border } : null,
         disabled && !busy ? styles.disabled : null,
         style,
       ]}
     >
-      <View style={[styles.content, busy ? styles.hidden : null]}>
+      {/* `collapsable`: si Android refés aquesta vista mentre la pantalla es tanca, l'app peta */}
+      <View collapsable={false} style={[styles.content, waiting ? styles.hidden : null]}>
         {leading}
         {icon ? <Icon name={icon} size={large ? 24 : 20} color={look.text} /> : null}
         <Text variant={large ? 'section' : small ? 'small' : 'body'} accessibilityRole="text" weight={large ? 'bold' : 'semibold'} color={look.text} align="center" style={styles.label}>
           {label}
         </Text>
       </View>
-      {busy ? (
+      {waiting ? (
         <View style={styles.spinner} pointerEvents="none" testID={testID ? `${testID}-spinner` : 'submit-spinner'}>
           <Spinner color={look.text} />
         </View>
@@ -114,6 +128,18 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
   const { t } = useTranslation();
   const id = useId();
   const { run, isBusy, failedId } = useSubmitOwner(id);
+  const { show } = useSnackbar();
+  // Sense connexió no hi ha res a corregir al formulari: ho diu un avís, i el botó queda com estava
+  const send = async () => {
+    try {
+      return await action();
+    } catch (error) {
+      // `network`: el telèfon es pensa que té connexió, però la petició no ha arribat enlloc
+      if ((error as { code?: string })?.code !== 'network' && (await NetInfo.fetch()).isConnected !== false) throw error;
+      show(t('state.errorOffline'), undefined, 'warning');
+      throw new SubmitHandledError();
+    }
+  };
   return (
     <Button
       {...rest}
@@ -121,7 +147,7 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
       label={failedId === id ? retryLabel ?? t('ds.retry') : label}
       onPress={() => {
         if (validate && !validate()) return;
-        run(id, action, { onDone, errorText, timeoutMs });
+        run(id, send, { onDone, errorText, timeoutMs });
       }}
     />
   );

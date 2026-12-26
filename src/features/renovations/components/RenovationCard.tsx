@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
-import { Card, Column, Icon, Press, Row, Tag, Text, colors, spacing } from '../../../design-system';
+import { Card, Column, Icon, Press, Row, Tag, Text, spacing, useColors } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Renovation } from '../../../models';
 import { placeOf } from '../../shared/refugeView';
@@ -9,6 +9,7 @@ import { formatRange, peopleOf } from '../renovationView';
 import { DateBlock } from './DateBlock';
 
 export const RenovationCard = memo(function RenovationCard({ renovation, uid, onPress }: { renovation: Renovation; uid?: string; onPress: (id: string) => void }) {
+  const colors = useColors();
   const { t, i18n } = useTranslation();
   const { refuge } = useKnownRefuge(renovation.refuge_id, { summary: true });
   const people = peopleOf(renovation);

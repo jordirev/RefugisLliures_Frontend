@@ -5,10 +5,10 @@ Documentació detallada a [`docs/`](docs/README.md). Llegenda: **[FET]** / **[IN
 
 ## Stack
 - Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Jest 30, TypeScript 6 (Strict TypeScript API de RN per defecte) (Hermes v1 per defecte; `expo/fetch` és el `fetch` global; New Architecture i edge-to-edge obligatoris). Node ≥ 22.13 (CI usa 22.x). Android via EAS; no hi ha `ios/`.
-- Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + bottom-tabs, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
+- Reanimated 4 (animacions CSS) i Gesture Handler. React Navigation 7 (native-stack + pestanyes pròpies, `createKeptTabs`, navigators tipats amb `RootStackParamList`); TanStack React Query 5; Context per a la sessió.
 - Firebase Auth (JS SDK) + Google Sign-In natiu; backend REST a Render (URL a `src/config/api.ts`).
 - Mapa: Leaflet dins `react-native-webview` (tiles OpenTopoMap/OSM; Leaflet empaquetat a `src/vendor/leaflet`, sense CDN: RGPD).
-- i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`.
+- i18n: i18next, idiomes `ca` (fallback), `es`, `en`, `fr`, `eu`.
 - Tests: Jest 30 (`@react-native/jest-preset`), React Native Testing Library 14 sobre `test-renderer` (APIs asíncrones: sempre `await render/fireEvent`), MSW 3 i emulador d'Auth (firebase-tools 15).
 
 ## Comandes
@@ -35,11 +35,12 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - `src/screens/` i `src/components/` ja **no existeixen**: els documents que els citen parlen de la interfície anterior, que és a l'historial de git.
 
 ## Convencions
-- Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 4 locales**.
-- Estils només amb tokens de `src/design-system` (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
+- Català a comentaris, JSDoc i missatges d'error de serveis; identificadors en anglès; textos d'UI amb `t()` i clau a **les 5 locales**.
+- Estils només amb tokens de `src/design-system`, dins de `themed(...)` perquè hi hagi mode clar i fosc (`docs/DESIGN_SYSTEM.md`); un test falla si una pantalla escriu un color.
 - Les pantalles no criden serveis: passen per un hook i un repositori. Un repositori torna models i **llança** en error.
 - Tot el que espera el servidor es confirma amb `SubmitButton`; missatges amb `useSnackbar`, errors de formulari al camp.
 - Serveis: `export class XService { static async ... }`; DTO `XDTO`; mapper `mapXFromDTO`; models amb camps snake_case del backend (el refugi és `Location`).
+- Crides al backend sempre amb `apiGet/apiPost/apiPatch/apiPut/apiDelete` (`src/services/apiClient.ts`), mai amb `fetch`: hi van sols el token, el reintent en 401 i, a cada `POST`, la `Idempotency-Key` que evita duplicats si la connexió cau. No la posis ni la generis a mà. Un `POST` nou que creï files també l'ha de llegir al backend (`@idempotent`): sense això, la clau s'envia però no protegeix.
 - Claus de query: registre `queryKeys` a `src/config/queryClient.ts` (no sempre respectat).
 - Defaults React Query: staleTime 9 min, gcTime 15 min, retry 2 (queries), 0 (mutacions).
 
@@ -47,8 +48,8 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 1. Els serveis han de **llançar** en error; `UsersService` retorna `null` i el repositori HTTP ho converteix en error (`orFail`).
 2. Mutacions sempre via hook amb invalidacions; fotos/vídeos/avatar només amb `useMediaUpload` (URL PUT prefirmada, el PUT a R2 sense Bearer) i renderitzats amb expo-image i `mediaSource` (`cacheKey` = clau).
 3. `mutate()` amb el tipus exacte de `mutationFn`.
-4. La cache de React Query **no es buida** al logout; la sessió Firebase **sí persisteix** (expo-secure-store → Keystore/Keychain).
-5. La UI no és seguretat: comprovacions d'autor/admin són visuals; autoritza el backend.
+4. `AuthContext` buida la cache de React Query quan canvia el compte; el que es desi a fora (AsyncStorage, mòduls) porta l'`uid` i es neteja a `src/shell/sessionCleanup.ts`. La sessió Firebase **sí persisteix** (expo-secure-store → Keystore/Keychain).
+5. Un id dins d'una adreça passa sempre per `pathId` (`src/services/apiPath.ts`). La UI no és seguretat: comprovacions d'autor/admin són visuals; autoritza el backend.
 6. Cap hook condicional, dins `try/catch` o dins render-props de `Tab.Screen`.
 7. No decideixis èxit/error pel text del missatge: usa el codi (`ApiError.code`).
 8. `animationName` va fora de `StyleSheet.create`.

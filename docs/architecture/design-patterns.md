@@ -12,7 +12,7 @@
 | Facade | `useRefugeSheet`, `useSavedLists`, `useRenovationDetail`, `useProfileSummary`, `useExplorer` | Una pantalla parla amb un sol objecte |
 | Composition root | `src/repositories/index.ts`, `src/shell/App.tsx` | Un sol lloc que tria les implementacions i munta els proveïdors |
 | Design tokens | `src/design-system/tokens` | Un canvi d'estil es fa un cop |
-| Outbox | `src/features/shared/outbox.ts` | El que s'escriu sense cobertura s'envia després |
+| Outbox | `src/features/shared/outbox.ts`, `sendOrQueue.ts` | El que s'escriu sense cobertura s'envia després ([detall](../ARCHITECTURE.md#sense-connexió)) |
 | Mòduls per àrea | `src/features/<àrea>/index.ts` | Cada àrea ensenya només el que les altres necessiten |
 
 La resta del document descriu serveis, mappers i hooks de dades (vigents) i exemples de la interfície anterior.
@@ -212,7 +212,7 @@ sequenceDiagram
 ```
 
 ### 14. Decorator / interceptor
-- `fetchWithLog` decora `fetch` amb logs de mètode, URL, status i durada; `index.js` substitueix `global.fetch` (desa l'original a `global.__originalFetch`).
+- `fetchWithLog` decora `fetch` amb logs de mètode, URL, status i durada; en desenvolupament, `index.js` substitueix `global.fetch` (desa l'original a `global.__originalFetch`).
 - `apiClient` intercepta respostes 401 per refrescar el token.
 
 ```mermaid

@@ -87,7 +87,7 @@ describe('Models d\'Usuaris', () => {
         uid: 'uid-1',
         username: 'user1',
         language: 'ca',
-        favourite_refuges: [1, 5, 10, 15, 20, 100],
+        favourite_refuges: ['1', '5', '10', '15', '20', '100'],
         visited_refuges: [],
         num_shared_experiences: null,
         num_renovated_refuges: null,
@@ -95,8 +95,8 @@ describe('Models d\'Usuaris', () => {
       };
 
       expect(user.favourite_refuges).toHaveLength(6);
-      expect(user.favourite_refuges).toContain(1);
-      expect(user.favourite_refuges).toContain(100);
+      expect(user.favourite_refuges).toContain('1');
+      expect(user.favourite_refuges).toContain('100');
     });
 
     it('hauria de permetre múltiples refugis visitats', () => {
@@ -426,13 +426,13 @@ describe('Mappers d\'Usuaris', () => {
         uid: 'uid-1',
         username: 'user1',
         language: 'ca',
-        favourite_refuges: [1, 5, 10],
+        favourite_refuges: ['1', '5', '10'],
         created_at: '2023-01-01T00:00:00Z',
       };
 
       const user = mapUserFromDTO(userDTO);
 
-      expect(user.favourite_refuges).toEqual([1, 5, 10]);
+      expect(user.favourite_refuges).toEqual(['1', '5', '10']);
     });
 
     it('hauria de convertir refugis_visitats null a array buit', () => {
@@ -852,7 +852,7 @@ describe('Validacions i casos límit d\'Usuaris', () => {
 
   describe('Arrays límit', () => {
     it('hauria de gestionar arrays molt grans de refugis favorits', () => {
-      const favorits = Array.from({ length: 1000 }, (_, i) => i + 1);
+      const favorits = Array.from({ length: 1000 }, (_, i) => String(i + 1));
       const user: User = {
         uid: 'uid-1',
         username: 'user',
@@ -865,8 +865,8 @@ describe('Validacions i casos límit d\'Usuaris', () => {
       };
 
       expect(user.favourite_refuges).toHaveLength(1000);
-      expect(user.favourite_refuges[0]).toBe(1);
-      expect(user.favourite_refuges[999]).toBe(1000);
+      expect(user.favourite_refuges[0]).toBe('1');
+      expect(user.favourite_refuges[999]).toBe('1000');
     });
 
     it('hauria de gestionar refugis favorits amb IDs duplicats', () => {
@@ -874,7 +874,7 @@ describe('Validacions i casos límit d\'Usuaris', () => {
         uid: 'uid-1',
         username: 'user',
         language: 'ca',
-        favourite_refuges: [1, 1, 2, 2, 3, 3],
+        favourite_refuges: ['1', '1', '2', '2', '3', '3'],
         visited_refuges: [],
         num_shared_experiences: null,
         num_renovated_refuges: null,
@@ -882,7 +882,7 @@ describe('Validacions i casos límit d\'Usuaris', () => {
       };
 
       expect(user.favourite_refuges).toHaveLength(6);
-      expect(user.favourite_refuges.filter(id => id === 1)).toHaveLength(2);
+      expect(user.favourite_refuges.filter(id => id === '1')).toHaveLength(2);
     });
 
     it('hauria de gestionar IDs de refugi molt grans', () => {
@@ -890,15 +890,15 @@ describe('Validacions i casos límit d\'Usuaris', () => {
         uid: 'uid-1',
         username: 'user',
         language: 'ca',
-        favourite_refuges: [999999, 1000000, 1234567],
+        favourite_refuges: ['999999', '1000000', '1234567'],
         visited_refuges: [],
         num_shared_experiences: null,
         num_renovated_refuges: null,
         created_at: '2023-01-01T00:00:00Z',
       };
 
-      expect(user.favourite_refuges).toContain(999999);
-      expect(user.favourite_refuges).toContain(1234567);
+      expect(user.favourite_refuges).toContain('999999');
+      expect(user.favourite_refuges).toContain('1234567');
     });
   });
 

@@ -9,7 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mediaRepository } from '../repositories';
 import { ImageMetadata } from '../models';
 import { queryKeys } from '../config/queryClient';
-import { invalidateMediaQueries } from './mediaInvalidation';
+import { dropMediaFromRefuges, invalidateMediaQueries } from './mediaInvalidation';
 
 /**
  * Hook per obtenir tots els mitjans d'un refugi
@@ -55,6 +55,7 @@ export function useDeleteRefugeMedia() {
         return oldData.filter((media) => media.key !== mediaKey);
       });
 
+      dropMediaFromRefuges(queryClient, refugeId, mediaKey);
       invalidateMediaQueries(queryClient, { refugeId, uid: creatorUid || undefined });
     },
   });
