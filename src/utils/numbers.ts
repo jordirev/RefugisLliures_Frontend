@@ -1,5 +1,5 @@
 /** Separador de milers: a mà, perquè `Intl` no separa els números de quatre xifres en català ni en castellà. */
-const SEPARATORS: Record<string, string> = { ca: '.', es: '.', en: ',', fr: '\u202F', eu: '.' };
+const SEPARATORS: Record<string, string> = { ca: '.', es: '.', en: ',', fr: '\u202F', eu: '.', gl: '.', oc: '.', pt: '.' };
 
 export function formatNumber(value: number, locale: string): string {
   return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, SEPARATORS[locale.slice(0, 2)] ?? '.');
