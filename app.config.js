@@ -4,20 +4,23 @@ import path from 'path';
 // 1. Ruta a l'arrel del projecte (on Expo busca per defecte durant el prebuild)
 const rootPath = path.resolve(__dirname, 'google-services.json');
 
-// 2. Injecció del fitxer de Firebase des de la variable d'entorn d'EAS
-if (process.env.GOOGLE_SERVICES_JSON_BASE64) {
+// 2. Injecció del fitxer de Firebase des de la variable d'entorn d'EAS: de tipus fitxer (EAS en dona la ruta) o text en Base64
+const googleServices = process.env.GOOGLE_SERVICES_JSON_BASE64;
+if (googleServices) {
   try {
-    const decodedConfig = Buffer.from(process.env.GOOGLE_SERVICES_JSON_BASE64, 'base64').toString('utf-8');
-    
+    const config = path.isAbsolute(googleServices) && fs.existsSync(googleServices)
+      ? fs.readFileSync(googleServices, 'utf-8')
+      : Buffer.from(googleServices, 'base64').toString('utf-8');
+
     // Validem que el contingut sigui un JSON vàlid
-    JSON.parse(decodedConfig); 
+    JSON.parse(config);
 
     // Escrivim el fitxer a l'arrel
-    fs.writeFileSync(rootPath, decodedConfig);
-    
+    fs.writeFileSync(rootPath, config);
+
     console.log("✅ google-services.json generat correctament a l'arrel per al prebuild.");
   } catch (e) {
-    console.error("❌ ERROR: La variable GOOGLE_SERVICES_JSON_BASE64 no és un Base64/JSON vàlid.");
+    console.error("❌ ERROR: GOOGLE_SERVICES_JSON_BASE64 no és ni un fitxer JSON ni un Base64 vàlid.");
     console.error(e.message);
   }
 } else {
@@ -82,6 +85,9 @@ export default {
       ],
       ["expo-image-picker", { "cameraPermission": false, "microphonePermission": false }],
       "@react-native-google-signin/google-signin",
+      // App Check (mòduls natius: cal una build nova)
+      "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
       "expo-video",
       "expo-image",
       "expo-sharing",

@@ -14,7 +14,7 @@
 ## EAS (`eas.json`, `.eas/workflows/create-production-builds.yml`)
 - Perfils: `development` (dev client, APK intern), `preview` (APK intern), `production` (app-bundle, store).
 - Workflow EAS: build Android de producció a cada push a `main`.
-- `GOOGLE_SERVICES_JSON_BASE64` (variable d'EAS) genera `google-services.json` a `app.config.js:9-26`. Les variables `FIREBASE_*` a EAS: **[NO VERIFICAT]**.
+- `GOOGLE_SERVICES_JSON_BASE64` (variable d'EAS, de tipus fitxer o text en Base64) genera `google-services.json` a `app.config.js:9-26`. Les variables `FIREBASE_*` a EAS: **[NO VERIFICAT]**.
 
 ## GitHub Actions (`.github/workflows/main.yml`)
 Push/PR a `main`, `develop`; Node 22: `npm ci` → `npm run test:coverage -- -u` → `npm run test:e2e` (emulador d'Auth) → Codecov (`coverage/lcov.info`) → SonarQube (`sonarcloud.io`).

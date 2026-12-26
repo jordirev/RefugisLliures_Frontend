@@ -1,0 +1,34 @@
+# Integració — Firebase App Check
+
+> **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
+
+Demostra al backend que una petició ve de l'app autèntica i d'un telèfon íntegre, i no d'un script amb una sessió vàlida. No diu qui és l'usuari ni substitueix els permisos.
+
+## Com funciona
+1. `apiClient` demana un token a `src/services/appCheck.ts` abans de cada escriptura i de les lectures de moderació (`needsAppCheck`), i l'envia a la capçalera `X-Firebase-AppCheck` **[FET]**. Els serveis no n'han de fer res.
+2. L'SDK natiu (`@react-native-firebase/app-check`) l'aconsegueix amb Play Integrity, el desa i el renova quan caduca (1 h) **[INFERÈNCIA]**.
+3. El backend l'exigeix només en crear comptes, pujar fotos, publicar, apuntar-se a un refugi i moderar, i només amb `APP_CHECK_MODE=enforce` (`docs/flows/15-app-check.md` del backend).
+
+- Sense token (mala cobertura, més de 10 s d'espera, Expo Go), la petició s'envia igualment i decideix el servidor.
+- El rebuig és un 403 `app_check_failed`: `apiClient` el llança com a `ApiError` i les pantalles mostren `contentErrors.appCheckFailed`.
+- **Web i iOS no n'envien**: no estan registrades a App Check. Amb `enforce` no hi podran publicar ni moderar.
+- `@react-native-firebase/app` es fa servir només per a això; l'autenticació continua amb el JS SDK. És natiu: cal una build nova.
+
+## Consola (26/12/2026)
+- Projecte `refugislliures-6934c`, app `com.refugislliures.app`, proveïdor Play Integrity, token d'1 h.
+- SHA-256 registrada: la de la clau d'EAS. Una build signada amb una altra clau no obté token.
+- `PLAY_RECOGNIZED` desmarcat i «Integritat del dispositiu» com a mínim, perquè l'app encara no és a Google Play.
+- **«Enforce» de la consola, desactivat**: només afecta els serveis de Firebase, no el nostre backend.
+
+**En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
+
+## Provar en desenvolupament
+Una build de desenvolupament (`__DEV__`) fa servir el proveïdor de proves:
+1. Obre l'app, fes qualsevol enviament i busca el codi: `adb logcat | grep DebugAppCheckProvider`.
+2. Dona'l d'alta a la consola: App Check → Apps → menú de l'app → *Administrar tokens de depuració*.
+
+Des de Postman o un script, contra l'API publicada:
+1. Crea un token de proves al mateix menú i desa'l al `.env` com a `FIREBASE_APP_CHECK_DEBUG_TOKEN`, amb `FIREBASE_ANDROID_APP_ID` (Configuració del projecte → app Android → *ID de l'app*).
+2. `node getAppCheckToken.js` escriu la capçalera, que val 1 h.
+
+El token de proves és **secret**: qui el té se salta App Check. Mai al repositori ni amb el prefix `EXPO_PUBLIC_`, que el posaria dins de l'app.

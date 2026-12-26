@@ -1035,6 +1035,7 @@
   },
   "contentErrors": {
     "rateLimited": "Has fet massa peticions seguides. Espera una mica i torna-ho a provar.",
+    "appCheckFailed": "No s'ha pogut comprovar que l'app és l'original. Actualitza-la i torna-ho a provar.",
     "notAllowedTitle": "Acció no permesa",
     "userBlocked": "El teu compte està bloquejat per incompliment de les normes i no pot publicar contingut",
     "ageNotConfirmed": "Has de confirmar que tens 16 anys o més abans de publicar contingut",

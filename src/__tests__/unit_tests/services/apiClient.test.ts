@@ -20,6 +20,8 @@ import { fetchWithLog } from '../../../services/fetchWithLog';
 // Mock de les dependències
 jest.mock('../../../services/fetchWithLog');
 jest.mock('../../../services/AuthService');
+const mockAppCheckToken = jest.fn();
+jest.mock('../../../services/appCheck', () => ({ ...jest.requireActual('../../../services/appCheck'), getAppCheckToken: () => mockAppCheckToken() }));
 const mockI18n: { language?: string } = {};
 jest.mock('../../../i18n', () => ({ __esModule: true, get default() { return mockI18n; } }));
 
@@ -48,6 +50,44 @@ describe('apiClient', () => {
       answer({ code: 'too_many_pending_uploads' });
       const response = await apiPost('https://api.test.com/media/upload-intents/', {});
       expect(await response.json()).toEqual({ code: 'too_many_pending_uploads' });
+    });
+  });
+
+  describe('App Check', () => {
+    const sentHeaders = () => (mockedFetchWithLog.mock.calls[0][1]?.headers ?? {}) as Record<string, string>;
+    beforeEach(() => {
+      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t');
+      mockedFetchWithLog.mockResolvedValue(new Response('{}', { status: 200 }));
+    });
+
+    it.each([
+      ['un POST', () => apiPost('https://api.test.com/doubts/', {})],
+      ['un PATCH', () => apiPatch('https://api.test.com/refuges/1/visits/2027-01-02/', {})],
+      ['llegir les denúncies', () => apiGet('https://api.test.com/admin/media-reports/?status=pending')],
+      ['llegir els avisos', () => apiGet('https://api.test.com/users/1/moderation-notices/')],
+    ])('%s porta el token', async (_name, send) => {
+      mockAppCheckToken.mockResolvedValueOnce('app');
+      await send();
+      expect(sentHeaders()['X-Firebase-AppCheck']).toBe('app');
+    });
+
+    it('sense token, el POST s\'envia igualment', async () => {
+      mockAppCheckToken.mockResolvedValueOnce(null);
+      await apiPost('https://api.test.com/doubts/', {});
+      expect(sentHeaders()).not.toHaveProperty('X-Firebase-AppCheck');
+    });
+
+    it('la resta de lectures no el demanen', async () => {
+      await apiGet('https://api.test.com/refuges/');
+      expect(mockAppCheckToken).not.toHaveBeenCalled();
+    });
+
+    it('el rebuig es llança amb el seu codi, i un altre 403 arriba sencer al servei', async () => {
+      const answer = (code: string) => mockedFetchWithLog.mockResolvedValue(new Response(JSON.stringify({ code }), { status: 403 }));
+      answer('app_check_failed');
+      await expect(apiPost('https://api.test.com/users/', {})).rejects.toMatchObject({ code: 'app_check_failed', status: 403 });
+      answer('underage');
+      expect(await (await apiPost('https://api.test.com/users/', {})).json()).toEqual({ code: 'underage' });
     });
   });
 

@@ -476,3 +476,10 @@ jest.mock('react-native-webview', () => {
 });
 jest.mock('expo-video', () => ({ VideoView: require('react-native').View, useVideoPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })) })) }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+
+// App Check és natiu: els tests envien les peticions sense aquest token
+jest.mock('@react-native-firebase/app-check', () => ({
+  getToken: jest.fn().mockResolvedValue({ token: '' }),
+  initializeAppCheck: jest.fn(() => ({})),
+  ReactNativeFirebaseAppCheckProvider: jest.fn(),
+}));

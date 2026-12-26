@@ -1034,6 +1034,7 @@
   },
   "contentErrors": {
     "rateLimited": "Vous avez fait trop de demandes à la suite. Patientez un peu et réessayez.",
+    "appCheckFailed": "Impossible de vérifier que l'application est l'originale. Mettez-la à jour et réessayez.",
     "notAllowedTitle": "Action non autorisée",
     "userBlocked": "Votre compte est bloqué pour non-respect des règles et ne peut pas publier de contenu",
     "ageNotConfirmed": "Vous devez confirmer que vous avez 16 ans ou plus avant de publier du contenu",
