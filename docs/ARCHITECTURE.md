@@ -5,7 +5,7 @@
 ## 1. Stack
 | Peça | Detall | Font |
 |---|---|---|
-| Framework | Expo SDK ~58 (expo ~58.0.14), React Native 0.88.0, React 19.3, Strict TypeScript API de RN (tipus `*Instance` per als refs), Hermes v1 per defecte, New Architecture i edge-to-edge obligatoris | `package.json`, `app.config.js:36` |
+| Framework | Expo SDK ~58 (expo ~58.1.5), React Native 0.88.2, React 19.3, Strict TypeScript API de RN (tipus `*Instance` per als refs), Hermes v1 per defecte, New Architecture i edge-to-edge obligatoris | `package.json`, `app.config.js:36` |
 | Llenguatge | TypeScript 6 a `src/` (`App.js`, `index.js` en JS); `tsconfig.json` fixa `strict: false` i `types: ["jest","node"]` | `tsconfig.json` |
 | Navegació | React Navigation 7 (native-stack + pestanyes pròpies amb `TabRouter`, `createKeptTabs.tsx`) | `src/shell/navigation/` |
 | Interfície | Sistema de disseny propi amb tokens; Reanimated 4 per al moviment, Gesture Handler per als gestos | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
@@ -87,6 +87,7 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **Quan es desa**: si el telèfon no té connexió, si `fetch` falla (`ApiError` amb `code: 'network'`, que posa `apiClient`) o si el servidor no contesta en 11 segons. Les fotos van per `useSendMedia`, sense aquest límit: una pujada es dona per tallada quan passa 30 segons sense avançar.
 - **Quan s'envia**: en obrir l'app o tornar-hi, en recuperar la connexió, en entrar amb el compte i cada minut mentre en quedi. Cal que l'app sigui oberta. La `Idempotency-Key` evita que es dupliqui.
 - **Fotos i vídeos**: `enqueue` en fa una còpia a `documents/per-enviar` (`mediaRepository.keep`), perquè Android pot buidar la memòria cau; si no hi caben tots, no es desa res i es diu. Es pugen d'un en un i es desa el progrés: després d'un tall continua pel que faltava. Si ja s'havia pujat i no se sap si s'ha publicat, només es torna a confirmar (`uploadId`), i el servidor no el duplica. Una foto rebutjada es queda marcada i no atura la resta. Una experiència amb fotos es converteix en una feina `media` quan el text ja és al servidor. Les còpies s'esborren en publicar-se; les del que s'ha descartat, en tornar a obrir l'app, perquè es pugui desfer.
+- **Còpies del selector**: `expo-image-picker` copia l'original a la memòria cau, amb la ubicació a dins si en té, i no l'esborra mai. `devicePhotos.prepare` el treu un cop comprimit; la resta (la versió comprimida i els vídeos) la treu `mediaRepository.clearPicked` en obrir l'app, en tancar la sessió i en eliminar el compte (`src/shell/sessionCleanup.ts`).
 - **No bloqueja**: mentre es puja un vídeo es pot continuar escrivint. Només hi ha una passada d'enviament alhora.
 - **No es perd res**: un tall no compta com a intent; un rebuig (4xx) o cinc errors del servidor deixen l'entrada marcada (`failed`) amb el motiu, i s'avisa.
 - **Llistes que no carreguen**: `networkMode: 'always'` fa que una petició sense connexió falli de seguida, en lloc de quedar en pausa i semblar una llista buida. `ErrorState` diu que no hi ha connexió, o que el servidor no respon.
