@@ -4,7 +4,8 @@ import Animated, { FadeOut, LinearTransition, ReduceMotion } from 'react-native-
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList } from '../../shell/navigation/types';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, Column, EmptyState, IconButton, LargeHeader, Row, Screen, SkeletonCards, SwipeTabs, Text, TextAction, duration, spacing, useSnackbar, themed, useThemed } from '../../design-system';
+import { Body, Button, Card, Caret, Column, EmptyState, Fold, IconButton, LargeHeader, Press, Row, Screen, SkeletonCards, SwipeTabs, Text, TextAction, duration, spacing, useSnackbar, themed, useThemed } from '../../design-system';
+import { MAP_ZONES } from '../../config/mapZones';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
@@ -59,16 +60,42 @@ function DownloadedCard({ copy: { refuge, savedAt }, busy, onOpen, onRemove }: {
   );
 }
 
+/** Els refugis baixats amb una zona. Es treuen tots alhora des del mapa de zones, o d'un en un des d'aquí. */
+function DownloadedZone({ name, copies, busy, onOpen, onRemove }: { name: string; copies: readonly RefugeCopy[]; busy: boolean; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
+  const styles = useThemed(sheet);
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = React.useState(false);
+  const count = t('layers.zoneRefuges', { count: copies.length });
+  return (
+    <Column gap={spacing.s8}>
+      <Card>
+        <Press testID={`downloaded-zone-${copies[0].zoneId}`} feedback="fade" accessibilityLabel={`${name}, ${count}`} accessibilityState={{ expanded: isOpen }} onPress={() => setIsOpen(!isOpen)} style={styles.zone}>
+          <Column flex={1} gap={1}><Text weight="medium">{name}</Text><Text variant="small" tone="soft">{count}</Text></Column>
+          <Caret open={isOpen} />
+        </Press>
+      </Card>
+      <Fold lazy open={isOpen} gap={spacing.s8}>
+        <Column gap={spacing.s8}>{copies.map((copy) => <DownloadedCard key={copy.refuge.id} copy={copy} busy={busy} onOpen={onOpen} onRemove={onRemove} />)}</Column>
+      </Fold>
+    </Column>
+  );
+}
+
 function DownloadedList({ copies, limit, onOpen, onRemove }: { copies: readonly RefugeCopy[]; limit: number; onOpen: (id: string) => void; onRemove: (refuge: Location) => void }) {
   const { t } = useTranslation();
   const { isRefreshing, refresh } = useRefreshDownloads(copies);
+  const { alone, zones } = React.useMemo(() => ({
+    alone: copies.filter((copy) => !copy.zoneId),
+    zones: MAP_ZONES.map(({ id, name }) => ({ id, name, copies: copies.filter((copy) => copy.zoneId === id).sort((a, b) => a.refuge.name.localeCompare(b.refuge.name)) })).filter((zone) => zone.copies.length),
+  }), [copies]);
   return (
     <>
       <Row gap={spacing.s8}>
-        <Text variant="small" tone="soft" numeric style={FILL}>{t('downloads.count', { used: copies.length, max: limit })}</Text>
+        <Text variant="small" tone="soft" numeric style={FILL}>{alone.length ? t('downloads.count', { used: alone.length, max: limit }) : ''}</Text>
         <TextAction testID="refresh-downloads" icon="refresh" label={t(isRefreshing ? 'downloads.updating' : 'downloads.refreshAll')} onPress={refresh} />
       </Row>
-      {copies.map((copy) => <Animated.View key={copy.refuge.id} exiting={leave} layout={settle}><DownloadedCard copy={copy} busy={isRefreshing} onOpen={onOpen} onRemove={onRemove} /></Animated.View>)}
+      {zones.map((zone) => <DownloadedZone key={zone.id} name={zone.name} copies={zone.copies} busy={isRefreshing} onOpen={onOpen} onRemove={onRemove} />)}
+      {alone.map((copy) => <Animated.View key={copy.refuge.id} exiting={leave} layout={settle}><DownloadedCard copy={copy} busy={isRefreshing} onOpen={onOpen} onRemove={onRemove} /></Animated.View>)}
     </>
   );
 }
@@ -158,6 +185,7 @@ export function SavedScreen() {
 
 const sheet = themed((colors) => StyleSheet.create({
   body: { paddingTop: spacing.s4 },
+  zone: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.s14, paddingVertical: spacing.s10, paddingHorizontal: spacing.s16 },
   stat: { paddingVertical: spacing.s14, paddingHorizontal: spacing.s16 },
   divided: { borderLeftWidth: 1, borderLeftColor: colors.line },
   year: { marginTop: spacing.s14, marginBottom: spacing.s2 },

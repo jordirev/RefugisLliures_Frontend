@@ -4,6 +4,7 @@ import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking, Share } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../../features/proposals';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
@@ -330,6 +331,20 @@ describe('Reformes', () => {
     await press('renovation-submit');
     await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith('Renovation', { id: expect.any(String) }), WAIT);
     expect(create).toHaveBeenLastCalledWith({ refuge_id: 'turguilla', ini_date: from, fin_date: to, description: 'Arreglar la teulada', materials_needed: 'Guants', group_link: 'https://t.me/+teulada' });
+  });
+
+  it('sense connexió surt un avís, i el formulari es queda a punt per tornar-ho a provar', async () => {
+    jest.spyOn(renovationRepository, 'update').mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'network' }));
+    const fetchState = jest.spyOn(NetInfo, 'fetch').mockResolvedValue({ isConnected: false } as any);
+    await renderScreen(RenovationFormScreen, { id: 'r4' });
+    await type('renovation-what', 'Pintar-ho tot');
+    await press('renovation-submit');
+    expect(await seeText(t('state.errorOffline'))).toBeTruthy();
+    expect(screen.getByTestId('renovation-what').props.value).toBe('Pintar-ho tot');
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+    fetchState.mockResolvedValue({ isConnected: true } as any);
+    await press('renovation-submit');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'r4' }), WAIT);
   });
 
   it('editar-la conserva el que hi havia', async () => {

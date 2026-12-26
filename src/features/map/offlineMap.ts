@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { MAP_ZONES } from '../../config/mapZones';
+import { queryClient, queryKeys } from '../../config/queryClient';
 import { offlineMapRepository, type OfflineZoneStatus } from '../../repositories';
 
 interface OfflineMapState {
@@ -22,12 +23,17 @@ const update = (change: Partial<OfflineMapState>) => {
   state = { ...state, ...change };
   listeners.forEach((listener) => listener());
 };
-const refresh = async () => update({ zones: await offlineMapRepository.status() });
+const refresh = async () => {
+  update({ zones: await offlineMapRepository.status() });
+  // Amb la zona venen i se'n van refugis baixats, encara que ja s'hagi sortit d'aquesta pantalla
+  void queryClient.invalidateQueries({ queryKey: queryKeys.downloads() });
+};
 
 async function downloadOne(id: string) {
   controller = new AbortController();
   const { signal } = controller;
-  const from = state.zones[id]?.progress ?? 0;
+  const before = state.zones[id];
+  const from = before?.progress ?? 0;
   const startedAt = Date.now();
   let shown = -1;
   update({ current: id, failed: null, minutesLeft: null });
@@ -38,7 +44,7 @@ async function downloadOne(id: string) {
     shown = percent;
     const advanced = progress - from;
     const minutesLeft = advanced > 0.01 ? Math.max(1, Math.ceil((((Date.now() - startedAt) / advanced) * (1 - progress)) / 60_000)) : null;
-    update({ zones: { ...state.zones, [id]: { progress, isComplete: false, downloadedAt: null, sizeMb: 0 } }, minutesLeft });
+    update({ zones: { ...state.zones, [id]: { progress, isComplete: before?.isComplete ?? false, downloadedAt: before?.downloadedAt ?? null, sizeMb: before?.sizeMb ?? 0 } }, minutesLeft });
   };
   const finished = await offlineMapRepository.download(id, show, signal).catch(() => false);
   await refresh();
@@ -70,15 +76,14 @@ async function remove(id: string) {
   await refresh();
 }
 
-/** Peces de mida mitjana: serveix per dir quant ocuparà una zona abans de baixar-la. */
+/** Mides mitjanes: serveixen per dir quant ocuparà una zona abans de baixar-la. */
 const MB_PER_TILE = 0.045;
+const MB_PER_REFUGE = 1;
 const estimates = new Map<string, number>();
-export function estimatedMb(id: string) {
-  const known = estimates.get(id);
-  if (known) return known;
-  const size = Math.max(5, Math.round((offlineMapRepository.tileCount(id) * MB_PER_TILE) / 5) * 5);
-  estimates.set(id, size);
-  return size;
+export function estimatedMb(id: string, refuges: number) {
+  const tiles = estimates.get(id) ?? offlineMapRepository.tileCount(id) * MB_PER_TILE;
+  estimates.set(id, tiles);
+  return Math.max(5, Math.round((tiles + refuges * MB_PER_REFUGE) / 5) * 5);
 }
 
 /** Façana del mapa sense connexió: quines zones hi ha baixades i com baixar-ne, aturar-les o treure-les. */

@@ -1,6 +1,7 @@
 /** Refugis baixats: què s'hi desa, i quan surt la còpia en comptes del servidor. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { withDownloads, withPhotos, COPY_PHOTOS, type CopyStore } from '../../../repositories/downloads';
+import { withDownloads, withPhotos, COPY_PHOTOS, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';
 import type { RefugeCopy } from '../../../repositories';
 
 const photo = (key: string, uploaded_at: string, media_type = 'image') => ({ key, url: `https://r2/${key}`, thumb_url: `https://r2/${key}-t`, uploaded_at, creator_uid: 'u', media_type });
@@ -14,6 +15,7 @@ function setUp(copy: RefugeCopy | null = null) {
     read: async (id) => saved.get(id) ?? null,
     write: async (next) => { saved.set(next.refuge.id, next); },
     remove: async (id) => { saved.delete(id); },
+    sizeMb: async (ids) => ids.length * 3,
   };
   const remote = {
     refuges: { getById: jest.fn().mockResolvedValue({ id: 'a', name: 'Del servidor' }) },
@@ -26,7 +28,7 @@ function setUp(copy: RefugeCopy | null = null) {
 }
 const copy = { refuge: { id: 'a', name: 'De la còpia' }, experiences: [{ id: 'e' }], doubts: [{ id: 'd' }], media: [], savedAt: '2026-12-20T10:00:00Z' } as unknown as RefugeCopy;
 
-beforeEach(() => connected(true));
+beforeEach(async () => { connected(true); await AsyncStorage.clear(); });
 
 it('desa el refugi amb les deu fotos més noves i cap vídeo', async () => {
   const { remote, saved, repositories } = setUp();
@@ -96,4 +98,78 @@ it('les fotos de la còpia surten del telèfon, i les que no s\'han pogut baixar
   expect(local.media).toEqual(expected);
   expect(local.refuge.images_metadata).toEqual(expected);
   expect(local.experiences[0].images_metadata).toEqual(expected);
+});
+
+describe('Baixar una zona', () => {
+  const coord = { lat: 42.5, long: 1.6 };
+  const zone = () => {
+    const parts = setUp({ ...copy, refuge: { ...copy.refuge, id: 'sol', coord } } as RefugeCopy);
+    let map = false;
+    const offlineMap = {
+      ...parts.remote.offlineMap,
+      download: jest.fn(async () => { map = true; return true; }),
+      status: jest.fn(async () => (map ? { andorra: { progress: 1, isComplete: true, downloadedAt: null, sizeMb: 20 } } : {})),
+      remove: jest.fn(async () => { map = false; }),
+      listRefuges: jest.fn().mockResolvedValue([{ id: 'sol', coord }, { id: 'a', coord }, { id: 'b', coord }, { id: 'lluny', coord: { lat: 42.8, long: 0.1 } }]),
+    };
+    parts.remote.refuges.getById.mockImplementation(async (id: string) => ({ id, name: id, coord }));
+    parts.remote.media.listByRefuge.mockResolvedValue(Array.from({ length: 9 }, (_, day) => photo(`f${day}`, `2026-01-0${day + 1}`)));
+    return { ...parts, offlineMap, repositories: withDownloadsOf(parts, offlineMap) };
+  };
+  const withDownloadsOf = ({ remote, saved }: ReturnType<typeof setUp>, offlineMap: object) => withDownloads({ ...remote, offlineMap } as any, {
+    isAvailable: true, readAll: async () => [...saved.values()], read: async (id) => saved.get(id) ?? null,
+    write: async (next) => { saved.set(next.refuge.id, next); }, remove: async (id) => { saved.delete(id); }, sizeMb: async (ids) => ids.length * 3,
+  });
+  const go = (repositories: ReturnType<typeof withDownloads>, signal = new AbortController().signal, onProgress = jest.fn()) => repositories.offlineMap.download('andorra', onProgress, signal);
+
+  it('desa la fitxa de cada refugi de la zona amb cinc fotos, i no toca els baixats un per un', async () => {
+    const { saved, repositories } = zone();
+    const onProgress = jest.fn();
+    expect(await go(repositories, undefined, onProgress)).toBe(true);
+    expect([...saved.keys()].sort()).toEqual(['a', 'b', 'sol']);
+    expect(saved.get('a')).toMatchObject({ zoneId: 'andorra' });
+    expect(saved.get('a')!.media).toHaveLength(ZONE_PHOTOS);
+    expect(saved.get('sol')!.zoneId).toBeUndefined();
+    expect(onProgress).toHaveBeenLastCalledWith(1);
+    expect((await repositories.offlineMap.status()).andorra).toMatchObject({ progress: 1, needsRefuges: false, sizeMb: 26 });
+  });
+
+  it('posar al dia un refugi de la zona no li dona les fotos d\'un de baixat tot sol', async () => {
+    const { saved, repositories } = zone();
+    await go(repositories);
+    await repositories.downloads.save('a');
+    expect(saved.get('a')).toMatchObject({ zoneId: 'andorra' });
+    expect(saved.get('a')!.media).toHaveLength(ZONE_PHOTOS);
+  });
+
+  it('si falla algun refugi, el mapa hi és però diu que en falta informació, i en continuar només demana el que falta', async () => {
+    const { remote, repositories } = zone();
+    remote.doubts.listByRefuge.mockImplementation(async (id: string) => { if (id === 'b') throw new Error('500'); return []; });
+    expect(await go(repositories)).toBe(false);
+    const { progress, needsRefuges, isComplete } = (await repositories.offlineMap.status()).andorra;
+    expect({ needsRefuges, isComplete }).toEqual({ needsRefuges: true, isComplete: true });
+    expect(progress).toBeCloseTo(0.8);
+    remote.doubts.listByRefuge.mockResolvedValue([]);
+    remote.refuges.getById.mockClear();
+    expect(await go(repositories)).toBe(true);
+    expect(remote.refuges.getById.mock.calls).toEqual([['b']]);
+  });
+
+  it('aturada no baixa cap refugi, i una zona que només tenia el mapa ho diu', async () => {
+    const { saved, repositories } = zone();
+    const stopped = new AbortController();
+    stopped.abort();
+    expect(await go(repositories, stopped.signal)).toBe(false);
+    expect([...saved.keys()]).toEqual(['sol']);
+    expect((await repositories.offlineMap.status()).andorra).toMatchObject({ needsRefuges: true, progress: 0.4 });
+  });
+
+  it('en treure la zona se\'n van els seus refugis, i no els baixats un per un', async () => {
+    const { saved, repositories, offlineMap } = zone();
+    await go(repositories);
+    await repositories.offlineMap.remove('andorra');
+    expect([...saved.keys()]).toEqual(['sol']);
+    expect(offlineMap.remove).toHaveBeenCalledWith('andorra');
+    expect(await repositories.offlineMap.status()).toEqual({});
+  });
 });

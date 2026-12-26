@@ -47,6 +47,7 @@ export const queryClient = new QueryClient({
  * Used to identify and invalidate cached data
  */
 export const queryKeys = {
+  downloads: () => ['downloads'] as const,
   // Refuges
   refuges: ['refuges'] as const,
   refugesList: (filters?: Record<string, any>) => 

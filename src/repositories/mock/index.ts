@@ -113,6 +113,7 @@ const memoryCopies: CopyStore = {
   read: async (id) => clone(copies.get(id) ?? null),
   write: async (copy) => { copies.set(copy.refuge.id, clone(copy)); },
   remove: async (id) => { copies.delete(id); },
+  sizeMb: async (ids) => ids.length * 2,
 };
 
 const remote: Omit<Repositories, 'downloads'> = {

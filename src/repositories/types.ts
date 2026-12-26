@@ -156,7 +156,7 @@ export interface LocationRepository {
   isAvailable(): Promise<boolean>;
 }
 
-export interface OfflineZoneStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number }
+export interface OfflineZoneStatus { progress: number; isComplete: boolean; downloadedAt: string | null; sizeMb: number; /** Hi ha el mapa, però no la fitxa de tots els refugis. */ needsRefuges?: boolean }
 export interface OfflineMapRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
@@ -174,11 +174,19 @@ export interface OfflineMapRepository {
 }
 
 /** Tot el que se sap d'un refugi el dia que es va baixar. */
-export interface RefugeCopy { refuge: Location; experiences: Experience[]; doubts: Doubt[]; media: ImageMetadata[]; savedAt: string }
+export interface RefugeCopy {
+  refuge: Location;
+  experiences: Experience[];
+  doubts: Doubt[];
+  media: ImageMetadata[];
+  savedAt: string;
+  /** La zona amb què es va baixar. Sense, es va baixar tot sol. */
+  zoneId?: string;
+}
 export interface DownloadRepository {
   /** Fals on no es poden desar fitxers (navegador). */
   isAvailable: boolean;
-  /** Quants se'n poden tenir alhora. */
+  /** Quants se'n poden tenir alhora dels que es baixen un per un. */
   limit: number;
   /** Del més nou al més vell. */
   list(): Promise<RefugeCopy[]>;

@@ -61,7 +61,7 @@ function InsideSection({ refuge }: { refuge: Location }) {
 function OfflineRow({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const { copy, isDownloading, download, remove, isFull, limit } = useDownload(refuge);
+  const { copy, isDownloading, download, remove, isFull, limit } = useDownload(refuge, { keepFresh: true });
   if (copy) {
     return <ListRow testID="remove-offline" icon="check" title={t('downloads.saved')} subtitle={isDownloading ? t('downloads.updating') : t('downloads.savedText', { date: formatDay(localDay(copy.savedAt), i18n.language) })} right="trash" onPress={remove} />;
   }

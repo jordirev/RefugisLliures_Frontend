@@ -2,10 +2,12 @@ import React, { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
+import NetInfo from '@react-native-community/netinfo';
 import { useTranslation } from '../../hooks/useTranslation';
 import { duration, layout, radius, shadows, spacing } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
-import { Icon, Press, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
+import { useSnackbar } from './Feedback';
+import { Icon, Press, SubmitHandledError, Text, useDelayed, useSubmitOwner, type IconName, type SubmitOptions } from '../primitives';
 
 export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'dangerSoft' | 'surface' | 'neutral' | 'plain';
 
@@ -126,6 +128,17 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
   const { t } = useTranslation();
   const id = useId();
   const { run, isBusy, failedId } = useSubmitOwner(id);
+  const { show } = useSnackbar();
+  // Sense connexió no hi ha res a corregir al formulari: ho diu un avís, i el botó queda com estava
+  const send = async () => {
+    try {
+      return await action();
+    } catch (error) {
+      if ((await NetInfo.fetch()).isConnected !== false) throw error;
+      show(t('state.errorOffline'), undefined, 'warning');
+      throw new SubmitHandledError();
+    }
+  };
   return (
     <Button
       {...rest}
@@ -133,7 +146,7 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
       label={failedId === id ? retryLabel ?? t('ds.retry') : label}
       onPress={() => {
         if (validate && !validate()) return;
-        run(id, action, { onDone, errorText, timeoutMs });
+        run(id, send, { onDone, errorText, timeoutMs });
       }}
     />
   );

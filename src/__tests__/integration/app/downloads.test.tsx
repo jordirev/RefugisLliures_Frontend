@@ -81,3 +81,16 @@ it('amb el màxim de baixats no en baixa cap més, i porta a treure\'n algun', a
   expect(await downloadRepository.list()).toHaveLength(1);
   downloadRepository.limit = limit;
 });
+
+it('els refugis d\'una zona surten a Baixats dins de la zona, i no gasten el límit', async () => {
+  await downloadRepository.save('armena');
+  const [alone] = await downloadRepository.list();
+  const list = jest.spyOn(downloadRepository, 'list').mockResolvedValue([alone, ...['aula', 'x'].map((id) => ({ ...alone, zoneId: 'andorra', refuge: { ...alone.refuge, id, name: `Refugi ${id}` } }))]);
+  await renderScreen(SavedScreen, { list: 'downloaded' });
+  expect(await seeText(t('downloads.count', { used: 1, max: downloadRepository.limit }))).toBeTruthy();
+  await gone('refuge-aula');
+  await press('downloaded-zone-andorra');
+  await press('refuge-aula');
+  expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'aula' });
+  list.mockRestore();
+});

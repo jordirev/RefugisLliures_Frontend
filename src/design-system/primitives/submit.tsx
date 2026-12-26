@@ -9,6 +9,9 @@ export class SubmitTimeoutError extends Error {
   }
 }
 
+/** L'error ja s'ha dit a la pantalla: només cal tornar-la a deixar tocar. */
+export class SubmitHandledError extends Error {}
+
 export interface SubmitOptions {
   /** Què es fa quan el servidor ha contestat bé (navegar, tancar...). La pantalla ja està desbloquejada. */
   onDone?: (result: any) => void;
@@ -75,8 +78,9 @@ export function useSubmitController(): SubmitState {
       .catch((error) => {
         if (!mounted.current) return;
         const timeout = error instanceof SubmitTimeoutError;
-        const text = timeout || !options.errorText ? null : options.errorText(error);
-        const handled = !timeout && !!options.errorText && text === null;
+        const said = error instanceof SubmitHandledError;
+        const text = timeout || said || !options.errorText ? null : options.errorText(error);
+        const handled = said || (!timeout && !!options.errorText && text === null);
         setState({ busyId: null, failedId: handled ? null : id, error: handled ? null : { timeout, text } });
       })
       .finally(() => {

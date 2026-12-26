@@ -9,10 +9,13 @@ import { useRevealOnOpen } from './reveal';
 /**
  * Obre i tanca el contingut cap avall. Tancat, no es pot tocar ni el llegeix el lector de pantalla.
  * `gap` és la separació de la columna que el conté, perquè tancat no hi deixi un forat.
+ * `lazy` no pinta el contingut fins que s'obre: per a llistes llargues.
  */
-export function Fold({ open, gap = 0, children }: { open: boolean; gap?: number; children: React.ReactNode }) {
+export function Fold({ open, gap = 0, lazy, children }: { open: boolean; gap?: number; lazy?: boolean; children: React.ReactNode }) {
   const reduced = useReducedMotion();
   const [height, setHeight] = useState<number | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open && !wasOpen) setWasOpen(true);
   return (
     <Animated.View
       style={[styles.clip, reduced ? null : open ? styles.unfold : styles.foldAway, { height: open ? height ?? undefined : 0, opacity: open ? 1 : 0, marginTop: open ? 0 : -gap }]}
@@ -22,7 +25,7 @@ export function Fold({ open, gap = 0, children }: { open: boolean; gap?: number;
       aria-hidden={!open}
     >
       <View style={height === null && open ? null : styles.measure} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
-        {children}
+        {lazy && !wasOpen ? null : children}
       </View>
     </Animated.View>
   );

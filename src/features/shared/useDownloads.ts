@@ -3,11 +3,13 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { Location } from '../../models';
+import { queryKeys } from '../../config/queryClient';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
+import { inParallel } from '../../utils/inParallel';
 import { useIsOffline } from './useConnectivity';
 import { useUndoableRemoval } from './useUndoableRemoval';
 
-const KEY = ['downloads'] as const;
+const KEY = queryKeys.downloads();
 /** Fora de `KEY`: que es refresquin totes no vol dir que se n'estigui baixant una de concreta. */
 const ALL = ['downloads-refresh'] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -27,10 +29,10 @@ export function useDownloads() {
     });
   }, [client, remove, t]);
   const copies = (query.data ?? NONE).filter((copy) => !hidden.has(removalId(copy.refuge.id)));
-  return { ...query, isAvailable: downloadRepository.isAvailable, copies, limit: downloadRepository.limit, isFull: copies.length >= downloadRepository.limit, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
+  return { ...query, isAvailable: downloadRepository.isAvailable, copies, limit: downloadRepository.limit, isFull: copies.filter((copy) => !copy.zoneId).length >= downloadRepository.limit, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
 }
 
-/** Tornar a baixar totes les còpies, d'una en una, per si res ha canviat. */
+/** Tornar a baixar totes les còpies, per si res ha canviat. */
 export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
@@ -41,10 +43,8 @@ export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
     mutationKey: ALL,
     mutationFn: async () => {
       let failed = 0;
-      for (const { refuge } of copies) {
-        await downloadRepository.save(refuge.id).catch(() => { failed += 1; });
-        await client.invalidateQueries({ queryKey: KEY });
-      }
+      await inParallel(copies, async ({ refuge }) => { await downloadRepository.save(refuge.id).catch(() => { failed += 1; }); });
+      await client.invalidateQueries({ queryKey: KEY });
       return failed;
     },
     onSuccess: (failed) => (failed ? show(t('downloads.someFailed', { count: failed }), undefined, 'warning') : show(t('downloads.allRefreshed'))),
@@ -57,8 +57,11 @@ export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
   return { isRefreshing, refresh };
 }
 
-/** Baixar un refugi i treure'l. La baixada continua encara que se surti de la pantalla. */
-export function useDownload(refuge: Location) {
+/**
+ * Baixar un refugi i treure'l. La baixada continua encara que se surti de la pantalla.
+ * `keepFresh` posa al dia una còpia vella: només a la fitxa, perquè en una llista es tornarien a baixar totes de cop.
+ */
+export function useDownload(refuge: Location, { keepFresh = false } = {}) {
   const { id, name } = refuge;
   const { t } = useTranslation();
   const { show } = useSnackbar();
@@ -77,10 +80,10 @@ export function useDownload(refuge: Location) {
   const refreshed = useRef(false);
   const savedAt = copy?.savedAt;
   useEffect(() => {
-    if (refreshed.current || offline || !savedAt || Date.now() - Date.parse(savedAt) < DAY_MS) return;
+    if (!keepFresh || refreshed.current || offline || !savedAt || Date.now() - Date.parse(savedAt) < DAY_MS) return;
     refreshed.current = true;
     mutateAsync().catch(() => undefined);
-  }, [mutateAsync, offline, savedAt]);
+  }, [keepFresh, mutateAsync, offline, savedAt]);
 
   const download = () => {
     if (isFull) return;

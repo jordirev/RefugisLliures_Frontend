@@ -36,14 +36,18 @@ export function OfflineZonesScreen() {
   const summary = () => {
     if (isWaiting) return t('layers.waiting');
     if (isCurrent) return minutesLeft === null ? t('layers.progress', { percent }) : t('layers.progressLeft', { percent, count: minutesLeft });
+    if (status?.needsRefuges) return t('layers.needsRefuges', { percent });
     if (status?.isComplete) return t('layers.ready', { date: status.downloadedAt ? formatDay(status.downloadedAt.slice(0, 10), i18n.language) : '', size: Math.round(status.sizeMb) });
     if (status) return t('layers.partial', { percent });
-    return t('layers.size', { size: estimatedMb(zone.id) });
+    return t('layers.size', { size: estimatedMb(zone.id, count) });
   };
+  const isWhole = !!status?.isComplete && !status.needsRefuges;
   const action = () => {
     if (isCurrent || isWaiting) return <Button testID="offline-stop" kind="secondary" label={t('layers.stop')} onPress={() => stop(zone.id)} />;
-    if (status?.isComplete) return <Button testID="offline-delete" kind="dangerSoft" icon="trash" label={t('layers.delete')} onPress={() => remove(zone.id)} />;
-    return <Button testID="offline-download" icon="download" label={t(status ? 'layers.resume' : 'layers.download')} onPress={() => download(zone.id)} />;
+    if (isWhole) return <Button testID="offline-delete" kind="dangerSoft" icon="trash" label={t('layers.delete')} onPress={() => remove(zone.id)} />;
+    const start = <Button testID="offline-download" icon="download" label={t(status ? 'layers.resume' : 'layers.download')} onPress={() => download(zone.id)} style={styles.fill} />;
+    if (!status) return <Row>{start}</Row>;
+    return <Row gap={spacing.s8}>{start}<IconButton testID="offline-delete" icon="trash" look="soft" label={t('layers.delete')} onPress={() => remove(zone.id)} /></Row>;
   };
   return (
     <Screen testID="offline-zones">
@@ -62,8 +66,9 @@ export function OfflineZonesScreen() {
                 </Column>
                 <IconButton testID="zone-next" icon="chevronRight" label={t('layers.nextZone')} onPress={() => step(1)} />
               </Row>
-              {status && !status.isComplete ? <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}><View style={[styles.progress, { width: `${percent}%` }]} /></View> : null}
+              {status && (isCurrent || !isWhole) ? <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}><View style={[styles.progress, { width: `${percent}%` }]} /></View> : null}
               <Text variant="small" weight="medium" numeric align="center" testID="offline-summary">{summary()}</Text>
+              {status ? null : <Text variant="small" tone="soft" align="center">{t('layers.contents')}</Text>}
               {failed === zone.id ? <Note kind="error" text={t('layers.failed')} /> : null}
               {action()}
             </Column>

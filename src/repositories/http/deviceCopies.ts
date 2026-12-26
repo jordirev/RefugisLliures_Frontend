@@ -17,11 +17,9 @@ async function readFolder(folder: Directory): Promise<RefugeCopy | null> {
   if (!index.exists) return null;
   try {
     const copy: RefugeCopy = JSON.parse(await index.text());
+    const names = new Set(folder.list().map((entry) => entry.name));
     // La carpeta de documents pot canviar de lloc en actualitzar l'app: l'adreça es calcula cada vegada
-    return withPhotos(copy, (media) => {
-      const file = photoIn(folder, media);
-      return file.exists ? file.uri : null;
-    });
+    return withPhotos(copy, (media) => (names.has(safe(media.key)) ? photoIn(folder, media).uri : null));
   } catch {
     return null;
   }
@@ -54,4 +52,5 @@ export const deviceCopies: CopyStore = {
     const folder = folderOf(id);
     if (folder.exists) folder.delete();
   },
+  sizeMb: async (ids) => ids.reduce((sum, id) => sum + (folderOf(id).size ?? 0), 0) / 1024 ** 2,
 };
