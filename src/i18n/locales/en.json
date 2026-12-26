@@ -1111,7 +1111,7 @@
     "acceptPrefix": "By continuing you accept the",
     "createPrefix": "By creating the account you accept the",
     "termsLink": "terms and privacy policy",
-    "offlineHint": "You’re offline. You can go in without signing in and see the maps you downloaded.",
+    "offlineHint": "You can go in without signing in and see the maps you downloaded.",
     "offlineEnter": "Enter offline",
     "signUp": {
       "title": "Create account",
@@ -1389,10 +1389,9 @@
     "manque_un_mur": "A wall is missing"
   },
   "state": {
-    "offlineTitle": "No signal.",
-    "offlineText": "You’re using the downloaded map. What you write will be sent when you’re back online.",
-    "offlineNoMap": "You haven’t downloaded a map. What you write will be sent when you’re back online.",
-    "offlineNoSession": "You’re signed out. What you write will be sent when you sign in.",
+    "offlineTitle": "You’re offline.",
+    "offlineText": "What you write will be sent when you’re back online.",
+    "offlineNoSession": "What you write will be sent when you sign in.",
     "queued": "Saved on your phone. It’ll be sent automatically when you’re online.",
     "queuedNoSession": "Saved on your phone. It’ll be sent when you sign in.",
     "errorRefuges": "We couldn’t load the huts",
@@ -1740,8 +1739,8 @@
     "offline": "You need a connection to download the hut",
     "remove": "Remove {{name}} from your phone",
     "removed": "You removed {{name}} from your phone",
-    "note": "You’re offline. This information is from {{date}}.",
-    "noteMap": "You’re offline. Only this refuge’s basic information is here. To have all of it, download it when you’re back online.",
+    "note": "This information is from {{date}}.",
+    "noteMap": "Only this refuge’s basic information is here. To have all of it, download it when you’re back online.",
     "formats": "Offline, PDF, GPX and KML",
     "emptyTitle": "You haven’t downloaded any huts yet",
     "emptyText": "Open a hut and tap “Download the refuge”. You’ll be able to view it even without coverage."
@@ -1860,7 +1859,6 @@
     "proposalsPending_other": "{{count}} pending",
     "proposalsRejected_one": "{{count}} rejected",
     "proposalsRejected_other": "{{count}} rejected",
-    "offline": "You’re offline. This is from the last time you were connected.",
     "proposalsNone": "New huts and corrections",
     "notices": "Moderation notices",
     "noticesNew_one": "{{count}} new notice",

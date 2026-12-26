@@ -1125,7 +1125,7 @@
     "acceptPrefix": "Ao continuar, aceitas os",
     "createPrefix": "Ao criar a conta, aceitas os",
     "termsLink": "termos e a privacidade",
-    "offlineHint": "Não há ligação. Podes entrar sem sessão e ver os mapas que tenhas transferido.",
+    "offlineHint": "Podes entrar sem sessão e ver os mapas que tenhas transferido.",
     "offlineEnter": "Entrar sem ligação",
     "signUp": {
       "title": "Criar conta",
@@ -1403,10 +1403,9 @@
     "manque_un_mur": "Falta uma parede"
   },
   "state": {
-    "offlineTitle": "Sem rede.",
-    "offlineText": "Estás a usar o mapa transferido. O que escreveres será enviado quando voltares a ter rede.",
-    "offlineNoMap": "Não transferiste nenhum mapa. O que escreveres será enviado quando voltares a ter rede.",
-    "offlineNoSession": "Sem sessão. O que escreveres será enviado quando entrares com a tua conta.",
+    "offlineTitle": "Sem ligação.",
+    "offlineText": "O que escreveres será enviado quando voltares a ter.",
+    "offlineNoSession": "O que escreveres será enviado quando entrares com a tua conta.",
     "queued": "Guardado no telemóvel. Será enviado automaticamente quando houver ligação.",
     "queuedNoSession": "Guardado no telemóvel. Será enviado quando entrares com a tua conta.",
     "errorRefuges": "Não conseguimos carregar os refúgios",
@@ -1754,8 +1753,8 @@
     "offline": "É preciso ligação para transferir o refúgio",
     "remove": "Remover {{name}} do telemóvel",
     "removed": "Removeste {{name}} do telemóvel",
-    "note": "Não tens ligação. Esta informação é de {{date}}.",
-    "noteMap": "Não tens ligação. Só está disponível a informação básica deste refúgio. Para a teres toda, transfere-o quando tiveres.",
+    "note": "Esta informação é de {{date}}.",
+    "noteMap": "Só está disponível a informação básica deste refúgio. Para a teres toda, transfere-o quando tiveres ligação.",
     "formats": "Sem ligação, PDF, GPX e KML",
     "emptyTitle": "Ainda não transferiste nenhum refúgio",
     "emptyText": "Abre um refúgio e toca em «Transferir o refúgio». Poderás vê-lo mesmo que não tenhas rede."
@@ -1874,7 +1873,6 @@
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} rejeitada",
     "proposalsRejected_other": "{{count}} rejeitadas",
-    "offline": "Sem ligação. São os dados da última vez que a tiveste.",
     "proposalsNone": "Refúgios novos e correções",
     "notices": "Avisos de moderação",
     "noticesNew_one": "{{count}} aviso novo",

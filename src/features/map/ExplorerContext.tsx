@@ -9,7 +9,6 @@ import { queryKeys } from '../../config/queryClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { downloadRepository, locationRepository, offlineMapRepository, type UserCoordinates } from '../../repositories';
 import { useIsOffline } from '../shared/useConnectivity';
-import { useServerState } from '../shared/useServerState';
 import { distanceKm } from '../shared/refugeView';
 import { filterRefuges, NO_FILTERS, type RefugeFilters } from './filters';
 import { canReverse as canReverseSort, createSorter, rankNames, type SortBy } from './sorting';
@@ -89,7 +88,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const { firebaseUser, isAuthenticated, isOfflineMode } = useAuth();
   const uid = firebaseUser?.uid;
   const noSignal = useIsOffline();
-  const isOffline = useServerState() === 'offline' || noSignal || isOfflineMode;
+  const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
   const isMissing = !data && (isOffline || isError);
   const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isMissing, networkMode: 'always' });

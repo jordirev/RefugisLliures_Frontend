@@ -12,7 +12,7 @@ export function ErrorState({ title, onRetry }: { title: string; onRetry: () => v
   const isOffline = useIsOffline();
   const server = useServerState();
   useEffect(() => serverStatus.suspect(), []);
-  const reason = isOffline || server === 'offline' ? 'state.errorOffline' : server === 'down' ? 'state.errorText' : 'state.errorOther';
+  const reason = isOffline ? 'state.errorOffline' : server === 'down' ? 'state.errorText' : 'state.errorOther';
   return (
     <Column flex={1} style={styles.host}>
       <View style={styles.before} />

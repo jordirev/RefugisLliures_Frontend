@@ -1125,7 +1125,7 @@
     "acceptPrefix": "Ao continuar aceptas os",
     "createPrefix": "Ao crear a conta aceptas os",
     "termsLink": "termos e a privacidade",
-    "offlineHint": "Non hai conexión. Podes entrar sen sesión e mirar os mapas que xa descargaches.",
+    "offlineHint": "Podes entrar sen sesión e mirar os mapas que xa descargaches.",
     "offlineEnter": "Entrar sen conexión",
     "signUp": {
       "title": "Crear conta",
@@ -1403,10 +1403,9 @@
     "manque_un_mur": "Falta unha parede"
   },
   "state": {
-    "offlineTitle": "Sen cobertura.",
-    "offlineText": "Usas o mapa descargado. O que escribas enviarase cando volvas ter cobertura.",
-    "offlineNoMap": "Non descargaches ningún mapa. O que escribas enviarase cando volvas ter cobertura.",
-    "offlineNoSession": "Sen sesión. O que escribas enviarase cando entres coa túa conta.",
+    "offlineTitle": "Sen conexión.",
+    "offlineText": "O que escribas enviarase cando volvas ter.",
+    "offlineNoSession": "O que escribas enviarase cando entres coa túa conta.",
     "queued": "Gardado no teléfono. Enviarase automaticamente cando haxa conexión.",
     "queuedNoSession": "Gardado no teléfono. Enviarase cando entres coa túa conta.",
     "errorRefuges": "Non puidemos cargar os refuxios",
@@ -1754,8 +1753,8 @@
     "offline": "Cómpre conexión para descargar o refuxio",
     "remove": "Quitar {{name}} do móbil",
     "removed": "Quitaches {{name}} do móbil",
-    "note": "Non tes conexión. Esta información é do {{date}}.",
-    "noteMap": "Non tes conexión. Só está a información básica deste refuxio. Para tela toda, descárgao cando teñas.",
+    "note": "Esta información é do {{date}}.",
+    "noteMap": "Só está a información básica deste refuxio. Para tela toda, descárgao cando teñas conexión.",
     "formats": "Sen conexión, PDF, GPX e KML",
     "emptyTitle": "Aínda non descargaches ningún refuxio",
     "emptyText": "Abre un refuxio e toca «Descargar o refuxio». Poderás velo aínda que non teñas cobertura."
@@ -1874,7 +1873,6 @@
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} rexeitada",
     "proposalsRejected_other": "{{count}} rexeitadas",
-    "offline": "Sen conexión. Son os datos da última vez que a tiveches.",
     "proposalsNone": "Refuxios novos e correccións",
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso novo",

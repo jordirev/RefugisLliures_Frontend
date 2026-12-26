@@ -3,11 +3,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Column, FilterPill, Icon, Note, Press, Text, layout, radius, shadows, spacing, useScreenInsets, themed, useColors, useThemed } from '../../../design-system';
-import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
-import { useOfflineMap } from '../offlineMap';
 import { useServerState } from '../../shared/useServerState';
 import { useFilterLabels } from '../useFilterLabels';
 
@@ -45,10 +43,8 @@ export function ExplorerTop() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { top } = useScreenInsets();
-  const { firebaseUser } = useAuth();
-  const { filters, setFilters, isOffline, isError, retry } = useExplorer();
+  const { filters, setFilters, isError, retry } = useExplorer();
   const isDown = useServerState() === 'down';
-  const hasMap = useOfflineMap().ready.length > 0;
   const label = useFilterLabels();
   const active = activeFilters(filters);
   return (
@@ -59,7 +55,6 @@ export function ExplorerTop() {
           {active.map((filter) => <FilterPill key={filter.id} label={label(filter, filters)} onRemove={() => setFilters(filter.without)} />)}
         </ScrollView>
       ) : null}
-      {isOffline ? <View style={styles.inset}><Note kind="warning" icon="download" title={t('state.offlineTitle')} text={t(firebaseUser ? (hasMap ? 'state.offlineText' : 'state.offlineNoMap') : 'state.offlineNoSession')} /></View> : null}
       {isError ? <View style={styles.inset}><Note kind="warning" title={`${t('state.errorRefuges')}.`} text={isDown ? '' : t('state.errorOther')} action={{ label: t('ds.retry'), onPress: retry, testID: 'error-retry' }} /></View> : null}
     </Column>
   );

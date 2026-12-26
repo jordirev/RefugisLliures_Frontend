@@ -1121,7 +1121,7 @@
     "acceptPrefix": "Al continuar aceptas los",
     "createPrefix": "Al crear la cuenta aceptas los",
     "termsLink": "términos y la privacidad",
-    "offlineHint": "No hay conexión. Puedes entrar sin sesión y ver los mapas que hayas descargado.",
+    "offlineHint": "Puedes entrar sin sesión y ver los mapas que hayas descargado.",
     "offlineEnter": "Entrar sin conexión",
     "signUp": {
       "title": "Crear cuenta",
@@ -1399,10 +1399,9 @@
     "manque_un_mur": "Falta una pared"
   },
   "state": {
-    "offlineTitle": "Sin cobertura.",
-    "offlineText": "Usas el mapa descargado. Lo que escribas se enviará cuando vuelvas a tener.",
-    "offlineNoMap": "No has descargado ningún mapa. Lo que escribas se enviará cuando vuelvas a tener cobertura.",
-    "offlineNoSession": "Sin sesión. Lo que escribas se enviará cuando entres con tu cuenta.",
+    "offlineTitle": "Sin conexión.",
+    "offlineText": "Lo que escribas se enviará cuando vuelvas a tener.",
+    "offlineNoSession": "Lo que escribas se enviará cuando entres con tu cuenta.",
     "queued": "Guardado en el teléfono. Se enviará solo cuando haya conexión.",
     "queuedNoSession": "Guardado en el teléfono. Se enviará cuando entres con tu cuenta.",
     "errorRefuges": "No hemos podido cargar los refugios",
@@ -1750,8 +1749,8 @@
     "offline": "Hace falta conexión para descargar el refugio",
     "remove": "Quitar {{name}} del móvil",
     "removed": "Has quitado {{name}} del móvil",
-    "note": "No tienes conexión. Esta información es del {{date}}.",
-    "noteMap": "No tienes conexión. Solo está la información básica de este refugio. Para tenerla toda, descárgalo cuando tengas.",
+    "note": "Esta información es del {{date}}.",
+    "noteMap": "Solo está la información básica de este refugio. Para tenerla toda, descárgalo cuando tengas conexión.",
     "formats": "Sin conexión, PDF, GPX y KML",
     "emptyTitle": "Aún no has descargado ningún refugio",
     "emptyText": "Abre un refugio y toca «Descargar el refugio». Lo podrás ver aunque no tengas cobertura."
@@ -1870,7 +1869,6 @@
     "proposalsPending_other": "{{count}} pendientes",
     "proposalsRejected_one": "{{count}} rechazada",
     "proposalsRejected_other": "{{count}} rechazadas",
-    "offline": "Sin conexión. Son los datos de la última vez que tuviste.",
     "proposalsNone": "Refugios nuevos y correcciones",
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso nuevo",

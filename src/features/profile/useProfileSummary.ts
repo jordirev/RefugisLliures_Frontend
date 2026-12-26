@@ -5,7 +5,6 @@ import { useMyProposals } from '../../hooks/useProposalsQuery';
 import { useRenovations } from '../../hooks/useRenovationsQuery';
 import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import { keepExtras, readExtras } from '../../services/profileCopy';
-import { useIsOffline } from '../shared/useConnectivity';
 
 /** Façana del perfil: qui soc, què he fet i què tinc pendent. Mentre el servidor no contesta, o sense connexió, surt l'última còpia. */
 export function useProfileSummary() {
@@ -46,6 +45,5 @@ export function useProfileSummary() {
     /** `undefined` si encara no se sap. */
     proposals: waiting ?? copy?.proposals,
     lastRefuges: recent ?? copy?.lastRefuges ?? [],
-    offline: useIsOffline(),
   };
 }

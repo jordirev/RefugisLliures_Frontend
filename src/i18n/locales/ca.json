@@ -1125,7 +1125,7 @@
     "acceptPrefix": "En continuar acceptes els",
     "createPrefix": "En crear el compte acceptes els",
     "termsLink": "termes i la privacitat",
-    "offlineHint": "No hi ha connexió. Pots entrar sense sessió i mirar els mapes que hagis baixat.",
+    "offlineHint": "Pots entrar sense sessió i mirar els mapes que hagis baixat.",
     "offlineEnter": "Entrar sense connexió",
     "signUp": {
       "title": "Crear compte",
@@ -1403,10 +1403,9 @@
     "manque_un_mur": "Hi falta una paret"
   },
   "state": {
-    "offlineTitle": "Sense cobertura.",
-    "offlineText": "Fas servir el mapa baixat. El que escriguis s’enviarà quan en tornis a tenir.",
-    "offlineNoMap": "No has baixat cap mapa. El que escriguis s’enviarà quan tornis a tenir cobertura.",
-    "offlineNoSession": "Sense sessió. El que escriguis s’enviarà quan entris amb el teu compte.",
+    "offlineTitle": "Sense connexió.",
+    "offlineText": "El que escriguis s’enviarà quan en tornis a tenir.",
+    "offlineNoSession": "El que escriguis s’enviarà quan entris amb el teu compte.",
     "queued": "Desat al telèfon. S’enviarà sol quan hi hagi connexió.",
     "queuedNoSession": "Desat al telèfon. S’enviarà quan entris amb el teu compte.",
     "errorRefuges": "No hem pogut carregar els refugis",
@@ -1754,8 +1753,8 @@
     "offline": "Cal connexió per baixar el refugi",
     "remove": "Treure {{name}} del mòbil",
     "removed": "Has tret {{name}} del mòbil",
-    "note": "No tens connexió. Aquesta informació és del {{date}}.",
-    "noteMap": "No tens connexió. Només hi ha la informació bàsica d’aquest refugi. Per tenir-la tota, baixa’l quan en tinguis.",
+    "note": "Aquesta informació és del {{date}}.",
+    "noteMap": "Només hi ha la informació bàsica d’aquest refugi. Per tenir-la tota, baixa’l quan tinguis connexió.",
     "formats": "Sense connexió, PDF, GPX i KML",
     "emptyTitle": "Encara no has baixat cap refugi",
     "emptyText": "Obre un refugi i toca «Baixar el refugi». El podràs veure encara que no tinguis cobertura."
@@ -1874,7 +1873,6 @@
     "proposalsPending_other": "{{count}} pendents",
     "proposalsRejected_one": "{{count}} rebutjada",
     "proposalsRejected_other": "{{count}} rebutjades",
-    "offline": "Sense connexió. Són les dades de l’última vegada que en vas tenir.",
     "proposalsNone": "Refugis nous i correccions",
     "notices": "Avisos de moderació",
     "noticesNew_one": "{{count}} avís nou",

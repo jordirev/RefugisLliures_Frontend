@@ -1124,7 +1124,7 @@
     "acceptPrefix": "En continuant, tu acceptes les",
     "createPrefix": "En créant le compte, tu acceptes les",
     "termsLink": "conditions et la confidentialité",
-    "offlineHint": "Pas de connexion. Tu peux entrer sans session et voir les cartes téléchargées.",
+    "offlineHint": "Tu peux entrer sans session et voir les cartes téléchargées.",
     "offlineEnter": "Entrer hors connexion",
     "signUp": {
       "title": "Créer un compte",
@@ -1402,10 +1402,9 @@
     "manque_un_mur": "Il manque un mur"
   },
   "state": {
-    "offlineTitle": "Pas de réseau.",
-    "offlineText": "Tu utilises la carte téléchargée. Ce que tu écris sera envoyé au retour du réseau.",
-    "offlineNoMap": "Tu n’as téléchargé aucune carte. Ce que tu écris sera envoyé au retour du réseau.",
-    "offlineNoSession": "Tu n’es pas connecté à ton compte. Ce que tu écris sera envoyé quand tu t’y connecteras.",
+    "offlineTitle": "Pas de connexion.",
+    "offlineText": "Ce que tu écris sera envoyé dès qu’elle reviendra.",
+    "offlineNoSession": "Ce que tu écris sera envoyé quand tu t’y connecteras.",
     "queued": "Enregistré sur le téléphone. Ça partira tout seul dès qu’il y aura du réseau.",
     "queuedNoSession": "Enregistré sur le téléphone. Ça partira quand tu te connecteras à ton compte.",
     "errorRefuges": "Impossible de charger les refuges",
@@ -1753,8 +1752,8 @@
     "offline": "Il faut une connexion pour télécharger le refuge",
     "remove": "Retirer {{name}} du téléphone",
     "removed": "Tu as retiré {{name}} du téléphone",
-    "note": "Tu es hors connexion. Ces informations datent du {{date}}.",
-    "noteMap": "Tu es hors connexion. Seules les informations de base de ce refuge sont là. Pour tout avoir, télécharge-le quand tu auras du réseau.",
+    "note": "Ces informations datent du {{date}}.",
+    "noteMap": "Seules les informations de base de ce refuge sont là. Pour tout avoir, télécharge-le quand tu auras du réseau.",
     "formats": "Hors connexion, PDF, GPX et KML",
     "emptyTitle": "Tu n’as encore téléchargé aucun refuge",
     "emptyText": "Ouvre un refuge et touche « Télécharger le refuge ». Tu pourras le voir même sans réseau."
@@ -1873,7 +1872,6 @@
     "proposalsPending_other": "{{count}} en attente",
     "proposalsRejected_one": "{{count}} refusée",
     "proposalsRejected_other": "{{count}} refusées",
-    "offline": "Pas de connexion. Ce sont les données de la dernière fois que tu en avais une.",
     "proposalsNone": "Nouveaux refuges et corrections",
     "notices": "Avis de modération",
     "noticesNew_one": "{{count}} nouvel avis",

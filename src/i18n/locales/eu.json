@@ -1125,7 +1125,7 @@
     "acceptPrefix": "Jarraituz gero, hauek onartzen dituzu:",
     "createPrefix": "Kontua sortzean, hauek onartzen dituzu:",
     "termsLink": "baldintzak eta pribatutasuna",
-    "offlineHint": "Ez dago konexiorik. Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
+    "offlineHint": "Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
     "offlineEnter": "Sartu konexiorik gabe",
     "signUp": {
       "title": "Sortu kontua",
@@ -1403,10 +1403,9 @@
     "manque_un_mur": "Horma bat falta da"
   },
   "state": {
-    "offlineTitle": "Estaldurarik ez.",
-    "offlineText": "Deskargatutako mapa erabiltzen ari zara. Idazten duzuna estaldura duzunean bidaliko da.",
-    "offlineNoMap": "Ez duzu maparik deskargatu. Idazten duzuna estaldura duzunean bidaliko da.",
-    "offlineNoSession": "Saiorik gabe. Idazten duzuna zure kontuarekin sartzen zarenean bidaliko da.",
+    "offlineTitle": "Konexiorik gabe.",
+    "offlineText": "Idazten duzuna konexioa duzunean bidaliko da.",
+    "offlineNoSession": "Idazten duzuna zure kontuarekin sartzen zarenean bidaliko da.",
     "queued": "Telefonoan gordeta. Konexioa dagoenean bidaliko da, automatikoki.",
     "queuedNoSession": "Telefonoan gordeta. Zure kontuarekin sartzen zarenean bidaliko da.",
     "errorRefuges": "Ezin izan ditugu aterpeak kargatu",
@@ -1754,8 +1753,8 @@
     "offline": "Konexioa behar da aterpea deskargatzeko",
     "remove": "Kendu {{name}} mugikorretik",
     "removed": "{{name}} mugikorretik kendu duzu",
-    "note": "Ez duzu konexiorik. Informazio honen data: {{date}}.",
-    "noteMap": "Ez duzu konexiorik. Aterpe honen oinarrizko informazioa baino ez dago. Dena edukitzeko, deskargatu konexioa duzunean.",
+    "note": "Informazio honen data: {{date}}.",
+    "noteMap": "Aterpe honen oinarrizko informazioa baino ez dago. Dena edukitzeko, deskargatu konexioa duzunean.",
     "formats": "Konexiorik gabe, PDF, GPX eta KML",
     "emptyTitle": "Oraindik ez duzu aterperik deskargatu",
     "emptyText": "Ireki aterpe bat eta sakatu «Deskargatu aterpea». Estaldurarik gabe ere ikusi ahal izango duzu."
@@ -1874,7 +1873,6 @@
     "proposalsPending_other": "{{count}} zain",
     "proposalsRejected_one": "{{count}} baztertuta",
     "proposalsRejected_other": "{{count}} baztertuta",
-    "offline": "Konexiorik gabe. Azkeneko aldiz konektatu zinenekoak dira datuak.",
     "proposalsNone": "Aterpe berriak eta zuzenketak",
     "notices": "Moderazio-oharrak",
     "noticesNew_one": "Ohar berri {{count}}",
