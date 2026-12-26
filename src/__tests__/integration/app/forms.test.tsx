@@ -3,7 +3,7 @@ import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpe
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Linking, Share } from 'react-native';
+import { Linking } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RejectProposalScreen } from '../../../features/proposals';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
@@ -359,12 +359,9 @@ describe('Reformes', () => {
     expect(update).toHaveBeenCalledWith('r4', expect.objectContaining({ description: 'Pintar-ho tot', materials_needed: 'Pinzells i roba vella\nBosses per a la brossa' }));
   });
 
-  it('m\'hi apunto, obro el grup, comparteixo i me\'n desapunto', async () => {
+  it('m\'hi apunto, obro el grup i me\'n desapunto', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as any);
     await renderScreen(RenovationScreen, { id: 'r2' });
-    await press('share-renovation');
-    expect(share.mock.calls[0][0]).toMatchObject({ message: expect.stringContaining('refugislliures://reforma/r2') });
     await press('join-renovation');
     expect(await screen.findByTestId('renovation-joined', {}, WAIT)).toBeTruthy();
     await press('open-group');

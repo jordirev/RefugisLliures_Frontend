@@ -20,7 +20,6 @@ export const iconPaths = {
   minus: [["path", {"d": "M5 12h14"}]],
   list: [["path", {"d": "M8 6h12M8 12h12M8 18h12M4 6h0.01M4 12h0.01M4 18h0.01"}]],
   check: [["path", {"d": "m5 12.5 4.5 4.5L19 7"}]],
-  share: [["path", {"d": "M12 15V4M8 7.5 12 4l4 3.5M5 12v7.5h14V12"}]],
   calendar: [["rect", {"x": 4, "y": 5.5, "width": 16, "height": 15, "rx": 2}], ["path", {"d": "M4 10h16M8 3v4M16 3v4"}]],
   pin: [["path", {"d": "M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"}], ["circle", {"cx": 12, "cy": 10, "r": 2.3}]],
   copy: [["rect", {"x": 9, "y": 9, "width": 11, "height": 11, "rx": 2}], ["path", {"d": "M5 15H4V4h11v1"}]],
