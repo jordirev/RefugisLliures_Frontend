@@ -201,6 +201,9 @@ jest.mock('expo-file-system/legacy', () => ({
 // Mock expo-asset: carrega un mòdul natiu en importar-se
 jest.mock('expo-asset', () => ({ Asset: { fromModule: jest.fn((id) => ({ uri: `asset://${id}`, downloadAsync: jest.fn().mockResolvedValue({ localUri: 'file://cache/asset' }) })) } }));
 
+// Mock expo-status-bar: des de la 58.0.6 carrega el nucli natiu d'Expo en importar-se
+jest.mock('expo-status-bar', () => ({ StatusBar: (props) => require('react').createElement('ExpoStatusBar', props) }));
+
 // Mock expo-print: el PDF el fa el telèfon
 jest.mock('expo-print', () => ({ printToFileAsync: jest.fn().mockResolvedValue({ uri: 'file://cache/full.pdf', numberOfPages: 1 }) }));
 
