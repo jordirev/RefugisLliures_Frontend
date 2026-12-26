@@ -14,7 +14,19 @@ const release = (files: readonly PreparedMediaFile[]) => files.forEach(({ uri })
   if (copy.exists) copy.delete();
 });
 
-export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | 'locate' | 'release' | 'sweep'> = {
+// El selector hi copia l'original, amb la ubicació a dins si en té, i ni ell ni el compressor no esborren res
+const PICKER_FOLDER = 'ImagePicker';
+/** Netejar no pot fer fallar res més: el que no es pugui esborrar es torna a provar la pròxima vegada que s'obri l'app. */
+const quietly = (clean: () => void) => {
+  if (Platform.OS === 'web') return;
+  try { clean(); } catch (error) { console.warn('No s\'han pogut esborrar les còpies temporals', error); }
+};
+const erase = (entry: File | Directory) => quietly(() => { if (entry.exists) entry.delete(); });
+const forgetOriginal = (uri: string) => {
+  if (uri.includes(`/${PICKER_FOLDER}/`)) quietly(() => erase(new File(uri)));
+};
+
+export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | 'locate' | 'release' | 'sweep' | 'clearPicked'> = {
   async pick({ imagesOnly, limit }) {
     // El selector del sistema només dona a l'app el que es tria: no cal cap permís de galeria
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -33,7 +45,15 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
     // De l'EXIF només en surt la data: la ubicació i el dispositiu es queden aquí
     return result.assets.map(({ exif, ...asset }): PickedAsset => ({ ...asset, takenAt: takenAtOf(exif) }));
   },
-  prepare: (asset, { avatar }) => MediaUploadService.prepareAsset(asset, { imagesOnly: avatar, maxImageEdge: avatar ? AVATAR_MAX_LONG_EDGE : undefined }),
+  async prepare(asset, { avatar }) {
+    let ready: PreparedMediaFile | undefined;
+    try {
+      ready = await MediaUploadService.prepareAsset(asset, { imagesOnly: avatar, maxImageEdge: avatar ? AVATAR_MAX_LONG_EDGE : undefined });
+      return ready;
+    } finally {
+      if (ready?.uri !== asset.uri) forgetOriginal(asset.uri);
+    }
+  },
   async keep(files) {
     if (Platform.OS === 'web') return [...files];
     const kept: PreparedMediaFile[] = [];
@@ -59,6 +79,15 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
     const wanted = new Set(inUse.map(({ uri }) => nameOf(uri)));
     waitingFolder().list().forEach((entry) => {
       if (!wanted.has(nameOf(entry.uri))) entry.delete();
+    });
+  },
+  clearPicked() {
+    quietly(() => {
+      [PICKER_FOLDER, 'ImageManipulator'].forEach((name) => erase(new Directory(Paths.cache, name)));
+      // El compressor deixa els vídeos solts a l'arrel de la memòria cau
+      Paths.cache.list().forEach((entry) => {
+        if (entry instanceof File && getExtension(entry.uri) === 'mp4') erase(entry);
+      });
     });
   },
 };

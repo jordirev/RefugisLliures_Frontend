@@ -1,4 +1,6 @@
+import { Paths } from 'expo-file-system';
 import { devicePhotos } from '../../../repositories/http/devicePhotos';
+import { MediaUploadService } from '../../../services/MediaUploadService';
 
 /** Un disc de mentida: camí → existeix. */
 const mockDisk = new Set<string>();
@@ -21,9 +23,13 @@ jest.mock('expo-file-system', () => {
     exists = true;
     constructor(...parts: any[]) { this.uri = join(parts); }
     create() {}
-    list() { return [...mockDisk].filter((uri) => uri.startsWith(this.uri)).map((uri) => new File(uri)); }
+    list() {
+      const paths = [...mockDisk].filter((uri) => uri.startsWith(`${this.uri}/`)).map((uri) => uri.slice(this.uri.length + 1));
+      return [...new Set(paths.map((path) => path.split('/')[0]))].map((name) => (paths.includes(name) ? new File(this, name) : new Directory(this, name)));
+    }
+    delete() { [...mockDisk].filter((uri) => uri.startsWith(`${this.uri}/`)).forEach((uri) => mockDisk.delete(uri)); }
   }
-  return { File, Directory, Paths: { document: { uri: 'documents' } } };
+  return { File, Directory, Paths: { document: { uri: 'documents' }, cache: new Directory('cache') } };
 });
 
 const file = (name: string) => ({ uri: `cache/${name}`, contentType: 'image/webp', size: 1, mediaType: 'image' as const });
@@ -50,5 +56,49 @@ describe('Fitxers que esperen connexió', () => {
     const [first] = await devicePhotos.keep([file('a.webp'), file('b.webp')]);
     devicePhotos.sweep([first]);
     expect(waiting()).toEqual([first.uri]);
+  });
+});
+
+describe('Còpies del que es tria a la galeria', () => {
+  const original = { uri: 'file:///cache/ImagePicker/1.jpg' };
+  const prepare = jest.spyOn(MediaUploadService, 'prepareAsset');
+  beforeEach(() => { mockDisk.clear(); mockDisk.add(original.uri); });
+  afterAll(() => prepare.mockRestore());
+
+  it("l'original, que pot dir on es va fer la foto, s'esborra un cop comprimit", async () => {
+    prepare.mockImplementation(async () => { mockDisk.add('cache/ImageManipulator/1.webp'); return file('ImageManipulator/1.webp'); });
+    await expect(devicePhotos.prepare(original, { avatar: false })).resolves.toMatchObject({ uri: 'cache/ImageManipulator/1.webp' });
+    expect([...mockDisk]).toEqual(['cache/ImageManipulator/1.webp']);
+  });
+
+  it("també s'esborra si la foto no s'accepta, i l'error arriba igual", async () => {
+    prepare.mockRejectedValue(new Error('invalid_type'));
+    await expect(devicePhotos.prepare(original, { avatar: false })).rejects.toThrow('invalid_type');
+    expect(mockDisk.size).toBe(0);
+  });
+
+  it("no s'esborra si és el fitxer que s'ha de pujar, ni si és fora de la còpia del selector", async () => {
+    prepare.mockResolvedValue({ ...file('x'), uri: original.uri });
+    await devicePhotos.prepare(original, { avatar: false });
+    const own = { uri: 'file:///DCIM/Camera/1.jpg' };
+    mockDisk.add(own.uri);
+    prepare.mockResolvedValue(file('x'));
+    await devicePhotos.prepare(own, { avatar: false });
+    expect([...mockDisk]).toEqual([original.uri, own.uri]);
+  });
+
+  it('la neteja treu fotos i vídeos temporals, i deixa el que espera connexió i la resta de la memòria cau', () => {
+    const others = ['documents/per-enviar/1.webp', 'documents/per-enviar/2.mp4', 'cache/image_cache/avatar.jpg', 'cache/ExpoVideoCache/a.mp4', 'cache/font.ttf'];
+    [...others, 'cache/ImagePicker/2.mp4', 'cache/ImageManipulator/2.webp', 'cache/0a1b.mp4'].forEach((uri) => mockDisk.add(uri));
+    mockDisk.delete(original.uri);
+    devicePhotos.clearPicked();
+    expect([...mockDisk]).toEqual(others);
+  });
+  it("si no es pot netejar, l'app s'obre igual", () => {
+    const list = jest.spyOn(Paths.cache, 'list').mockImplementation(() => { throw new Error('EACCES'); });
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(() => devicePhotos.clearPicked()).not.toThrow();
+    list.mockRestore();
+    warn.mockRestore();
   });
 });
