@@ -35,7 +35,8 @@ interface ExplorerValue extends Preferences {
   isLoading: boolean;
   /** No s'ha pogut carregar la llista, tot i tenir connexió: `all` només té els baixats. */
   isError: boolean;
-  retry: () => void;
+  /** Torna a demanar la llista i diu si ha tornat a fallar. */
+  retry: () => Promise<{ isError: boolean }>;
   /** La llista classificada per municipis. No canvia l'ordre, ni el mapa. */
   byTown: boolean;
   setByTown: (byTown: boolean) => void;

@@ -154,7 +154,7 @@ describe('Mapa', () => {
     await waitFor(() => expect(sent('tile').at(-1)).toEqual({ type: 'tile', key: 'k2', uri: null }), WAIT);
   });
 
-  const failedNote = () => screen.queryByText(new RegExp(t('state.errorRefuges')));
+  const retryButton = () => screen.queryByTestId('error-retry');
 
   it('si no es poden carregar els refugis, queda el mapa amb els baixats i es pot reintentar', async () => {
     const list = jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
@@ -162,12 +162,14 @@ describe('Mapa', () => {
     jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([saved]);
     jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
     await renderScreen(ExplorerScreen);
-    await waitFor(() => expect(failedNote()).toBeTruthy(), WAIT);
+    await waitFor(() => expect(retryButton()).toBeTruthy(), WAIT);
     expect(screen.getByTestId('map-tools')).toBeTruthy();
     expect(await screen.findByText(t('explore.listButton', { count: 1 }), {}, WAIT)).toBeTruthy();
+    await press('error-retry');
+    expect(await screen.findByText(t('state.errorRefuges'), {}, WAIT)).toBeTruthy();
     list.mockRestore();
     await press('error-retry');
-    await waitFor(() => expect(failedNote()).toBeNull(), WAIT);
+    await waitFor(() => expect(retryButton()).toBeNull(), WAIT);
   });
 
   it('si no es poden carregar i no n\'hi ha cap de baixat, també es veu el mapa i no una llista buida', async () => {
@@ -175,7 +177,7 @@ describe('Mapa', () => {
     jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([]);
     jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
     await renderScreen(ExplorerScreen, { mode: 'list' });
-    await waitFor(() => expect(failedNote()).toBeTruthy(), WAIT);
+    await waitFor(() => expect(retryButton()).toBeTruthy(), WAIT);
     expect(screen.getByTestId('map-tools')).toBeTruthy();
     expect(screen.queryByTestId('show-list')).toBeNull();
     expect(screen.queryByTestId('list-skeleton')).toBeNull();

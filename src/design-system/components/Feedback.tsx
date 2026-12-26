@@ -15,17 +15,14 @@ const notesOf = themed((colors) => ({
 }) as const satisfies Record<string, { background: string; color: string; icon: IconName }>);
 
 /** Avís dins de la pantalla. Substitueix les finestres emergents. */
-export function Note({ title, text, kind = 'info', icon, action }: { title?: string; text: string; kind?: keyof ReturnType<typeof notesOf>; icon?: IconName; action?: { label: string; onPress: () => void; testID?: string } }) {
+export function Note({ title, text, kind = 'info', icon }: { title?: string; text: string; kind?: keyof ReturnType<typeof notesOf>; icon?: IconName }) {
   const notes = useThemed(notesOf);
   const styles = useThemed(sheet);
   const skin = notes[kind];
   return (
     <View style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
       <Icon name={icon ?? skin.icon} size={20} color={skin.color} />
-      <Column flex={1}>
-        <Text variant="small">{title ? <Text variant="small" weight="semibold">{title} </Text> : null}{text}</Text>
-        {action ? <Row><TextAction {...action} /></Row> : null}
-      </Column>
+      <Text variant="small" style={styles.flex}>{title ? <Text variant="small" weight="semibold">{title} </Text> : null}{text}</Text>
     </View>
   );
 }
