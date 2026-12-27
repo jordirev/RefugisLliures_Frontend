@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Column, Header, IconButton, Note, Row, Screen, Text, layout, radius, shadows, spacing, themed, useScreenInsets, useThemed } from '../../../design-system';
+import { Button, Column, Header, IconButton, Note, Row, Screen, Text, layout, radius, shadows, spacing, themed, useScreenInsets, useSnackbar, useThemed } from '../../../design-system';
 import { contains, MAP_ZONES, zoneAt } from '../../../config/mapZones';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatDay } from '../../../utils/dates';
 import { Attribution } from '../components/MapOverlay';
 import { ZoneMap } from '../components/ZoneMap';
 import { useExplorer } from '../ExplorerContext';
+import { useObstacle } from '../../shared/useDownloads';
 import type { MapArea } from '../mapDocument';
 import { estimatedMb, useOfflineMap } from '../offlineMap';
 
@@ -17,6 +18,8 @@ export function OfflineZonesScreen() {
   const { bottom } = useScreenInsets();
   const { all, layer, isOffline, userLocation } = useExplorer();
   const { zones, current, queue, failed, minutesLeft, download, stop, remove } = useOfflineMap();
+  const obstacle = useObstacle('state.errorOffline');
+  const { show } = useSnackbar();
   const [selected, setSelected] = useState(() => (userLocation ? zoneAt(userLocation.latitude, userLocation.longitude)?.id : undefined) ?? null);
   const [panel, setPanel] = useState(200);
 
@@ -41,11 +44,15 @@ export function OfflineZonesScreen() {
     if (status) return t('layers.partial', { percent });
     return t('layers.size', { size: estimatedMb(zone.id, count) });
   };
+  const begin = (id: string) => {
+    if (obstacle) show(obstacle, undefined, 'warning');
+    else void download(id);
+  };
   const isWhole = !!status?.isComplete && !status.needsRefuges;
   const action = () => {
     if (isCurrent || isWaiting) return <Button testID="offline-stop" kind="secondary" label={t('layers.stop')} onPress={() => stop(zone.id)} />;
     if (isWhole) return <Button testID="offline-delete" kind="dangerSoft" icon="trash" label={t('layers.delete')} onPress={() => remove(zone.id)} />;
-    const start = <Button testID="offline-download" icon="download" label={t(status ? 'layers.resume' : 'layers.download')} onPress={() => download(zone.id)} style={styles.fill} />;
+    const start = <Button testID="offline-download" icon="download" label={t(status ? 'layers.resume' : 'layers.download')} onPress={() => begin(zone.id)} style={styles.fill} />;
     if (!status) return <Row>{start}</Row>;
     return <Row gap={spacing.s8}>{start}<IconButton testID="offline-delete" icon="trash" look="soft" label={t('layers.delete')} onPress={() => remove(zone.id)} /></Row>;
   };

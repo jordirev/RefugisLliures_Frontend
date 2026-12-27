@@ -33,7 +33,7 @@ export function useDownloads() {
 }
 
 /** Per què no es pot baixar res ara, o `null` si es pot. */
-function useObstacle(offlineText: string): string | null {
+export function useObstacle(offlineText: string): string | null {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
   const reason = isOffline ? offlineText : 'state.errorText';
@@ -99,7 +99,8 @@ export function useDownload(refuge: Location, { keepFresh = false } = {}) {
     if (isFull) return;
     // S'acaba de treure i encara és al telèfon: només cal deixar-la on era
     if (isLeaving(id)) return restore(id);
-    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(noDownload ?? t('downloads.failed'), undefined, 'warning'));
+    if (noDownload) return show(noDownload, undefined, 'warning');
+    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
   };
   const refresh = () => {
     if (noRefresh) show(noRefresh, undefined, 'warning');
