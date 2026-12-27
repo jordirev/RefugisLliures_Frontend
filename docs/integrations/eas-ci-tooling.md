@@ -13,6 +13,7 @@
 
 ## EAS (`eas.json`, `.eas/workflows/create-production-builds.yml`)
 - Perfils: `development` (dev client, APK intern), `preview` (APK intern), `production` (app-bundle, store).
+- `preview` no fa servir la memòria cau de Maven d'EAS (`EAS_BUILD_DISABLE_MAVEN_CACHE`, i `GRADLE_USER_HOME` propi perquè no s'hi llegeixi el seu `init.gradle`): el 27/12/2026 dues builds seguides van fallar amb `Read timed out` ([expo/eas-cli#3307](https://github.com/expo/eas-cli/issues/3307)). **[NO VERIFICAT]** en una build. `production` no ho porta; si hi passa el mateix, cal copiar-ho.
 - Workflow EAS: build Android de producció, **només manual** (`eas workflow:run .eas/workflows/create-production-builds.yml`). Fusionar a `main` no llança cap build **[FET]**.
 - Els tres perfils fixen la mateixa versió de pnpm que `packageManager` (`package.json`): puja-les juntes **[FET]**.
 - `GOOGLE_SERVICES_JSON_BASE64` (variable d'EAS, de tipus fitxer o text en Base64) genera `google-services.json` a `app.config.js:9-26`. Les variables `FIREBASE_*` a EAS: **[NO VERIFICAT]**.
