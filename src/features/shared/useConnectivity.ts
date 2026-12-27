@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
+import { useServerState } from './useServerState';
 
-/** Cert quan el telèfon no té connexió. Mentre no se sap, es considera que en té. */
+/** Cert quan el telèfon no té connexió, o té wifi però sense internet. Mentre no se sap, es considera que en té. */
 export function useIsOffline(): boolean {
   const [offline, setOffline] = useState(false);
+  const noInternet = useServerState() === 'offline';
   useEffect(() => NetInfo.addEventListener((state) => setOffline(state.isConnected === false)), []);
-  return offline;
+  return offline || noInternet;
+}
+
+/** Cert quan no es pot arribar al servidor, sigui per la connexió o per ell: es treballa amb el que hi ha al telèfon. */
+export function useIsCutOff(): boolean {
+  const isOffline = useIsOffline();
+  return useServerState() === 'down' || isOffline;
 }
 
 /** Avisa quan torna la connexió. */

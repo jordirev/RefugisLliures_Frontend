@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Note, Press, Row, Rows, Screen, SectionHeader, SkeletonCards, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
+import { Avatar, Card, Column, ContourBackground, IconButton, LightStatusBar, ListRow, Press, Row, Rows, Screen, SectionHeader, SkeletonCards, Text, layout, spacing, useScreenInsets, themed, useThemed } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatMonthYear } from '../../../utils/dates';
@@ -20,7 +20,7 @@ export function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
-  const { uid, user, stats, proposals, lastRefuges, offline } = useProfileSummary();
+  const { uid, user, stats, proposals, lastRefuges } = useProfileSummary();
   const { refreshUserData } = useAuth();
   // Sense el perfil, tot serien zeros
   const waiting = !!uid && !user;
@@ -62,7 +62,6 @@ export function ProfileScreen() {
               </Row>
             ))}
           </Card>}
-          {offline && user ? <Note kind="info" text={t('profilePage.offline')} /> : null}
           {pending.length || notices.length || !waiting ? <Card>
             <Rows>
               {pending.length ? <ListRow testID="open-unsent" icon={failed ? 'warning' : 'clock'} title={t('unsent.title')} subtitle={failed ? t('unsent.countFailed', { count: failed }) : t('unsent.countWaiting', { count: pending.length })} onPress={() => navigation.navigate('Unsent')} /> : null}

@@ -7,11 +7,11 @@ import type { TabParamList } from '../../../shell/navigation/types';
 import { IconButton, Screen, duration, easeOut, layout, spacing, useColors, useScreenInsets, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAvalanches } from '../../shared/avalanches';
-import { ErrorState } from '../../shared/ErrorState';
 import { ExplorerTop } from '../components/ExplorerTop';
 import { Attribution, EmergencyButton, MapControls, ModeButton } from '../components/MapOverlay';
 import { RefugeMap } from '../components/RefugeMap';
 import { RefugeResults } from '../components/RefugeResults';
+import { RetryButton } from '../components/RetryButton';
 import { SelectionCard } from '../components/SelectionCard';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
@@ -28,7 +28,7 @@ export function ExplorerScreen() {
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
   const { tabBarBottom } = useScreenInsets();
   const { show } = useSnackbar();
-  const { results, filters, isLoading, isError, isOffline, retry, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
+  const { all, results, filters, isLoading, isError, isOffline, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
   const colors = useColors();
   const { zones } = useAvalanches();
   const painted = useMemo(() => (showAvalanches ? zones.map(({ level, geometry }) => ({ color: level ? colors.avalanche[level].ground : null, geometry })) : undefined), [showAvalanches, zones, colors]);
@@ -38,9 +38,11 @@ export function ExplorerScreen() {
   const [userSeen, setUserSeen] = useState(false);
   const canHide = isLocated && userSeen;
 
+  // Sense cap refugi per llistar, queda el mapa
+  const canList = isLoading || all.length > 0;
   // Un mapa sense cap punt no diu res: si els filtres ho treuen tot, s'ensenya quin convé treure
   const nothingFound = !isLoading && results.length === 0 && activeFilters(filters).length > 0;
-  const isList = params?.mode === 'list' || nothingFound;
+  const isList = canList && (params?.mode === 'list' || nothingFound);
   const setMode = (mode: 'map' | 'list') => navigation.navigate('Tabs', { screen: 'Map', params: { mode } });
   const choosing = !!selected && !isList;
   // «Enrere» d'Android treu el refugi triat abans de sortir de l'app
@@ -68,7 +70,6 @@ export function ExplorerScreen() {
     if (!found) show(t('explore.locateDenied'), undefined, 'warning');
   };
 
-  if (isError) return <Screen><ErrorState title={t('state.errorRefuges')} onRetry={retry} /></Screen>;
   return (
     <Screen testID="explorer-screen">
       {/* El mapa no es desmunta en passar a la llista: conserva el lloc i el zoom */}
@@ -79,7 +80,10 @@ export function ExplorerScreen() {
           <View style={[styles.controls, { bottom: aboveTabs }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
             <Attribution layer={layer} />
-            <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} />
+            <View style={styles.actions} pointerEvents="box-none">
+              {canList ? <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} /> : null}
+              <RetryButton />
+            </View>
           </View>
         </Animated.View>
         {selected ? <Animated.View exiting={leave} style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} /></Animated.View> : null}
@@ -87,7 +91,12 @@ export function ExplorerScreen() {
       {/* Tampoc la llista en obrir un refugi: si es desmuntés, es veuria el mapa un instant i en tornar començaria de dalt */}
       {isList ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
       {!isList ? <View style={styles.top} pointerEvents="box-none"><ExplorerTop /></View> : null}
-      {isList && results.length > 0 ? <View style={[styles.toMap, { bottom: cardBottom - 2 }]} pointerEvents="box-none"><ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /></View> : null}
+      {isList ? (
+        <View style={[styles.toMap, isError ? styles.besideAdd : null, styles.actions, { bottom: cardBottom - 2 }]} pointerEvents="box-none">
+          {results.length > 0 ? <ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /> : null}
+          <RetryButton />
+        </View>
+      ) : null}
       {isList && results.length > 0 ? <View style={[styles.controls, { bottom: cardBottom - 2 }]}><IconButton testID="propose-refuge-list" icon="plus" look="solid" size={48} label={t('explore.propose')} onPress={() => navigation.navigate('RefugeForm')} /></View> : null}
     </Screen>
   );
@@ -102,5 +111,7 @@ const sheet = themed((colors) => StyleSheet.create({
   hidden: { opacity: 0 },
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
   bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },
-  toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.s8 },
+  toMap: { position: 'absolute', left: 0, right: 0, justifyContent: 'center' },
+  besideAdd: { left: layout.gutter, right: layout.gutter + 48 + spacing.s8 },
 }));

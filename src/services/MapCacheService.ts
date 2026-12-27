@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MAP_ZONES, WHOLE_MAP, type MapBounds } from '../config/mapZones';
 import { logApi } from './fetchWithLog';
 import { fetchAllRefuges } from './allRefuges';
+import { serverStatus } from './serverStatus';
 
 export interface TileCoord { x: number; y: number; z: number }
 /** Què hi ha baixat d'una zona. `done` compta les peces que ja són al telèfon. */
@@ -80,9 +81,10 @@ export class MapCacheService {
   /** Baixa les peces que faltin d'una zona. `true` si les té totes. */
   static async downloadZone(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean> {
     const tiles = this.tilesOfZone(zoneId);
+    // Sense la llista de refugis el mapa sortiria buit: no cal començar
+    if (!(await this.downloadRefuges())) return false;
     const folder = new Directory(this.CACHE_DIR);
     if (!folder.exists) folder.create({ intermediates: true });
-    const refugesSaved = await this.downloadRefuges();
     let done = 0;
     let seen = 0;
     const record = (isComplete: boolean) => this.setZone(zoneId, { done, total: tiles.length, isComplete, downloadedAt: new Date().toISOString() });
@@ -99,8 +101,7 @@ export class MapCacheService {
         await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
       }
     }
-    // Sense la llista de refugis el mapa sortiria buit: no es dona per acabada
-    const isComplete = done === tiles.length && refugesSaved;
+    const isComplete = done === tiles.length;
     await record(isComplete);
     return isComplete;
   }
@@ -139,7 +140,7 @@ export class MapCacheService {
   /** Desa el bàsic de cada refugi: el que cal per veure la fitxa curta i filtrar sense connexió. */
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const refuges = await fetchAllRefuges((url) => fetch(url));
+      const refuges = await serverStatus.watch(fetchAllRefuges((url) => fetch(url)));
       const basic: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,

@@ -33,6 +33,10 @@ export function authErrorKey(errorCode: string): string {
   }
 }
 
+/** Firebase ha contestat, o la persona ha tirat enrere: l'error no té res a veure amb el nostre servidor. */
+export const isAuthAnswer = (error: any): boolean =>
+  error?.message === 'LOGIN_CANCELLED' || (String(error?.code).startsWith('auth/') && error.code !== 'auth/network-request-failed');
+
 /** Error d'autenticació a text. Els errors propis (sense connexió, Google) porten el codi al missatge. Tirar enrere a Google no n'és cap: `null`. */
 export const authErrorText = (t: (key: string) => string) => (error: any): string | null =>
   error?.message === 'LOGIN_CANCELLED' ? null : t(authErrorKey(error?.code ?? error?.message ?? ''));

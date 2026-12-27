@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { withDownloads, withPhotos, COPY_PHOTOS, ZONE_PHOTOS, type CopyStore } from '../../../repositories/downloads';
 import type { RefugeCopy } from '../../../repositories';
+import { serverStatus } from '../../../services/serverStatus';
 
 const photo = (key: string, uploaded_at: string, media_type = 'image') => ({ key, url: `https://r2/${key}`, thumb_url: `https://r2/${key}-t`, uploaded_at, creator_uid: 'u', media_type });
 const connected = (isConnected: boolean) => (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected });
@@ -60,6 +61,17 @@ it('sense connexió surt la còpia i no es demana res', async () => {
   expect(await repositories.experiences.listByRefuge('a')).toEqual([{ id: 'e' }]);
   expect(await repositories.doubts.listByRefuge('a')).toEqual([{ id: 'd' }]);
   expect(remote.refuges.getById).not.toHaveBeenCalled();
+});
+
+it('si ja se sap que el servidor està caigut, és com no tenir connexió', async () => {
+  const stop = serverStatus.start(async () => false);
+  await serverStatus.watch(Promise.resolve(), () => true);
+  const { remote, repositories } = setUp(copy);
+  expect((await repositories.refuges.getById('a'))!.name).toBe('De la còpia');
+  expect(remote.refuges.getById).not.toHaveBeenCalled();
+  remote.refuges.getById.mockResolvedValue(null);
+  expect((await repositories.refuges.getById('z'))!.name).toBe('De la zona');
+  stop();
 });
 
 it('si el servidor falla o no contesta, també surt la còpia', async () => {
