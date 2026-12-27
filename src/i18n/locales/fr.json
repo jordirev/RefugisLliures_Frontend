@@ -275,7 +275,7 @@
     "title": "Conditions et confidentialité",
     "terms": "Conditions",
     "privacy": "Confidentialité",
-    "updated": "Mis à jour le 25 décembre 2026",
+    "updated": "Mis à jour le 27 décembre 2026",
     "acceptance": {
       "name": "Qui peut l’utiliser",
       "summary": "Acceptation et âge minimum",
@@ -341,8 +341,9 @@
       "p2": "Âge : nous enregistrons que tu as confirmé avoir {{age}} ans ou plus, pas ta date de naissance.",
       "p3": "Activité : les refuges enregistrés et visités, quand tu comptes y aller, et les expériences, questions, chantiers, propositions et signalements que tu fais.",
       "p4": "Photos et vidéos que tu ajoutes. Pour les photos, nous gardons aussi le jour où elles ont été prises. Nous retirons de tous les fichiers la position et les données du téléphone.",
-      "p5": "Un journal des actions, comme ajouter ou supprimer une photo, pour la sécurité.",
-      "p6": "Il n’y a ni publicité, ni analyse d’audience, ni suivi."
+      "p5": "Identifiant du téléphone, seulement si tu actives les notifications, pour pouvoir te les envoyer.",
+      "p6": "Un journal des actions, comme ajouter ou supprimer une photo, pour la sécurité.",
+      "p7": "Il n’y a ni publicité, ni analyse d’audience, ni suivi."
     },
     "location": {
       "name": "Ta position",
@@ -373,11 +374,12 @@
       "name": "Services tiers",
       "summary": "Google, Neon, Cloudflare et Render",
       "p1": "Google (Firebase) : se connecter et gérer le compte.",
-      "p2": "Neon : la base de données, à Francfort.",
-      "p3": "Cloudflare : les photos et les vidéos.",
-      "p4": "Render : le serveur de l’app.",
-      "p5": "Open-Elevation et, s’il ne répond pas, Open-Meteo : l’altitude d’un nouveau point. Notre serveur la demande en n’envoyant que les coordonnées, sans dire pour qui. Open-Meteo peut les conserver 90 jours.",
-      "p6": "Certains sont des entreprises des États-Unis. Ils peuvent traiter des données hors de l’Union européenne avec les garanties exigées par le RGPD."
+      "p2": "Google (Firebase Cloud Messaging) : envoyer les notifications, seulement si tu les actives. Il reçoit l’identifiant du téléphone et le texte de la notification.",
+      "p3": "Neon : la base de données, à Francfort.",
+      "p4": "Cloudflare : les photos et les vidéos.",
+      "p5": "Render : le serveur de l’app.",
+      "p6": "Open-Elevation et, s’il ne répond pas, Open-Meteo : l’altitude d’un nouveau point. Notre serveur la demande en n’envoyant que les coordonnées, sans dire pour qui. Open-Meteo peut les conserver 90 jours.",
+      "p7": "Certains sont des entreprises des États-Unis. Ils peuvent traiter des données hors de l’Union européenne avec les garanties exigées par le RGPD."
     },
     "retention": {
       "name": "Combien de temps nous les gardons",
@@ -385,7 +387,8 @@
       "p1": "Le compte et ce que tu publies, jusqu’à ce que tu les supprimes.",
       "p2": "En supprimant le compte, on efface le profil, les photos, les vidéos, les expériences, les questions et les chantiers que tu organises. Les propositions restent sans ton nom.",
       "p3": "Le journal des actions et les jours où tu as dit aller à un refuge, 12 mois. Les signalements, 2 ans.",
-      "p4": "Les preuves de contenu illégal grave, jusqu’à 5 ans."
+      "p4": "L’identifiant du téléphone pour les notifications, jusqu’à ce que tu supprimes ton compte ou que Google nous dise, lors d’un envoi, qu’il n’est plus valide. Google garde 28 jours au maximum les notifications qu’il n’a pas pu remettre. L’app demande à Google de supprimer son identifiant d’installation quand tu te déconnectes ou supprimes ton compte, et Google peut mettre jusqu’à 180 jours.",
+      "p5": "Les preuves de contenu illégal grave, jusqu’à 5 ans."
     },
     "rights": {
       "name": "Tes droits",

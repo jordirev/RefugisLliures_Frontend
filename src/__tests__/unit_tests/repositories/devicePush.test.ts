@@ -6,6 +6,7 @@ jest.mock('../../../services/NotificationsService', () => ({ NotificationsServic
 
 let push: PushRepository;
 let native: jest.Mocked<typeof import('expo-notifications')>;
+let deleteInstallations: jest.Mock;
 const response = (id: string, data: object) => ({ notification: { request: { identifier: id, content: { data } } } }) as never;
 
 beforeEach(() => {
@@ -13,6 +14,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   require('react-native').Platform.OS = 'android';
   native = require('expo-notifications');
+  ({ deleteInstallations } = require('@react-native-firebase/installations'));
   mockRegister.mockResolvedValue(undefined);
   push = require('../../../repositories/http/devicePush').devicePush;
 });
@@ -36,6 +38,17 @@ it('en tancar la sessió esborra el token, i no fa res si no se n\'havia registr
   expect(native.unregisterForNotificationsAsync).toHaveBeenCalledTimes(2);
   await push.register('pau');
   expect(mockRegister).toHaveBeenLastCalledWith('pau', 'token');
+});
+
+it('en tancar la sessió demana a Google que esborri l\'identificador, i ho torna a provar si no ha pogut', async () => {
+  await push.forget();
+  expect(deleteInstallations).not.toHaveBeenCalled();
+  await push.register('marta');
+  deleteInstallations.mockRejectedValueOnce(new Error('sense connexió'));
+  await expect(push.forget()).rejects.toThrow();
+  await push.forget();
+  await push.forget();
+  expect(deleteInstallations).toHaveBeenCalledTimes(2);
 });
 
 it('un avís només obre la seva pantalla un cop', () => {

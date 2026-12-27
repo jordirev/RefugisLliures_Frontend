@@ -456,6 +456,10 @@ jest.mock('@react-native-firebase/app-check', () => ({
   initializeAppCheck: jest.fn(() => ({})),
   ReactNativeFirebaseAppCheckProvider: jest.fn(),
 }));
+jest.mock('@react-native-firebase/installations', () => ({
+  getInstallations: jest.fn(() => ({})),
+  deleteInstallations: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { HIGH: 6 },
   setNotificationHandler: jest.fn(),

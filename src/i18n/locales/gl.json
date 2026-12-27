@@ -275,7 +275,7 @@
     "title": "Termos e privacidade",
     "terms": "Termos",
     "privacy": "Privacidade",
-    "updated": "Actualizados o 25 de decembro de 2026",
+    "updated": "Actualizados o 27 de decembro de 2026",
     "acceptance": {
       "name": "Quen a pode usar",
       "summary": "Aceptación e idade mínima",
@@ -341,8 +341,9 @@
       "p2": "Idade: gardamos que confirmaches que tes {{age}} anos ou máis, non a data de nacemento.",
       "p3": "Actividade: os refuxios gardados e visitados, cando pensas ir, e as experiencias, as dúbidas, as reformas, as propostas e as denuncias que fas.",
       "p4": "Fotos e vídeos que sobes. Nas fotos gardamos tamén o día en que se fixeron. De todos os ficheiros quitamos a localización e os datos do teléfono.",
-      "p5": "Un rexistro de accións, como subir ou borrar unha foto, por seguridade.",
-      "p6": "Non hai publicidade, analítica nin seguimento."
+      "p5": "Identificador do móbil, só se activas as notificacións, para poder enviarchas.",
+      "p6": "Un rexistro de accións, como subir ou borrar unha foto, por seguridade.",
+      "p7": "Non hai publicidade, analítica nin seguimento."
     },
     "location": {
       "name": "A túa localización",
@@ -373,11 +374,12 @@
       "name": "Servizos de terceiros",
       "summary": "Google, Neon, Cloudflare e Render",
       "p1": "Google (Firebase): iniciar a sesión e xestionar a conta.",
-      "p2": "Neon: a base de datos, en Frankfurt.",
-      "p3": "Cloudflare: as fotos e os vídeos.",
-      "p4": "Render: o servidor da app.",
-      "p5": "Open-Elevation e, se non responde, Open-Meteo: a altitude dun punto novo. Consúltaa o noso servidor, que só envía as coordenadas e non di quen a pide. Open-Meteo pode gardalas 90 días.",
-      "p6": "Algúns son empresas dos Estados Unidos. Poden tratar datos fóra da Unión Europea coas garantías que esixe o RXPD."
+      "p2": "Google (Firebase Cloud Messaging): enviar as notificacións, só se as activas. Recibe o identificador do móbil e o texto do aviso.",
+      "p3": "Neon: a base de datos, en Frankfurt.",
+      "p4": "Cloudflare: as fotos e os vídeos.",
+      "p5": "Render: o servidor da app.",
+      "p6": "Open-Elevation e, se non responde, Open-Meteo: a altitude dun punto novo. Consúltaa o noso servidor, que só envía as coordenadas e non di quen a pide. Open-Meteo pode gardalas 90 días.",
+      "p7": "Algúns son empresas dos Estados Unidos. Poden tratar datos fóra da Unión Europea coas garantías que esixe o RXPD."
     },
     "retention": {
       "name": "Canto tempo os gardamos",
@@ -385,7 +387,8 @@
       "p1": "A conta e o que publicas, ata que o borres.",
       "p2": "Ao eliminar a conta bórranse o perfil, as fotos, os vídeos, as experiencias, as dúbidas e as reformas que organizas. As propostas quedan sen o teu nome.",
       "p3": "O rexistro de accións e os días que dixeches que irías a un refuxio, 12 meses. As denuncias, 2 anos.",
-      "p4": "As probas de contido ilegal grave, ata 5 anos."
+      "p4": "O identificador do móbil para as notificacións, ata que eliminas a conta ou ata que, ao enviarlle un aviso, Google nos di que xa non é válido. Google garda os avisos que non puido entregar 28 días como máximo. A app pídelle a Google que borre o seu identificador da instalación cando pechas a sesión ou eliminas a conta, e Google pode tardar ata 180 días.",
+      "p5": "As probas de contido ilegal grave, ata 5 anos."
     },
     "rights": {
       "name": "Os teus dereitos",

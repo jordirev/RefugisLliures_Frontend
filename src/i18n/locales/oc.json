@@ -275,7 +275,7 @@
     "title": "Tèrmes e privacitat",
     "terms": "Tèrmes",
     "privacy": "Privacitat",
-    "updated": "Actualizadi eth 25 de deseme de 2026",
+    "updated": "Actualizadi eth 27 de deseme de 2026",
     "acceptance": {
       "name": "Qui la pòt emplegar",
       "summary": "Acceptacion e edat minima",
@@ -341,8 +341,9 @@
       "p2": "Edat: sauvam qu’as confirmat qu’as {{age}} ans o mès, non era data de neishença.",
       "p3": "Activitat: es refugis sauvadi e visitadi, quan i penses anar, e es experiéncies, es dobtes, es reformes, es prepauses e es denóncies que hès.",
       "p4": "Fotos e vidèos que puges. Enes fotos sauvam tanben eth dia que se heren. De toti es fichèrs ne trèm era ubicacion e es donades deth telefòn.",
-      "p5": "Un registre d’accions, coma pujar o esborrar ua foto, per seguretat.",
-      "p6": "Non i a publicitat, analitica ne seguiment."
+      "p5": "Identificador deth mobil, sonque s’actives es notificacions, entà poder enviar-te-les.",
+      "p6": "Un registre d’accions, coma pujar o esborrar ua foto, per seguretat.",
+      "p7": "Non i a publicitat, analitica ne seguiment."
     },
     "location": {
       "name": "Era tua ubicacion",
@@ -373,11 +374,12 @@
       "name": "Servicis de tresaus",
       "summary": "Google, Neon, Cloudflare e Render",
       "p1": "Google (Firebase): iniciar era session e gestionar eth compde.",
-      "p2": "Neon: era basa de donades, en Frankfurt.",
-      "p3": "Cloudflare: es fotos e es vidèos.",
-      "p4": "Render: eth servidor dera app.",
-      "p5": "Open-Elevation e, se non respon, Open-Meteo: era altitud d’un punt nau. Ac consulte eth nòste servidor, que sonque envie es coordenades e non ditz qui ac demane. Open-Meteo les pòt sauvar 90 dies.",
-      "p6": "Quauqui servicis son d’empreses des Estats Units. Pòden tractar donades dehòra dera Union Europèa damb es garanties qu’exigís eth RGPD."
+      "p2": "Google (Firebase Cloud Messaging): enviar es notificacions, sonque se les actives. Recep er identificador deth mobil e eth tèxte der avís.",
+      "p3": "Neon: era basa de donades, en Frankfurt.",
+      "p4": "Cloudflare: es fotos e es vidèos.",
+      "p5": "Render: eth servidor dera app.",
+      "p6": "Open-Elevation e, se non respon, Open-Meteo: era altitud d’un punt nau. Ac consulte eth nòste servidor, que sonque envie es coordenades e non ditz qui ac demane. Open-Meteo les pòt sauvar 90 dies.",
+      "p7": "Quauqui servicis son d’empreses des Estats Units. Pòden tractar donades dehòra dera Union Europèa damb es garanties qu’exigís eth RGPD."
     },
     "retention": {
       "name": "Guaire temps les sauvam",
@@ -385,7 +387,8 @@
       "p1": "Eth compde e çò que publiques, enquia qu’ac esborres.",
       "p2": "En eliminar eth compde s’esborren eth perfil, es fotos, es vidèos, es experiéncies, es dobtes e es reformes qu’organizes. Es prepauses demòren sense eth tòn nòm.",
       "p3": "Eth registre d’accions e es dies que dideres qu’anaries en un refugi, 12 mesi. Es denóncies, 2 ans.",
-      "p4": "Es pròves de contengut illegau grèu, enquia 5 ans."
+      "p4": "Er identificador deth mobil entàs notificacions, enquia qu’elimines eth compde o enquia que, en enviar-i un avís, Google mos ditz que ja non ei valid. Google sauve es avisi que non a pogut autrejar 28 dies coma maxim. Era app demane a Google qu’esborre eth sòn identificador dera installacion quan barres era session o elimines eth compde, e Google i pòt tardar enquia 180 dies.",
+      "p5": "Es pròves de contengut illegau grèu, enquia 5 ans."
     },
     "rights": {
       "name": "Es tòns drets",

@@ -72,6 +72,9 @@ export const devicePush: PushRepository = {
     if (!isSupported || !(await AsyncStorage.getItem(OWNER_KEY))) return;
     registered = undefined;
     await Notifications.unregisterForNotificationsAsync();
+    // `require` i no `import`: sense el mòdul natiu (web, Expo Go), importar-lo ja falla
+    const { deleteInstallations, getInstallations } = require('@react-native-firebase/installations');
+    await deleteInstallations(getInstallations());
     await Notifications.dismissAllNotificationsAsync();
     await AsyncStorage.removeItem(OWNER_KEY);
   }),
