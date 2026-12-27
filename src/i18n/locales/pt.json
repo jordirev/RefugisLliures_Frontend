@@ -387,7 +387,7 @@
       "p1": "A conta e o que publicas, até os apagares.",
       "p2": "Ao eliminares a conta, são apagados o perfil, as fotos, os vídeos, as experiências, as dúvidas e as renovações que organizas. As propostas ficam sem o teu nome.",
       "p3": "O registo de ações e os dias em que disseste que irias a um refúgio, 12 meses. As denúncias, 2 anos.",
-      "p4": "O identificador do telemóvel para as notificações, até eliminares a conta ou até que, ao enviar-lhe um aviso, a Google nos diga que já não é válido. A Google guarda os avisos que não conseguiu entregar durante 28 dias, no máximo, e o seu identificador da instalação até 180 dias depois de pedirmos que o apague.",
+      "p4": "O identificador do telemóvel para as notificações, até eliminares a conta ou até que, ao enviar-lhe um aviso, a Google nos diga que já não é válido. A Google guarda os avisos que não conseguiu entregar durante 28 dias, no máximo. A app pede à Google que apague o seu identificador da instalação quando terminas a sessão ou eliminas a conta, e a Google pode demorar até 180 dias.",
       "p5": "As provas de conteúdo ilegal grave, até 5 anos."
     },
     "rights": {

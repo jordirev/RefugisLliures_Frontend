@@ -387,7 +387,7 @@
       "p1": "A conta e o que publicas, ata que o borres.",
       "p2": "Ao eliminar a conta bórranse o perfil, as fotos, os vídeos, as experiencias, as dúbidas e as reformas que organizas. As propostas quedan sen o teu nome.",
       "p3": "O rexistro de accións e os días que dixeches que irías a un refuxio, 12 meses. As denuncias, 2 anos.",
-      "p4": "O identificador do móbil para as notificacións, ata que eliminas a conta ou ata que, ao enviarlle un aviso, Google nos di que xa non é válido. Google garda os avisos que non puido entregar 28 días como máximo, e o seu identificador da instalación, ata 180 días despois de que lle pidamos borralo.",
+      "p4": "O identificador do móbil para as notificacións, ata que eliminas a conta ou ata que, ao enviarlle un aviso, Google nos di que xa non é válido. Google garda os avisos que non puido entregar 28 días como máximo. A app pídelle a Google que borre o seu identificador da instalación cando pechas a sesión ou eliminas a conta, e Google pode tardar ata 180 días.",
       "p5": "As probas de contido ilegal grave, ata 5 anos."
     },
     "rights": {

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
 const rootPath = path.resolve(__dirname, 'google-services.json');
 
@@ -22,6 +23,13 @@ if (googleServices) {
 } else {
   console.warn("⚠️ ADVERTÈNCIA: GOOGLE_SERVICES_JSON_BASE64 no detectada (ignora això si estàs en local sense .env).");
 }
+
+// Sense això, Firebase crea un identificador en obrir l'app encara que ningú hagi activat les notificacions
+const withoutPushAutoInit = (config) => withAndroidManifest(config, (result) => {
+  const application = AndroidConfig.Manifest.getMainApplicationOrThrow(result.modResults);
+  AndroidConfig.Manifest.addMetaDataItemToMainApplication(application, "firebase_messaging_auto_init_enabled", "false");
+  return result;
+});
 
 export default {
   expo: {
@@ -79,6 +87,7 @@ export default {
       "@react-native-firebase/app",
       "@react-native-firebase/app-check",
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1C3D32", "defaultChannel": "avisos" }],
+      withoutPushAutoInit,
       "expo-video",
       "expo-image",
       "expo-sharing",
