@@ -16,6 +16,7 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
 | R6 | `UsersService` torna `null`/`false` i el repositori en fa un error sense codi: la bústia de sortida no hi reconeix `rate_limited` i gasta un intent | `src/repositories/http/index.ts` (`orFail`) | Baix |
 | R7 | Rebutjar una proposta ja revisada (409) dona un `Error` sense codi: el missatge `already_reviewed` no surt mai amb el servidor real | `src/services/RefugeProposalsService.ts` (`rejectProposal`) | Baix |
+| R8 | `pnpm audit` (27/12/2026) troba 117 avisos, 3 de crítics (`shell-quote`, `cross-spawn`, `websocket-driver`). Cap dels paquets afectats entra al JavaScript d'Android (comprovat amb el *source map* de `expo export`; `semver` hi és en una versió no afectada): són eines d'Expo, React Native i `firebase-tools`. A la part nativa, el catàleg de React Native demana `okio` 2.9.0 (GHSA-w33c-445m-f8w7, fallada amb un gzip mal format); **[NO VERIFICAT]** quina versió queda a l'APK | `pnpm-lock.yaml` | Baix |
 
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |
