@@ -43,6 +43,7 @@ export type RootStackParamList = {
   ChangeEmail: undefined;
   ChangePassword: undefined;
   DeleteAccount: { confirm?: boolean } | undefined;
+  MyData: undefined;
   Help: undefined;
   About: undefined;
   MyProposals: undefined;

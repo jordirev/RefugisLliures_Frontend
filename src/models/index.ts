@@ -161,6 +161,37 @@ export interface ModerationNotice {
 }
 
 
+interface ExportedItem { refuge_name?: string | null; created_at?: string | null }
+export interface DataExport {
+  account: {
+    username: string | null; language?: string | null; created_at: string; age_confirmed_at?: string | null; age_threshold?: number | null;
+    moderation_strikes?: number | null; is_blocked?: boolean;
+  };
+  sign_in: {
+    email: string | null; display_name?: string | null; phone_number?: string | null; last_sign_in_at?: string | null;
+    providers: readonly { provider: string; email?: string | null; display_name?: string | null }[];
+  };
+  activity: {
+    favourite_refuges: readonly ExportedItem[];
+    visited_refuges: readonly (ExportedItem & { visited_on?: string | null })[];
+    planned_visits: readonly (ExportedItem & { visit_date: string; num_visitors: number })[];
+    experiences: readonly (ExportedItem & { comment: string; condition?: number | null; visited_on?: string | null })[];
+    doubts: readonly (ExportedItem & { message: string })[];
+    answers: readonly (ExportedItem & { message: string })[];
+    renovations_created: readonly (ExportedItem & { ini_date: string; fin_date: string; description: string; materials_needed?: string | null; group_link?: string | null })[];
+    renovations_joined: readonly (ExportedItem & { ini_date?: string; fin_date?: string })[];
+    renovations_expelled: readonly (ExportedItem & { ini_date?: string; fin_date?: string; expelled_at: string })[];
+    proposals: readonly (ExportedItem & Pick<RefugeProposal, 'action' | 'payload' | 'comment' | 'status' | 'rejection_reason'>)[];
+  };
+  avatar: readonly { uploaded_at: string }[];
+  media: readonly { refuge_name?: string | null; media_type?: string | null; uploaded_at: string }[];
+  moderation: {
+    reports_sent: readonly (ExportedItem & { content_type: string; reason: string; details?: string | null })[];
+    notices: readonly (ExportedItem & Pick<ModerationNotice, 'action' | 'content_type' | 'statement'>)[];
+  };
+  notifications: { devices: readonly { seen_at: string }[]; muted: readonly string[] };
+}
+
 export interface Renovation {
   id: string
   creator_uid: string
