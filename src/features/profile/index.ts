@@ -5,6 +5,7 @@ export { NoticesScreen } from './screens/NoticesScreen';
 export { SettingsScreen } from './screens/SettingsScreen';
 export { EditProfileScreen } from './screens/EditProfileScreen';
 export { AppearanceScreen } from './screens/AppearanceScreen';
+export { NotificationsScreen } from './screens/NotificationsScreen';
 export { LanguageScreen } from './screens/LanguageScreen';
 export { ChangeEmailScreen } from './screens/ChangeEmailScreen';
 export { ChangePasswordScreen } from './screens/ChangePasswordScreen';

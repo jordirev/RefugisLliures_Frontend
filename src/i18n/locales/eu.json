@@ -1125,7 +1125,7 @@
     "acceptPrefix": "Jarraituz gero, hauek onartzen dituzu:",
     "createPrefix": "Kontua sortzean, hauek onartzen dituzu:",
     "termsLink": "baldintzak eta pribatutasuna",
-    "offlineHint": "Ez dago konexiorik. Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
+    "offlineHint": "Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
     "offlineEnter": "Sartu konexiorik gabe",
     "signUp": {
       "title": "Sortu kontua",
@@ -1403,11 +1403,10 @@
     "manque_un_mur": "Horma bat falta da"
   },
   "state": {
-    "offlineTitle": "Estaldurarik ez.",
-    "offlineText": "Deskargatutako mapa erabiltzen ari zara. Idazten duzuna estaldura duzunean bidaliko da.",
-    "offlineNoMap": "Ez duzu maparik deskargatu. Idazten duzuna estaldura duzunean bidaliko da.",
-    "offlineNoSession": "Saiorik gabe. Idazten duzuna zure kontuarekin sartzen zarenean bidaliko da.",
-    "queued": "Telefonoan gordeta. Konexioa dagoenean bidaliko da, automatikoki.",
+    "offlineTitle": "Konexiorik gabe.",
+    "offlineText": "Idazten duzuna konexioa duzunean bidaliko da.",
+    "offlineNoSession": "Idazten duzuna zure kontuarekin sartzen zarenean bidaliko da.",
+    "queued": "Telefonoan gordeta. Ahal denean bidaliko da, automatikoki.",
     "queuedNoSession": "Telefonoan gordeta. Zure kontuarekin sartzen zarenean bidaliko da.",
     "errorRefuges": "Ezin izan ditugu aterpeak kargatu",
     "errorRefuge": "Ezin izan dugu aterpea kargatu",
@@ -1421,7 +1420,8 @@
     "errorProfile": "Ezin izan dugu zure profila kargatu",
     "errorText": "Zerbitzariak ez du erantzuten. Ez da zure errua. Itxaron pixka bat eta saiatu berriro.",
     "errorOther": "Ez da zure errua. Itxaron pixka bat eta saiatu berriro.",
-    "serverDown": "Zerbitzariak ez du erantzuten une honetan. Ez da zure konexioa.",
+    "serverDown": "Zerbitzariak ez du erantzuten une honetan.",
+    "serverDownText": "Idazten duzuna berriz dabilenean bidaliko da.",
     "errorOffline": "Orain ez duzu konexiorik. Saiatu berriro duzunean.",
     "loadingRefuges": "Aterpeak kargatzen",
     "noResults_one": "Ez dago iragazkia betetzen duen aterperik",
@@ -1754,8 +1754,8 @@
     "offline": "Konexioa behar da aterpea deskargatzeko",
     "remove": "Kendu {{name}} mugikorretik",
     "removed": "{{name}} mugikorretik kendu duzu",
-    "note": "Ez duzu konexiorik. Informazio honen data: {{date}}.",
-    "noteMap": "Ez duzu konexiorik. Aterpe honen oinarrizko informazioa baino ez dago. Dena edukitzeko, deskargatu konexioa duzunean.",
+    "note": "Informazio honen data: {{date}}.",
+    "noteMap": "Aterpe honen oinarrizko informazioa baino ez dago. Dena edukitzeko, deskargatu konexioa duzunean.",
     "formats": "Konexiorik gabe, PDF, GPX eta KML",
     "emptyTitle": "Oraindik ez duzu aterperik deskargatu",
     "emptyText": "Ireki aterpe bat eta sakatu «Deskargatu aterpea». Estaldurarik gabe ere ikusi ahal izango duzu."
@@ -1874,7 +1874,6 @@
     "proposalsPending_other": "{{count}} zain",
     "proposalsRejected_one": "{{count}} baztertuta",
     "proposalsRejected_other": "{{count}} baztertuta",
-    "offline": "Konexiorik gabe. Azkeneko aldiz konektatu zinenekoak dira datuak.",
     "proposalsNone": "Aterpe berriak eta zuzenketak",
     "notices": "Moderazio-oharrak",
     "noticesNew_one": "Ohar berri {{count}}",
@@ -2275,8 +2274,8 @@
   },
   "unsent": {
     "title": "Bidaltzeko",
-    "waiting": "Konexioaren zain",
-    "waitingText": "Zure mugikorrean bakarrik dago. Konexioa dagoenean bidaliko da, automatikoki.",
+    "waiting": "Bidaltzeko zain",
+    "waitingText": "Zure mugikorrean bakarrik dago. Ahal denean bidaliko da, automatikoki.",
     "failed": "Ezin izan da bidali",
     "failedText": "Zure mugikorrean gordeta dago oraindik.",
     "retry": "Saiatu berriro",
@@ -2284,8 +2283,8 @@
     "review": "Berrikusi",
     "discard": "Baztertu",
     "discarded": "Baztertuta",
-    "countWaiting_one": "Gauza {{count}} konexioaren zain",
-    "countWaiting_other": "{{count}} gauza konexioaren zain",
+    "countWaiting_one": "Gauza {{count}} bidaltzeko zain",
+    "countWaiting_other": "{{count}} gauza bidaltzeko zain",
     "countFailed_one": "Gauza {{count}} ezin izan da bidali",
     "countFailed_other": "{{count}} gauza ezin izan dira bidali",
     "notice_one": "Gauza bat ezin izan da bidali. Profilean dago, «Bidaltzeko» atalean.",
@@ -2310,5 +2309,42 @@
     "uploadingText": "Pixka bat iraun dezake. Utzi aplikazioa irekita.",
     "files_one": "Fitxategi {{count}}",
     "files_other": "{{count}} fitxategi"
+  },
+  "notifications": {
+    "title": "Jakinarazpenak",
+    "offTitle": "Jakinarazpenak desaktibatuta daude",
+    "offText": "Aktibatu itzazu, aplikazioa itxita egonda ere zer gertatzen den jakiteko.",
+    "blockedText": "Aktibatu itzazu telefonoaren ezarpenetan.",
+    "allow": "Aktibatu jakinarazpenak",
+    "openSettings": "Ireki ezarpenak",
+    "failed": "Ezin izan dira kargatu",
+    "failedText": "Tiratu behera berriro saiatzeko.",
+    "note": "Hemen itzaltzen duzuna ez da zure telefono batera ere iritsiko.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Aldaketak auzolan batean",
+        "text": "Izena emandako auzolan baten datak aldatzen badira edo bertan behera geratzen bada"
+      },
+      "renovation_on_visit": {
+        "title": "Auzolana zure bisita egunean",
+        "text": "Norbaitek aterpean auzolan bat antolatzen badu zuk bisita duzunean"
+      },
+      "renovation_joined": {
+        "title": "Jendea zure auzolanean",
+        "text": "Norbaitek zuk antolatutako auzolan batean izena ematen duenean"
+      },
+      "doubt_answers": {
+        "title": "Zure galderen erantzunak",
+        "text": "Norbaitek zuk egindako galdera bati erantzuten dionean"
+      },
+      "proposals": {
+        "title": "Zure proposamenak",
+        "text": "Onartzen edo baztertzen direnean"
+      },
+      "moderation": {
+        "title": "Moderazio-oharrak",
+        "text": "Zure edukiren bat kentzen bada"
+      }
+    }
   }
 }

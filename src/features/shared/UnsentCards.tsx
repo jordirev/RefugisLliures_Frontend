@@ -9,7 +9,7 @@ import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
 import { getContentErrorMessage } from '../../utils/apiErrorMessage';
 import { formatLongDate } from '../../utils/dates';
 import { discard, filesOf, retry, type OutboxJob, type Unsent } from './outbox';
-import { useIsOffline } from './useConnectivity';
+import { useIsCutOff } from './useConnectivity';
 import { useKnownRefuge } from './useKnownRefuge';
 
 const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfavourite' : job.kind);
@@ -38,7 +38,7 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   const { t, i18n } = useTranslation();
   const { show } = useSnackbar();
   const navigation = useAppNavigation();
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
   const { refuge } = useKnownRefuge(job.kind === 'refuge' ? undefined : job.refugeId, { summary: true });
   const title = job.kind === 'refuge' ? job.form.draft.name.trim() : atRefuge ? null : refuge?.name;
   const written = 'message' in job ? job.message : 'comment' in job ? job.comment : job.kind === 'experience' ? job.input.comment : null;

@@ -10,10 +10,11 @@ import { ExperienceFormScreen, RefugeScreen, UploadPhotosScreen } from '../../..
 import { SavedScreen } from '../../../features/saved';
 import * as outbox from '../../../features/shared/outbox';
 import { doubtRepository, downloadRepository, experienceRepository, mediaRepository, proposalRepository, userRepository } from '../../../repositories';
+import { serverStatus } from '../../../services/serverStatus';
 
 isolateTests();
 const client = { invalidateQueries: jest.fn() } as any;
-const cut = () => jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
+const cut = () => jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
 const rejected = () => Object.assign(new Error('Aquest text no es pot publicar'), { status: 400, code: 'text_rejected' });
 beforeEach(() => AsyncStorage.removeItem('@refugis_outbox'));
 

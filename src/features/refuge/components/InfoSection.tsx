@@ -12,7 +12,7 @@ import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
 import { useRefugePdf } from '../pdf/useRefugePdf';
-import { useIsOffline } from '../../shared/useConnectivity';
+import { useIsCutOff } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
 import { AvalancheCard } from './AvalancheCard';
@@ -139,7 +139,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const navigation = useAppNavigation();
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
   const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
   const links = (refuge.links ?? []).filter(isWebLink);
   return (

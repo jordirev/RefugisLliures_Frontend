@@ -5,7 +5,9 @@ import NetInfo from '@react-native-community/netinfo';
 import { gone, press, seeText, WAIT } from '../../testHelpers/actions';
 import { RefugeScreen } from '../../../features/refuge';
 import { SavedScreen } from '../../../features/saved';
-import { downloadRepository, experienceRepository, userRepository } from '../../../repositories';
+import * as connectivity from '../../../features/shared/useConnectivity';
+import { OfflineZonesScreen } from '../../../features/map';
+import { downloadRepository, experienceRepository, offlineMapRepository, userRepository } from '../../../repositories';
 import { t } from '../../testHelpers/realCatalan';
 
 const goOffline = () => {
@@ -35,6 +37,25 @@ it('si no es pot baixar, ho diu i no surt com a baixat', async () => {
   await press('save-offline');
   expect(await seeText(t('downloads.failed'))).toBeTruthy();
   expect(await seeText(t('downloads.save'))).toBeTruthy();
+  jest.restoreAllMocks();
+});
+
+it('amb el servidor caigut no comença cap baixada, i diu per què', async () => {
+  jest.spyOn(connectivity, 'useIsCutOff').mockReturnValue(true);
+  const save = jest.spyOn(downloadRepository, 'save');
+  const { unmount } = await renderScreen(RefugeScreen, { id: 'armena' });
+  await press('refuge-more');
+  await press('save-offline');
+  expect(await seeText(t('state.errorText'))).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
+  await unmount();
+
+  const saveZone = jest.spyOn(offlineMapRepository, 'download');
+  await renderScreen(OfflineZonesScreen);
+  await press('zone-next');
+  await press('offline-download');
+  expect(await seeText(t('state.errorText'))).toBeTruthy();
+  expect(saveZone).not.toHaveBeenCalled();
   jest.restoreAllMocks();
 });
 

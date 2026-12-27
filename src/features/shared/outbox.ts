@@ -1,5 +1,5 @@
 /**
- * Bústia de sortida: el que s'escriu sense cobertura es desa al telèfon i s'envia en tornar-ne a tenir.
+ * Bústia de sortida: el que s'escriu sense connexió, o amb el servidor caigut, es desa al telèfon i s'envia quan es pot.
  * Accepta textos, visites, refugis visitats, preferits, canvis d'una fitxa, refugis nous, i fotos i vídeos.
  * Els fitxers es copien a part (`mediaRepository.keep`) i es pugen d'un en un: si la connexió cau, continua pel que faltava.
  * No s'hi perd mai res: el que el servidor rebutja, o el que falla massa cops, s'hi queda marcat fins que algú el torna a enviar o el descarta.
@@ -10,6 +10,7 @@ import NetInfo from '@react-native-community/netinfo';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Location } from '../../models';
 import { mustWait, TEMPORARILY_BLOCKED_CODE } from '../../services/apiErrors';
+import { serverStatus } from '../../services/serverStatus';
 import { invalidateMediaQueries } from '../../hooks/mediaInvalidation';
 import type { RefugeForm } from '../proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, NO_NETWORK_CODE, proposalRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput, type PreparedMediaFile } from '../../repositories';
@@ -206,10 +207,11 @@ export const forgetAccount = (uid: string) => locked(async () => {
   await AsyncStorage.removeItem(OWNER_KEY);
 });
 
-/** El missatge no ha arribat al servidor, o no se sap: no és culpa del que s'ha escrit. */
-export const isNoNetwork = (error: any) => error?.code === NO_NETWORK_CODE;
+const isRefusal = (error: any) => error?.status >= 400 && error.status < 500;
+/** El missatge no ha arribat, no se sap, o el servidor està caigut: no és culpa del que s'ha escrit. */
+export const hasNotArrived = async (error: any): Promise<boolean> => error?.code === NO_NETWORK_CODE || (!isRefusal(error) && serverStatus.isUnreachable());
 /** Un 4xx no s'arregla tornant-hi: es marca perquè algú ho miri i no bloqueja la resta. */
-const isRejected = (error: any) => typeof error?.status === 'number' && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429 && !mustWait(error);
+const isRejected = (error: any) => isRefusal(error) && error.status !== 401 && error.status !== 429 && !mustWait(error);
 
 async function flushAll(client: QueryClient): Promise<number> {
   const outcome = { sent: 0, failed: 0 };
@@ -234,7 +236,7 @@ async function flushAll(client: QueryClient): Promise<number> {
     } catch (reason: any) {
       error = reason ?? new Error('unknown');
     }
-    const isCut = isNoNetwork(error);
+    const isCut = !step && await hasNotArrived(error);
     const job: OutboxJob = error?.job ?? entry.job;
     const added: Entry[] = [];
     let change: Partial<Entry> | null;
@@ -297,14 +299,18 @@ export const retry = async (id: string) => {
   await trySend?.();
 };
 
-/** Envia el que quedi pendent en obrir l'app o tornar-hi, i cada cop que torna la connexió. */
+/** Envia el que quedi pendent en obrir l'app o tornar-hi, i cada cop que torna la connexió o el servidor. */
 export function startOutbox(client: QueryClient): () => void {
-  const attempt = () => flush(client).catch(() => undefined);
+  // Amb el servidor caigut no s'hi insisteix: quan torna, avisa
+  const attempt = async () => { if (serverStatus.get() !== 'down') await flush(client).catch(() => undefined); };
   // Còpies de coses descartades, o d'un tancament a mitges. Si la bústia no es pot llegir, no s'esborra res
   void locked(async () => mediaRepository.sweep(allFiles(await load()))).catch(() => undefined);
   trySend = attempt;
   const stopNetwork = NetInfo.addEventListener((state) => {
     if (state.isConnected) void attempt();
+  });
+  const stopServer = serverStatus.subscribe(() => {
+    if (serverStatus.get() === 'ok') void attempt();
   });
   const foreground = AppState.addEventListener('change', (state) => {
     if (state === 'active') void attempt();
@@ -321,11 +327,8 @@ export function startOutbox(client: QueryClient): () => void {
     trySend = undefined;
     clearTimeout(timer);
     stopNetwork();
+    stopServer();
     foreground?.remove();
     stopSession();
   };
-}
-
-export async function isOffline(): Promise<boolean> {
-  return (await NetInfo.fetch()).isConnected === false;
 }

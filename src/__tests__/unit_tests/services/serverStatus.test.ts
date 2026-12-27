@@ -58,3 +58,16 @@ it('una petició que no acaba mai també fa comprovar el servidor, i un error de
   await pass(PATIENCE);
   expect(serverStatus.get()).toBe('down');
 });
+
+it('amb l\'app muntada dues vegades, quan marxa la sobrant es continua vigilant', async () => {
+  const isUp = jest.fn().mockResolvedValue(false);
+  const stopSpare = serverStatus.start(isUp);
+  stop = serverStatus.start(isUp);
+  stopSpare();
+  await serverStatus.watch(Promise.resolve({ status: 503 }), ({ status }) => status >= 500);
+  await pass(0);
+  expect(serverStatus.get()).toBe('down');
+  stop();
+  expect(serverStatus.get()).toBe('ok');
+  stop = () => undefined;
+});

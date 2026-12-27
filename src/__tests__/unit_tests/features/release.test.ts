@@ -3,10 +3,10 @@ import { fetchWithLog, logApi } from '../../../services/fetchWithLog';
 import { forgetPending } from '../../../features/entry/useEmailVerification';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { keepRefugeDraft, savedRefugeDraft } from '../../../features/proposals/savedDraft';
-import { mediaRepository, sessionRepository } from '../../../repositories';
+import { mediaRepository, pushRepository, sessionRepository } from '../../../repositories';
 import { startSessionCleanup } from '../../../shell/sessionCleanup';
 
-jest.mock('../../../repositories', () => ({ sessionRepository: { onChange: jest.fn() }, mediaRepository: { clearPicked: jest.fn() } }));
+jest.mock('../../../repositories', () => ({ sessionRepository: { onChange: jest.fn() }, mediaRepository: { clearPicked: jest.fn() }, pushRepository: { forget: jest.fn().mockResolvedValue(undefined) } }));
 jest.mock('../../../features/entry/useEmailVerification', () => ({ forgetPending: jest.fn() }));
 
 describe('App publicada', () => {
@@ -59,4 +59,16 @@ it('les fotos temporals s\'esborren en obrir l\'app i en tancar la sessió, no m
   expect(clear).toHaveBeenCalledTimes(1);
   change(null);
   expect(clear).toHaveBeenCalledTimes(2);
+});
+
+it('sense sessió, o amb un altre compte, el mòbil deixa de rebre els avisos del d\'abans', () => {
+  const forget = pushRepository.forget as jest.Mock;
+  forget.mockClear();
+  startSessionCleanup();
+  const change = (sessionRepository.onChange as jest.Mock).mock.lastCall[0];
+  change({ uid: 'marta', emailVerified: true });
+  expect(forget).not.toHaveBeenCalled();
+  change({ uid: 'pau', emailVerified: true });
+  change(null);
+  expect(forget).toHaveBeenCalledTimes(2);
 });

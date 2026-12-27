@@ -57,6 +57,7 @@ No venem les teves dades. Només les comuniquem a:
 - **Proveïdors que treballen per nosaltres** (encarregats del tractament, art. 28 RGPD):
   - Google Ireland / Google LLC — Firebase Authentication i Cloud Firestore (comptes i base de dades) [regió: verificar].
   - Google Ireland / Google LLC — Firebase App Check i Google Play Integrity (comproven que l'app és autèntica i que el telèfon no està manipulat) [verificar les dades que tracten i el termini].
+  - Google Ireland / Google LLC — Firebase Cloud Messaging (envia les notificacions al mòbil: identificador del mòbil i text de l'avís), només si actives les notificacions [verificar el termini].
   - Cloudflare, Inc. — R2 (emmagatzematge de fotos i vídeos) [jurisdicció de la ubicació: verificar].
   - Render Services, Inc. — allotjament del servidor de l'API [regió: verificar].
   - [Proveïdor de Redis] — memòria cau temporal.

@@ -1125,7 +1125,7 @@
     "acceptPrefix": "Ao continuar aceptas os",
     "createPrefix": "Ao crear a conta aceptas os",
     "termsLink": "termos e a privacidade",
-    "offlineHint": "Non hai conexión. Podes entrar sen sesión e mirar os mapas que xa descargaches.",
+    "offlineHint": "Podes entrar sen sesión e mirar os mapas que xa descargaches.",
     "offlineEnter": "Entrar sen conexión",
     "signUp": {
       "title": "Crear conta",
@@ -1403,11 +1403,10 @@
     "manque_un_mur": "Falta unha parede"
   },
   "state": {
-    "offlineTitle": "Sen cobertura.",
-    "offlineText": "Usas o mapa descargado. O que escribas enviarase cando volvas ter cobertura.",
-    "offlineNoMap": "Non descargaches ningún mapa. O que escribas enviarase cando volvas ter cobertura.",
-    "offlineNoSession": "Sen sesión. O que escribas enviarase cando entres coa túa conta.",
-    "queued": "Gardado no teléfono. Enviarase automaticamente cando haxa conexión.",
+    "offlineTitle": "Sen conexión.",
+    "offlineText": "O que escribas enviarase cando volvas ter.",
+    "offlineNoSession": "O que escribas enviarase cando entres coa túa conta.",
+    "queued": "Gardado no teléfono. Enviarase automaticamente cando se poida.",
     "queuedNoSession": "Gardado no teléfono. Enviarase cando entres coa túa conta.",
     "errorRefuges": "Non puidemos cargar os refuxios",
     "errorRefuge": "Non puidemos cargar o refuxio",
@@ -1421,7 +1420,8 @@
     "errorProfile": "Non puidemos cargar o teu perfil",
     "errorText": "O servidor non responde. Non é cousa túa. Agarda un momento e téntao de novo.",
     "errorOther": "Non é cousa túa. Agarda un momento e téntao de novo.",
-    "serverDown": "O servidor non responde neste momento. Non é a túa conexión.",
+    "serverDown": "O servidor non responde neste momento.",
+    "serverDownText": "O que escribas enviarase cando volva.",
     "errorOffline": "Agora non tes conexión. Téntao de novo cando a teñas.",
     "loadingRefuges": "Cargando os refuxios",
     "noResults_one": "Ningún refuxio cumpre o filtro",
@@ -1754,8 +1754,8 @@
     "offline": "Cómpre conexión para descargar o refuxio",
     "remove": "Quitar {{name}} do móbil",
     "removed": "Quitaches {{name}} do móbil",
-    "note": "Non tes conexión. Esta información é do {{date}}.",
-    "noteMap": "Non tes conexión. Só está a información básica deste refuxio. Para tela toda, descárgao cando teñas.",
+    "note": "Esta información é do {{date}}.",
+    "noteMap": "Só está a información básica deste refuxio. Para tela toda, descárgao cando teñas conexión.",
     "formats": "Sen conexión, PDF, GPX e KML",
     "emptyTitle": "Aínda non descargaches ningún refuxio",
     "emptyText": "Abre un refuxio e toca «Descargar o refuxio». Poderás velo aínda que non teñas cobertura."
@@ -1874,7 +1874,6 @@
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} rexeitada",
     "proposalsRejected_other": "{{count}} rexeitadas",
-    "offline": "Sen conexión. Son os datos da última vez que a tiveches.",
     "proposalsNone": "Refuxios novos e correccións",
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso novo",
@@ -2275,8 +2274,8 @@
   },
   "unsent": {
     "title": "Por enviar",
-    "waiting": "Agarda conexión",
-    "waitingText": "Só está no teu móbil. Enviarase automaticamente cando haxa conexión.",
+    "waiting": "Pendente de enviar",
+    "waitingText": "Só está no teu móbil. Enviarase automaticamente cando se poida.",
     "failed": "Non se puido enviar",
     "failedText": "Segue gardado no teu móbil.",
     "retry": "Tentar de novo",
@@ -2284,8 +2283,8 @@
     "review": "Revisalo",
     "discard": "Descartar",
     "discarded": "Descartado",
-    "countWaiting_one": "{{count}} cousa agarda conexión",
-    "countWaiting_other": "{{count}} cousas agardan conexión",
+    "countWaiting_one": "{{count}} cousa pendente de enviar",
+    "countWaiting_other": "{{count}} cousas pendentes de enviar",
     "countFailed_one": "{{count}} cousa non se puido enviar",
     "countFailed_other": "{{count}} cousas non se puideron enviar",
     "notice_one": "Unha cousa non se puido enviar. Está en Perfil, «Por enviar».",
@@ -2310,5 +2309,42 @@
     "uploadingText": "Pode tardar un anaco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
     "files_other": "{{count}} ficheiros"
+  },
+  "notifications": {
+    "title": "Notificacións",
+    "offTitle": "As notificacións están desactivadas",
+    "offText": "Actívaas para saber que pasa aínda que teñas a app pechada.",
+    "blockedText": "Actívaas nos axustes do teléfono.",
+    "allow": "Activar as notificacións",
+    "openSettings": "Abrir os axustes",
+    "failed": "Non se puideron cargar",
+    "failedText": "Desliza cara abaixo para volver tentalo.",
+    "note": "O que apagues aquí non chegará a ningún dos teus móbiles.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambios nunha reforma",
+        "text": "Se cambian as datas ou se anula unha reforma na que te anotaches"
+      },
+      "renovation_on_visit": {
+        "title": "Reforma o día que vas",
+        "text": "Se alguén organiza unha reforma no refuxio cando tes unha visita"
+      },
+      "renovation_joined": {
+        "title": "Xente na túa reforma",
+        "text": "Cando alguén se anota nunha reforma que organizas"
+      },
+      "doubt_answers": {
+        "title": "Respostas ás túas dúbidas",
+        "text": "Cando alguén responde unha dúbida que preguntaches"
+      },
+      "proposals": {
+        "title": "As túas propostas",
+        "text": "Cando se aproban ou se rexeitan"
+      },
+      "moderation": {
+        "title": "Avisos de moderación",
+        "text": "Se se retira un contido teu"
+      }
+    }
   }
 }

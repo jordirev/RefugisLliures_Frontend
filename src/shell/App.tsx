@@ -17,13 +17,9 @@ import { AppearanceProvider } from '../contexts/AppearanceContext';
 import { SnackbarProvider, themed, useScheme, useThemed } from '../design-system';
 import { ExplorerProvider } from '../features/map/ExplorerContext';
 import { startOutbox } from '../features/shared/outbox';
-import { useReconnect } from '../features/shared/useConnectivity';
 import { RootNavigator } from './navigation/RootNavigator';
-import { ServerFrame } from './ServerFrame';
+import { ConnectionFrame } from './ConnectionFrame';
 import { startSessionCleanup } from './sessionCleanup';
-
-const COPIED_DATA = new Set(['refuges', 'experiences', 'doubts', 'refugeMedia', 'refugeVisits', 'users', 'proposals']);
-const refreshCopies = () => void queryClient.invalidateQueries({ predicate: ({ queryKey }) => COPIED_DATA.has(String(queryKey[0])) });
 
 export function App() {
   return <AppearanceProvider><Main /></AppearanceProvider>;
@@ -41,8 +37,6 @@ function Main() {
     i18n.on('languageChanged', refetch);
     return () => i18n.off('languageChanged', refetch);
   }, []);
-  // Sense connexió s'han vist les còpies: en tornar-ne a tenir, mana el servidor
-  useReconnect(true, refreshCopies);
   // Si la font no es carrega, l'app s'obre amb la del sistema: el text no pot faltar mai.
   if (!fontsLoaded && !fontError) return <View style={styles.loading} />;
 
@@ -56,7 +50,7 @@ function Main() {
                 <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
                 {/* Amb el mòbil en fosc i l'app en clar, Android la pintava grisa */}
                 <NavigationBar style={scheme === 'dark' ? 'light' : 'dark'} />
-                <ServerFrame><RootNavigator /></ServerFrame>
+                <ConnectionFrame><RootNavigator /></ConnectionFrame>
               </ExplorerProvider>
             </SnackbarProvider>
           </AuthProvider>

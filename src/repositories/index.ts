@@ -28,6 +28,7 @@ export const {
   downloads: downloadRepository,
   avalanches: avalancheRepository,
   server: serverRepository,
+  push: pushRepository,
 } = repositories;
 
 export const isUsingMocks = process.env.EXPO_PUBLIC_USE_MOCKS === '1';

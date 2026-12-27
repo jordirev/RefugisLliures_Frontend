@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient, QueryClient } from '@tanstack/re
 import type { CreateDoubtRequest, CreateAnswerRequest } from '../services/DoubtsService';
 import { doubtRepository } from '../repositories';
 import { Doubt, Answer } from '../models';
+import { offerNotifications } from './usePush';
 
 export const doubtsKey = (refugeId: string) => ['doubts', 'refuge', refugeId] as const;
 
@@ -44,6 +45,7 @@ export function useCreateDoubt() {
         // Add at the beginning since doubts are sorted by created_at descending
         return [newDoubt, ...oldData];
       });
+      offerNotifications();
     },
   });
 }
