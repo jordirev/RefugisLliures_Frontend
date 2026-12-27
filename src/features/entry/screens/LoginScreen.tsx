@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Column, Field, Note, Row, Screen, SubmitButton, SubmitError, Text, TextAction, spacing } from '../../../design-system';
+import { Body, Button, Column, Field, Row, Screen, SubmitButton, SubmitError, Text, TextAction, spacing } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { sessionRepository } from '../../../repositories';
@@ -48,7 +48,6 @@ export function LoginScreen() {
             <View style={styles.forgot}><TextAction testID="login-forgot" label={t('entry.forgot')} onPress={() => navigation.navigate('ResetPassword', { email: email.trim() })} /></View>
           </Column>
           <SubmitError />
-          {offline ? <Note kind="warning" text={t('entry.offlineHint')} /> : null}
           <Column gap={spacing.s10}>
             <SubmitButton testID="login-submit" label={t('entry.signIn')} validate={validate} action={signIn} errorText={authErrorText(t)} />
             {offline ? <Button testID="login-offline" kind="surface" icon="download" label={t('entry.offlineEnter')} onPress={enterOfflineMode} /> : null}

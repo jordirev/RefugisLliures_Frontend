@@ -16,7 +16,7 @@ import { AmenityPicker, correctionOf, DataFields, draftErrors, draftOf, hasError
 import { ErrorState } from '../../shared/ErrorState';
 import { MediaTiles } from '../../shared/MediaTiles';
 import { sendOrQueue } from '../../shared/sendOrQueue';
-import { useIsOffline } from '../../shared/useConnectivity';
+import { useIsCutOff } from '../../shared/useConnectivity';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useMediaPicker } from '../../shared/useMediaPicker';
@@ -34,7 +34,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
   const queuedText = useQueuedText();
   const picker = useMediaPicker();
   const { files } = picker;

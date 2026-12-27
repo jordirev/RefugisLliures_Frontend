@@ -80,9 +80,11 @@ it('una peça que falla, o que arriba buida, no deixa donar la zona per acabada'
   expect((await MapCacheService.getZones()).andorra).toMatchObject({ done: MapCacheService.tilesOfZone('andorra').length - 2, isComplete: false });
 });
 
-it('sense la llista de refugis no es dona per acabada, si no és que ja n\'hi havia', async () => {
+it('sense la llista de refugis ni es comença, si no és que ja n\'hi havia', async () => {
   refuges.mockRejectedValue(new Error('500'));
   expect(await MapCacheService.downloadZone('andorra', jest.fn(), go())).toBe(false);
+  expect(mockDownload).not.toHaveBeenCalled();
+  expect(await MapCacheService.getZones()).toEqual({});
   refuges.mockResolvedValueOnce([]);
   await MapCacheService.downloadRefuges();
   expect(await MapCacheService.downloadZone('andorra', jest.fn(), go())).toBe(true);

@@ -215,7 +215,7 @@
     "acceptPrefix": "Al continuar aceptas los",
     "createPrefix": "Al crear la cuenta aceptas los",
     "termsLink": "términos y la privacidad",
-    "offlineHint": "No hay conexión. Puedes entrar sin sesión y ver los mapas que hayas descargado.",
+    "offlineHint": "Puedes entrar sin sesión y ver los mapas que hayas descargado.",
     "offlineEnter": "Entrar sin conexión",
     "signUp": {
       "title": "Crear cuenta",
@@ -490,11 +490,10 @@
     "manque_un_mur": "Falta una pared"
   },
   "state": {
-    "offlineTitle": "Sin cobertura.",
-    "offlineText": "Usas el mapa descargado. Lo que escribas se enviará cuando vuelvas a tener.",
-    "offlineNoMap": "No has descargado ningún mapa. Lo que escribas se enviará cuando vuelvas a tener cobertura.",
-    "offlineNoSession": "Sin sesión. Lo que escribas se enviará cuando entres con tu cuenta.",
-    "queued": "Guardado en el teléfono. Se enviará solo cuando haya conexión.",
+    "offlineTitle": "Sin conexión.",
+    "offlineText": "Lo que escribas se enviará cuando vuelvas a tener.",
+    "offlineNoSession": "Lo que escribas se enviará cuando entres con tu cuenta.",
+    "queued": "Guardado en el teléfono. Se enviará solo cuando se pueda.",
     "queuedNoSession": "Guardado en el teléfono. Se enviará cuando entres con tu cuenta.",
     "errorRefuges": "No hemos podido cargar los refugios",
     "errorRefuge": "No hemos podido cargar el refugio",
@@ -508,7 +507,8 @@
     "errorProfile": "No hemos podido cargar tu perfil",
     "errorText": "El servidor no responde. No es cosa tuya. Espera un momento y vuelve a intentarlo.",
     "errorOther": "No es cosa tuya. Espera un momento y vuelve a intentarlo.",
-    "serverDown": "El servidor no responde ahora mismo. No es tu conexión.",
+    "serverDown": "El servidor no responde ahora mismo.",
+    "serverDownText": "Lo que escribas se enviará cuando vuelva.",
     "errorOffline": "Ahora no tienes conexión. Vuelve a intentarlo cuando tengas.",
     "loadingRefuges": "Cargando los refugios",
     "noResults_one": "Ningún refugio cumple el filtro",
@@ -838,8 +838,8 @@
     "offline": "Hace falta conexión para descargar el refugio",
     "remove": "Quitar {{name}} del móvil",
     "removed": "Has quitado {{name}} del móvil",
-    "note": "No tienes conexión. Esta información es del {{date}}.",
-    "noteMap": "No tienes conexión. Solo está la información básica de este refugio. Para tenerla toda, descárgalo cuando tengas.",
+    "note": "Esta información es del {{date}}.",
+    "noteMap": "Solo está la información básica de este refugio. Para tenerla toda, descárgalo cuando tengas conexión.",
     "formats": "Sin conexión, PDF, GPX y KML",
     "emptyTitle": "Aún no has descargado ningún refugio",
     "emptyText": "Abre un refugio y toca «Descargar el refugio». Lo podrás ver aunque no tengas cobertura."
@@ -958,7 +958,6 @@
     "proposalsPending_other": "{{count}} pendientes",
     "proposalsRejected_one": "{{count}} rechazada",
     "proposalsRejected_other": "{{count}} rechazadas",
-    "offline": "Sin conexión. Son los datos de la última vez que tuviste.",
     "proposalsNone": "Refugios nuevos y correcciones",
     "notices": "Avisos de moderación",
     "noticesNew_one": "{{count}} aviso nuevo",
@@ -1359,8 +1358,8 @@
   },
   "unsent": {
     "title": "Por enviar",
-    "waiting": "Espera conexión",
-    "waitingText": "Solo está en tu móvil. Se enviará solo cuando haya conexión.",
+    "waiting": "Pendiente de enviar",
+    "waitingText": "Solo está en tu móvil. Se enviará solo cuando se pueda.",
     "failed": "No se ha podido enviar",
     "failedText": "Sigue guardado en tu móvil.",
     "retry": "Volver a probar",
@@ -1368,8 +1367,8 @@
     "review": "Revisarlo",
     "discard": "Descartar",
     "discarded": "Descartado",
-    "countWaiting_one": "{{count}} cosa espera conexión",
-    "countWaiting_other": "{{count}} cosas esperan conexión",
+    "countWaiting_one": "{{count}} cosa pendiente de enviar",
+    "countWaiting_other": "{{count}} cosas pendientes de enviar",
     "countFailed_one": "{{count}} cosa no se ha podido enviar",
     "countFailed_other": "{{count}} cosas no se han podido enviar",
     "notice_one": "Una cosa no se ha podido enviar. Está en Perfil, «Por enviar».",
@@ -1394,5 +1393,42 @@
     "uploadingText": "Puede tardar un rato. Deja la app abierta.",
     "files_one": "{{count}} archivo",
     "files_other": "{{count}} archivos"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "offTitle": "Las notificaciones están desactivadas",
+    "offText": "Actívalas para saber qué pasa aunque tengas la app cerrada.",
+    "blockedText": "Actívalas en los ajustes del teléfono.",
+    "allow": "Activar las notificaciones",
+    "openSettings": "Abrir los ajustes",
+    "failed": "No se han podido cargar",
+    "failedText": "Desliza hacia abajo para volver a intentarlo.",
+    "note": "Lo que apagues aquí no llegará a ninguno de tus móviles.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambios en una reforma",
+        "text": "Si cambian las fechas o se anula una reforma a la que te has apuntado"
+      },
+      "renovation_on_visit": {
+        "title": "Reforma el día que vas",
+        "text": "Si alguien organiza una reforma en el refugio cuando tienes una visita"
+      },
+      "renovation_joined": {
+        "title": "Gente en tu reforma",
+        "text": "Cuando alguien se apunta a una reforma que organizas"
+      },
+      "doubt_answers": {
+        "title": "Respuestas a tus dudas",
+        "text": "Cuando alguien responde una duda que has preguntado"
+      },
+      "proposals": {
+        "title": "Tus propuestas",
+        "text": "Cuando se aprueban o se rechazan"
+      },
+      "moderation": {
+        "title": "Avisos de moderación",
+        "text": "Si se retira un contenido tuyo"
+      }
+    }
   }
 }

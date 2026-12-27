@@ -10,7 +10,7 @@ import { useProposals } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useSupportMail } from '../useSupportMail';
 import { LANGUAGES, type LanguageCode } from '../../../i18n';
-import { sessionRepository } from '../../../repositories';
+import { pushRepository, sessionRepository } from '../../../repositories';
 import { useReportQueue } from '../../moderation';
 
 export function SettingsScreen() {
@@ -36,6 +36,7 @@ export function SettingsScreen() {
           <ListRow testID="open-password" icon="lock" title={t(hasPassword ? 'changePass.title' : 'newPass.title')} onPress={() => navigation.navigate('ChangePassword')} />
           <ListRow testID="open-language" icon="globe" title={t('prefs.language')} value={LANGUAGES[i18n.language as LanguageCode]?.nativeName} onPress={() => navigation.navigate('Language')} />
           <ListRow testID="open-appearance" icon="moon" title={t('prefs.appearance')} value={t(`appearance.${choice}`)} onPress={() => navigation.navigate('Appearance')} />
+          {pushRepository.isSupported ? <ListRow testID="open-notifications" icon="bell" title={t('notifications.title')} onPress={() => navigation.navigate('Notifications')} /> : null}
         </ListGroup>
         {isAdmin ? (
           <ListGroup title={t('prefs.admin')}>

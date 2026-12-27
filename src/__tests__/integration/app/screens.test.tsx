@@ -40,6 +40,7 @@ const CASES: Case[] = [
   ['avisos', Profile.NoticesScreen, undefined, 'notices-screen'],
   ['per enviar', Profile.UnsentScreen, undefined, 'unsent-screen'],
   ['configuració', Profile.SettingsScreen, undefined, 'settings-screen'],
+  ['notificacions', Profile.NotificationsScreen, undefined, 'notifications-screen'],
   ['foto de perfil', Profile.ProfilePhotoScreen, undefined, 'profile-photo'],
   ['editar el perfil', Profile.EditProfileScreen, undefined, 'edit-profile'],
   ['canviar el correu', Profile.ChangeEmailScreen, undefined, 'change-email'],

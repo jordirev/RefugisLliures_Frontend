@@ -6,7 +6,7 @@ import type { Location } from '../../models';
 import { queryKeys } from '../../config/queryClient';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
 import { inParallel } from '../../utils/inParallel';
-import { useIsOffline } from './useConnectivity';
+import { useIsCutOff, useIsOffline } from './useConnectivity';
 import { useUndoableRemoval } from './useUndoableRemoval';
 
 const KEY = queryKeys.downloads();
@@ -30,11 +30,18 @@ export function useDownloads() {
   return { ...query, isAvailable: downloadRepository.isAvailable, copies, limit: downloadRepository.limit, isFull: copies.filter((copy) => !copy.zoneId).length >= downloadRepository.limit, remove: removeCopy, isLeaving: (id: string) => hidden.has(removalId(id)), restore: (id: string) => restore(removalId(id)) };
 }
 
+export function useObstacle(offlineText: string): string | null {
+  const { t } = useTranslation();
+  const isOffline = useIsOffline();
+  const reason = isOffline ? offlineText : 'state.errorText';
+  return useIsCutOff() ? t(reason) : null;
+}
+
 export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
   const client = useQueryClient();
-  const offline = useIsOffline();
+  const obstacle = useObstacle('downloads.offlineRefresh');
   const isRefreshing = useIsMutating({ mutationKey: ALL }) > 0;
   const { mutate } = useMutation({
     mutationKey: ALL,
@@ -48,7 +55,7 @@ export function useRefreshDownloads(copies: readonly RefugeCopy[]) {
   });
   const refresh = () => {
     if (isRefreshing) return;
-    if (offline) show(t('downloads.offlineRefresh'), undefined, 'warning');
+    if (obstacle) show(obstacle, undefined, 'warning');
     else mutate();
   };
   return { isRefreshing, refresh };
@@ -59,7 +66,9 @@ export function useDownload(refuge: Location, { keepFresh = false } = {}) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
   const client = useQueryClient();
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
+  const noDownload = useObstacle('downloads.offline');
+  const noRefresh = useObstacle('downloads.offlineRefresh');
   const { copies, isAvailable, limit, isFull, remove, isLeaving, restore } = useDownloads();
   const copy = copies.find((item) => item.refuge.id === id) ?? null;
   const isDownloading = useIsMutating({ mutationKey: [...KEY, id] }) > 0;
@@ -80,10 +89,11 @@ export function useDownload(refuge: Location, { keepFresh = false } = {}) {
   const download = () => {
     if (isFull) return;
     if (isLeaving(id)) return restore(id);
-    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t(offline ? 'downloads.offline' : 'downloads.failed'), undefined, 'warning'));
+    if (noDownload) return show(noDownload, undefined, 'warning');
+    mutateAsync().then(() => show(t('downloads.done', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
   };
   const refresh = () => {
-    if (offline) show(t('downloads.offlineRefresh'), undefined, 'warning');
+    if (noRefresh) show(noRefresh, undefined, 'warning');
     else mutateAsync().then(() => show(t('downloads.refreshed', { name })), () => show(t('downloads.failed'), undefined, 'warning'));
   };
   return { refresh, isAvailable, copy, limit, isFull, isDownloading, offline, download, remove: () => remove(refuge) };

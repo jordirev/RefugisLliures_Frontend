@@ -1,30 +1,27 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Column, EmptyState, spacing } from '../../design-system';
+import { StyleSheet } from 'react-native';
+import { Button, EmptyState, spacing } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import { serverStatus } from '../../services/serverStatus';
 import { useIsOffline } from './useConnectivity';
 import { useServerState } from './useServerState';
+import { UpperThird } from './UpperThird';
 
-export function ErrorState({ title, onRetry }: { title: string; onRetry: () => void }) {
+export function ErrorState({ title, onRetry, inList = false }: { title: string; onRetry: () => void; inList?: boolean }) {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
   const server = useServerState();
   useEffect(() => serverStatus.suspect(), []);
-  const reason = isOffline || server === 'offline' ? 'state.errorOffline' : server === 'down' ? 'state.errorText' : 'state.errorOther';
-  return (
-    <Column flex={1} style={styles.host}>
-      <View style={styles.before} />
-      <EmptyState icon={{ name: 'warning', tone: 'danger' }} title={title} text={t(reason)}>
-        <Button testID="error-retry" label={t('ds.retry')} onPress={onRetry} />
-      </EmptyState>
-      <View style={styles.after} />
-    </Column>
+  const reason = isOffline ? 'state.errorOffline' : server === 'down' ? 'state.errorText' : 'state.errorOther';
+  const message = (
+    <EmptyState icon={{ name: 'warning', tone: 'danger' }} title={title} text={t(reason)}>
+      <Button testID="error-retry" label={t('ds.retry')} onPress={onRetry} />
+    </EmptyState>
   );
+  if (inList) return message;
+  return <UpperThird style={styles.host}>{message}</UpperThird>;
 }
 
 const styles = StyleSheet.create({
   host: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: spacing.s24, paddingVertical: spacing.s8 },
-  before: { flex: 1 },
-  after: { flex: 2 },
 });

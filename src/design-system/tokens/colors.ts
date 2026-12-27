@@ -48,6 +48,8 @@ const light = {
   dangerFill: palette.red,
   dangerSoft: palette.redSoft,
   warning: palette.amber,
+  /** Fons ambre amb text blanc a sobre. */
+  warningFill: palette.amberFill,
   warningSoft: palette.amberSoft,
   strike: palette.strike,
   photoBackground: palette.photo,
@@ -107,6 +109,7 @@ const dark: Colors = {
   dangerFill: night.redFill,
   dangerSoft: night.redSoft,
   warning: night.amber,
+  warningFill: night.amberFill,
   warningSoft: night.amberSoft,
   cluster: night.cluster,
   heatLow: night.heatLow,

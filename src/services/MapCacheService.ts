@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MAP_ZONES, WHOLE_MAP, type MapBounds } from '../config/mapZones';
 import { logApi } from './fetchWithLog';
 import { fetchAllRefuges } from './allRefuges';
+import { serverStatus } from './serverStatus';
 
 export interface TileCoord { x: number; y: number; z: number }
 export interface ZoneRecord { done: number; total: number; isComplete: boolean; downloadedAt: string | null }
@@ -75,9 +76,9 @@ export class MapCacheService {
 
   static async downloadZone(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean> {
     const tiles = this.tilesOfZone(zoneId);
+    if (!(await this.downloadRefuges())) return false;
     const folder = new Directory(this.CACHE_DIR);
     if (!folder.exists) folder.create({ intermediates: true });
-    const refugesSaved = await this.downloadRefuges();
     let done = 0;
     let seen = 0;
     const record = (isComplete: boolean) => this.setZone(zoneId, { done, total: tiles.length, isComplete, downloadedAt: new Date().toISOString() });
@@ -93,7 +94,7 @@ export class MapCacheService {
         await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
       }
     }
-    const isComplete = done === tiles.length && refugesSaved;
+    const isComplete = done === tiles.length;
     await record(isComplete);
     return isComplete;
   }
@@ -129,7 +130,7 @@ export class MapCacheService {
 
   static async downloadRefuges(): Promise<boolean> {
     try {
-      const refuges = await fetchAllRefuges((url) => fetch(url));
+      const refuges = await serverStatus.watch(fetchAllRefuges((url) => fetch(url)));
       const basic: BasicRefugeInfo[] = refuges.map((refuge: any) => ({
         id: refuge.id,
         name: refuge.name,

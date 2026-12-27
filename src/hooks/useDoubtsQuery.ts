@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreateDoubtRequest, CreateAnswerRequest } from '../services/DoubtsService';
 import { doubtRepository } from '../repositories';
 import { Doubt, Answer } from '../models';
+import { offerNotifications } from './usePush';
 
 export const doubtsKey = (refugeId: string) => ['doubts', 'refuge', refugeId] as const;
 
@@ -31,6 +32,7 @@ export function useCreateDoubt() {
         if (!oldData) return [newDoubt];
         return [newDoubt, ...oldData];
       });
+      offerNotifications();
     },
   });
 }

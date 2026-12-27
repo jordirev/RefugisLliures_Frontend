@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient, type QueryClient, type QueryKey 
 import { proposalRepository, sessionRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { RefugeProposalStatus, Location, RefugeProposal } from '../models';
+import { offerNotifications } from './usePush';
 
 function statusOf(queryKey: QueryKey): string | undefined {
   return (queryKey[2] as { status?: string } | undefined)?.status;
@@ -54,6 +55,7 @@ function usePropose<V>(send: (variables: V) => Promise<RefugeProposal>) {
     onSuccess: async (proposal) => {
       patchLists(queryClient, (list, status) => (status === 'pending' || status === undefined ? [proposal, ...list] : list));
       await queryClient.invalidateQueries({ queryKey: queryKeys.proposals, refetchType: 'none' });
+      offerNotifications();
     },
   });
 }

@@ -22,6 +22,7 @@ export const {
   downloads: downloadRepository,
   avalanches: avalancheRepository,
   server: serverRepository,
+  push: pushRepository,
 } = repositories;
 
 export type * from './types';

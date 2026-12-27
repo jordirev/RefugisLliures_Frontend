@@ -96,7 +96,7 @@ export async function apiGet(url: string, options: ApiClientOptions = {}): Promi
   });
 }
 
-const withBody = (method: 'POST' | 'PATCH') => (url: string, body: any, options: ApiClientOptions = {}): Promise<Response> =>
+const withBody = (method: 'POST' | 'PATCH' | 'PUT') => (url: string, body: any, options: ApiClientOptions = {}): Promise<Response> =>
   apiClient(url, {
     ...options,
     method,
@@ -106,6 +106,7 @@ const withBody = (method: 'POST' | 'PATCH') => (url: string, body: any, options:
 
 export const apiPost = withBody('POST');
 export const apiPatch = withBody('PATCH');
+export const apiPut = withBody('PUT');
 
 export async function apiDelete(url: string, options: ApiClientOptions = {}): Promise<Response> {
   return apiClient(url, {

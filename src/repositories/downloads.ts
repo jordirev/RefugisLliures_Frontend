@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
 import { contains, MAP_ZONES } from '../config/mapZones';
 import { ApiError } from '../services/apiErrors';
+import { serverStatus } from '../services/serverStatus';
 import type { ImageMetadata, Location } from '../models';
 import { inParallel } from '../utils/inParallel';
 import type { DownloadRepository, OfflineMapRepository, RefugeCopy, Repositories } from './types';
@@ -44,7 +44,6 @@ export function withPhotos(copy: RefugeCopy, uriOf: (media: ImageMetadata) => st
   };
 }
 
-const isOffline = async () => (await NetInfo.fetch()).isConnected === false;
 async function withPatience<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const giveUp = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new ApiError('El servidor triga massa', 'timeout', 0)), PATIENCE_MS); });
@@ -57,7 +56,7 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
   async function read<T>(id: string, ask: () => Promise<T>, pick: (copy: RefugeCopy) => T): Promise<T> {
     const copy = await copyOf(id);
     if (!copy) return ask();
-    if (await isOffline()) return pick(copy);
+    if (await serverStatus.isUnreachable()) return pick(copy);
     try {
       return (await withPatience(ask())) ?? pick(copy);
     } catch {
@@ -132,7 +131,7 @@ export function withDownloads(remote: Omit<Repositories, 'downloads'>, store: Co
       ...remote.refuges,
       async getById(id) {
         const refuge = await read<Location | null>(id, () => remote.refuges.getById(id), (copy) => copy.refuge);
-        if (refuge || !(await isOffline())) return refuge;
+        if (refuge || !(await serverStatus.isUnreachable())) return refuge;
         const onMap = (await remote.offlineMap.listRefuges().catch(() => [])).find((item) => item.id === id);
         if (!onMap) throw new ApiError('Sense connexió', 'network', 0);
         return onMap;

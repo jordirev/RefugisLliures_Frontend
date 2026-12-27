@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,14 +28,17 @@ function useKeyboardOpen() {
   return open;
 }
 
+export const BelowBannerContext = createContext(false);
+
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
   const typing = useContext(KeyboardContext);
+  const belowBanner = useContext(BelowBannerContext);
   const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
   const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
   const systemBar = !typing && insets.bottom >= layout.buttonBar ? insets.bottom : 0;
   return {
-    top: Math.max(insets.top + spacing.s4, layout.topInset),
+    top: belowBanner ? layout.topInsetBelowBanner : Math.max(insets.top + spacing.s4, layout.topInset),
     bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
     systemBar,
@@ -100,8 +103,9 @@ export function Header({ title, subtitle, right, onBack, backIcon = 'arrowLeft',
 export function LargeHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   const styles = useThemed(sheet);
   const { top } = useScreenInsets();
+  const belowBanner = useContext(BelowBannerContext);
   return (
-    <View style={[styles.largeHeader, { paddingTop: top }]}>
+    <View style={[styles.largeHeader, belowBanner ? styles.lowHeader : null, { paddingTop: top }]}>
       <Text variant="display" style={styles.flex}>{title}</Text>
       {right}
     </View>
@@ -169,6 +173,7 @@ const sheet = themed((colors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: spacing.s8, minHeight: 110, paddingHorizontal: layout.gutter, paddingBottom: spacing.s10,
     width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center',
   },
+  lowHeader: { minHeight: 0 },
   body: { flexGrow: 1, paddingHorizontal: layout.gutter, paddingTop: spacing.s8, paddingBottom: spacing.s28 },
   footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },

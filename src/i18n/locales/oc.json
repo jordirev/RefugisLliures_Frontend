@@ -215,7 +215,7 @@
     "acceptPrefix": "En contunhar accèptes es",
     "createPrefix": "En crear eth compde accèptes es",
     "termsLink": "tèrmes e era privacitat",
-    "offlineHint": "Non i a connexion. Pòdes entrar sense session e guardar es mapes qu'ages descargat.",
+    "offlineHint": "Pòdes entrar sense session e guardar es mapes qu'ages descargat.",
     "offlineEnter": "Entrar sense connexion",
     "signUp": {
       "title": "Crear compde",
@@ -490,11 +490,10 @@
     "manque_un_mur": "I manque ua paret"
   },
   "state": {
-    "offlineTitle": "Sense cobertura.",
-    "offlineText": "Emplegues eth mapa descargat. Çò qu’escriues s’enviarà quan n’ages un aute còp.",
-    "offlineNoMap": "Non as descargat cap mapa. Çò qu’escriues s’enviarà quan tornes a auer cobertura.",
-    "offlineNoSession": "Sense session. Çò qu’escriues s’enviarà quan entres damb eth tòn compde.",
-    "queued": "Sauvat en telefòn. S’enviarà solet quan i age connexion.",
+    "offlineTitle": "Sense connexion.",
+    "offlineText": "Çò qu’escriues s’enviarà quan n’ages un aute còp.",
+    "offlineNoSession": "Çò qu’escriues s’enviarà quan entres damb eth tòn compde.",
+    "queued": "Sauvat en telefòn. S’enviarà solet quan se posque.",
     "queuedNoSession": "Sauvat en telefòn. S’enviarà quan entres damb eth tòn compde.",
     "errorRefuges": "Non auem pogut cargar es refugis",
     "errorRefuge": "Non auem pogut cargar eth refugi",
@@ -508,7 +507,8 @@
     "errorProfile": "Non auem pogut cargar eth tòn perfil",
     "errorText": "Eth servidor non respon. Non ei causa tua. Demòra un moment e pròva-ac un aute còp.",
     "errorOther": "Non ei causa tua. Demòra un moment e pròva-ac un aute còp.",
-    "serverDown": "Eth servidor non respon ara madeish. Non ei era tua connexion.",
+    "serverDown": "Eth servidor non respon ara madeish.",
+    "serverDownText": "Çò qu’escriues s’enviarà quan torne.",
     "errorOffline": "Ara non as connexion. Torna-ac a provar quan n’ages.",
     "loadingRefuges": "Cargant es refugis",
     "noResults_one": "Cap refugi complís eth filtre",
@@ -838,8 +838,8 @@
     "offline": "Cau connexion entà descargar eth refugi",
     "remove": "Trèir {{name}} deth mobil",
     "removed": "As trèt {{name}} deth mobil",
-    "note": "Non as connexion. Aguesta informacion ei deth {{date}}.",
-    "noteMap": "Non as connexion. Sonque i a era informacion basica d’aguest refugi. Entà auer-la tota, descarga-lo quan n’ages.",
+    "note": "Aguesta informacion ei deth {{date}}.",
+    "noteMap": "Sonque i a era informacion basica d’aguest refugi. Entà auer-la tota, descarga-lo quan ages connexion.",
     "formats": "Sense connexion, PDF, GPX e KML",
     "emptyTitle": "Encara non as descargat cap refugi",
     "emptyText": "Dubrís un refugi e tòca «Descargar eth refugi». Lo poderàs veir encara que non ages cobertura."
@@ -958,7 +958,6 @@
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} refusada",
     "proposalsRejected_other": "{{count}} refusades",
-    "offline": "Sense connexion. Son es donades deth darrèr còp que n’aueres.",
     "proposalsNone": "Refugis naui e correccions",
     "notices": "Avisi de moderacion",
     "noticesNew_one": "{{count}} avís nau",
@@ -1359,8 +1358,8 @@
   },
   "unsent": {
     "title": "Entà enviar",
-    "waiting": "Demòre connexion",
-    "waitingText": "Sonque ei en tòn mobil. S’enviarà solet quan i age connexion.",
+    "waiting": "Pendent d’enviar",
+    "waitingText": "Sonque ei en tòn mobil. S’enviarà solet quan se posque.",
     "failed": "Non s’a pogut enviar",
     "failedText": "Contunhe sauvat en tòn mobil.",
     "retry": "Tornar-ac a provar",
@@ -1368,8 +1367,8 @@
     "review": "Revisar-lo",
     "discard": "Escartar",
     "discarded": "Escartat",
-    "countWaiting_one": "{{count}} causa demòre connexion",
-    "countWaiting_other": "{{count}} causes demòren connexion",
+    "countWaiting_one": "{{count}} causa pendenta d’enviar",
+    "countWaiting_other": "{{count}} causes pendentes d’enviar",
     "countFailed_one": "{{count}} causa non s’a pogut enviar",
     "countFailed_other": "{{count}} causes non s’an pogut enviar",
     "notice_one": "Ua causa non s’a pogut enviar. Ei en Perfil, «Entà enviar».",
@@ -1394,5 +1393,42 @@
     "uploadingText": "Pòt tardar ua estona. Dèisha era app dubèrta.",
     "files_one": "{{count}} fichèr",
     "files_other": "{{count}} fichèrs"
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "offTitle": "Es notificacions son desactivades",
+    "offText": "Activa-les entà saber qué passe encara que ages era app barrada.",
+    "blockedText": "Activa-les enes paramètres deth telefòn.",
+    "allow": "Activar es notificacions",
+    "openSettings": "Daurir es paramètres",
+    "failed": "Non s’an pogut cargar",
+    "failedText": "Tira entà baish entà tornar-ac a sajar.",
+    "note": "Çò qu’amortes ací non arribarà a cap des tòns mobils.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambis en ua refòrma",
+        "text": "Se cambien es dates o s’anulle ua refòrma a on t’as apuntat"
+      },
+      "renovation_on_visit": {
+        "title": "Refòrma eth dia que i vas",
+        "text": "Se quauqu’un organize ua refòrma en refugi quan i as ua visita"
+      },
+      "renovation_joined": {
+        "title": "Gent ena tua refòrma",
+        "text": "Quan quauqu’un s’apunte a ua refòrma qu’organizes"
+      },
+      "doubt_answers": {
+        "title": "Respòstes as tòns dobtes",
+        "text": "Quan quauqu’un respon un dobte qu’as preguntat"
+      },
+      "proposals": {
+        "title": "Es tues propòstes",
+        "text": "Quan s’apròven o se refusen"
+      },
+      "moderation": {
+        "title": "Avisi de moderacion",
+        "text": "Se se retire un contengut tòn"
+      }
+    }
   }
 }

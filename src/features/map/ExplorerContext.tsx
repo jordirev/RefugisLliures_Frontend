@@ -32,7 +32,7 @@ interface ExplorerValue extends Preferences {
   results: readonly Location[];
   isLoading: boolean;
   isError: boolean;
-  retry: () => void;
+  retry: () => Promise<{ isError: boolean }>;
   byTown: boolean;
   setByTown: (byTown: boolean) => void;
   filters: RefugeFilters;
@@ -77,7 +77,8 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
   const { data, isLoading, isError, refetch } = useRefuges(isAuthenticated);
-  const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isOffline && !data, networkMode: 'always' });
+  const isMissing = !data && (isOffline || isError);
+  const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isMissing, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
   const [chosen, setChosen] = useState<{ sort: SortBy; reversed: boolean } | null>(null);
   const [byTown, setByTown] = useState(false);
@@ -197,7 +198,7 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     return () => { stale = true; };
   }, [opensEmpty, focus, moveTo]);
 
-  const all = data ?? (isOffline ? downloaded.data : undefined) ?? NO_REFUGES;
+  const all = data ?? (isMissing || isLoading ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
   const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
   const canReverse = canReverseSort(sortBy);
@@ -215,13 +216,13 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   }, [uid]);
 
   const value = useMemo<ExplorerValue>(() => ({
-    ...preferences, recent, isOffline, all, results, isLoading, isError: isError && !isOffline && all.length === 0, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
+    ...preferences, recent, isOffline, all, results, isLoading, isError: isError && isMissing && !isOffline, retry: refetch, byTown, setByTown, filters, setFilters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, select, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation,
     setLayer: (layer) => update({ layer }),
     setRepresentation: (representation) => update({ representation }),
     setShowAvalanches: (showAvalanches) => update({ showAvalanches }),
     addRecent: (query) => saveRecent([query, ...recent.filter((item) => item !== query)].slice(0, MAX_RECENT)),
     removeRecent: (query) => saveRecent(recent.filter((item) => item !== query)),
-  }), [preferences, recent, saveRecent, isOffline, all, results, isLoading, isError, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
+  }), [preferences, recent, saveRecent, isOffline, all, results, isLoading, isError, isMissing, refetch, byTown, filters, sortBy, setSortBy, canReverse, isReversed, reverseSort, selected, focus, showOnMap, showArea, userLocation, locate, isLocated, hideLocation, update]);
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>;
 }
 

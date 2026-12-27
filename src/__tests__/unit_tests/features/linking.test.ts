@@ -1,5 +1,6 @@
 jest.mock('@react-navigation/native', () => jest.requireActual('@react-navigation/native'));
 
+import { pushRepository } from '../../../repositories';
 import { linking } from '../../../shell/navigation/linking';
 
 const open = (path: string) => linking.getStateFromPath!(path, linking.config as any);
@@ -41,3 +42,23 @@ it.each([
   'reformes?list=xyz',
   'refugi/aula?section=xyz',
 ])('%s no s\'obre', (path) => expect(open(path)).toBeUndefined());
+
+it.each([
+  ['reforma/r1', 'Renovation', { id: 'r1' }],
+  ['refugi/aula?section=doubts', 'Refuge', { id: 'aula', section: 'doubts' }],
+  ['proposta/p1', 'Proposal', { id: 'p1' }],
+  ['avisos', 'Notices', undefined],
+])('la notificació %s obre la seva pantalla', async (path, name, params) => {
+  jest.spyOn(pushRepository, 'takeOpened').mockReturnValueOnce({ path });
+  expect(await linking.getInitialURL!()).toBe(`refugislliures://${path}`);
+  expect(last(path)).toMatchObject(params ? { name, params } : { name });
+});
+
+it('amb l\'app oberta, tocar una notificació també hi porta', () => {
+  let tap: (opened: { path: string }) => void = () => undefined;
+  jest.spyOn(pushRepository, 'onOpened').mockImplementation((listener) => { tap = listener; return () => undefined; });
+  const listener = jest.fn();
+  linking.subscribe!(listener);
+  tap({ path: 'reformes' });
+  expect(listener).toHaveBeenCalledWith('refugislliures://reformes');
+});

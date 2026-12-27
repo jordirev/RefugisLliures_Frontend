@@ -4,6 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Location } from '../../models';
 import { mustWait, TEMPORARILY_BLOCKED_CODE } from '../../services/apiErrors';
+import { serverStatus } from '../../services/serverStatus';
 import { invalidateMediaQueries } from '../../hooks/mediaInvalidation';
 import type { RefugeForm } from '../proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, NO_NETWORK_CODE, proposalRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput, type PreparedMediaFile } from '../../repositories';
@@ -177,8 +178,9 @@ export const forgetAccount = (uid: string) => locked(async () => {
   await AsyncStorage.removeItem(OWNER_KEY);
 });
 
-export const isNoNetwork = (error: any) => error?.code === NO_NETWORK_CODE;
-const isRejected = (error: any) => typeof error?.status === 'number' && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429 && !mustWait(error);
+const isRefusal = (error: any) => error?.status >= 400 && error.status < 500;
+export const hasNotArrived = async (error: any): Promise<boolean> => error?.code === NO_NETWORK_CODE || (!isRefusal(error) && serverStatus.isUnreachable());
+const isRejected = (error: any) => isRefusal(error) && error.status !== 401 && error.status !== 429 && !mustWait(error);
 
 async function flushAll(client: QueryClient): Promise<number> {
   const outcome = { sent: 0, failed: 0 };
@@ -200,7 +202,7 @@ async function flushAll(client: QueryClient): Promise<number> {
     } catch (reason: any) {
       error = reason ?? new Error('unknown');
     }
-    const isCut = isNoNetwork(error);
+    const isCut = !step && await hasNotArrived(error);
     const job: OutboxJob = error?.job ?? entry.job;
     const added: Entry[] = [];
     let change: Partial<Entry> | null;
@@ -258,11 +260,14 @@ export const retry = async (id: string) => {
 };
 
 export function startOutbox(client: QueryClient): () => void {
-  const attempt = () => flush(client).catch(() => undefined);
+  const attempt = async () => { if (serverStatus.get() !== 'down') await flush(client).catch(() => undefined); };
   void locked(async () => mediaRepository.sweep(allFiles(await load()))).catch(() => undefined);
   trySend = attempt;
   const stopNetwork = NetInfo.addEventListener((state) => {
     if (state.isConnected) void attempt();
+  });
+  const stopServer = serverStatus.subscribe(() => {
+    if (serverStatus.get() === 'ok') void attempt();
   });
   const foreground = AppState.addEventListener('change', (state) => {
     if (state === 'active') void attempt();
@@ -279,11 +284,8 @@ export function startOutbox(client: QueryClient): () => void {
     trySend = undefined;
     clearTimeout(timer);
     stopNetwork();
+    stopServer();
     foreground?.remove();
     stopSession();
   };
-}
-
-export async function isOffline(): Promise<boolean> {
-  return (await NetInfo.fetch()).isConnected === false;
 }

@@ -3,6 +3,7 @@ import type { CreateRenovationRequest, UpdateRenovationRequest } from '../servic
 import { renovationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { Renovation } from '../models';
+import { offerNotifications } from './usePush';
 
 function invalidateRenovation(queryClient: QueryClient, { id }: Renovation) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.renovation(id) });
@@ -42,6 +43,7 @@ export function useCreateRenovation() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.renovations });
 
       void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      offerNotifications();
     },
   });
 }
@@ -89,7 +91,10 @@ export function useJoinRenovation() {
     mutationFn: async (id: string) => {
       return await renovationRepository.join(id);
     },
-    onSuccess: (data) => invalidateRenovation(queryClient, data),
+    onSuccess: (data) => {
+      invalidateRenovation(queryClient, data);
+      offerNotifications();
+    },
   });
 }
 

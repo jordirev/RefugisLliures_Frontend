@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { discard, enqueue, flush, forgetAccount, onOutboxFlushed, pendingCount, retry, startOutbox, unsent } from '../../../features/shared/outbox';
 import { sendOrQueue } from '../../../features/shared/sendOrQueue';
+import { serverStatus } from '../../../services/serverStatus';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, proposalRepository, sessionRepository, userRepository, visitRepository } from '../../../repositories';
 
@@ -133,6 +134,47 @@ describe('Bústia de sortida', () => {
       expect(await pendingCount()).toBe(0);
       stop();
       jest.useRealTimers();
+    });
+  });
+
+  describe('Amb el servidor caigut', () => {
+    const broken = () => Object.assign(new Error('503'), { status: 503 });
+    let isUp: jest.Mock;
+    let stopWatching: () => void;
+    /** Com `apiClient`: cada resposta passa per `serverStatus`. */
+    const answerWith = (error: Error) => async () => {
+      await serverStatus.watch(Promise.resolve(), () => true);
+      throw error;
+    };
+    beforeEach(() => { isUp = jest.fn().mockResolvedValue(false); stopWatching = serverStatus.start(isUp); });
+    afterEach(() => stopWatching());
+
+    it('el que s\'escriu es desa en lloc de donar un error, i la segona vegada ni es prova', async () => {
+      const send = jest.fn(answerWith(broken()));
+      expect(await sendOrQueue(doubt('1'), send)).toBe('queued');
+      expect(await sendOrQueue(doubt('2'), send)).toBe('queued');
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(await pendingCount()).toBe(2);
+    });
+    it('si el servidor està bé i només ha fallat això, és un error', async () => {
+      isUp.mockResolvedValue(true);
+      await expect(sendOrQueue(doubt('1'), answerWith(broken()))).rejects.toThrow('503');
+      expect(await pendingCount()).toBe(0);
+    });
+    it('per molt que duri, res no es dona per perdut; quan torna, s\'envia tot sol', async () => {
+      (NetInfo.addEventListener as jest.Mock).mockReturnValueOnce(jest.fn());
+      (sessionRepository.onChange as jest.Mock).mockReturnValueOnce(jest.fn());
+      create.mockImplementation(answerWith(broken()));
+      await enqueue(doubt('1'));
+      const stop = startOutbox(client);
+      for (let attempt = 0; attempt < 8; attempt += 1) await flush(client);
+      expect(await unsent()).toEqual([expect.objectContaining({ failed: false })]);
+      create.mockResolvedValue({});
+      const news = new Promise((resolve) => { onOutboxFlushed(resolve); });
+      await serverStatus.watch(Promise.resolve());
+      expect(await news).toEqual({ sent: 1, failed: 0 });
+      expect(await pendingCount()).toBe(0);
+      stop();
     });
   });
 

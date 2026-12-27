@@ -37,6 +37,7 @@ export const queryKeys = {
   users: ['users'] as const,
   user: (uid: string) => ['users', 'detail', uid] as const,
   favouriteRefuges: (uid: string) => ['users', uid, 'favouriteRefuges'] as const,
+  notificationSettings: (uid: string) => ['users', uid, 'notificationSettings'] as const,
   visitedRefuges: (uid: string) => ['users', uid, 'visitedRefuges'] as const,
   
   renovations: ['renovations'] as const,

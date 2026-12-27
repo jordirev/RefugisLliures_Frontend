@@ -11,10 +11,11 @@ import type { Location } from '../../models';
 import { downloadRepository, type RefugeCopy } from '../../repositories';
 import { formatDay, localDay } from '../../utils/dates';
 import { formatAltitude } from '../../utils/numbers';
-import { useIsOffline } from '../shared/useConnectivity';
+import { useIsCutOff } from '../shared/useConnectivity';
 import { useDownload, useDownloads, useRefreshDownloads } from '../shared/useDownloads';
 import { useReload } from '../shared/useReload';
 import { ErrorState } from '../shared/ErrorState';
+import { UpperThird } from '../shared/UpperThird';
 import { RefugeListItem } from '../shared/RefugeListItem';
 import { kindOf } from '../shared/refugeView';
 import { useRestoreSaved } from '../shared/useSavedRefuge';
@@ -117,7 +118,7 @@ export function SavedScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Saved'>>();
   const downloads = useDownloads();
-  const offline = useIsOffline();
+  const offline = useIsCutOff();
   const [hadCopies, setHadCopies] = React.useState(false);
   if (downloads.copies.length && !hadCopies) setHadCopies(true);
   const list: SavedList = params?.list ?? (offline && hadCopies ? 'downloaded' : 'favourites');
@@ -135,20 +136,24 @@ export function SavedScreen() {
         return <DownloadedList copies={downloads.copies} limit={downloads.limit} onOpen={open} onRemove={downloads.remove} />;
       }
       return (
-        <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
-          <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
-        </EmptyState>
+        <UpperThird>
+          <EmptyState icon={{ name: 'download', tone: 'accent' }} title={t('downloads.emptyTitle')} text={t('downloads.emptyText')}>
+            <Button testID="downloads-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
+          </EmptyState>
+        </UpperThird>
       );
     }
     const isFavourites = kind === 'favourites';
     const query = isFavourites ? favourites : visited;
-    if (failed && kind === list) return <ErrorState title={t('state.errorSaved')} onRetry={again} />;
+    if (failed && kind === list) return <UpperThird><ErrorState inList title={t('state.errorSaved')} onRetry={again} /></UpperThird>;
     if (query.isUnknown) return <SkeletonCards count={4} />;
     if (isFavourites ? !favourites.items.length : !visited.count) {
       return (
-        <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
-          <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
-        </EmptyState>
+        <UpperThird>
+          <EmptyState image={require('../../assets/images/refuge-types/orri.jpg')} title={t(isFavourites ? 'saved.emptyTitle' : 'saved.visitedEmptyTitle')} text={t(isFavourites ? 'saved.emptyText' : 'saved.visitedEmptyText')}>
+            <Button testID="saved-open-map" icon="map" label={t('saved.openMap')} onPress={openMap} />
+          </EmptyState>
+        </UpperThird>
       );
     }
     if (isFavourites) {

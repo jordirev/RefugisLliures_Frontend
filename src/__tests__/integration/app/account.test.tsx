@@ -8,6 +8,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
+import { serverStatus } from '../../../services/serverStatus';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
 import { MIN_AGE } from '../../../utils/ageUtils';
 import { mediaRepository, sessionRepository, userRepository, moderationRepository } from '../../../repositories';
@@ -37,6 +38,19 @@ describe('Canviar el correu', () => {
 });
 
 describe('Canviar la contrasenya', () => {
+  it('amb el servidor caigut es pot canviar igualment, i una contrasenya dolenta ho diu', async () => {
+    const down = jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
+    await renderScreen(ChangePasswordScreen);
+    await type('current-password', 'dolenta');
+    await type('new-password', 'NovaClau25!');
+    await press('change-password-submit');
+    expect(await seeText(t('changeMail.wrongPassword'))).toBeTruthy();
+    await type('current-password', PASSWORD);
+    await press('change-password-submit');
+    expect(await seeText(t('changePass.saved'))).toBeTruthy();
+    down.mockRestore();
+  });
+
   it('no accepta la mateixa, avisa si l\'actual no és bona i la desa', async () => {
     const change = jest.spyOn(sessionRepository, 'changePassword');
     await renderScreen(ChangePasswordScreen);
@@ -199,11 +213,14 @@ describe('Configuració, idioma i ajuda', () => {
     await type('new-password', 'curta');
     await press('create-password-submit');
     expect(create).not.toHaveBeenCalled();
+    const down = jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
     create.mockRejectedValueOnce(new Error('LOGIN_CANCELLED'));
     await type('new-password', 'NovaClau25!');
     await press('create-password-submit');
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1), WAIT);
     expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    expect(screen.queryByText(t('state.errorOffline'))).toBeNull();
+    down.mockRestore();
     await press('create-password-submit');
     expect(await seeText(t('newPass.saved'))).toBeTruthy();
     expect(create).toHaveBeenLastCalledWith('NovaClau25!');
@@ -226,21 +243,19 @@ describe('Configuració, idioma i ajuda', () => {
     expect(await screen.findByTestId('notices-screen', {}, WAIT)).toBeTruthy();
   });
 
-  it('sense connexió el perfil ensenya les mateixes xifres i refugis de l\'última vegada, i ho diu', async () => {
+  it('sense connexió el perfil ensenya les mateixes xifres i refugis de l\'última vegada', async () => {
     const figures = () => screen.getAllByText(/^\d+$/).map((item) => item.props.children);
     const { unmount } = await renderScreen(ProfileScreen);
     expect(await seeText(t('profilePage.lastRefuges'))).toBeTruthy();
     await waitFor(async () => expect(await AsyncStorage.getItem('@refugis_profile_extras')).toBeTruthy(), WAIT);
     const before = figures();
     const name = screen.getByTestId('profile-name').props.children;
-    expect(screen.queryByText(t('profilePage.offline'))).toBeNull();
     await unmount();
 
     mockControl.offline = true;
     const network = jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
     await renderScreen(ProfileScreen);
     expect(await seeText(name)).toBeTruthy();
-    expect(await seeText(t('profilePage.offline'))).toBeTruthy();
     expect(await seeText(t('profilePage.lastRefuges'))).toBeTruthy();
     expect(figures()).toEqual(before);
     network.mockRestore();

@@ -5,7 +5,6 @@ import { useMyProposals } from '../../hooks/useProposalsQuery';
 import { useRenovations } from '../../hooks/useRenovationsQuery';
 import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import { keepExtras, readExtras } from '../../services/profileCopy';
-import { useIsOffline } from '../shared/useConnectivity';
 
 export function useProfileSummary() {
   const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds } = useAuth();
@@ -43,6 +42,5 @@ export function useProfileSummary() {
     organising: (renovations ?? []).filter((item) => item.creator_uid === uid).length,
     proposals: waiting ?? copy?.proposals,
     lastRefuges: recent ?? copy?.lastRefuges ?? [],
-    offline: useIsOffline(),
   };
 }

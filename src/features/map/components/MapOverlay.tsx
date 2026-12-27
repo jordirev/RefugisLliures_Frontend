@@ -11,7 +11,7 @@ export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconN
   return (
     <Press testID={testID} accessibilityLabel={label} onPress={onPress} style={styles.mode}>
       <BusyIcon busy={busy} name={icon} size={20} color={colors.textOnBrand} />
-      <Text weight="semibold" tone="onBrand" numeric numberOfLines={1}>{label}</Text>
+      <Text weight="semibold" tone="onBrand" numeric numberOfLines={1} style={styles.label}>{label}</Text>
     </Press>
   );
 }
@@ -67,7 +67,8 @@ export function Attribution({ layer }: { layer: MapLayer }) {
 }
 
 const sheet = themed((colors) => StyleSheet.create({
-  mode: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.s8, paddingHorizontal: spacing.s20, borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high },
+  mode: { flexShrink: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.s8, paddingHorizontal: spacing.s20, borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high },
+  label: { flexShrink: 1 },
   emergency: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.dangerFill, boxShadow: shadows.high },
   controls: { borderRadius: 26, backgroundColor: colors.material, boxShadow: shadows.high },
   control: { width: 52, height: 50, alignItems: 'center', justifyContent: 'center' },

@@ -23,6 +23,7 @@ import { mapTextReportFromDTO } from '../../services/mappers/TextModerationMappe
 import { isUserAdmin } from '../../utils/authUtils';
 import type { Repositories } from '../types';
 import { deviceLocation } from './deviceLocation';
+import { devicePush } from './devicePush';
 import { devicePhotos } from './devicePhotos';
 import { deviceOfflineMap } from './deviceOfflineMap';
 import { withDownloads } from '../downloads';
@@ -148,6 +149,7 @@ const remote: Omit<Repositories, 'downloads'> = {
   offlineMap: deviceOfflineMap,
   avalanches: { listZones: async () => (await AvalancheService.getZones()).map(mapAvalancheZoneFromDTO) },
   server: { isUp: async () => (await fetchWithLog(`${API_BASE_URL}/health/`)).status < 500 },
+  push: devicePush,
 };
 
 export const httpRepositories: Repositories = withDownloads(remote, deviceCopies);

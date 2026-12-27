@@ -78,6 +78,7 @@ export default {
       "@react-native-google-signin/google-signin",
       "@react-native-firebase/app",
       "@react-native-firebase/app-check",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1C3D32", "defaultChannel": "avisos" }],
       "expo-video",
       "expo-image",
       "expo-sharing",

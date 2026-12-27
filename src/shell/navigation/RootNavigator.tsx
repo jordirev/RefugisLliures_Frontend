@@ -8,9 +8,10 @@ import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScr
 import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
-import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
+import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, NotificationsScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
+import { usePushRegistration } from '../../hooks/usePush';
 import { useTranslation } from '../../hooks/useTranslation';
 import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
@@ -42,6 +43,7 @@ function useSessionStage() {
   useReconnect(isOfflineMode, exitOfflineMode);
   useReconnect(isAuthenticated, refreshUserData);
   useOutboxNews(refreshUserData);
+  usePushRegistration(isAuthenticated ? backendUser?.uid : undefined);
   if (isLoading) return 'loading';
   if (isOfflineMode) return 'app';
   if (!isAuthenticated) return 'entry';
@@ -94,6 +96,7 @@ export function RootNavigator() {
             <Stack.Screen name="ProfilePhoto" component={ProfilePhotoScreen} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: styles.clear }} />
             <Stack.Screen name="Language" component={LanguageScreen} />
             <Stack.Screen name="Appearance" component={AppearanceScreen} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />

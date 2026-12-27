@@ -5,9 +5,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { screen, waitFor } from '@testing-library/react-native';
 import { RefugeScreen, VisitReportScreen } from '../../../features/refuge';
 import * as connectivity from '../../../features/shared/useConnectivity';
-import * as outbox from '../../../features/shared/outbox';
 import { experienceRepository, proposalRepository, userRepository } from '../../../repositories';
 import { toISODate } from '../../../utils/dates';
+import { serverStatus } from '../../../services/serverStatus';
 
 isolateTests();
 const today = () => toISODate(new Date());
@@ -80,8 +80,8 @@ it('si només falla la correcció, tornar-ho a provar no repeteix la ressenya', 
 
 it('sense cobertura es desa tot per enviar-ho després', async () => {
   await AsyncStorage.removeItem('@refugis_outbox');
-  jest.spyOn(connectivity, 'useIsOffline').mockReturnValue(true);
-  jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
+  jest.spyOn(connectivity, 'useIsCutOff').mockReturnValue(true);
+  jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
   const { add, create, propose } = spies();
   await open();
   await fill('cheminee');

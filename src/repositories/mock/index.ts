@@ -1,4 +1,4 @@
-import type { Answer, ImageMetadata, Location, RefugeProposal, TextReportKind } from '../../models';
+import { NOTIFICATION_KINDS, type Answer, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { serverStatus } from '../../services/serverStatus';
 import { toISODate } from '../../utils/dates';
@@ -31,7 +31,9 @@ const now = () => new Date().toISOString();
 const db = {
   users: clone(seed.users), refuges: clone(seed.refuges), experiences: clone(seed.experiences), doubts: clone(seed.doubts), visits: clone(seed.visits),
   renovations: clone(seed.renovations), proposals: clone(seed.proposals), reports: clone(seed.reports), textReports: clone(seed.textReports), notices: clone(seed.notices), visitedOn: { ...seed.visitedOn },
+  notificationSettings: Object.fromEntries(NOTIFICATION_KINDS.map((kind) => [kind, true])) as NotificationSettings,
 };
+let pushPermission: 'granted' | 'askable' = 'askable';
 if (startsWith('sessio=edat')) Object.assign(db.users.find((user) => user.uid === seed.ME)!, { age_confirmed: false });
 if (startsWith('dades=buit')) {
   Object.assign(db.users.find((user) => user.uid === seed.ME)!, { favourite_refuges: [], visited_refuges: [], uploaded_photos_keys: [], num_shared_experiences: 0, num_renovated_refuges: 0 });
@@ -349,6 +351,19 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   avalanches: { listZones: () => respond(() => (startsWith('neu=no') ? [] : seed.avalancheZones)) },
   server: { isUp: () => (mockControl.hang ? new Promise(() => undefined) : Promise.resolve(!mockControl.offline)) },
+  push: {
+    isSupported: true,
+    permission: async () => pushPermission,
+    ask: async () => { pushPermission = 'granted'; return true; },
+    register: async () => undefined,
+    onTokenChange: () => () => undefined,
+    forget: async () => undefined,
+    takeOpened: () => null,
+    onOpened: () => () => undefined,
+    onReceived: () => () => undefined,
+    getSettings: () => respond(() => db.notificationSettings),
+    updateSettings: (_uid, changes) => respond(() => Object.assign(db.notificationSettings, changes)),
+  },
 };
 
 export const mockRepositories: Repositories = withDownloads(remote, memoryCopies);

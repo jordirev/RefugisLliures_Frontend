@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { PATIENCE } from '../../services/serverStatus';
 import { useIsOffline } from './useConnectivity';
+import { useServerState } from './useServerState';
 
 const ASK_AGAIN = 5_000;
 
 export function usePatience(waiting: boolean, ask: (fresh: boolean) => void) {
   const offline = useIsOffline();
+  const server = useServerState();
   const [late, setLate] = useState(false);
   const [round, setRound] = useState(0);
   const latest = useRef(ask);
@@ -20,5 +22,5 @@ export function usePatience(waiting: boolean, ask: (fresh: boolean) => void) {
   const restart = useCallback(() => setRound((n) => n + 1), []);
   useFocusEffect(restart);
   const again = useCallback(() => { restart(); latest.current(true); }, [restart]);
-  return { failed: waiting && (late || offline), again };
+  return { failed: waiting && (late || offline || server !== 'ok'), again };
 }

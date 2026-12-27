@@ -456,3 +456,18 @@ jest.mock('@react-native-firebase/app-check', () => ({
   initializeAppCheck: jest.fn(() => ({})),
   ReactNativeFirebaseAppCheckProvider: jest.fn(),
 }));
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { HIGH: 6 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ granted: false, canAskAgain: true }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: false }),
+  getDevicePushTokenAsync: jest.fn().mockResolvedValue({ type: 'android', data: 'token' }),
+  unregisterForNotificationsAsync: jest.fn().mockResolvedValue(undefined),
+  dismissAllNotificationsAsync: jest.fn().mockResolvedValue(undefined),
+  getLastNotificationResponse: jest.fn(() => null),
+  clearLastNotificationResponse: jest.fn(),
+  addPushTokenListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

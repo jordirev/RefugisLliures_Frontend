@@ -5,6 +5,7 @@ import type {
   UpdateRefugeVisitRequest
 } from '../services/RefugeVisitService';
 import { RefugeVisit } from '../models';
+import { offerNotifications } from './usePush';
 
 export function useRefugeVisits(refugeId: string | undefined) {
   return useQuery({
@@ -65,6 +66,7 @@ export function useCreateRefugeVisit() {
       replaceStaleFetch(queryClient, queryKey);
       
       void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      offerNotifications();
     },
   });
 }

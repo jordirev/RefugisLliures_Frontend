@@ -10,7 +10,8 @@ const CHECK_SOON = 3_000;
 
 let state: ServerState = 'ok';
 let isUp: (() => Promise<boolean>) | null = null;
-let checking = false;
+let watchers = 0;
+let checking: Promise<void> | null = null;
 let silences = 0;
 let next: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -23,7 +24,7 @@ function set(value: ServerState) {
 
 function plan(wait: number) {
   clearTimeout(next);
-  next = setTimeout(() => { next = undefined; void check(); }, wait);
+  next = setTimeout(() => { next = undefined; check(); }, wait);
 }
 
 function worked() {
@@ -42,10 +43,7 @@ async function answer(ask: () => Promise<boolean>): Promise<boolean> {
   }
 }
 
-async function check() {
-  if (!isUp || checking) return;
-  const asked = isUp;
-  checking = true;
+async function look(asked: () => Promise<boolean>) {
   try {
     const up = await answer(asked);
     if (isUp !== asked) return;
@@ -58,13 +56,27 @@ async function check() {
     if (net.isInternetReachable === false) { silences = 0; set('offline'); plan(CHECK_AGAIN); return; }
     if (net.isInternetReachable) silences += 1;
     if (silences >= 2) { set('down'); plan(CHECK_AGAIN); } else plan(CHECK_SOON);
-  } finally {
-    checking = false;
   }
 }
 
+function check() {
+  if (!isUp || checking !== null) return;
+  const current = look(isUp).finally(() => { if (checking === current) checking = null; });
+  checking = current;
+}
+
+async function isUnreachable(): Promise<boolean> {
+  if ((await NetInfo.fetch()).isConnected === false) return true;
+  if (checking !== null) {
+    let limit: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([checking, new Promise<void>((resolve) => { limit = setTimeout(resolve, CHECK_SOON); })]);
+    clearTimeout(limit);
+  }
+  return state !== 'ok' || silences > 0 || checking !== null;
+}
+
 function suspect() {
-  if (!next) void check();
+  if (!next) check();
 }
 
 export const serverStatus = {
@@ -75,9 +87,17 @@ export const serverStatus = {
   },
   start: (ask: () => Promise<boolean>) => {
     isUp = ask;
-    return () => { isUp = null; checking = false; worked(); };
+    watchers += 1;
+    return () => {
+      watchers -= 1;
+      if (watchers > 0) return;
+      isUp = null;
+      checking = null;
+      worked();
+    };
   },
   suspect,
+  isUnreachable,
   watch: <T>(work: Promise<T>, hasFailed: (result: T) => boolean = () => false): Promise<T> => {
     if (!isUp) return work;
     const slow = setTimeout(suspect, PATIENCE);

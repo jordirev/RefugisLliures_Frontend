@@ -109,3 +109,4 @@
 64. `src/config/protectedAccounts.ts` i `PROTECTED_ACCOUNT_UIDS` del backend han de tenir els mateixos comptes: qui impedeix esborrar-los és el servidor (403 `protected_account`), i l'app només n'amaga el botó **[FET]**.
 65. Si canvia què fa l'app amb les dades, cal canviar el text i la data de `TermsScreen` a tots els idiomes.
 66. `import './src/shell/quietRelease'` ha de ser el primer d'`index.js`: el que s'importi abans pot escriure al registre del telèfon a l'app publicada **[FET]**.
+67. Les notificacions obren una ruta de `linking.ts` que escriu el backend: canviar-la aquí i no allà deixa l'avís sense pantalla ([flux 13](flows/13-push-notifications.md)). I `expo-notifications` es toca només des de `devicePush.ts`: qui escolta els avisos a part els obriria dues vegades.

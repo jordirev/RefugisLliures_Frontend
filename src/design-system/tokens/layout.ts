@@ -8,6 +8,7 @@ export const layout = {
   touch: 44,
   buttonHeight: 52,
   topInset: 48,
+  topInsetBelowBanner: 16,
   bottomInset: 28,
   /** A partir d'aquí el marge de baix és la barra de tres botons d'Android (48) i no la ratlla dels gestos (fins a 34). */
   buttonBar: 40,

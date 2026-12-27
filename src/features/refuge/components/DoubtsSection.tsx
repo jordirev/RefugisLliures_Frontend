@@ -131,7 +131,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const placeholder = replyTo ? t('doubt.replyTo', { name: replyName }) : t('doubt.ask');
   return (
     <View style={styles.flex}>
-      {isError && !data ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
+      {isError && !data && !pending.length ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
         <Column gap={spacing.s10} flex={1} style={styles.list}><Skeleton width="100%" height={170} rounded={radius.card} /><Skeleton width="100%" height={140} rounded={radius.card} /></Column>
       ) : (
         <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListHeaderComponent={pending.length ? <View style={styles.pending}><UnsentCards atRefuge items={pending} /></View> : null} ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />

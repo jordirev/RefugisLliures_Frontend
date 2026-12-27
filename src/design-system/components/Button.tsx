@@ -2,7 +2,8 @@ import React, { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
-import NetInfo from '@react-native-community/netinfo';
+import { serverStatus } from '../../services/serverStatus';
+import { isAuthAnswer } from '../../utils/authErrors';
 import { useTranslation } from '../../hooks/useTranslation';
 import { duration, layout, radius, shadows, spacing } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
@@ -124,8 +125,9 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
     try {
       return await action();
     } catch (error) {
-      if ((error as { code?: string })?.code !== 'network' && (await NetInfo.fetch()).isConnected !== false) throw error;
-      show(t('state.errorOffline'), undefined, 'warning');
+      if (isAuthAnswer(error)) throw error;
+      if (!(await serverStatus.isUnreachable()) && (error as { code?: string })?.code !== 'network') throw error;
+      show(t(serverStatus.get() === 'down' ? 'state.errorText' : 'state.errorOffline'), undefined, 'warning');
       throw new SubmitHandledError();
     }
   };

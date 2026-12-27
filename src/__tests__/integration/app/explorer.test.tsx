@@ -27,7 +27,7 @@ import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, Sea
 import { useExplorer } from '../../../features/map/ExplorerContext';
 import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
-import { avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
+import { downloadRepository, avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 import { ME } from '../../../repositories/mock/seed';
 import { PATIENCE } from '../../../services/serverStatus';
 
@@ -151,13 +151,40 @@ describe('Mapa', () => {
     await waitFor(() => expect(sent('tile').at(-1)).toEqual({ type: 'tile', key: 'k2', uri: null }), WAIT);
   });
 
-  it('si no es poden carregar els refugis, es pot reintentar', async () => {
+  const retryButton = () => screen.queryByTestId('error-retry');
+
+  it('si no es poden carregar els refugis, queda el mapa amb els baixats i es pot reintentar', async () => {
     const list = jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
+    const [saved] = await offlineMapRepository.listRefuges();
+    jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([saved]);
+    jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
     await renderScreen(ExplorerScreen);
-    expect(await seeText(t('state.errorRefuges'))).toBeTruthy();
-    list.mockRestore();
+    await waitFor(() => expect(retryButton()).toBeTruthy(), WAIT);
+    await emit({ type: 'ready' });
+    expect(screen.getByTestId('map-tools')).toBeTruthy();
+    expect(await screen.findByText(t('explore.listButton', { count: 1 }), {}, WAIT)).toBeTruthy();
     await press('error-retry');
-    expect(await screen.findByTestId('explorer-screen', {}, WAIT)).toBeTruthy();
+    expect(await screen.findByText(t('state.errorRefuges'), {}, WAIT)).toBeTruthy();
+    let answer: (value: Awaited<ReturnType<typeof refugeRepository.list>>) => void = () => undefined;
+    list.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    await press('error-retry');
+    expect(await screen.findByText(t('state.loadingRefuges'), {}, WAIT)).toBeTruthy();
+    expect(retryButton()).toBeNull();
+    expect(sent('points').at(-1)?.points).toHaveLength(1);
+    await act(async () => { answer([saved, { ...saved, id: 'nou' }]); });
+    expect(await screen.findByText(t('explore.listButton', { count: 2 }), {}, WAIT)).toBeTruthy();
+    expect(retryButton()).toBeNull();
+  });
+
+  it('si no es poden carregar i no n\'hi ha cap de baixat, també es veu el mapa i no una llista buida', async () => {
+    jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('500'));
+    jest.spyOn(offlineMapRepository, 'listRefuges').mockResolvedValue([]);
+    jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
+    await renderScreen(ExplorerScreen, { mode: 'list' });
+    await waitFor(() => expect(retryButton()).toBeTruthy(), WAIT);
+    expect(screen.getByTestId('map-tools')).toBeTruthy();
+    expect(screen.queryByTestId('show-list')).toBeNull();
+    expect(screen.queryByTestId('list-skeleton')).toBeNull();
   });
 
   it('sense connexió fa servir els refugis desats', async () => {
@@ -165,8 +192,6 @@ describe('Mapa', () => {
     jest.spyOn(NetInfo, 'addEventListener').mockImplementation((listener) => { listener({ isConnected: false } as any); return () => undefined; });
     jest.spyOn(refugeRepository, 'list').mockRejectedValue(new Error('xarxa'));
     await renderScreen(ExplorerScreen, { mode: 'list' });
-    expect(await seeText(t('state.offlineTitle'))).toBeTruthy();
-    expect(screen.getByText(new RegExp(t('state.offlineNoMap').slice(0, 25)))).toBeTruthy();
     expect(await screen.findByTestId('results-count', {}, WAIT)).toBeTruthy();
     expect(saved).toHaveBeenCalled();
   });

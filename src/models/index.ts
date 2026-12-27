@@ -249,3 +249,7 @@ export interface AvalancheZone {
   bulletin_url: string | null;
   geometry: { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] };
 }
+
+export const NOTIFICATION_KINDS = ['renovation_changes', 'renovation_on_visit', 'renovation_joined', 'doubt_answers', 'proposals', 'moderation'] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+export type NotificationSettings = Record<NotificationKind, boolean>;

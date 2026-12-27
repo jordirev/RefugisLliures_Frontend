@@ -32,5 +32,8 @@ export function authErrorKey(errorCode: string): string {
   }
 }
 
+export const isAuthAnswer = (error: any): boolean =>
+  error?.message === 'LOGIN_CANCELLED' || (String(error?.code).startsWith('auth/') && error.code !== 'auth/network-request-failed');
+
 export const authErrorText = (t: (key: string) => string) => (error: any): string | null =>
   error?.message === 'LOGIN_CANCELLED' ? null : t(authErrorKey(error?.code ?? error?.message ?? ''));

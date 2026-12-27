@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as outbox from '../../../features/shared/outbox';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { experienceRepository, locationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
+import { serverStatus } from '../../../services/serverStatus';
 
 isolateTests();
 const SEEN = 'Hi vam ser dissabte i ho vam comprovar amb calma tots quatre junts.';
@@ -132,7 +133,7 @@ describe('Refugi nou sense cobertura', () => {
     const propose = jest.spyOn(proposalRepository, 'proposeCreate');
     await queue();
     const [{ id }] = await outbox.unsent();
-    jest.spyOn(outbox, 'isOffline').mockResolvedValue(true);
+    jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
     await renderScreen(RefugeFormScreen, { step: '5', queued: id });
     await press('refuge-submit');
     expect(await seeText(t('state.queued'))).toBeTruthy();
