@@ -218,7 +218,8 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     return () => { stale = true; };
   }, [opensEmpty, focus, moveTo]);
 
-  const all = data ?? (isMissing ? downloaded.data : undefined) ?? NO_REFUGES;
+  // Mentre es torna a demanar la llista, els baixats no marxen del mapa
+  const all = data ?? (isMissing || isLoading ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
   const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;
   const canReverse = canReverseSort(sortBy);

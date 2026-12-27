@@ -163,13 +163,20 @@ describe('Mapa', () => {
     jest.spyOn(downloadRepository, 'list').mockResolvedValue([]);
     await renderScreen(ExplorerScreen);
     await waitFor(() => expect(retryButton()).toBeTruthy(), WAIT);
+    await emit({ type: 'ready' });
     expect(screen.getByTestId('map-tools')).toBeTruthy();
     expect(await screen.findByText(t('explore.listButton', { count: 1 }), {}, WAIT)).toBeTruthy();
     await press('error-retry');
     expect(await screen.findByText(t('state.errorRefuges'), {}, WAIT)).toBeTruthy();
-    list.mockRestore();
+    let answer: (value: Awaited<ReturnType<typeof refugeRepository.list>>) => void = () => undefined;
+    list.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
     await press('error-retry');
-    await waitFor(() => expect(retryButton()).toBeNull(), WAIT);
+    expect(await screen.findByText(t('state.loadingRefuges'), {}, WAIT)).toBeTruthy();
+    expect(retryButton()).toBeNull();
+    expect(sent('points').at(-1)?.points).toHaveLength(1);
+    await act(async () => { answer([saved, { ...saved, id: 'nou' }]); });
+    expect(await screen.findByText(t('explore.listButton', { count: 2 }), {}, WAIT)).toBeTruthy();
+    expect(retryButton()).toBeNull();
   });
 
   it('si no es poden carregar i no n\'hi ha cap de baixat, també es veu el mapa i no una llista buida', async () => {

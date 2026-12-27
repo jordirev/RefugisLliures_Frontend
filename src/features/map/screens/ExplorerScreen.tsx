@@ -11,6 +11,7 @@ import { ExplorerTop } from '../components/ExplorerTop';
 import { Attribution, EmergencyButton, MapControls, ModeButton } from '../components/MapOverlay';
 import { RefugeMap } from '../components/RefugeMap';
 import { RefugeResults } from '../components/RefugeResults';
+import { RetryButton } from '../components/RetryButton';
 import { SelectionCard } from '../components/SelectionCard';
 import { useExplorer } from '../ExplorerContext';
 import { activeFilters } from '../filters';
@@ -27,7 +28,7 @@ export function ExplorerScreen() {
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
   const { tabBarBottom } = useScreenInsets();
   const { show } = useSnackbar();
-  const { all, results, filters, isLoading, isOffline, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
+  const { all, results, filters, isLoading, isError, isOffline, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
   const colors = useColors();
   const { zones } = useAvalanches();
   const painted = useMemo(() => (showAvalanches ? zones.map(({ level, geometry }) => ({ color: level ? colors.avalanche[level].ground : null, geometry })) : undefined), [showAvalanches, zones, colors]);
@@ -79,7 +80,10 @@ export function ExplorerScreen() {
           <View style={[styles.controls, { bottom: aboveTabs }]} pointerEvents="box-none"><EmergencyButton /><MapControls onLocate={findMe} locating={locating} located={isLocated} canHide={canHide} /></View>
           <View style={[styles.bottomStack, { bottom: aboveTabs }]} pointerEvents="box-none">
             <Attribution layer={layer} />
-            {canList ? <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} /> : null}
+            <View style={styles.actions} pointerEvents="box-none">
+              {canList ? <ModeButton testID="show-list" icon="list" busy={isLoading} label={isLoading ? t('state.loadingRefuges') : t('explore.listButton', { count: results.length })} onPress={() => setMode('list')} /> : null}
+              <RetryButton />
+            </View>
           </View>
         </Animated.View>
         {selected ? <Animated.View exiting={leave} style={[styles.card, { bottom: cardBottom }]} pointerEvents="box-none"><SelectionCard refuge={selected} /></Animated.View> : null}
@@ -87,7 +91,12 @@ export function ExplorerScreen() {
       {/* Tampoc la llista en obrir un refugi: si es desmuntés, es veuria el mapa un instant i en tornar començaria de dalt */}
       {isList ? <View style={styles.list}><ExplorerTop /><RefugeResults /></View> : null}
       {!isList ? <View style={styles.top} pointerEvents="box-none"><ExplorerTop /></View> : null}
-      {isList && results.length > 0 ? <View style={[styles.toMap, { bottom: cardBottom - 2 }]} pointerEvents="box-none"><ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /></View> : null}
+      {isList ? (
+        <View style={[styles.toMap, isError ? styles.besideAdd : null, styles.actions, { bottom: cardBottom - 2 }]} pointerEvents="box-none">
+          {results.length > 0 ? <ModeButton testID="show-map" icon="map" label={t('explore.mapButton')} onPress={() => setMode('map')} /> : null}
+          <RetryButton />
+        </View>
+      ) : null}
       {isList && results.length > 0 ? <View style={[styles.controls, { bottom: cardBottom - 2 }]}><IconButton testID="propose-refuge-list" icon="plus" look="solid" size={48} label={t('explore.propose')} onPress={() => navigation.navigate('RefugeForm')} /></View> : null}
     </Screen>
   );
@@ -102,5 +111,7 @@ const sheet = themed((colors) => StyleSheet.create({
   hidden: { opacity: 0 },
   card: { position: 'absolute', left: layout.gutter, right: layout.gutter, alignItems: 'center' },
   bottomStack: { position: 'absolute', left: layout.gutter, right: 84, alignItems: 'flex-start', gap: spacing.s8 },
-  toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.s8 },
+  toMap: { position: 'absolute', left: 0, right: 0, justifyContent: 'center' },
+  besideAdd: { left: layout.gutter, right: layout.gutter + 48 + spacing.s8 },
 }));
