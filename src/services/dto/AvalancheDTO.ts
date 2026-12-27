@@ -1,4 +1,3 @@
-/** Zones amb butlletí d'allaus. Fora de temporada, `zones` és buit. */
 export interface AvalancheZoneDTO {
   id: string;
   name: string;

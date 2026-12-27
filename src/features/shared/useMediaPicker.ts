@@ -5,7 +5,6 @@ import type { PreparedMediaFile } from '../../repositories';
 
 const KNOWN = ['too_long', 'too_large', 'invalid_type', 'too_many_files'];
 
-/** Fitxers triats per publicar, amb els avisos dels que no s'enviaran. */
 export function useMediaPicker() {
   const { t } = useTranslation();
   const { pick, isPreparing } = useMediaUpload();

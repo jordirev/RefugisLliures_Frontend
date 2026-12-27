@@ -13,7 +13,6 @@ import { useLastSeen } from '../../shared/useLastSeen';
 import { VideoPlayer } from '../../shared/VideoPlayer';
 import { DecisionForm, MissingReport } from '../components/DecisionForm';
 
-/** Revisar una foto o un vídeo denunciats. Es veuen sencers: el motiu pot ser a la part que es retallaria. */
 export function ReviewReportScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();

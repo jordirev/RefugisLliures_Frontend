@@ -1,6 +1,3 @@
-/**
- * Mappers de moderació de mitjans
- */
 import { MediaReport, ModerationNotice } from '../../models';
 import { MediaReportDTO, ModerationNoticeDTO } from '../dto/MediaModerationDTO';
 import { mapImageMetadataFromDTO } from './RefugiMapper';

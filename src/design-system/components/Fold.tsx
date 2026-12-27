@@ -6,11 +6,6 @@ import { useColors } from '../theme';
 import { Column, Icon, Press, Text, type IconName } from '../primitives';
 import { useRevealOnOpen } from './reveal';
 
-/**
- * Obre i tanca el contingut cap avall. Tancat, no es pot tocar ni el llegeix el lector de pantalla.
- * `gap` és la separació de la columna que el conté, perquè tancat no hi deixi un forat.
- * `lazy` no pinta el contingut fins que s'obre: per a llistes llargues.
- */
 export function Fold({ open, gap = 0, lazy, children }: { open: boolean; gap?: number; lazy?: boolean; children: React.ReactNode }) {
   const reduced = useReducedMotion();
   const [height, setHeight] = useState<number | null>(null);
@@ -31,7 +26,6 @@ export function Fold({ open, gap = 0, lazy, children }: { open: boolean; gap?: n
   );
 }
 
-/** Fletxa que gira quan s'obre el que té a sota. */
 export function Caret({ open, size = 18, color }: { open: boolean; size?: number; color?: string }) {
   const colors = useColors();
   const reduced = useReducedMotion();
@@ -44,14 +38,13 @@ export function Caret({ open, size = 18, color }: { open: boolean; size?: number
 
 const AccordionContext = createContext<{ openId: string | null; setOpenId: (id: string | null) => void } | null>(null);
 
-/** Els `DisclosureRow` de dins s'obren d'un en un: en obrir-ne un es tanca el que hi havia. El porta cada `Body`. */
 export function Accordion({ children }: { children: React.ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const value = useMemo(() => ({ openId, setOpenId }), [openId]);
   return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
 }
 
-interface DisclosureRowProps { title: string; subtitle?: string; /** «Més opcions»: en verd i amb la fletxa davant. */ more?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
+interface DisclosureRowProps { title: string; subtitle?: string; more?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
 
 export function DisclosureRow({ title, subtitle, icon, more, children, testID }: DisclosureRowProps) {
   const colors = useColors();

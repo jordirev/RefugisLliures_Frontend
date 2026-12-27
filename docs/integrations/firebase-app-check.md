@@ -14,16 +14,18 @@ Demostra al backend que una petició ve de l'app autèntica i d'un telèfon ínt
 - **Web i iOS no n'envien**: no estan registrades a App Check. Amb `enforce` no hi podran publicar ni moderar.
 - `@react-native-firebase/app` es fa servir només per a això; l'autenticació continua amb el JS SDK. És natiu: cal una build nova.
 
-## Consola (26/12/2026)
+## Consola (27/12/2026)
 - Projecte `refugislliures-6934c`, app `com.refugislliures.app`, proveïdor Play Integrity, token d'1 h.
-- SHA-256 registrada: la de la clau d'EAS. Una build signada amb una altra clau no obté token.
-- **Clau d'API d'Android** (Google Cloud → *Credenciales* → «Android key»): només admet les apps de la seva llista, amb paquet i SHA-1. Hi ha la del keystore local i la d'EAS. Si hi falta la de la build, App Check falla al primer pas i el logcat (`RNFBAppCheck`) diu `403 Permission denied on the service`; no és cap problema del telèfon ni de Play Integrity **[FET]**. La SHA-1 de la configuració de Firebase és una altra llista: afegir-la allà no l'afegeix aquí.
+- SHA-256 registrades: la de la clau d'EAS actual (`refugis-2026`) i la de l'antiga. Una build signada amb una altra clau no obté token.
+- **Clau d'API d'Android** (Google Cloud → *Credenciales* → «Android key»): només admet les apps de la seva llista, amb paquet i SHA-1. Hi ha la del keystore local i les dues d'EAS. Si hi falta la de la build, App Check falla al primer pas i el logcat (`RNFBAppCheck`) diu `403 Permission denied on the service`; no és cap problema del telèfon ni de Play Integrity **[FET]**. La SHA-1 de la configuració de Firebase és una altra llista: afegir-la allà no l'afegeix aquí.
 - `PLAY_RECOGNIZED` desmarcat i «Integritat del dispositiu» com a mínim, perquè l'app encara no és a Google Play.
 - **«Enforce» de la consola, desactivat**: només afecta els serveis de Firebase, no el nostre backend.
 
 **En publicar a Google Play:** afegeix la SHA-256 de *App signing* a App Check i la SHA-1 a la configuració del projecte **i a la clau d'API d'Android**, sense treure les d'EAS. Quan els usuaris ja la baixin de Google Play, marca `PLAY_RECOGNIZED`.
 
 ## Token de proves
+**Tota prova en local amb una development build ha de portar aquest token** (també en diem token de desenvolupador o *debug token*).
+
 Una build local no la signa EAS i Play Integrity no l'accepta. En desenvolupament (`__DEV__`) l'app fa servir un token de proves fix, el mateix que serveix per a Postman:
 1. Firebase → App Check → Apps → menú `⋮` de l'app Android → *Administrar tokens de depuració* → *Afegir* → *Generar token*. Copia'l abans de desar: després no es torna a ensenyar.
 2. Al `.env` de l'ordinador: `FIREBASE_APP_CHECK_DEBUG_TOKEN=<token>`.

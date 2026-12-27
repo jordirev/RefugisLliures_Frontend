@@ -4,10 +4,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 
-/**
- * Obre el correu del telèfon amb un missatge per a nosaltres. Si no n'hi ha cap, diu l'adreça.
- * El remitent el posa l'app de correu i no se li pot dir quin: el compte de la sessió va escrit al missatge.
- */
 export function useSupportMail() {
   const { t } = useTranslation();
   const { show } = useSnackbar();

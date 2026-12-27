@@ -17,6 +17,7 @@ import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
 import { AvalancheCard } from './AvalancheCard';
 import { StaticMap } from './StaticMap';
+import { linesOf } from '../../../utils/lines';
 
 function WeekSection({ refuge, week, today }: { refuge: Location; week: readonly WeekDay[]; today: string }) {
   const styles = useThemed(sheet);
@@ -57,7 +58,6 @@ function InsideSection({ refuge }: { refuge: Location }) {
   );
 }
 
-/** Baixar el refugi sencer, per veure'l sense connexió. Un cop baixat, la mateixa fila el treu. */
 function OfflineRow({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
@@ -71,14 +71,12 @@ function OfflineRow({ refuge }: { refuge: Location }) {
   return <ListRow testID="save-offline" icon="download" title={t('downloads.save')} subtitle={t(isDownloading ? 'downloads.saving' : 'downloads.saveText')} right={null} onPress={isDownloading ? undefined : download} />;
 }
 
-/** El full del refugi per imprimir-lo o enviar-lo a qui no té l'app. */
 function PdfRow({ refuge }: { refuge: Location }) {
   const { t } = useTranslation();
   const { isMaking, make } = useRefugePdf(refuge);
   return <ListRow testID="save-pdf" icon="list" title={t('pdf.save')} subtitle={t(isMaking ? 'pdf.making' : 'pdf.saveText')} right={null} onPress={isMaking ? undefined : make} />;
 }
 
-/** Sense connexió es veu la còpia: cal dir de quin dia és, perquè pot haver canviat. */
 function CopyNote({ refuge }: { refuge: Location }) {
   const { t, i18n } = useTranslation();
   const { copy, offline } = useDownload(refuge);
@@ -140,13 +138,12 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const offline = useIsCutOff();
-  const paragraphs = (refuge.description ?? '').split(/\n+/).map((text) => text.trim()).filter(Boolean);
+  const paragraphs = linesOf(refuge.description);
   const links = (refuge.links ?? []).filter(isWebLink);
   return (
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
       <AvalancheCard refuge={refuge} />
-      {/* Qui hi va canvia cada dia: sense connexió no se sap, i dir que no hi va ningú seria mentida */}
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (
@@ -192,8 +189,6 @@ const sheet = themed((colors) => StyleSheet.create({
   foldLine: { height: 1, backgroundColor: colors.line },
   disclaimer: { marginTop: -14 },
   sources: { marginTop: spacing.s12 },
-  // Cada enllaç fa 44 punts d'alt perquè es pugui tocar bé: sense això quedaria lluny del seu títol
   sourceLinks: { marginTop: -spacing.s2, rowGap: 0 },
-  // I per això les línies es trepitgen una mica: la zona de sota comença just on acaba el text de sobre
   sourceLink: { marginVertical: -spacing.s6 },
 }));

@@ -1,7 +1,3 @@
-/**
- * Tests for RenovationMapper functions
- */
-
 import { mapRenovationFromDTO } from '../../../services/mappers/RenovationMapper';
 import { RenovationDTO } from '../../../services/dto/RenovationDTO';
 

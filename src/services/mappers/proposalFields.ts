@@ -1,7 +1,5 @@
-/**
- * Les dades d'una proposta les escriu qualsevol: abans d'ensenyar-les es comprova que cada camp sigui del
- * tipus que toca. El que no ho és s'aparta i s'apunta, perquè qui la revisa sàpiga que no ho veu tot.
- */
+import { INFO_COMP_KEYS } from '../../models';
+
 type Check = (value: any) => boolean;
 const isText: Check = (value) => typeof value === 'string';
 const isNumber: Check = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -16,9 +14,8 @@ const CHECKS: Record<string, Check> = {
   links: (value) => Array.isArray(value) && value.every(isText),
   info_comp: isObject,
 };
-const AMENITY_KEYS = new Set(['manque_un_mur', 'cheminee', 'poele', 'couvertures', 'latrines', 'bois', 'eau', 'matelas', 'couchage', 'bas_flancs', 'lits', 'mezzanine_etage']);
+const AMENITY_KEYS: ReadonlySet<string> = new Set(INFO_COMP_KEYS);
 
-/** `null` vol dir «esborra-ho», i es conserva. */
 export function cleanProposalPayload(raw: unknown): { payload: Record<string, any> | null; unreadable: string[] } {
   if (raw === null || raw === undefined) return { payload: null, unreadable: [] };
   if (!isObject(raw)) return { payload: null, unreadable: ['payload'] };
@@ -37,7 +34,6 @@ export function cleanProposalPayload(raw: unknown): { payload: Record<string, an
   return { payload, unreadable };
 }
 
-/** El refugi tal com era: es treu el que no encaixi i la resta es conserva. */
 export function cleanSnapshot<T extends object>(raw: T): Partial<T> {
   return Object.fromEntries(Object.entries(raw).filter(([key, value]) => !Object.hasOwn(CHECKS, key) || value === null || CHECKS[key](value))) as Partial<T>;
 }

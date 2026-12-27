@@ -14,7 +14,6 @@ import { useQueuedText } from '../../shared/useUnsent';
 
 const RULES = ['rule1', 'rule2', 'rule3', 'rule4'] as const;
 
-/** Afegir fotos al refugi. Publicar és la declaració de drets: el que es confirma es desplega aquí mateix. */
 export function UploadPhotosScreen() {
   const colors = useColors();
   const { t } = useTranslation();

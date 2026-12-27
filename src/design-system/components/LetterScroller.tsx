@@ -9,12 +9,9 @@ import { duration, easeOut, radius, shadows, spacing } from '../tokens';
 import { themed, useThemed } from '../theme';
 import { Text } from '../primitives';
 
-/** Alçada de la peça que s'agafa. */
 const THUMB = 64;
 const BUBBLE = 72;
-/** S'agafa més enllà del que es veu, però sense tapar el cor de les targetes. */
 const GRIP = 38;
-/** Pas de la barra per a qui la mou amb el lector de pantalla. */
 const STEP = 0.1;
 
 const within = (fraction: number) => {
@@ -23,7 +20,6 @@ const within = (fraction: number) => {
 };
 
 interface LetterScrollerProps {
-  /** On és la llista: 0 a dalt de tot, 1 al final. La llista l'escriu quan es desplaça i la barra quan s'arrossega. */
   progress: SharedValue<number>;
   letterAt: (fraction: number) => string;
   onGrab: () => void;
@@ -32,7 +28,6 @@ interface LetterScrollerProps {
   testID?: string;
 }
 
-/** Barra al costat d'una llista llarga. S'arrossega amunt i avall, i la lletra on s'és va al costat del dit. */
 export function LetterScroller({ progress, letterAt, onGrab, onDrag, onRelease, testID }: LetterScrollerProps) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();

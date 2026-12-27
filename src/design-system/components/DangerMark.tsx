@@ -5,7 +5,6 @@ import type { DangerLevel } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
 import { Text } from '../primitives';
 
-/** La neu que baixa: gens al nivell 1, i cada nivell una llengua més ampla i més llarga. */
 const SLIDE: Record<DangerLevel, string | null> = {
   1: null,
   2: 'M20 4 L23.2 9.4 L20.8 10.6 L18.6 7.8 Z',
@@ -15,10 +14,6 @@ const SLIDE: Record<DangerLevel, string | null> = {
 };
 const PEAK = 'M18.2 3.1 a2.1 2.1 0 0 1 3.6 0 L37.6 30 a2 2 0 0 1 -1.7 3 H4.1 a2 2 0 0 1 -1.7 -3 Z';
 
-/**
- * Nivell de perill d'allaus, com als butlletins: una muntanya del color de l'escala europea
- * amb la neu que baixa, més com més perill. Sempre porta el número, perquè no depengui només del color.
- */
 export function DangerMark({ level, size = 34 }: { level: DangerLevel; size?: number }) {
   const colors = useColors();
   const styles = useThemed(sheet);

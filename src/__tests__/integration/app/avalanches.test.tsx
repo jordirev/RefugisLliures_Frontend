@@ -1,4 +1,3 @@
-/** El perill d'allaus a la fitxa del refugi. Dir que no n'hi ha quan no se sap seria perillós. */
 import React from 'react';
 import { Linking } from 'react-native';
 import { screen, waitFor } from '@testing-library/react-native';

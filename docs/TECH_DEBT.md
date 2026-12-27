@@ -6,15 +6,18 @@
 ## Redisseny (desembre 2026)
 Les files d'aquest document que citen `src/screens` o `src/components` parlen de codi esborrat; es conserven per saber què s'havia trobat.
 
-Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta). També **A7** (la cache es buida quan canvia el compte), **B2** (l'app publicada no registra res) i **B11**.
+Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersService` en error), **A4**, **A5**, **A6** (falta provar-ho en un telèfon), **M1**, **M2**, **M3**, **M7**, **M14**, **M18**, **M19**, **B6** a les pantalles, **B10**, **I2**, **I3**, **I6** (llibreria treta). També **A7** (la cache es buida quan canvia el compte), **B2** (l'app publicada no registra res) i **B11**. A la neteja del codi (26/12/2026): **B4**, **B8**, **I9** (el token és a `src/services/authToken.ts`), **R1** i el codi mort que hi havia apuntat.
 
 | # | Deute nou | On | Severitat |
 |---|---|---|---|
-| R1 | Queden claus de text de la interfície anterior, ja esborrada (`visited`, `refuge`, `createRefuge`, `profile.stats`) | `src/i18n/locales` | Baix |
 | R2 | L'app demana `visited_on` i `/text-reports/`, que el backend té a [#96](https://github.com/jordirev/RefugisLliures_Backend/pull/96) i [#97](https://github.com/jordirev/RefugisLliures_Backend/pull/97) però **no estan desplegats** (23/12/2026). **No publicar l'app abans que el backend**: la data es perdria sense cap error i denunciar un text fallaria. `capabilities` permet tornar-ho a amagar | `src/repositories/http/index.ts` | Alt |
 | R3 | Descarregar zones del mapa demana moltes tiles seguides a OpenTopoMap (uns 20-60 MB per zona), i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
 | R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
+| R6 | `UsersService` torna `null`/`false` i el repositori en fa un error sense codi: la bústia de sortida no hi reconeix `rate_limited` i gasta un intent | `src/repositories/http/index.ts` (`orFail`) | Baix |
+| R7 | Rebutjar una proposta ja revisada (409) dona un `Error` sense codi: el missatge `already_reviewed` no surt mai amb el servidor real | `src/services/RefugeProposalsService.ts` (`rejectProposal`) | Baix |
+| R8 | `pnpm audit` (27/12/2026) troba 117 avisos, 3 de crítics (`shell-quote`, `cross-spawn`, `websocket-driver`). Cap dels paquets afectats entra al JavaScript d'Android (comprovat amb el *source map* de `expo export`; `semver` hi és en una versió no afectada): són eines d'Expo, React Native i `firebase-tools`. A la part nativa, el catàleg de React Native demana `okio` 2.9.0 (GHSA-w33c-445m-f8w7, fallada amb un gzip mal format); **[NO VERIFICAT]** quina versió queda a l'APK | `pnpm-lock.yaml` | Baix |
+| R9 | Expo avisa que Gradle 9.4.1 (el que porta la plantilla d'Expo SDK 58) té [GHSA-586q-8676-p43g](https://github.com/gradle/gradle/security/advisories/GHSA-586q-8676-p43g). No ens afecta: només hi ha risc amb *precompiled script plugins*, i cap dependència nostra té `buildSrc` ni aplica `kotlin-dsl` (comprovat el 27/12/2026). La versió corregida és la 9.9.4; esperar que la porti Expo, i tornar-ho a mirar si s'afegeix un connector amb `kotlin-dsl` | plantilla d'Expo | Baix |
 
 ## Alt (funcionalitat trencada o dades incorrectes)
 | # | Problema | Evidència | Tipus |
@@ -56,11 +59,9 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | B1 | ~~URL del backend duplicada a cada servei~~ (resolt); continua sense config per entorn | `src/config/api.ts` |
 | B2 | `fetchWithLog` actiu en producció i llegeix tots els cossos | `index.js:4-17`, `src/services/fetchWithLog.ts:33-45` |
 | B3 | `queryKeys` no usat de manera consistent (~~clau `['user', uid]` del visor~~ resolta) | `src/hooks/useRenovationsQuery.ts`, `useRefugeVisitsQuery.ts`, `PhotoViewerModal.tsx:109` |
-| B4 | Bloc d'actualització de llistes de propostes copiat 5 vegades | `src/hooks/useProposalsQuery.ts` |
 | B5 | Helpers duplicats (detecció de vídeo, icones de serveis) | `RefugeDetailScreen.tsx:70,250-263`, `GalleryScreen.tsx:35`, `PhotoViewerModal.tsx:44`, `RefugeBottomSheet.tsx:13`, `UserExperience.tsx:39`, `RefugeForm.tsx:550-563` |
 | B6 | Strings hard-coded (català/anglès) fora d'i18n | `LoginScreen.tsx:95-105,169-179,236`, `OfflineMapManager.tsx`, `RefugeOccupationModal.tsx:186`, serveis |
 | B7 | Claus i18n inexistents | `signup.errors.usernameTooShort`, `proposals.errorLoading`, `refuge.gallery.permissionDenied`, `profile.avatar.expoGo*`, `createRefuge.pressToEdit` (en) |
-| B8 | `?id=` redundant | `src/services/RenovationService.ts:168,209` |
 | B9 | `POST /users/` envia `email` que el backend no espera | `src/services/UsersService.ts:11-16` |
 | B10 | Termes i condicions no acceptats ni registrats | `src/components/TermsAndConditionsModal.tsx:187-200` |
 | B11 | `Linking.openURL` sense `catch` | `RenovationDetailScreen.tsx:112`, `RenovationCard.tsx:46` |
@@ -78,8 +79,7 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 | ~~I7~~ | ~~`react-test-renderer` obsolet~~ **Resolt**: tests migrats a `@testing-library/react-native` 14 amb `test-renderer` (render/fireEvent/act asíncrons) | `package.json`, tests | FET |
 | I5 | En mode offline no hi ha `backendUser`: l'AgeGate no s'aplica fins que hi ha connexió | `src/components/AppNavigator.tsx` | Baix |
 | I8 | TypeScript 6 activa `strict` per defecte: `tsconfig.json` el fixa a `false` per mantenir el comportament anterior. Activar-lo implica arreglar ~50 errors de nul·labilitat a `src/` i ~70 als tests | `tsconfig.json` | Baix |
-| I9 | Cicle d'imports `apiClient` → `AuthService` → `UsersService` → `apiClient`: funciona, però Metro n'avisa en cada arrencada | `src/services/` | Baix |
 | I10 | **Resolt** (25-12-2026): un enviament que es repeteix perquè se'n va perdre la resposta ja no crea duplicats. L'app envia `Idempotency-Key` i el servidor la reconeix ([backend-api](integrations/backend-api.md)). Provat contra producció amb dubtes i la connexió tallada | — | — |
 
 ## Codi mort / sense ús
-`src/utils/mockData.ts` (no importat; no encaixa amb `Location`) · `useCreateRefuge/useUpdateRefuge/useDeleteRefuge` (`useRefugesQuery.ts:76-130`) · `useRefugeMedia` (`useRefugeMediaQuery.ts`; `useUploadRefugeMedia` eliminat, `useDeleteRefugeMedia` ja s'usa) · `useUserVisits` (`useRefugeVisitsQuery.ts:32`) · `MapCacheService.getTileUrl/hasTile/getTileLocalPath` · `AppNavigator.handleToggleFavorite` (no-op) · prop `onNavigate` · `Share` a `QuickActionsMenu.tsx:11` · imports `@env` a `src/services/firebase.ts:26-34` · paràmetres `authToken?` de `UsersService` i estat `authToken` del context · `const stack` a `App.js:36` · dependència `expo-auth-session` (`expo-image-manipulator` ja s'usa per comprimir) · `export *` de mòduls amb `default` a `src/hooks/index.ts:7-8`.
+`npx knip` el busca. A 26/12/2026 no hi queden fitxers de l'app ni claus de text sense ús; els `scripts` i la configuració que marca sí que es fan servir.

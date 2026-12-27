@@ -1,4 +1,3 @@
-/** Estirar avall torna a demanar les dades sense perdre el que ja es veia. */
 import React from 'react';
 import { renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
@@ -51,7 +50,6 @@ it('només demana la llista que es veu, i en tornar-hi no la torna a demanar', a
   await renderScreen(Host, params);
   await screen.findByTestId('save-armena', {}, WAIT);
   expect(visited).not.toHaveBeenCalled();
-  // La del costat, que es veu en lliscar, encara no sap res: no pot dir que és buida
   expect(screen.queryByText(t('saved.visitedEmptyTitle'), { includeHiddenElements: true })).toBeNull();
 
   await go('visited');

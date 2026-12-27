@@ -1,19 +1,13 @@
-/**
- * Tests for DoubtsService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { DoubtsService } from '../../services/DoubtsService';
 import { apiGet, apiPost, apiDelete } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
 const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 
-// Mock data
 const mockDoubtDTO = {
   id: 'doubt-1',
   refuge_id: 'refuge-1',
@@ -218,48 +212,6 @@ describe('DoubtsService', () => {
 
       await expect(DoubtsService.createAnswer('invalid', { message: 'Test' }))
         .rejects.toThrow('Dubte no trobat');
-    });
-  });
-
-  describe('createAnswerReply', () => {
-    it('should create a reply to an answer', async () => {
-      const replyDTO = { ...mockAnswerDTO, id: 'answer-2', parent_answer_id: 'answer-1' };
-      mockedApiPost.mockResolvedValue({
-        ok: true,
-        status: 201,
-        json: async () => replyDTO,
-      } as Response);
-
-      const request = { message: 'Test reply' };
-      const result = await DoubtsService.createAnswerReply('doubt-1', 'answer-1', request);
-
-      expect(result).toEqual(replyDTO);
-      expect(mockedApiPost).toHaveBeenCalledWith(
-        `${API_BASE_URL}/doubts/doubt-1/answers/answer-1/`,
-        request
-      );
-    });
-
-    it('should throw error on invalid data', async () => {
-      mockedApiPost.mockResolvedValue({
-        ok: false,
-        status: 400,
-        json: async () => ({ error: 'Dades invàlides' }),
-      } as Response);
-
-      await expect(DoubtsService.createAnswerReply('doubt-1', 'answer-1', { message: '' }))
-        .rejects.toThrow('Dades invàlides');
-    });
-
-    it('should throw error when doubt or answer not found', async () => {
-      mockedApiPost.mockResolvedValue({
-        ok: false,
-        status: 404,
-        json: async () => ({ error: 'Dubte o resposta no trobats' }),
-      } as Response);
-
-      await expect(DoubtsService.createAnswerReply('invalid', 'answer-1', { message: 'Test' }))
-        .rejects.toThrow('Dubte o resposta no trobats');
     });
   });
 

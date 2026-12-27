@@ -1,15 +1,3 @@
-/**
- * Tests unitaris per als hooks useDoubtsQuery
- * 
- * Aquest fitxer cobreix:
- * - useDoubts: fetch dubtes d'un refugi
- * - useCreateDoubt: crear un dubte
- * - useDeleteDoubt: eliminar un dubte
- * - useCreateAnswer: crear resposta
- * - useCreateAnswerReply: crear resposta a una resposta
- * - useDeleteAnswer: eliminar resposta
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -18,12 +6,10 @@ import {
   useCreateDoubt,
   useDeleteDoubt,
   useCreateAnswer,
-  useCreateAnswerReply,
   useDeleteAnswer,
 } from '../../../hooks/useDoubtsQuery';
 import { DoubtsService } from '../../../services/DoubtsService';
 
-// Mock DoubtsService
 jest.mock('../../../services/DoubtsService', () => ({
   DoubtsService: {
     getDoubtsByRefuge: jest.fn(),
@@ -35,7 +21,6 @@ jest.mock('../../../services/DoubtsService', () => ({
   },
 }));
 
-// Mock dels mappers
 jest.mock('../../../services/mappers/DoubtMapper', () => ({
   mapDoubtFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -85,7 +70,7 @@ describe('useDoubtsQuery Hooks', () => {
       defaultOptions: {
         queries: {
           retry: false,
-          gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+          gcTime: Infinity,
         },
         mutations: {
           retry: false,
@@ -179,7 +164,6 @@ describe('useDoubtsQuery Hooks', () => {
     });
 
     it('hauria d\'afegir el nou dubte a la cache', async () => {
-      // Primer carreguem dubtes existents
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([mockDoubtDTO]);
       
       const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
@@ -190,7 +174,6 @@ describe('useDoubtsQuery Hooks', () => {
         expect(doubtsResult.current.isSuccess).toBe(true);
       });
 
-      // Ara creem un nou dubte
       const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-1', message: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
       (DoubtsService.createDoubt as jest.Mock).mockResolvedValue(newDoubtDTO);
 
@@ -205,7 +188,6 @@ describe('useDoubtsQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que el dubte s'ha afegit a la cache
       const cachedData = queryClient.getQueryData(['doubts', 'refuge', 'refuge-1']);
       expect(cachedData).toBeDefined();
     });
@@ -255,7 +237,6 @@ describe('useDoubtsQuery Hooks', () => {
     });
 
     it('hauria d\'eliminar el dubte de la cache', async () => {
-      // Primer carreguem dubtes existents
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([mockDoubtDTO]);
       
       const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
@@ -266,7 +247,6 @@ describe('useDoubtsQuery Hooks', () => {
         expect(doubtsResult.current.isSuccess).toBe(true);
       });
 
-      // Ara eliminem el dubte
       (DoubtsService.deleteDoubt as jest.Mock).mockResolvedValue(undefined);
 
       const { result: deleteResult } = await renderHook(() => useDeleteDoubt(), {
@@ -280,7 +260,6 @@ describe('useDoubtsQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que el dubte s'ha eliminat de la cache
       const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-1']);
       expect(cachedData?.find(d => d.id === 'doubt-1')).toBeUndefined();
     });
@@ -306,31 +285,6 @@ describe('useDoubtsQuery Hooks', () => {
     });
   });
 
-  describe('useCreateAnswerReply', () => {
-    it('hauria de crear una resposta a una resposta', async () => {
-      (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
-
-      const { result } = await renderHook(() => useCreateAnswerReply(), {
-        wrapper: createWrapper(),
-      });
-
-      await act(async () => {
-        await result.current.mutateAsync({
-          doubtId: 'doubt-1',
-          parentAnswerId: 'answer-1',
-          refugeId: 'refuge-1',
-          request: { message: 'Resposta a resposta' },
-        });
-      });
-
-      expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
-        'doubt-1',
-        'answer-1',
-        { message: 'Resposta a resposta' }
-      );
-    });
-  });
-
   describe('useDeleteAnswer', () => {
     it('hauria d\'eliminar una resposta', async () => {
       (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
@@ -351,7 +305,6 @@ describe('useDoubtsQuery Hooks', () => {
     });
 
     it('hauria d\'eliminar la resposta de la cache del dubte', async () => {
-      // Primer carreguem dubtes existents amb respostes
       const doubtWithAnswers = {
         ...mockDoubtDTO,
         answers: [
@@ -370,7 +323,6 @@ describe('useDoubtsQuery Hooks', () => {
         expect(doubtsResult.current.isSuccess).toBe(true);
       });
 
-      // Ara eliminem una resposta; en refer la consulta el backend ja no la retorna
       (DoubtsService.deleteAnswer as jest.Mock).mockResolvedValue(undefined);
       (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([
         { ...doubtWithAnswers, answers: [doubtWithAnswers.answers[1]], answers_count: 1 },
@@ -388,7 +340,6 @@ describe('useDoubtsQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que la resposta s'ha eliminat de la cache
       const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-1']);
       const doubtInCache = cachedData?.find(d => d.id === 'doubt-1');
       expect(doubtInCache?.answers?.find((a: any) => a.id === 'answer-1')).toBeUndefined();
@@ -444,7 +395,6 @@ describe('useDoubtsQuery Hooks', () => {
 
   describe('useCreateAnswer - cache update scenarios', () => {
     it('hauria d\'afegir la resposta a la cache del dubte existent', async () => {
-      // Primer carreguem dubtes existents
       const doubtWithoutAnswers = {
         ...mockDoubtDTO,
         answers: [],
@@ -460,7 +410,6 @@ describe('useDoubtsQuery Hooks', () => {
         expect(doubtsResult.current.isSuccess).toBe(true);
       });
 
-      // Ara creem una resposta
       (DoubtsService.createAnswer as jest.Mock).mockResolvedValue(mockAnswerDTO);
 
       const { result: createResult } = await renderHook(() => useCreateAnswer(), {
@@ -475,7 +424,6 @@ describe('useDoubtsQuery Hooks', () => {
         });
       });
 
-      // Verifiquem que la resposta s'ha afegit a la cache
       const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-1']);
       const doubtInCache = cachedData?.find(d => d.id === 'doubt-1');
       expect(doubtInCache?.answers_count).toBe(1);
@@ -500,70 +448,6 @@ describe('useDoubtsQuery Hooks', () => {
     });
   });
 
-  describe('useCreateAnswerReply - cache update scenarios', () => {
-    it('hauria d\'afegir la resposta a la cache del dubte existent', async () => {
-      // Primer carreguem dubtes existents amb una resposta
-      const doubtWithAnswer = {
-        ...mockDoubtDTO,
-        answers: [{ id: 'answer-1', message: 'Resposta original', creator_uid: 'user-1', created_at: '2025-01-01' }],
-        answers_count: 1,
-      };
-      (DoubtsService.getDoubtsByRefuge as jest.Mock).mockResolvedValue([doubtWithAnswer]);
-      
-      const { result: doubtsResult } = await renderHook(() => useDoubts('refuge-1'), {
-        wrapper: createWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(doubtsResult.current.isSuccess).toBe(true);
-      });
-
-      // Ara creem una resposta a la resposta
-      (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
-
-      const { result: createResult } = await renderHook(() => useCreateAnswerReply(), {
-        wrapper: createWrapper(),
-      });
-
-      await act(async () => {
-        await createResult.current.mutateAsync({
-          doubtId: 'doubt-1',
-          parentAnswerId: 'answer-1',
-          refugeId: 'refuge-1',
-          request: { message: 'Resposta a resposta' },
-        });
-      });
-
-      // Verifiquem que la resposta s'ha afegit a la cache
-      const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-1']);
-      const doubtInCache = cachedData?.find(d => d.id === 'doubt-1');
-      expect(doubtInCache?.answers_count).toBe(2);
-    });
-
-    it('hauria de gestionar crear resposta a resposta quan no hi ha cache', async () => {
-      (DoubtsService.createAnswerReply as jest.Mock).mockResolvedValue(mockAnswerDTO);
-
-      const { result } = await renderHook(() => useCreateAnswerReply(), {
-        wrapper: createWrapper(),
-      });
-
-      await act(async () => {
-        await result.current.mutateAsync({
-          doubtId: 'doubt-1',
-          parentAnswerId: 'answer-1',
-          refugeId: 'refuge-no-cache',
-          request: { message: 'Resposta a resposta' },
-        });
-      });
-
-      expect(DoubtsService.createAnswerReply).toHaveBeenCalledWith(
-        'doubt-1',
-        'answer-1',
-        { message: 'Resposta a resposta' }
-      );
-    });
-  });
-
   describe('useCreateDoubt - cache edge cases', () => {
     it('hauria de crear cache nova si no existeix', async () => {
       const newDoubtDTO = { id: 'doubt-new', refuge_id: 'refuge-no-cache', message: 'Nou dubte', creator_uid: 'user-new', answers_count: 0, answers: [] };
@@ -580,7 +464,6 @@ describe('useDoubtsQuery Hooks', () => {
         });
       });
 
-      // Esperar que la cache s'actualitzi amb waitFor
       await waitFor(() => {
         const cachedData = queryClient.getQueryData<any[]>(['doubts', 'refuge', 'refuge-no-cache']);
         expect(cachedData).toBeDefined();

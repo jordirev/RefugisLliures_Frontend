@@ -14,7 +14,6 @@ const notesOf = themed((colors) => ({
   success: { background: colors.surfaceAccent, color: colors.accentText, icon: 'check' },
 }) as const satisfies Record<string, { background: string; color: string; icon: IconName }>);
 
-/** Avís dins de la pantalla. Substitueix les finestres emergents. */
 export function Note({ title, text, kind = 'info', icon }: { title?: string; text: string; kind?: keyof ReturnType<typeof notesOf>; icon?: IconName }) {
   const notes = useThemed(notesOf);
   const styles = useThemed(sheet);
@@ -31,7 +30,6 @@ export type SnackbarKind = 'done' | 'warning';
 
 const glide = Easing.bezier(...EASE_OUT_POINTS);
 
-/** Puja mentre apareix i baixa mentre s'esvaeix. Amb el moviment reduït, només s'esvaeix. */
 export function Snackbar({ text, kind = 'done', action, onAction }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -55,7 +53,6 @@ interface SnackbarApi { message: Message | null; show: (text: string, undo?: () 
 const SnackbarContext = createContext<SnackbarApi>({ message: null, show: () => undefined, hide: () => undefined });
 const SNACKBAR_MS = 5000;
 
-/** Un sol missatge alhora, que sobreviu al canvi de pantalla després d'enviar. */
 export function SnackbarProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState<Message | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -75,12 +72,10 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
 }
 export const useSnackbar = () => useContext(SnackbarContext);
 
-/** Lloc on surt el missatge actiu. El posa el navegador, a sobre de la barra o del peu. */
 export function SnackbarHost({ bottom }: { bottom: number }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { message, hide } = useSnackbar();
-  // El marc hi és sempre: si marxés amb el missatge, no el deixaria sortir a poc a poc
   return (
     <View style={[styles.host, { bottom }]} pointerEvents="box-none">
       {message ? (
@@ -124,7 +119,6 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
   );
 }
 
-/** Marca verda de «fet». En sortir, el traç es dibuixa. */
 export function CheckBadge({ size = 36, animated = true }: { size?: number; animated?: boolean }) {
   const colors = useColors();
   const styles = useThemed(sheet);

@@ -4,7 +4,6 @@ import { Avatar, AvatarStack, Card, Caret, Column, Fold, Press, Row, Rows, Text,
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAuthor } from '../../shared/useAuthor';
 
-/** Fins aquí es veu tothom. Si en són més, l'última rodona diu quants en falten. */
 const FACES = 5;
 
 function Face({ uid }: { uid: string }) {
@@ -32,11 +31,9 @@ interface PeopleProps {
   people: readonly string[];
   creatorUid: string;
   me?: string;
-  /** Només el té qui organitza: li obre la llista amb els noms, i en pot treure gent. */
   onRemove?: (uid: string, name: string) => void;
 }
 
-/** Qui hi va: les cares, primer la de qui organitza i després la meva. */
 export function People({ people, creatorUid, me, onRemove }: PeopleProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

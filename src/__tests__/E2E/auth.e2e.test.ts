@@ -1,20 +1,3 @@
-/**
- * Tests End-to-End per a l'autenticació de Firebase amb Firebase Emulator
- * 
- * Aquest fitxer cobreix:
- * - Registre d'usuaris
- * - Login amb email/password
- * - Tancament de sessió
- * - Recuperació de contrasenya
- * - Verificació d'email
- * - Canvi de contrasenya
- * - Canvi d'email
- * - Eliminació de compte
- * 
- * NOTA: Aquest test requereix que Firebase Emulator estigui en execució
- * Per iniciar l'emulador: firebase emulators:start --only auth
- */
-
 import { initializeApp, FirebaseApp } from 'firebase/app';
 import { 
   getAuth, 
@@ -31,7 +14,6 @@ import {
   User
 } from 'firebase/auth';
 
-// Configuració per Firebase Emulator
 const firebaseTestConfig = {
   apiKey: 'test-api-key',
   authDomain: 'localhost',
@@ -46,29 +28,23 @@ let auth: Auth;
 
 describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
   beforeAll(() => {
-    // Inicialitzar Firebase amb configuració de test
     app = initializeApp(firebaseTestConfig, 'e2e-test-app');
     auth = getAuth(app);
     
-    // Connectar a l'emulador d'autenticació
-    // El port per defecte és 9099
     connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
   });
 
   afterAll(async () => {
-    // Tancar la sessió si n'hi ha alguna
     if (auth.currentUser) {
       await signOut(auth);
     }
   });
 
   afterEach(async () => {
-    // Netejar l'estat després de cada test
     if (auth.currentUser) {
       try {
         await auth.currentUser.delete();
       } catch (error) {
-        // Ignorar errors si l'usuari ja no existeix
       }
       await signOut(auth);
     }
@@ -92,11 +68,9 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
       const email = 'duplicate@example.com';
       const password = 'Test123456!';
 
-      // Crear primer usuari
       await createUserWithEmailAndPassword(auth, email, password);
       await signOut(auth);
 
-      // Intentar crear usuari duplicat
       await expect(
         createUserWithEmailAndPassword(auth, email, password)
       ).rejects.toThrow();
@@ -104,7 +78,7 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
 
     it('hauria de fallar amb una contrasenya feble', async () => {
       const email = 'weak@example.com';
-      const password = '123'; // Contrasenya massa curta
+      const password = '123';
 
       await expect(
         createUserWithEmailAndPassword(auth, email, password)
@@ -126,12 +100,10 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
     const testPassword = 'Test123456!';
 
     beforeEach(async () => {
-      // Crear usuari de test (si no existeix)
       try {
         await createUserWithEmailAndPassword(auth, testEmail, testPassword);
         await signOut(auth);
       } catch (error: any) {
-        // Si l'usuari ja existeix, simplement tancar sessió
         if (error.code === 'auth/email-already-in-use') {
           await signOut(auth);
         } else {
@@ -178,7 +150,6 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
         await createUserWithEmailAndPassword(auth, testEmail, testPassword);
       } catch (error: any) {
         if (error.code === 'auth/email-already-in-use') {
-          // L'usuari ja existeix, fer login
           await signInWithEmailAndPassword(auth, testEmail, testPassword);
         } else {
           throw error;
@@ -197,7 +168,6 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
     it('no hauria de fallar si no hi ha sessió activa', async () => {
       await signOut(auth);
       
-      // Intentar tancar sessió de nou
       await expect(signOut(auth)).resolves.not.toThrow();
     });
   });
@@ -230,10 +200,8 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
       // no retorna error per evitar enumeration attacks
       try {
         await sendPasswordResetEmail(auth, 'noexiste@example.com');
-        // Si no llança error, el test passa
         expect(true).toBe(true);
       } catch (error: any) {
-        // Si llança error, verificar que és user-not-found (comportament de l'emulador)
         expect(error.code).toBe('auth/user-not-found');
       }
     });
@@ -275,14 +243,11 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
       const user = auth.currentUser;
       expect(user).not.toBeNull();
 
-      // Reautenticar
       const credential = EmailAuthProvider.credential(testEmail, testPassword);
       await reauthenticateWithCredential(user!, credential);
 
-      // Canviar contrasenya
       await updatePassword(user!, newPassword);
 
-      // Tancar sessió i fer login amb nova contrasenya
       await signOut(auth);
       const userCredential = await signInWithEmailAndPassword(auth, testEmail, newPassword);
       
@@ -292,11 +257,9 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
     it('hauria de fallar si no es reautentica', async () => {
       const user = auth.currentUser;
       
-      // Intentar canviar contrasenya sense reautenticar (després de cert temps)
-      // En l'emulador això pot no fallar sempre, però en producció sí
       await expect(
         updatePassword(user!, newPassword)
-      ).resolves.not.toThrow(); // En emulador normalment funciona
+      ).resolves.not.toThrow();
     });
   });
 
@@ -322,11 +285,10 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
     it('hauria de refrescar el token', async () => {
       const user = auth.currentUser;
       const token1 = await user!.getIdToken();
-      const token2 = await user!.getIdToken(true); // Force refresh
+      const token2 = await user!.getIdToken(true);
 
       expect(token1).toBeDefined();
       expect(token2).toBeDefined();
-      // Els tokens poden ser diferents si es força el refresh
     });
   });
 
@@ -342,10 +304,8 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
           callCount++;
           
           if (callCount === 1) {
-            // Primer callback: user null
             expect(user).toBeNull();
           } else if (callCount === 2) {
-            // Segon callback: user definit després del registre
             expect(user).not.toBeNull();
             expect(user?.email).toBe(testEmail);
             unsubscribe();
@@ -353,7 +313,6 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
           }
         });
 
-        // Crear usuari després de subscriure
         await createUserWithEmailAndPassword(auth, testEmail, testPassword);
       });
     });
@@ -391,20 +350,16 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
       const email = 'flow@example.com';
       const password = 'Test123456!';
 
-      // Registre
       const signUpCredential = await createUserWithEmailAndPassword(auth, email, password);
       expect(signUpCredential.user.email).toBe(email);
 
-      // Logout
       await signOut(auth);
       expect(auth.currentUser).toBeNull();
 
-      // Login
       const loginCredential = await signInWithEmailAndPassword(auth, email, password);
       expect(loginCredential.user.email).toBe(email);
       expect(auth.currentUser).not.toBeNull();
 
-      // Cleanup
       await signOut(auth);
     });
 
@@ -413,20 +368,16 @@ describe('E2E Tests - Autenticació amb Firebase Emulator', () => {
       const password = 'Test123456!';
       const newPassword = 'NewTest123456!';
 
-      // Registre
       await createUserWithEmailAndPassword(auth, email, password);
       const user = auth.currentUser!;
 
-      // Enviar verificació
       await sendEmailVerification(user);
       expect(user.emailVerified).toBe(false);
 
-      // Reautenticar i canviar contrasenya
       const credential = EmailAuthProvider.credential(email, password);
       await reauthenticateWithCredential(user, credential);
       await updatePassword(user, newPassword);
 
-      // Verificar nou login
       await signOut(auth);
       const loginCredential = await signInWithEmailAndPassword(auth, email, newPassword);
       expect(loginCredential.user.email).toBe(email);

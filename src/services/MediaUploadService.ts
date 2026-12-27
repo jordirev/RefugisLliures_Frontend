@@ -1,20 +1,3 @@
-/**
- * Servei de pujada de mitjans (fotos i vídeos) amb URL PUT prefirmada.
- *
- * Flux (contracte d'API compartit, docs/integrations/backend-api.md):
- *   1. Validació local per llista blanca (MIME + extensió): només imatges i vídeos.
- *   2. Compressió al client: imatges → WebP de 2048 px de costat llarg (expo-image-manipulator);
- *      vídeos → H.264 tipus WhatsApp (react-native-compressor), màx. 60 s i 50 MB.
- *   3. POST /api/media/upload-intents/ → una URL PUT prefirmada per fitxer.
- *   4. PUT directe a R2 (sense Bearer) amb les capçaleres retornades.
- *   5. POST /api/media/upload-intents/confirm/ → {uploaded: MediaItem[], failed}.
- *
- * Si la connexió cau, el que no ha arribat torna a `unsent`: es pot tornar a passar tal com és i continua on era.
- *
- * El backend torna a validar (magic bytes) i recodifica tot: la compressió del client
- * només estalvia dades i temps; la neteja de metadades és autoritativa al servidor.
- */
-
 import { Platform } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
@@ -24,12 +7,7 @@ import { ApiError, extractApiErrorCode, isRetriable, NO_NETWORK_CODE, readJsonSa
 import { ImageMetadataDTO } from './dto/RefugiDTO';
 import { mapImageMetadataFromDTO } from './mappers/RefugiMapper';
 import { ImageMetadata, MediaType } from '../models';
-import * as mediaSession from './mediaSession';
 import { API_BASE_URL } from '../config/api';
-
-/* ------------------------------------------------------------------ */
-/* Constants del contracte                                             */
-/* ------------------------------------------------------------------ */
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/jpeg',
@@ -44,7 +22,6 @@ export const ALLOWED_VIDEO_MIME_TYPES = ['video/mp4', 'video/quicktime', 'video/
 export const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'] as const;
 export const ALLOWED_VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'] as const;
 
-/** Extensió → MIME canònic (també per normalitzar `image/jpg`) */
 const EXTENSION_TO_MIME: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -58,41 +35,23 @@ const EXTENSION_TO_MIME: Record<string, string> = {
 };
 
 export const MAX_FILES_PER_INTENT = 10;
-export const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB (límit del backend)
-export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB després de comprimir
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_VIDEO_DURATION_SECONDS = 60;
 export const IMAGE_MAX_LONG_EDGE = 2048;
 export const AVATAR_MAX_LONG_EDGE = 1024;
 export const IMAGE_WEBP_QUALITY = 0.8;
 
-/** Sense resposta en aquest temps es dona per tallat. La confirmació espera que el servidor processi els vídeos. */
 const INTENT_TIMEOUT_MS = 30_000;
 const CONFIRM_TIMEOUT_MS = 3 * 60_000;
-/** Un fitxer que no avança: amb mala cobertura la pujada es podria quedar penjada per sempre. */
 const STALL_MS = 30_000;
 
-/** Codis d'error de l'intent (403) definits al contracte */
 export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', 'not_owner'] as const;
 
-/** Codi del 429 de l'intent: massa pujades pendents (quota de 40 intents per usuari) */
 export const TOO_MANY_PENDING_UPLOADS_CODE = 'too_many_pending_uploads';
-
-/** Motius de fallada del confirm definits al contracte */
-export const CONFIRM_FAILURE_REASONS = [
-  'missing_object',
-  'too_large',
-  'invalid_type',
-  'processing_error',
-  'moderation_blocked',
-] as const;
-
-/* ------------------------------------------------------------------ */
-/* Tipus                                                               */
-/* ------------------------------------------------------------------ */
 
 export type UploadTarget = 'refuge' | 'experience' | 'avatar';
 
-/** Asset tal com el retorna el picker (subconjunt d'ImagePickerAsset) */
 export interface PickedAsset {
   uri: string;
   mimeType?: string | null;
@@ -103,11 +62,9 @@ export interface PickedAsset {
   /** Durada del vídeo en mil·lisegons (expo-image-picker) */
   duration?: number | null;
   type?: string | null;
-  /** Quan es va fer la foto (ISO 8601; sense desplaçament si la foto no en porta) */
   takenAt?: string;
 }
 
-/** Fitxer validat i comprimit, llest per pujar */
 export interface PreparedMediaFile {
   uri: string;
   contentType: string;
@@ -116,11 +73,8 @@ export interface PreparedMediaFile {
   width?: number;
   height?: number;
   takenAt?: string;
-  /** Ja és al servidor i només falta confirmar-lo. Confirmar-lo dues vegades no el duplica. */
   uploadId?: string;
 }
-
-export type LocalRejectionReason = 'invalid_type' | 'too_large' | 'too_long' | 'compression_failed';
 
 export interface MediaValidationResult {
   ok: boolean;
@@ -160,11 +114,8 @@ export interface UploadConfirmResponseDTO {
 
 export interface MediaUploadResult {
   uploaded: ImageMetadata[];
-  /** Fallades del backend (confirm) i del client (PUT fallit → `put_failed`) */
   failed: UploadFailureDTO[];
-  /** Els fitxers de `failed` que es poden tornar a enviar (`isRetriable`) */
   unsent?: PreparedMediaFile[];
-  /** No s'ha pogut arribar al servidor */
   isCut?: boolean;
 }
 
@@ -173,16 +124,9 @@ export interface UploadFilesParams {
   refugeId?: string;
   experienceId?: string;
   files: PreparedMediaFile[];
-  /** Progrés global 0..1 */
   onProgress?: (progress: number) => void;
 }
 
-/**
- * Error de pujada amb codi estable per a la UI.
- * Codis: invalid_type | too_large | too_long | compression_failed | age_not_confirmed |
- * user_blocked | not_owner | too_many_pending_uploads | not_found | validation | too_many_files |
- * put_failed | unknown
- */
 export class MediaUploadError extends ApiError {
   constructor(message: string, code: string, status = 0, details?: unknown) {
     super(message, code, status, details);
@@ -190,11 +134,6 @@ export class MediaUploadError extends ApiError {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
-/** Extreu l'extensió (minúscules, sense punt) d'un nom o URI; ignora la query */
 export function getExtension(nameOrUri?: string | null): string | null {
   if (!nameOrUri) return null;
   const clean = nameOrUri.split('?')[0].split('#')[0];
@@ -217,7 +156,6 @@ function normalizeMime(mime?: string | null): string | null {
  */
 function loadCompressor(): any | null {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     return require('react-native-compressor');
   } catch {
     return null;
@@ -229,12 +167,10 @@ async function getFileSize(uri: string, fallback?: number | null): Promise<numbe
     const localFile = new File(uri);
     if (localFile.exists && typeof localFile.size === 'number') return localFile.size;
   } catch {
-    // ignorem: fem servir el valor de reserva
   }
   return typeof fallback === 'number' ? fallback : 0;
 }
 
-/** Com `apiPost`, però sense resposta a temps és un tall de connexió. */
 async function postWithin(url: string, body: unknown, ms: number): Promise<Response> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), ms);
@@ -255,39 +191,10 @@ function isGone(uri: string): boolean {
   }
 }
 
-/**
- * URL de pujada que un tall ha deixat sense fer servir. Cada una compta en la quota de l'usuari durant un dia: amb mala
- * cobertura, demanar-ne una de nova a cada intent l'esgotaria.
- */
 const spareIntents = new Map<string, { intent: UploadIntentDTO; until: number }>();
 const spareKey = ({ target, refugeId, experienceId }: UploadFilesParams, file: PreparedMediaFile) => [target, refugeId, experienceId, file.uri].join('|');
 
-/* ------------------------------------------------------------------ */
-/* Servei                                                              */
-/* ------------------------------------------------------------------ */
-
 export class MediaUploadService {
-  /* ----------------------------- Sessió ----------------------------- */
-
-  static hasConfirmedRightsThisSession(): boolean {
-    return mediaSession.hasConfirmedRightsThisSession();
-  }
-
-  static confirmRightsForSession(): void {
-    mediaSession.confirmRightsForSession();
-  }
-
-  static resetSessionRights(): void {
-    mediaSession.resetSessionRights();
-  }
-
-  /* --------------------------- Validació ---------------------------- */
-
-  /**
-   * Valida un asset contra la llista blanca (MIME + extensió).
-   * Es rebutja si el MIME o l'extensió no són a la llista, si no coincideixen de categoria
-   * o si no hi ha cap dels dos. Amb `imagesOnly` (avatar) també es rebutgen els vídeos.
-   */
   static validateAsset(asset: PickedAsset, options: { imagesOnly?: boolean } = {}): MediaValidationResult {
     const mime = normalizeMime(asset.mimeType);
     const ext = getExtension(asset.fileName) || getExtension(asset.uri);
@@ -297,13 +204,9 @@ export class MediaUploadService {
     const extIsImage = !!ext && (ALLOWED_IMAGE_EXTENSIONS as readonly string[]).includes(ext);
     const extIsVideo = !!ext && (ALLOWED_VIDEO_EXTENSIONS as readonly string[]).includes(ext);
 
-    // Cap informació de tipus → no es pot verificar
     if (!mime && !ext) return { ok: false, reason: 'invalid_type' };
-    // MIME present però fora de la llista blanca
     if (mime && !mimeIsImage && !mimeIsVideo) return { ok: false, reason: 'invalid_type' };
-    // Extensió present però fora de la llista blanca
     if (ext && !extIsImage && !extIsVideo) return { ok: false, reason: 'invalid_type' };
-    // Categories contradictòries (p. ex. image/jpeg amb .mp4)
     if (mime && ext && ((mimeIsImage && extIsVideo) || (mimeIsVideo && extIsImage))) {
       return { ok: false, reason: 'invalid_type' };
     }
@@ -315,12 +218,6 @@ export class MediaUploadService {
     return { ok: true, mediaType, contentType };
   }
 
-  /* --------------------------- Compressió --------------------------- */
-
-  /**
-   * Redimensiona (costat llarg ≤ maxEdge) i recodifica a WebP. En recodificar també cau l'EXIF: la data en què
-   * es va fer la foto viatja a part (`takenAt`).
-   */
   static async compressImage(
     asset: PickedAsset,
     maxEdge: number = IMAGE_MAX_LONG_EDGE
@@ -353,9 +250,6 @@ export class MediaUploadService {
     };
   }
 
-  /**
-   * Comprimeix un vídeo (H.264/MP4, ~720p). Rebutja > 60 s i > 50 MB després de comprimir.
-   */
   static async compressVideo(asset: PickedAsset, originalContentType: string): Promise<PreparedMediaFile> {
     const compressor = loadCompressor();
 
@@ -367,7 +261,6 @@ export class MediaUploadService {
         const meta = await compressor.getVideoMetaData(asset.uri);
         if (meta && typeof meta.duration === 'number') durationSeconds = meta.duration;
       } catch {
-        // sense metadades: el backend ho tornarà a comprovar
       }
     }
     if (durationSeconds !== null && durationSeconds > MAX_VIDEO_DURATION_SECONDS) {
@@ -381,7 +274,6 @@ export class MediaUploadService {
         uri = await compressor.Video.compress(asset.uri, { compressionMethod: 'auto' });
         contentType = 'video/mp4';
       } catch (error) {
-        // L'original pot dur la ubicació a dins: no es puja sense que qui l'envia ho sàpiga
         console.warn('[MediaUploadService] No s\'ha pogut comprimir el vídeo', error);
         throw new MediaUploadError('No s\'ha pogut preparar el vídeo', 'compression_failed');
       }
@@ -395,9 +287,6 @@ export class MediaUploadService {
     return { uri, contentType, size, mediaType: 'video', width: asset.width || undefined, height: asset.height || undefined };
   }
 
-  /**
-   * Valida i comprimeix un asset. Llança MediaUploadError (`invalid_type`, `too_large`, `too_long`).
-   */
   static async prepareAsset(
     asset: PickedAsset,
     options: { imagesOnly?: boolean; maxImageEdge?: number } = {}
@@ -416,19 +305,11 @@ export class MediaUploadService {
       return asset.takenAt ? { ...image, takenAt: asset.takenAt } : image;
     } catch (error) {
       if (error instanceof MediaUploadError) throw error;
-      // Comprimir-la també en treu la ubicació. Si falla no es puja l'original: portaria on es va fer la foto
       console.warn('[MediaUploadService] Error comprimint la imatge', error);
       throw new MediaUploadError('No s\'ha pogut preparar la imatge', 'compression_failed');
     }
   }
 
-  /* ------------------------------ API ------------------------------- */
-
-  /**
-   * POST /api/media/upload-intents/
-   * @throws MediaUploadError amb codi age_not_confirmed | user_blocked | not_owner | too_many_pending_uploads (429, no es reintenta) |
-   *   not_found | validation
-   */
   static async createUploadIntents(body: UploadIntentRequestDTO): Promise<UploadIntentDTO[]> {
     if (!body.files.length) {
       throw new MediaUploadError('No hi ha fitxers per pujar', 'validation', 400);
@@ -450,9 +331,6 @@ export class MediaUploadService {
     return data.uploads;
   }
 
-  /**
-   * POST /api/media/upload-intents/confirm/
-   */
   static async confirmUploads(uploadIds: string[]): Promise<UploadConfirmResponseDTO> {
     const response = await postWithin(`${API_BASE_URL}/media/upload-intents/confirm/`, { upload_ids: uploadIds }, CONFIRM_TIMEOUT_MS);
     if (!response.ok) {
@@ -508,7 +386,6 @@ export class MediaUploadService {
       return;
     }
 
-    // Web: fetch amb Blob
     const blob = await (await fetch(file.uri)).blob();
     const response = await fetch(intent.put_url, { method: 'PUT', headers, body: blob });
     if (!response.ok) {
@@ -517,7 +394,6 @@ export class MediaUploadService {
     onProgress?.(file.size, file.size);
   }
 
-  /** Una URL de pujada per a cada fitxer que encara no és al servidor, en el mateix ordre. */
   private static async intentsFor(params: UploadFilesParams): Promise<Array<UploadIntentDTO | undefined>> {
     const { target, refugeId, experienceId, files } = params;
     const spare = files.map((file) => {
@@ -538,11 +414,6 @@ export class MediaUploadService {
     return files.map((file, index) => spare[index] ?? created[missing.indexOf(file)]);
   }
 
-  /**
-   * Flux complet: intents → PUT de cada fitxer → confirm.
-   * Un PUT que el servidor rebutja no atura la resta; si és la connexió que cau, la resta ja no es prova.
-   * Les fallades es retornen a `failed`, i els fitxers que es poden tornar a enviar, a `unsent`.
-   */
   static async uploadFiles(params: UploadFilesParams): Promise<MediaUploadResult> {
     const { files, onProgress } = params;
     const intents = await MediaUploadService.intentsFor(params);
@@ -586,7 +457,6 @@ export class MediaUploadService {
           if (isGone(file.uri)) failed.push({ upload_id: intent.upload_id, reason: 'missing_file' });
           else {
             giveBack(intent.upload_id, file);
-            // Sense codi HTTP no hi ha hagut resposta: la URL encara serveix
             isCut = !error?.status;
             if (isCut) spareIntents.set(key, { intent, until: Date.now() + (intent.expires_in * 1000) / 2 });
           }
@@ -600,12 +470,9 @@ export class MediaUploadService {
 
     let confirm: UploadConfirmResponseDTO;
     try {
-      // El servidor les desa d'una en una i ensenya primer l'última: a l'inrevés, la primera que s'ha triat surt la primera
       confirm = await MediaUploadService.confirmUploads([...arrived.keys()].reverse());
     } catch (error: any) {
-      // Un 429 és del límit de peticions: les fotos ja són a lloc i només cal confirmar-les més tard
       if (error?.status >= 400 && error.status < 500 && error.status !== 429 && !mustWait(error)) throw error;
-      // No se sap si s'han publicat: es tornaran a confirmar sense tornar-los a pujar
       arrived.forEach((file, uploadId) => giveBack(uploadId, file, 'put_failed', { ...file, uploadId }));
       isCut = isCut || error?.code === NO_NETWORK_CODE;
       return outcome([]);
@@ -618,9 +485,6 @@ export class MediaUploadService {
     return outcome(confirm.uploaded.map(mapImageMetadataFromDTO).reverse());
   }
 
-  /**
-   * Converteix una resposta d'error en MediaUploadError amb codi estable.
-   */
   static toUploadError(status: number, data: any): MediaUploadError {
     const message = (data && (data.message || data.error || data.detail)) || `Error ${status}`;
     if (status === 403) {
@@ -628,7 +492,6 @@ export class MediaUploadService {
       return new MediaUploadError(String(message), code, status, data);
     }
     if (status === 429) {
-      // Quota de pujades pendents: codi coherent encara que el cos no en porti
       const code = extractApiErrorCode(data, [TOO_MANY_PENDING_UPLOADS_CODE]) || TOO_MANY_PENDING_UPLOADS_CODE;
       return new MediaUploadError(String(message), code, status, data);
     }

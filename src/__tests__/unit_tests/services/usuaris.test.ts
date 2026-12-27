@@ -1,13 +1,3 @@
-/**
- * Tests unitaris per a models, mappers, DTOs i validacions d'Usuaris
- * 
- * Aquest fitxer cobreix:
- * - Models de dades (User)
- * - DTOs (UserDTO)
- * - Mappers (UserMapper)
- * - Validacions i conversions
- */
-
 import { User } from '../../../models';
 import { UserDTO } from '../../../services/dto/UserDTO';
 import { mapUserFromDTO } from '../../../services/mappers/UserMapper';
@@ -191,7 +181,6 @@ describe('Models d\'Usuaris', () => {
       };
 
       expect(user.created_at).toBe('2023-06-15T14:30:00.000Z');
-      // Verificar que és una data vàlida
       const date = new Date(user.created_at);
       expect(date).toBeInstanceOf(Date);
       expect(isNaN(date.getTime())).toBe(false);
@@ -766,7 +755,6 @@ describe('Validacions i casos límit d\'Usuaris', () => {
     });
   });
 
-  // Email no forma part del model User actual
   describe('Language validacions', () => {
     it('hauria de gestionar idiomes estàndard', () => {
       const user: User = {

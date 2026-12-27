@@ -353,7 +353,7 @@ describe('Bústia de sortida', () => {
       await enqueue({ ...refuge, payload: { ...payload, name: 'Un altre' } });
       for (let attempt = 0; attempt < 8; attempt += 1) await flush(client);
       expect((await queuedRefuges()).map(({ failed }) => failed)).toEqual([false, false]);
-      expect(propose).toHaveBeenCalledTimes(8);          // un per passada: del segon ja se sap que tampoc hi cap
+      expect(propose).toHaveBeenCalledTimes(8);
     });
     it('descartar-lo es pot desfer', async () => {
       await enqueue(refuge);

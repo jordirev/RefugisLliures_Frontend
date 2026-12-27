@@ -1,13 +1,7 @@
-/** Alçada d'una fila mentre no se n'ha pintat cap de semblant. */
 const FALLBACK = 110;
 
-interface Row { key: string; /** Files que solen fer la mateixa alçada. */ like: string }
+interface Row { key: string; like: string }
 
-/**
- * On comença cada fila d'una llista amb targetes d'alçades diferents. Les pintades es mesuren i les altres
- * s'estimen amb la mitjana de les que s'hi assemblen. L'estimació queda fixa fins a `estimate()`: si anés
- * canviant, el que hi ha per sobre es mouria mentre algú llegeix.
- */
 export class RowHeights {
   private readonly measured = new Map<string, number>();
   private guesses = new Map<string, number>();
@@ -27,7 +21,6 @@ export class RowHeights {
     this.offsets = null;
   }
 
-  /** Torna a estimar les que no s'han vist, amb tot el que ja s'ha mesurat. */
   estimate() {
     const totals = new Map<string, { sum: number; count: number }>();
     for (const { key, like } of this.rows) {
@@ -46,7 +39,6 @@ export class RowHeights {
     return { index, offset, length: (starts[index + 1] ?? offset) - offset };
   }
 
-  /** La fila que hi ha a una part de la llista: 0 és la primera i 1 l'última. */
   rowAt(fraction: number) {
     const starts = this.starts();
     const at = fraction * starts[starts.length - 1];

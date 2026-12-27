@@ -15,6 +15,10 @@
     "preview": {
       "pnpm": "12.30.0",
       "distribution": "internal",
+      "env": {
+        "EAS_BUILD_DISABLE_MAVEN_CACHE": "1",
+        "GRADLE_USER_HOME": "/tmp/gradle-home"
+      },
       "android": {
         "buildType": "apk"
       }

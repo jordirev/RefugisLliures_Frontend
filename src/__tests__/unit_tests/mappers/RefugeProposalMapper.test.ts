@@ -1,11 +1,3 @@
-/**
- * Tests unitaris per RefugeProposalMapper
- * 
- * Cobreix:
- * - mapRefugeProposalFromDTO
- * - mapRefugeProposalsFromDTO
- */
-
 import { mapRefugeProposalFromDTO, mapRefugeProposalsFromDTO } from '../../../services/mappers/RefugeProposalMapper';
 import { RefugeProposalDTO } from '../../../services/dto/RefugeProposalDTO';
 
@@ -108,7 +100,7 @@ describe('RefugeProposalMapper', () => {
         action: 'update',
         payload: {
           name: 'Nou nom',
-          altitude: null, // Camp eliminat
+          altitude: null,
           places: 30,
         },
         comment: null,
@@ -135,7 +127,6 @@ describe('RefugeProposalMapper', () => {
         refuge_id: 'refuge-partial',
         refuge_snapshot: {
           name: 'Refugi Parcial',
-          // sense coord ni altres camps obligatoris
         } as any,
         action: 'update',
         payload: { places: 40 },
@@ -150,7 +141,6 @@ describe('RefugeProposalMapper', () => {
 
       const result = mapRefugeProposalFromDTO(proposalDTO);
 
-      // Hauria de retornar el snapshot parcial tal qual
       expect(result.refuge_snapshot).toBeTruthy();
       expect(result.refuge_snapshot.name).toBe('Refugi Parcial');
     });
@@ -189,7 +179,6 @@ describe('RefugeProposalMapper', () => {
     });
 
     it('hauria de gestionar error en el mapeig', () => {
-      // Crear un DTO que pugui causar un error
       const invalidDTO = {
         id: 'proposal-error',
         refuge_id: null,
@@ -205,7 +194,6 @@ describe('RefugeProposalMapper', () => {
         rejection_reason: null,
       } as RefugeProposalDTO;
 
-      // El mapeig hauria de funcionar sense errors
       const result = mapRefugeProposalFromDTO(invalidDTO);
       expect(result.id).toBe('proposal-error');
     });
@@ -216,7 +204,6 @@ describe('RefugeProposalMapper', () => {
         refuge_id: 'refuge-noname',
         refuge_snapshot: {
           coord: { lat: 42.5, long: 1.5 },
-          // sense name
         } as any,
         action: 'update',
         payload: { places: 25 },
@@ -231,7 +218,6 @@ describe('RefugeProposalMapper', () => {
 
       const result = mapRefugeProposalFromDTO(proposalDTO);
 
-      // Hauria de retornar el snapshot parcial
       expect(result.refuge_snapshot).toBeTruthy();
     });
   });
@@ -287,7 +273,6 @@ describe('RefugeProposalMapper', () => {
 
   describe('Gestió d\'errors', () => {
     it('hauria de gestionar error en mapSnapshotFromDTO i retornar el dto original', () => {
-      // Mockem mapRefugiFromDTO per que llenci un error
       const RefugiMapper = require('../../../services/mappers/RefugiMapper');
       const originalMapRefugiFromDTO = RefugiMapper.mapRefugiFromDTO;
       
@@ -303,7 +288,7 @@ describe('RefugeProposalMapper', () => {
         refuge_snapshot: {
           id: 'refuge-error',
           name: 'Refugi amb Error',
-          coord: { lat: 42.5, long: 1.5 }, // Té coord i name, per tant cridarà mapRefugiFromDTO
+          coord: { lat: 42.5, long: 1.5 },
           altitude: 2000,
           places: 50,
           departement: 'Lleida',
@@ -325,14 +310,12 @@ describe('RefugeProposalMapper', () => {
 
       const result = mapRefugeProposalFromDTO(proposalDTO);
 
-      // Hauria de retornar el dto original quan hi ha error
       expect(result.refuge_snapshot).toBeTruthy();
       expect(consoleSpy).toHaveBeenCalledWith(
         '[RefugeProposalMapper] Error mapping snapshot:',
         expect.any(Error)
       );
 
-      // Restaurar
       RefugiMapper.mapRefugiFromDTO = originalMapRefugiFromDTO;
       consoleSpy.mockRestore();
     });
@@ -340,14 +323,11 @@ describe('RefugeProposalMapper', () => {
     it('hauria de llençar error quan el mapeig principal falla', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
-      // Creem un DTO amb un proxy que falli quan s'accedeix a propietats
       const handler = {
         get(target: any, prop: string) {
           if (prop === 'id') {
-            // Primer accés retorna el valor normal
             return 'proposal-proxy';
           }
-          // En el segon accés (durant l'assignació), llancem error
           if (prop === 'refuge_id') {
             throw new Error('Error accedint a refuge_id');
           }

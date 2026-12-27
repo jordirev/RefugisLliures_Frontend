@@ -14,7 +14,6 @@ export function LanguageScreen() {
   const { mutate: updateProfile } = useUpdateUserProfile();
   const pick = (language: LanguageCode) => {
     void changeLanguage(language);
-    // També al compte: si no, en tornar a entrar l'app recuperaria l'idioma antic
     if (!firebaseUser) return;
     void keepLanguageChoice(language);
     updateProfile({ uid: firebaseUser.uid, data: { language } }, { onSuccess: (saved) => { if (saved?.language === language) void forgetLanguageChoice(); } });

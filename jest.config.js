@@ -14,11 +14,8 @@ module.exports = {
   ],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'node',
-  // Marge per a renders freds sota càrrega (CI, workers en paral·lel): evita timeouts intermitents
   testTimeout: 15000,
-  // Force exit to handle worker processes that don't exit cleanly
   forceExit: true,
-  // Run tests in a single worker to reduce open handle issues
   maxWorkers: '50%',
   moduleNameMapper: {
     '\\.(jpg|jpeg|png|gif|svg|ttf)$': '<rootDir>/__mocks__/fileMock.js',
@@ -36,9 +33,7 @@ module.exports = {
     '!src/services/dto/**',
     '!src/types/**',
     '!src/models/index.ts',
-    '!src/hooks/index.ts',
     '!src/services/mappers/index.ts',
-    '!src/utils/mockData.ts',
     '!src/services/firebase.ts'
   ],
   coverageReporters: ['json', 'lcov', 'text', 'clover', 'html'],

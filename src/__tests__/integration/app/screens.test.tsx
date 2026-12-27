@@ -1,4 +1,3 @@
-/** Cada pantalla s'obre amb les dades de prova, ensenya el que li toca i no li falta cap text. */
 import { mockControl, renderScreen } from '../../testHelpers/renderScreen';
 import { missingKeys } from '../../testHelpers/realCatalan';
 import { screen } from '@testing-library/react-native';

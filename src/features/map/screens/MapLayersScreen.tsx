@@ -29,7 +29,6 @@ function LayerOption({ name, text, image, selected, onPress, testID }: { name: s
   );
 }
 
-/** Porta al mapa de zones i en diu el resum: què es baixa ara, o què hi ha baixat. */
 function OfflineCard() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
@@ -41,7 +40,6 @@ function OfflineCard() {
   return <Card><ListRow testID="open-zones" icon="download" title={t('layers.zones')} subtitle={summary} onPress={() => navigation.navigate('OfflineZones')} /></Card>;
 }
 
-/** Només surt quan hi ha butlletins vigents: a l'estiu no hi ha res per encendre. */
 function AvalancheLayer() {
   const { t } = useTranslation();
   const { showAvalanches, setShowAvalanches } = useExplorer();

@@ -25,7 +25,5 @@ function build(direction: 'row' | 'column', defaultAlign?: ViewStyle['alignItems
   };
 }
 
-/** Fila amb els elements centrats verticalment. */
 export const Row = build('row', 'center');
-/** Columna. */
 export const Column = build('column');

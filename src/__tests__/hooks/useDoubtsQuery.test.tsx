@@ -1,7 +1,3 @@
-/**
- * Tests for useDoubtsQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,15 +6,12 @@ import {
   useCreateDoubt,
   useDeleteDoubt,
   useCreateAnswer,
-  useCreateAnswerReply,
   useDeleteAnswer,
 } from '../../hooks/useDoubtsQuery';
 import { DoubtsService } from '../../services/DoubtsService';
 
-// Mock the DoubtsService
 jest.mock('../../services/DoubtsService');
 
-// Mock the mappers
 jest.mock('../../services/mappers/DoubtMapper', () => ({
   mapDoubtFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -43,12 +36,11 @@ jest.mock('../../services/mappers/DoubtMapper', () => ({
 
 const mockedService = DoubtsService as jest.Mocked<typeof DoubtsService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -56,7 +48,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -66,7 +57,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock data
 const mockDoubtDTO = {
   id: 'doubt-1',
   refuge_id: 'refuge-1',
@@ -272,62 +262,6 @@ describe('useCreateAnswer', () => {
       act(async () => {
         await result.current.mutateAsync({
           doubtId: 'doubt-1',
-          refugeId: 'refuge-1',
-          request: { message: 'Test' },
-        });
-      })
-    ).rejects.toThrow('Failed to create');
-  });
-});
-
-describe('useCreateAnswerReply', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should create a reply to an answer', async () => {
-    const replyDTO = { ...mockAnswerDTO, id: 'answer-2', parent_answer_id: 'answer-1' };
-    mockedService.createAnswerReply.mockResolvedValue(replyDTO);
-
-    const { result } = await renderHook(() => useCreateAnswerReply(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await act(async () => {
-      await result.current.mutateAsync({
-        doubtId: 'doubt-1',
-        parentAnswerId: 'answer-1',
-        refugeId: 'refuge-1',
-        request: { message: 'Test reply' },
-      });
-    });
-
-    expect(mockedService.createAnswerReply).toHaveBeenCalledWith(
-      'doubt-1',
-      'answer-1',
-      { message: 'Test reply' }
-    );
-  });
-
-  it('should handle error when creating reply', async () => {
-    mockedService.createAnswerReply.mockRejectedValue(new Error('Failed to create'));
-
-    const { result } = await renderHook(() => useCreateAnswerReply(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync({
-          doubtId: 'doubt-1',
-          parentAnswerId: 'answer-1',
           refugeId: 'refuge-1',
           request: { message: 'Test' },
         });

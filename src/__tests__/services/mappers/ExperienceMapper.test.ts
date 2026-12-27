@@ -1,11 +1,6 @@
-/**
- * Tests for ExperienceMapper functions
- */
-
 import { mapExperienceFromDTO } from '../../../services/mappers/ExperienceMapper';
 import { ExperienceDTO } from '../../../services/dto/ExperienceDTO';
 
-// Mock the RefugiMapper dependency
 jest.mock('../../../services/mappers/RefugiMapper', () => ({
   mapImageMetadataFromDTO: jest.fn((dto) => ({
     key: dto.key,

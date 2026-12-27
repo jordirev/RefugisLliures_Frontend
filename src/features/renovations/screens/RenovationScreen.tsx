@@ -5,7 +5,7 @@ import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { isWebLink, siteOf } from '../../../utils/links';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
@@ -30,7 +30,6 @@ function Materials({ items }: { items: readonly string[] }) {
   );
 }
 
-/** Una reforma. Canvia segons si hi vas, si l'organitzes o si encara t'hi pots apuntar. */
 export function RenovationScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
@@ -44,7 +43,7 @@ export function RenovationScreen() {
   if (!renovation) return <Screen><Header title={t('reform.detail')} /><Body><Skeleton width="100%" height={80} rounded={14} /><Skeleton width="100%" height={92} rounded={20} /><Skeleton width="100%" height={160} rounded={20} /></Body></Screen>;
 
   const dates = formatRange(renovation.ini_date, renovation.fin_date, i18n.language, t);
-  const errorText = (error: any) => getContentErrorMessage(error, t, 'ds.submitFailed').message;
+  const errorText = (error: any) => submitErrorText(error, t);
   const back = () => navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
   const group = isWebLink(renovation.group_link) ? renovation.group_link : null;
   const app = group ? groupAppOf(group) : null;

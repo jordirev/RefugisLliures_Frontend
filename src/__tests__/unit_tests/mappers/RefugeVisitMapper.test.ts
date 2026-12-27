@@ -1,11 +1,3 @@
-/**
- * Tests unitaris per RefugeVisitMapper
- * 
- * Cobreix:
- * - mapRefugeVisitFromDTO
- * - mapRefugeVisitsFromDTO
- */
-
 import { mapRefugeVisitFromDTO, mapRefugeVisitsFromDTO } from '../../../services/mappers/RefugeVisitMapper';
 import { RefugeVisitListItemDTO } from '../../../services/dto/RefugeVisitDTO';
 

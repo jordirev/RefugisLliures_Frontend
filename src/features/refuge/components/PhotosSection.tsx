@@ -26,7 +26,6 @@ function PhotoTile({ photo, height, refugeId }: { photo: ImageMetadata; height: 
   return (
     <View style={styles.photo}>
       <Press testID={`photo-${photo.key}`} accessibilityLabel={t(video ? 'photo.altVideo' : 'photo.alt', { name })} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })}>
-        {/* Un vídeo antic sense miniatura no té res per ensenyar: queda la marca de reproduir */}
         <Photo source={video && !photo.thumb_url ? undefined : mediaSource(photo)} style={[styles.image, { height }]} transition={150} />
         {video ? <View style={styles.play}><Icon name="play" size={13} color={colors.textOnBrand} fill={colors.textOnBrand} /></View> : null}
       </Press>

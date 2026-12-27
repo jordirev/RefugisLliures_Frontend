@@ -12,7 +12,6 @@ interface IconButtonProps {
   icon: IconName;
   label: string;
   onPress?: () => void;
-  /** `raised` és blanc amb ombra, `soft` verd clar, `solid` verd ple i `onDark` va sobre fosc. */
   look?: 'plain' | 'raised' | 'soft' | 'solid' | 'onDark';
   color?: string;
   size?: number;
@@ -72,13 +71,11 @@ interface HeartButtonProps {
   testID?: string;
 }
 
-/** Desar un refugi: en marcar-lo el cor fa un batec; en treure'l només es buida. */
 export function HeartButton({ saved, onToggle, style, size = layout.touch, testID }: HeartButtonProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  // El batec només surt quan l'usuari toca el cor, mai en pintar la pantalla.
   const [beat, setBeat] = useState(0);
   const previous = useRef(saved);
   const touched = useRef(false);

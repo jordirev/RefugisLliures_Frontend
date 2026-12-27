@@ -18,7 +18,6 @@ const buzz = () => { Haptics.selectionAsync().catch(() => undefined); };
 
 interface TileProps { file: PreparedMediaFile; index: number; count: number; columns: number; onMove: (uri: string, to: number) => void; onRemove: (uri: string) => void }
 
-/** Una foto triada. Mantenint-la premuda s'arrossega, i les altres li fan lloc. */
 function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -37,7 +36,6 @@ function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
   const [held, setHeld] = useState(false);
   const time = reduced ? 0 : duration.pill;
 
-  // Va al seu lloc quan canvia l'ordre. Mentre es té agafada, mana el dit
   useEffect(() => {
     if (held) return;
     x.set(withTiming(left, { duration: time, easing: glide }));
@@ -91,14 +89,12 @@ function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
   );
 }
 
-/** Fotos i vídeos triats, en l'ordre en què es publicaran, amb la casella per afegir-ne més. */
 export function MediaTiles({ picker }: { picker: MediaPicker }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { files, warnings, add, remove, move, isPreparing, isFull } = picker;
   const [columns, setColumns] = useState(3);
-  // Es pinten sempre en el mateix ordre: canviar-lo mentre s'arrossega faria deixar anar la foto
   const stable = useMemo(() => files.map((file, index) => ({ file, index })).sort((a, b) => (a.file.uri < b.file.uri ? -1 : 1)), [files]);
   const cells = files.length + (isFull ? 0 : 1);
   return (

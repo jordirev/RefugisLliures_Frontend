@@ -1,4 +1,3 @@
-/** El full del refugi en PDF: què hi surt, què s'amaga i que ningú hi pugui colar codi. */
 import { createInstance } from 'i18next';
 import ca from '../../../i18n/locales/ca.json';
 import { degreesOf, refugeSheetHtml, type RefugeSheet } from '../../../features/refuge/pdf/refugeSheetHtml';

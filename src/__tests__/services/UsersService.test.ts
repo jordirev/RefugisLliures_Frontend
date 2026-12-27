@@ -1,15 +1,9 @@
-/**
- * Tests for UsersService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { UsersService } from '../../services/UsersService';
 import { apiGet, apiPost, apiPatch, apiDelete, apiClient } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
-// Mock mappers
 jest.mock('../../services/mappers', () => ({
   mapperUserRefugiInfoDTO: jest.fn((data) => ({
     id: data.id || data.refuge_id,
@@ -34,7 +28,6 @@ const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 const mockedApiClient = apiClient as jest.MockedFunction<typeof apiClient>;
 
-// Mock data
 const mockUserDTO = {
   uid: 'user-123',
   username: 'TestUser',
@@ -160,45 +153,6 @@ describe('UsersService', () => {
       const result = await UsersService.updateUser('user-123', {});
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe('deleteUser', () => {
-    it('should delete a user', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: true,
-        status: 204,
-      } as Response);
-
-      const result = await UsersService.deleteUser('user-123');
-
-      expect(result).toBe(true);
-      expect(mockedApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user-123/`
-      );
-    });
-
-    it('should return false when user not found', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 404,
-      } as Response);
-
-      const result = await UsersService.deleteUser('invalid');
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false on error', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => ({ error: 'Server error' }),
-      } as Response);
-
-      const result = await UsersService.deleteUser('user-123');
-
-      expect(result).toBe(false);
     });
   });
 
@@ -369,34 +323,6 @@ describe('UsersService', () => {
       const result = await UsersService.addVisitedRefuge('user-123', 'invalid');
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe('removeVisitedRefuge', () => {
-    it('should remove a visited refuge', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: true,
-        status: 204,
-      } as Response);
-
-      const result = await UsersService.removeVisitedRefuge('user-123', 'refuge-1');
-
-      expect(result).toBe(true);
-      expect(mockedApiDelete).toHaveBeenCalledWith(
-        `${API_BASE_URL}/users/user-123/visited-refuges/refuge-1/`
-      );
-    });
-
-    it('should return false on error', async () => {
-      mockedApiDelete.mockResolvedValue({
-        ok: false,
-        status: 404,
-        json: async () => ({ error: 'Not found' }),
-      } as Response);
-
-      const result = await UsersService.removeVisitedRefuge('user-123', 'invalid');
-
-      expect(result).toBe(false);
     });
   });
 

@@ -1,15 +1,7 @@
-/**
- * Script per obtenir el token d'autenticació d'un usuari
- * 
- * Ús: node getToken.js <email> <password>
- * Exemple: node getToken.js usuari@example.com password123
- */
-
 const { initializeApp } = require('firebase/app');
 const { getAuth, signInWithEmailAndPassword } = require('firebase/auth');
 require('dotenv').config();
 
-// Configuració de Firebase
 const firebaseConfig = {
   apiKey: process.env.FIREBASE_API_KEY,
   authDomain: process.env.FIREBASE_AUTH_DOMAIN,
@@ -19,7 +11,6 @@ const firebaseConfig = {
   appId: process.env.FIREBASE_APP_ID,
 };
 
-// Inicialitzar Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
@@ -27,11 +18,9 @@ async function getToken(email, password) {
   try {
     console.log('Autenticant usuari...');
     
-    // Autenticar l'usuari
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
-    // Obtenir el token
     const token = await user.getIdToken();
     
     console.log('\n✅ Autenticació exitosa!');
@@ -42,7 +31,6 @@ async function getToken(email, password) {
     console.log(token);
     console.log('─────────────────────────────────────────────────');
     
-    // També mostrar informació útil per usar el token
     console.log('\n📋 Per utilitzar en requests HTTP:');
     console.log(`Authorization: Bearer ${token}`);
     
@@ -58,7 +46,6 @@ async function getToken(email, password) {
   }
 }
 
-// Obtenir arguments de la línia de comandes
 const email = process.argv[2];
 const password = process.argv[3];
 
@@ -69,5 +56,4 @@ if (!email || !password) {
   process.exit(1);
 }
 
-// Executar
 getToken(email, password);

@@ -1,7 +1,7 @@
 import { buildBirthDate, computeAge, isUnderMinAge, MIN_AGE } from '../../../utils/ageUtils';
 
 describe('ageUtils', () => {
-  const today = new Date(2026, 9, 16); // 16/10/2026
+  const today = new Date(2026, 9, 16);
 
   describe('buildBirthDate', () => {
     it('construeix una data ISO amb zeros a l\'esquerra', () => {
@@ -15,7 +15,7 @@ describe('ageUtils', () => {
       ['10', '10', '99'],
       ['aa', '10', '2000'],
       ['10', '10', '1899'],
-      ['17', '10', '2026'], // futur
+      ['17', '10', '2026'],
     ])('rebutja %s/%s/%s', (d, m, y) => {
       expect(buildBirthDate(d, m, y, today)).toBeNull();
     });

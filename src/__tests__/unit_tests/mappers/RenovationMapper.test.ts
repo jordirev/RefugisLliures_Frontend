@@ -1,10 +1,3 @@
-/**
- * Tests unitaris per RenovationMapper
- * 
- * Cobreix:
- * - mapRenovationFromDTO
- */
-
 import { mapRenovationFromDTO } from '../../../services/mappers/RenovationMapper';
 import { RenovationDTO } from '../../../services/dto/RenovationDTO';
 

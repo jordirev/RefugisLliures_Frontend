@@ -32,6 +32,8 @@ Builds d'EAS: `eas credentials` (o el panell d'Expo) mostra el SHA-1 del keystor
 
 Afegeix cada SHA-1 a Firebase → *Project settings → Your apps → Android* i **torna a descarregar** `google-services.json` (o regenera `GOOGLE_SERVICES_JSON_BASE64` a EAS).
 
+Una SHA-1 amb el mateix package només pot ser d'**un** projecte de Google. Si la té un altre, Firebase la desa amb l'avís «ja està en ús», però no en crea el client OAuth i l'entrada falla. Va passar amb la primera clau d'EAS (`63:3E:0D:70…`), que té el projecte antic; per això el 27/12/2026 es va crear la clau `refugis-2026` (`C0:B4:E8:61…`) **[FET]**. Comprova-ho a Google Cloud → *Google Auth Platform → Clientes*: hi ha d'haver un client Android amb la SHA-1 de la build.
+
 ## 4. Configuració d'Expo (ja feta)
 `app.config.js` ja inclou el plugin `@react-native-google-signin/google-signin`, `android.package` i `android.googleServicesFile`. No cal tocar res si el package no canvia.
 
@@ -61,7 +63,7 @@ Checklist:
 | `GOOGLE_SIGNIN_NOT_AVAILABLE` | Expo Go o build sense el mòdul natiu | `pnpm run android` |
 | "No s'ha pogut obtenir l'ID token de Google" | `webClientId` buit o de tipus Android | Revisa `FIREBASE_WEB_CLIENT_ID` i `pnpm expo start -c` |
 | `SIGN_IN_REQUIRED` / Play Services | Emulador sense Google Play o `google-services.json` antic | Fes servir una imatge d'emulador amb Play Store; torna a descarregar el JSON i recompila |
-| A EAS falla però en local funciona | Falta el SHA-1 d'EAS o `FIREBASE_WEB_CLIENT_ID` a l'entorn d'EAS | §3; defineix la variable a EAS (**[NO VERIFICAT]** com està configurat ara) |
+| A EAS falla però en local funciona | Falta el client OAuth de la SHA-1 d'EAS, o `FIREBASE_WEB_CLIENT_ID` a l'entorn d'EAS | §3; la variable hi és a `preview` (comprovat dins l'APK, 27/12/2026 **[FET]**) |
 
 ## Referències
 [Firebase — Google Sign-In](https://firebase.google.com/docs/auth/web/google-signin) · [react-native-google-signin](https://github.com/react-native-google-signin/google-signin) · [Expo — Google authentication](https://docs.expo.dev/guides/google-authentication/)

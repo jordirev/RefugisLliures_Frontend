@@ -53,7 +53,6 @@ export function useRenovationSummary(id?: string) {
 - Mutacions: a `onSuccess` invalida **totes** les claus afectades, incloses les d'usuari si el backend canvia comptadors (`['users','detail']`). Si fas optimistic update, implementa `onMutate`/`onError` amb snapshot com `src/hooks/useUsersQuery.ts:56-121`.
 - Crida `mutate` amb **exactament** el tipus d'argument que espera `mutationFn` (bug de `useDeleteRenovation`).
 - No facis `.sort()` in-place sobre arrays que vénen de la cache; copia abans.
-- Exporta el hook a `src/hooks/index.ts` amb **export amb nom** (`export *` no reexporta `default`).
 
 ## 6. UI
 - Consumeix el hook; mostra estats `isLoading`/`isError`; errors al camp o amb `useSnackbar` + `t('...')`.

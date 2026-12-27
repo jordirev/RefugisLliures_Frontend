@@ -5,27 +5,19 @@ import Animated, { useAnimatedRef, useAnimatedStyle, useReducedMotion, useScroll
 import { duration, easeOut, layout, spacing, SwipedProvider, usePageSwipe, usePaintedPages, usePullToReload, useScreenInsets, themed, useThemed, type Reload } from '../../../design-system';
 
 interface RefugePagesProps {
-  /** Secció que es veu. La 0 és «Informació». */
   index: number;
   onChange: (index: number) => void;
-  /** La mateixa que tenen les pestanyes. */
   position: SharedValue<number>;
   hero: React.ReactNode;
   header: React.ReactNode;
   tabs: React.ReactNode;
   info: React.ReactNode;
   infoFooter: React.ReactNode;
-  /** Les altres seccions. Ocupen tot el que queda sota les pestanyes. */
   children: React.ReactElement[];
   placeholder: React.ReactNode;
   reload: Reload;
 }
 
-/**
- * Les seccions d'un refugi, de costat. «Informació» porta la foto a sobre i les pestanyes al mig de la pantalla;
- * les altres entren per sota de les pestanyes, siguin on siguin, i la pantalla es plega fins a deixar-les a dalt.
- * «Informació» es queda muntada: en tornar-hi no es recarrega res.
- */
 export function RefugePages({ index, onChange, position, hero, header, tabs, info, infoFooter, children, placeholder, reload }: RefugePagesProps) {
   const styles = useThemed(sheet);
   const { top } = useScreenInsets();

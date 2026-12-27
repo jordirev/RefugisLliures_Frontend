@@ -1,4 +1,3 @@
-/** Com s'ensenya un refugi: el tipus, l'estat, el lloc, la foto i el que hi ha. Un sol lloc per a tota l'app. */
 import type { ConditionLevel, IconName, PhotoFile, PhotoSource, RefugeKind } from '../../design-system';
 import type { ImageMetadata, InfoComp, Location } from '../../models';
 
@@ -9,7 +8,6 @@ const KIND_BY_TYPE: Record<string, RefugeKind> = {
   fermee: 'closed',
   orri: 'orri',
 };
-/** Valor que espera el backend per a cada tipus. */
 export const TYPE_BY_KIND: Record<RefugeKind, string> = {
   open: 'non gardé',
   shepherd: 'cabane ouverte mais ocupee par le berger l ete',
@@ -24,11 +22,9 @@ export const searchable = normalize;
 
 export const kindOf = (type?: string | null): RefugeKind => KIND_BY_TYPE[typeof type === 'string' ? normalize(type) : ''] ?? 'open';
 
-/** L'estat ve com a mitjana de les valoracions: s'arrodoneix, i sense valoracions no n'hi ha. */
 export const conditionOf = (refuge: Pick<Location, 'condition'>): ConditionLevel | null =>
   typeof refuge.condition === 'number' ? (Math.min(3, Math.max(0, Math.round(refuge.condition))) as ConditionLevel) : null;
 
-/** De més concret a menys: «Benasque, Aragón». El municipi és a `region`. */
 export const placeOf = (refuge: Partial<Pick<Location, 'departement' | 'region'>>) => [refuge.region, refuge.departement].filter(Boolean).join(', ');
 
 const TYPE_IMAGES: Record<RefugeKind, number> = {
@@ -40,10 +36,8 @@ const TYPE_IMAGES: Record<RefugeKind, number> = {
 };
 export const kindImage = (kind: RefugeKind) => TYPE_IMAGES[kind];
 
-/** `cacheKey` estable: la URL prefirmada canvia a cada petició i trencaria la memòria del disc. */
 export const fullSource = (media: ImageMetadata): PhotoFile => ({ uri: media.url, cacheKey: media.key });
 
-/** Per a `Photo`. Un vídeo només té el pòster: la seva `url` no és cap imatge. */
 export function mediaSource(media: ImageMetadata): PhotoSource {
   const full = fullSource(media);
   if (!media.thumb_url) return { ...full, blurhash: media.blurhash };
@@ -60,7 +54,6 @@ export function coverOf(refuge: Pick<Location, 'images_metadata' | 'type'>, hidd
 }
 
 export type AmenityKey = keyof InfoComp;
-/** Equipaments en l'ordre en què s'ensenyen. La paret que falta no és un equipament sinó un avís. */
 export const AMENITIES: readonly { key: AmenityKey; icon: IconName }[] = [
   { key: 'cheminee', icon: 'chimney' },
   { key: 'poele', icon: 'stove' },

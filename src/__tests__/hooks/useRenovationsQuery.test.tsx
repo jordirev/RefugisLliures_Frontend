@@ -1,14 +1,9 @@
-/**
- * Tests for useRenovationsQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useRenovations,
   useRenovation,
-  useRefugeRenovations,
   useCreateRenovation,
   useUpdateRenovation,
   useDeleteRenovation,
@@ -17,10 +12,8 @@ import {
 } from '../../hooks/useRenovationsQuery';
 import { RenovationService } from '../../services/RenovationService';
 
-// Mock the RenovationService
 jest.mock('../../services/RenovationService');
 
-// Mock the mappers
 jest.mock('../../services/mappers/RenovationMapper', () => ({
   mapRenovationFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -39,12 +32,11 @@ jest.mock('../../services/mappers/RenovationMapper', () => ({
 
 const mockedService = RenovationService as jest.Mocked<typeof RenovationService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -52,7 +44,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -62,7 +53,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock data
 const mockRenovationDTO = {
   id: 'renovation-1',
   refuge_id: 'refuge-1',
@@ -163,43 +153,6 @@ describe('useRenovation', () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-  });
-});
-
-describe('useRefugeRenovations', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should fetch renovations for a refuge', async () => {
-    mockedService.getRenovationsByRefugeId.mockResolvedValue([mockRenovationDTO]);
-
-    const { result } = await renderHook(() => useRefugeRenovations('refuge-1'), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(result.current.data).toBeDefined();
-    expect(mockedService.getRenovationsByRefugeId).toHaveBeenCalledWith('refuge-1');
-  });
-
-  it('should not fetch when refugeId is undefined', async () => {
-    const { result } = await renderHook(() => useRefugeRenovations(undefined), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(mockedService.getRenovationsByRefugeId).not.toHaveBeenCalled();
   });
 });
 

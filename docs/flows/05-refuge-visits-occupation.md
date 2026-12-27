@@ -51,7 +51,7 @@ sequenceDiagram
 - Hooks: create (46-85) i update (90-120) fan `setQueryData` + invalidació de visites d'usuari; delete (125-146) invalida. Si encara s'està baixant la llista del refugi, create i update la tornen a demanar: la que venia de camí és d'abans d'apuntar-s'hi i ho esborraria de la pantalla.
 - Servei: tots els endpoints (`RefugeVisitService.ts`) coincideixen amb el backend **[FET]**; llança missatges en català segons status.
 - Contracte PostgreSQL (vegeu [backend-api](../integrations/backend-api.md#contracte-de-visites-reformes-i-dubtes-postgresql)):
-  - `POST`/`PATCH` poden respondre `403` amb `code` `user_blocked` o `age_not_confirmed`: el servei llança `ApiError` i el modal mostra el missatge traduït (`getContentErrorMessage`, claus `contentErrors.*`) en lloc del text cru **[FET]**. `GET`/`DELETE` no ho exigeixen.
+  - `POST`/`PATCH` poden respondre `403` amb `code` `user_blocked` o `age_not_confirmed`: el servei llança `ApiError` i el modal mostra el missatge traduït (`submitErrorText`, claus `contentErrors.*`) en lloc del text cru **[FET]**. `GET`/`DELETE` no ho exigeixen.
   - `num_visitors` ≤ 100: el modal ho valida (`refuge.occupation.numVisitorsTooMany`) abans d'enviar; el backend respon 400 per sobre **[FET]**.
   - La data de la URL és estrictament `YYYY-MM-DD`: el modal la construeix amb `padStart` i el servei rebutja qualsevol altre format sense fer la petició **[FET]**.
   - Sense test de modal per al límit de 100: els tests existents del modal depenen de dates fixes de gener de 2026 (ara passades) i no exerciten el formulari **[FET]**; el servei sí que té tests de data i 403.

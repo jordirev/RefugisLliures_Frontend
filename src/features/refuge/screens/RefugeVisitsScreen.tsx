@@ -6,14 +6,13 @@ import type { RootStackParamList } from '../../../shell/navigation/types';
 import { Body, Button, Calendar, Card, CheckBadge, Column, Footer, Header, Note, Row, Screen, Stepper, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
 import { useCreateRefugeVisit, useDeleteRefugeVisit, useRefugeVisits, useUpdateRefugeVisit } from '../../../hooks/useRefugeVisitsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { addDays, dayOfMonth, formatWeekday, isDay } from '../../../utils/dates';
 import { getMaxVisitDateString, getTodayMadridDateString, MAX_NUM_VISITORS } from '../../../utils/visitLimits';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useQueuedText } from '../../shared/useUnsent';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 
-/** Calendari de gent apuntada. Apuntar-s'hi, canviar-ho i desdir-se passa aquí mateix. */
 export function RefugeVisitsScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
@@ -48,7 +47,7 @@ export function RefugeVisitsScreen() {
     setPicked(day);
     setEditing(false);
   };
-  const errorText = (error: any) => getContentErrorMessage(error, t, 'ds.submitFailed').message;
+  const errorText = (error: any) => submitErrorText(error, t);
   const join = async () => {
     const result = await sendOrQueue({ kind: 'visit', refugeId: id, date, people, change: !!mine }, () => (mine ? updateVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } }) : createVisit({ refugeId: id, visitDate: date, request: { num_visitors: people } })));
     if (result === 'queued') show(queuedText);

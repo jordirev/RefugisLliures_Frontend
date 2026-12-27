@@ -1,4 +1,3 @@
-/** «Ja hi he estat»: cinc passos que al servidor són la visita, la ressenya i la correcció de la fitxa. */
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
@@ -15,7 +14,6 @@ const today = () => toISODate(new Date());
 const spies = () => ({ add: jest.spyOn(userRepository, 'addVisited'), create: jest.spyOn(experienceRepository, 'create'), propose: jest.spyOn(proposalRepository, 'proposeUpdate') });
 const open = () => renderScreen(VisitReportScreen, { refugeId: 'aula' });
 const next = async (times: number) => { for (let i = 0; i < times; i += 1) await press('visit-next'); };
-/** Des del primer pas fins a l'últim, canviant un equipament si cal, i amb la ressenya feta. */
 const fill = async (amenity?: string) => {
   await next(3);
   if (amenity) await press(`amenity-${amenity}`);

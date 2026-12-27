@@ -21,7 +21,7 @@ export function SettingsScreen() {
   const { firebaseUser, logout } = useAuth();
   const { choice } = useAppearance();
   const isAdmin = useIsAdmin();
-  const { data: proposals } = useProposals('pending', undefined, isAdmin);
+  const { data: proposals } = useProposals('pending', isAdmin);
   const { items: reports } = useReportQueue();
   const hasPassword = sessionRepository.usesPassword();
   const canDelete = !PROTECTED_ACCOUNT_UIDS.has(firebaseUser?.uid ?? '');

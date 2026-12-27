@@ -1,4 +1,3 @@
-/** La fitxa del refugi: experiències, fotos, dubtes, com arribar-hi i emergències. */
 import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
@@ -44,7 +43,6 @@ describe('Canviar de secció', () => {
     expect(active).toBe(true);
     leave({ data: { action: { type: 'GO_BACK' } } });
     expect(mockNavigation.setParams).toHaveBeenCalledWith({ section: 'info' });
-    // Sortir cap a una altra pantalla no s'atura
     const elsewhere = { type: 'POP_TO' };
     leave({ data: { action: elsewhere } });
     expect(mockNavigation.dispatch).toHaveBeenCalledWith(elsewhere);
@@ -151,7 +149,6 @@ describe('Fotos', () => {
     ]);
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const { unmount } = await open('photos');
-    // La d'una web que no és a la llista no en porta
     expect(await screen.findAllByTestId('photo-source', {}, WAIT)).toHaveLength(1);
     await press('photo-source');
     expect(openURL).toHaveBeenCalledWith(source);

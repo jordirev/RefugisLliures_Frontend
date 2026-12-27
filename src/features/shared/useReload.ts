@@ -3,10 +3,6 @@ import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 
-/**
- * Per estirar avall i recarregar. Torna a demanar el que la pantalla té a la vista de cada clau;
- * si falla, es queda el que ja hi havia i s'avisa.
- */
 export function useReload(...keys: readonly QueryKey[]) {
   const { t } = useTranslation();
   const { show } = useSnackbar();

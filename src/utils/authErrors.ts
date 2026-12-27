@@ -1,4 +1,6 @@
-/** Clau i18n del missatge que correspon a un codi d'error d'autenticació. */
+import { NO_NETWORK_CODE } from '../services/apiErrors';
+import { CODE_TO_KEY } from './apiErrorMessage';
+
 export function authErrorKey(errorCode: string): string {
   switch (errorCode) {
     case 'auth/email-already-in-use':
@@ -19,6 +21,7 @@ export function authErrorKey(errorCode: string): string {
     case 'auth/too-many-requests':
       return 'auth.errors.tooManyRequests';
     case 'auth/network-request-failed':
+    case NO_NETWORK_CODE:
       return 'auth.errors.networkError';
     case 'GOOGLE_SIGNIN_NOT_AVAILABLE':
       return 'auth.errors.googleSigninNotAvailable';
@@ -29,14 +32,12 @@ export function authErrorKey(errorCode: string): string {
     case 'delete_unauthorized':
       return 'auth.errors.deleteUnauthorized';
     default:
-      return 'auth.errors.generic';
+      return CODE_TO_KEY[errorCode] ?? 'auth.errors.generic';
   }
 }
 
-/** Firebase ha contestat, o la persona ha tirat enrere: l'error no té res a veure amb el nostre servidor. */
 export const isAuthAnswer = (error: any): boolean =>
   error?.message === 'LOGIN_CANCELLED' || (String(error?.code).startsWith('auth/') && error.code !== 'auth/network-request-failed');
 
-/** Error d'autenticació a text. Els errors propis (sense connexió, Google) porten el codi al missatge. Tirar enrere a Google no n'és cap: `null`. */
 export const authErrorText = (t: (key: string) => string) => (error: any): string | null =>
   error?.message === 'LOGIN_CANCELLED' ? null : t(authErrorKey(error?.code ?? error?.message ?? ''));

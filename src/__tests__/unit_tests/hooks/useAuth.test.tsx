@@ -1,14 +1,3 @@
-/**
- * Tests unitaris per al hook useAuth (del AuthContext)
- * 
- * Aquest fitxer cobreix:
- * - Accés al context d'autenticació
- * - Estats de l'usuari (firebaseUser, backendUser, isLoading, isAuthenticated)
- * - Funcions d'autenticació (login, signup, logout, etc.)
- * - Gestió de tokens
- * - Errors quan s'usa fora del provider
- */
-
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
@@ -18,7 +7,6 @@ import { AuthService } from '../../../services/AuthService';
 import { UsersService } from '../../../services/UsersService';
 import { applyAccountLanguage } from '../../../i18n';
 
-// Mocks
 jest.mock('../../../services/AuthService');
 jest.mock('../../../services/UsersService');
 jest.mock('../../../i18n', () => ({
@@ -69,8 +57,14 @@ describe('useAuth Hook', () => {
     );
   };
 
-  // Note: Testing error when used outside provider is difficult with renderHook
-  // as it wraps in a test component. This is better tested in integration tests.
+  it('sortir del mode sense connexió sense cap compte torna a l\'entrada', async () => {
+    (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => { callback(null); return jest.fn(); });
+    const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
+    await act(async () => { result.current.enterOfflineMode(); });
+    expect(result.current.isOfflineMode).toBe(true);
+    await act(async () => { await result.current.exitOfflineMode(); });
+    expect(result.current).toMatchObject({ isOfflineMode: false, isAuthenticated: false, backendUser: null });
+  });
 
   describe('Correu comprovat', () => {
     const session = (extra: object) => ({ uid: 'u1', email: 'Ona@example.com', emailVerified: false, providerData: [{ providerId: 'password', email: 'ona@example.com' }], getIdToken: jest.fn().mockResolvedValue('t'), ...extra });
@@ -101,7 +95,7 @@ describe('useAuth Hook', () => {
     it('hauria de tenir l\'estat inicial correcte', async () => {
       (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => {
         callback(null);
-        return jest.fn(); // unsubscribe function
+        return jest.fn();
       });
 
       const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
@@ -113,7 +107,6 @@ describe('useAuth Hook', () => {
       expect(result.current.firebaseUser).toBeNull();
       expect(result.current.backendUser).toBeNull();
       expect(result.current.isAuthenticated).toBe(false);
-      expect(result.current.authToken).toBeNull();
     });
 
     it('hauria de proporcionar totes les funcions d\'autenticació', async () => {
@@ -133,8 +126,6 @@ describe('useAuth Hook', () => {
       expect(typeof result.current.signup).toBe('function');
       expect(typeof result.current.logout).toBe('function');
       expect(typeof result.current.deleteAccount).toBe('function');
-      expect(typeof result.current.refreshToken).toBe('function');
-      expect(typeof result.current.reloadUser).toBe('function');
       expect(typeof result.current.changePassword).toBe('function');
       expect(typeof result.current.changeEmail).toBe('function');
       expect(typeof result.current.updateUsername).toBe('function');
@@ -160,7 +151,6 @@ describe('useAuth Hook', () => {
         expect(result.current.firebaseUser).toEqual(mockFirebaseUser);
         expect(result.current.backendUser).toEqual(mockBackendUser);
         expect(result.current.isAuthenticated).toBe(true);
-        expect(result.current.authToken).toBe('mock-token-123');
       });
     });
 
@@ -386,86 +376,6 @@ describe('useAuth Hook', () => {
     });
   });
 
-  describe('Funció refreshToken', () => {
-    it('hauria de cridar AuthService.getAuthToken amb force=true', async () => {
-      (AuthService.getAuthToken as jest.Mock).mockResolvedValue('new-token-456');
-      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => {
-        callback(null);
-        return jest.fn();
-      });
-
-      const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      let newToken: string | null = null;
-      await act(async () => {
-        newToken = await result.current.refreshToken();
-      });
-
-      expect(AuthService.getAuthToken).toHaveBeenCalledWith(true);
-      expect(newToken).toBe('new-token-456');
-    });
-
-    it('hauria d\'actualitzar authToken en l\'estat', async () => {
-      (AuthService.getAuthToken as jest.Mock).mockResolvedValue('refreshed-token');
-      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => {
-        callback(null);
-        return jest.fn();
-      });
-
-      const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      await act(async () => {
-        await result.current.refreshToken();
-      });
-
-      await waitFor(() => {
-        expect(result.current.authToken).toBe('refreshed-token');
-      });
-    });
-  });
-
-  describe('Funció reloadUser', () => {
-    it('hauria de recarregar les dades de l\'usuari', async () => {
-      const updatedBackendUser = {
-        ...mockBackendUser,
-        username: 'updateduser',
-        num_shared_experiences: 10,
-      };
-
-      (AuthService.reloadUser as jest.Mock).mockResolvedValue(undefined);
-      (AuthService.onAuthStateChange as jest.Mock).mockImplementation((callback) => {
-        callback(mockFirebaseUser);
-        return jest.fn();
-      });
-      (UsersService.getUserByUid as jest.Mock)
-        .mockResolvedValueOnce(mockBackendUser)
-        .mockResolvedValueOnce(updatedBackendUser);
-
-      const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
-
-      await waitFor(() => {
-        expect(result.current.backendUser?.username).toBe('testuser');
-      });
-
-      await act(async () => {
-        await result.current.reloadUser();
-      });
-
-      await waitFor(() => {
-        expect(result.current.backendUser?.username).toBe('updateduser');
-        expect(result.current.backendUser?.num_shared_experiences).toBe(10);
-      });
-    });
-  });
-
   describe('Funció changePassword', () => {
     it('hauria de cridar AuthService.changePassword', async () => {
       (AuthService.changePassword as jest.Mock).mockResolvedValue(undefined);
@@ -533,8 +443,7 @@ describe('useAuth Hook', () => {
 
       expect(UsersService.updateUser).toHaveBeenCalledWith(
         'test-uid-123',
-        { username: 'newusername' },
-        'mock-token-123'
+        { username: 'newusername' }
       );
 
       await waitFor(() => {
@@ -686,12 +595,10 @@ describe('useAuth Hook', () => {
 
       const { result } = await renderHook(() => useAuth(), { wrapper: createWrapper() });
 
-      // Esperar a que es processi el primer intent
       await act(async () => {
         jest.runOnlyPendingTimers();
       });
 
-      // Avançar els timers per simular el retry
       await act(async () => {
         jest.advanceTimersByTime(1000);
       });
@@ -710,9 +617,6 @@ describe('useAuth Hook', () => {
     });
   });
 
-  // NOTE: Els tests de refugis favorits i visitats han estat eliminats
-  // ja que ara es gestionen amb hooks separats (useFavourite i useVisited)
-  // i no formen part de l'AuthContext.
 });
 
 describe('Canvi de compte', () => {
@@ -736,7 +640,6 @@ describe('Canvi de compte', () => {
     await act(async () => { answerSlow({ ...mockBackendUser, uid: 'marta', username: 'marta' }); });
     expect(result.current.backendUser?.username).toBe('pau');
 
-    // El mateix compte una altra vegada no perd res; en sortir, sí
     client.setQueryData(['secret'], 'd\'en Pau');
     await act(async () => { await session(person('pau')); });
     expect(client.getQueryData(['secret'])).toBe('d\'en Pau');

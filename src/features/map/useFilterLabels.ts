@@ -3,7 +3,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { formatAltitude, formatNumber } from '../../utils/numbers';
 import { ALTITUDE_LIMITS, PLACES_LIMITS, type ActiveFilter, type RefugeFilters } from './filters';
 
-/** Text curt de cada filtre actiu: «4 tipus», «Xemeneia», «Fins a 2.400 m». */
 export function useFilterLabels() {
   const { t, i18n } = useTranslation();
   const rangeLabel = useCallback((range: readonly [number, number], limits: readonly [number, number], format: (value: number) => string) => {

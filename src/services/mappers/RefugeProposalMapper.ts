@@ -1,7 +1,3 @@
-/**
- * Mappers per convertir DTOs de propostes de refugis al format del frontend
- */
-
 import { RefugeProposal, RefugeProposalAction, RefugeProposalStatus } from '../../models';
 import { RefugeProposalDTO } from '../dto/RefugeProposalDTO';
 import { mapRefugiFromDTO } from './RefugiMapper';
@@ -10,20 +6,15 @@ import { cleanProposalPayload, cleanSnapshot } from './proposalFields';
 
 const textOrNull = <T,>(value: T): T | null => (value === undefined || typeof value === 'string' ? value : null);
 
-/**
- * Mapa un snapshot a Location, gestionant camps opcionals
- */
 function mapSnapshotFromDTO(raw: Partial<RefugiDTO> | null): any {
   if (!raw || typeof raw !== 'object') return null;
   const dto = cleanSnapshot(raw);
   
   try {
-    // Si té totes les propietats necessàries, usar el mapper complet
     if (dto.coord && dto.name) {
       return mapRefugiFromDTO(dto as RefugiDTO);
     }
     
-    // Sinó, retornar l'objecte parcial tal qual
     return dto;
   } catch (error) {
     console.error('[RefugeProposalMapper] Error mapping snapshot:', error);
@@ -31,9 +22,6 @@ function mapSnapshotFromDTO(raw: Partial<RefugiDTO> | null): any {
   }
 }
 
-/**
- * Converteix un RefugeProposalDTO al format RefugeProposal del frontend
- */
 export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal {
   try {
     const { payload, unreadable } = cleanProposalPayload(dto.payload);
@@ -42,7 +30,7 @@ export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal
       refuge_id: dto.refuge_id,
       refuge_snapshot: mapSnapshotFromDTO(dto.refuge_snapshot),
       action: dto.action as RefugeProposalAction,
-      payload, // `null` (esborrat) i camp absent volen dir coses diferents: es conserven
+      payload,
       ...(unreadable.length ? { unreadable_fields: unreadable } : null),
       comment: textOrNull(dto.comment),
       status: dto.status as RefugeProposalStatus,
@@ -58,9 +46,6 @@ export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal
   }
 }
 
-/**
- * Converteix un array de RefugeProposalDTO al format RefugeProposal[]
- */
 export function mapRefugeProposalsFromDTO(dtos: RefugeProposalDTO[]): RefugeProposal[] {
   return dtos.map(mapRefugeProposalFromDTO);
 }

@@ -1,16 +1,3 @@
-/**
- * Repositoris en memòria: l'app sencera funciona sense backend.
- * Els canvis duren fins que es recarrega la pàgina.
- *
- * Per provar errors i esperes, des de la consola del navegador:
- *   __refugisMock.latency = 4000   // mil·lisegons
- *   __refugisMock.offline = true   // totes les crides fallen
- *   __refugisMock.hang = true      // el servidor no contesta mai
- *
- * O des de l'adreça: ?sessio=no (sense entrar), ?sessio=edat (falta confirmar l'edat),
- * ?dades=error (el servidor falla), ?dades=buit (compte acabat d'estrenar),
- * ?dades=lent (els refugis triguen 20 s), ?neu=no (fora de la temporada d'allaus).
- */
 import { NOTIFICATION_KINDS, type Answer, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { serverStatus } from '../../services/serverStatus';
@@ -61,7 +48,6 @@ function required<T>(item: T | undefined, what: string): T {
 const userOf = (uid: string) => required(db.users.find((user) => user.uid === uid), 'Usuari');
 const refugeOf = (id: string) => required(db.refuges.find((refuge) => refuge.id === id), 'Refugi');
 const renovationOf = (id: string) => required(db.renovations.find((item) => item.id === id), 'Reforma');
-/** El text d'una experiència, un dubte o una resposta, amb qui l'ha escrit i de quin refugi és. */
 const textOf = (kind: TextReportKind, id: string) => {
   if (kind === 'experience') {
     const item = required(db.experiences.find((entry) => entry.id === id), 'Text');
@@ -73,8 +59,6 @@ const textOf = (kind: TextReportKind, id: string) => {
 };
 const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.find((refuge) => refuge.id === id)).filter((refuge): refuge is Location => !!refuge);
 
-/* ---------------------------------- Sessió ---------------------------------- */
-
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
 const offlineZones: Record<string, OfflineZoneStatus> = {};
@@ -85,7 +69,6 @@ const setCurrent = (next: SessionUser | null) => {
   listeners.forEach((listener) => listener(next));
 };
 const authError = (code: string) => Object.assign(new Error(code), { code });
-/** Cap contrasenya al codi: amb dades de prova val qualsevol de vuit caràcters o més, i les més curtes fallen. */
 const checkPassword = (password = '') => {
   if (password.length < 8) throw authError('auth/wrong-password');
 };
@@ -110,7 +93,6 @@ const changeList = (uid: string, list: 'favourite_refuges' | 'visited_refuges', 
 };
 
 const copies = new Map<string, RefugeCopy>();
-/** Les còpies de prova són a la memòria: s'obliden en recarregar. */
 const memoryCopies: CopyStore = {
   isAvailable: true,
   readAll: async () => clone([...copies.values()]),
@@ -126,7 +108,7 @@ const remote: Omit<Repositories, 'downloads'> = {
   session: {
     onChange: (callback) => {
       listeners.add(callback);
-      void Promise.resolve().then(() => callback(current)); // com Firebase, sempre asíncron
+      void Promise.resolve().then(() => callback(current));
       return () => listeners.delete(callback);
     },
     currentUser: () => current,
@@ -142,7 +124,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     signUp: async ({ email, username, language }) => {
       await respond(() => Object.assign(userOf(seed.ME), { username, language }));
-      // Com l'API real: després del registre no hi ha sessió fins que es verifica el correu
       pending = { email };
     },
     signOut: async () => {
@@ -155,11 +136,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     sendPasswordReset: () => respond(() => undefined),
     resendVerification: () => respond(() => undefined),
-    reload: async () => {
-      await respond(() => undefined);
-      if (current) setCurrent({ ...current, emailVerified: true });
-    },
-    refreshToken: async () => (current ? 'mock-token' : null),
     changePassword: (password) => respond(() => checkPassword(password)),
     createPassword: () => respond(() => undefined),
     changeEmail: (password) => respond(() => checkPassword(password)),
@@ -176,7 +152,6 @@ const remote: Omit<Repositories, 'downloads'> = {
     listFavourites: (uid) => respond(() => pickRefuges(userOf(uid).favourite_refuges)),
     addFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, true), refugeOf(refugeId))),
     removeFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, false), true)),
-    listVisited: (uid) => respond(() => pickRefuges(userOf(uid).visited_refuges)),
     listVisitedWithDates: (uid) => respond(() => pickRefuges(userOf(uid).visited_refuges).map((refuge) => ({ refuge, visited_on: db.visitedOn[refuge.id] ?? null }))),
     addVisited: (uid, refugeId, visitedOn) =>
       respond(() => {
@@ -185,7 +160,6 @@ const remote: Omit<Repositories, 'downloads'> = {
         db.visitedOn[refugeId] = [day, db.visitedOn[refugeId] ?? day].sort((a, b) => a.localeCompare(b)).at(-1)!;
         return refugeOf(refugeId);
       }),
-    removeVisited: (uid, refugeId) => respond(() => (changeList(uid, 'visited_refuges', refugeId, false), true)),
   },
 
   refuges: {
@@ -218,11 +192,10 @@ const remote: Omit<Repositories, 'downloads'> = {
         return doubt;
       }),
     remove: (id) => respond(() => void (db.doubts = db.doubts.filter((item) => item.id !== id))),
-    answer: (doubtId, message) => mockRepositories.doubts.reply(doubtId, '', message),
-    reply: (doubtId, parentId, message) =>
+    answer: (doubtId, message) =>
       respond(() => {
         const doubt = required(db.doubts.find((item) => item.id === doubtId), 'Dubte');
-        const answer: Answer = { id: nextId('a'), creator_uid: seed.ME, message, created_at: now(), parent_answer_id: parentId || null };
+        const answer: Answer = { id: nextId('a'), creator_uid: seed.ME, message, created_at: now(), parent_answer_id: null };
         doubt.answers = [...(doubt.answers ?? []), answer];
         doubt.answers_count += 1;
         return answer;
@@ -256,7 +229,6 @@ const remote: Omit<Repositories, 'downloads'> = {
   renovations: {
     list: () => respond(() => db.renovations),
     getById: (id) => respond(() => db.renovations.find((item) => item.id === id) ?? null),
-    listByRefuge: (refugeId) => respond(() => db.renovations.filter((item) => item.refuge_id === refugeId)),
     create: (input) =>
       respond(() => {
         const item = { id: nextId('r'), creator_uid: seed.ME, participants_uids: [] as string[], ...input };
@@ -280,8 +252,8 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   proposals: {
-    listAll: (status, refugeId) => respond(() => db.proposals.filter((item) => item.creator_uid !== seed.ME && (!status || item.status === status) && (!refugeId || item.refuge_id === refugeId))),
-    listMine: (status) => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME && (!status || item.status === status))),
+    listAll: (status) => respond(() => db.proposals.filter((item) => item.creator_uid !== seed.ME && (!status || item.status === status))),
+    listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
     proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),

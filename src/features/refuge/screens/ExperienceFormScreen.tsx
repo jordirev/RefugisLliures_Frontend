@@ -9,8 +9,7 @@ import { UPLOAD_TIMEOUT_MS } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Experience } from '../../../models';
 import { capabilities } from '../../../repositories';
-import { confirmRightsForSession } from '../../../services/mediaSession';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatLongDate, toISODate } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { MediaTiles } from '../../shared/MediaTiles';
@@ -48,18 +47,15 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   const publish = async () => {
     const input = { comment: comment.trim(), condition: condition!, ...(capabilities.visitDates && date ? { visited_on: date } : null) };
     const { files } = picker;
-    if (files.length) confirmRightsForSession();
     let queued = false;
     let failed = false;
     if (experience) {
       await updateExperience({ experienceId: experience.id, refugeId, request: input });
       if (files.length) {
-        // El text ja s'ha desat: si les fotos fallen es diu, però no és un error de tot el formulari
         const media = await sendMedia({ refugeId, experienceId: experience.id }, files).catch(() => null);
         queued = !!media?.queued;
         failed = !media || media.failed.length > 0;
       }
-      // Omplir la data que faltava també la posa al refugi visitat
       if (visited && date && date !== experience.visited_on?.slice(0, 10)) mark(date);
     } else {
       const result = await sendExperience({ refuge_id: refugeId, ...input }, files);
@@ -99,7 +95,7 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
           validate={validate}
           action={publish}
           timeoutMs={picker.files.length ? UPLOAD_TIMEOUT_MS : undefined}
-          errorText={(error) => getContentErrorMessage(error, t, 'ds.submitFailed').message}
+          errorText={(error) => submitErrorText(error, t)}
           onDone={() => navigation.popTo('Refuge', { id: refugeId, section: 'experiences' })}
         />
       </Footer>
@@ -107,7 +103,6 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
   );
 }
 
-/** Explicar com s'ha trobat el refugi, o corregir el que ja s'havia explicat. */
 export function ExperienceFormScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ExperienceForm'>>();
@@ -115,7 +110,6 @@ export function ExperienceFormScreen() {
   const { refuge } = useKnownRefuge(refugeId);
   const { data } = useExperiences(refugeId);
   const experience = experienceId ? data?.find((item) => item.id === experienceId) : undefined;
-  // El formulari s'omple un sol cop: s'espera a saber què s'edita
   if (experienceId && !experience) return <Screen><Header title={t('experience.form.title')} subtitle={refuge?.name} /></Screen>;
   return <ExperienceForm refugeId={refugeId} refugeName={refuge?.name ?? ''} experience={experience} />;
 }

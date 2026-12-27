@@ -7,7 +7,6 @@ import { Column, Icon, Press, Text, type IconName } from '../primitives';
 
 const TRAVEL = 20;
 
-/** Fila que s'encén i s'apaga. Tota la fila és el botó. */
 export function SwitchRow({ title, subtitle, icon, on, onToggle, testID }: { title: string; subtitle?: string; icon?: IconName; on: boolean; onToggle: () => void; testID?: string }) {
   const colors = useColors();
   const styles = useThemed(sheet);

@@ -1,12 +1,7 @@
-/**
- * Tests for RenovationService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { RenovationService } from '../../services/RenovationService';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
@@ -14,7 +9,6 @@ const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 
-// Mock data
 const mockRenovationDTO = {
   id: 'renovation-1',
   refuge_id: 'refuge-1',
@@ -102,34 +96,6 @@ describe('RenovationService', () => {
     });
   });
 
-  describe('getRenovationsByRefugeId', () => {
-    it('should fetch renovations for a refuge', async () => {
-      mockedApiGet.mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => [mockRenovationDTO],
-      } as Response);
-
-      const result = await RenovationService.getRenovationsByRefugeId('refuge-1');
-
-      expect(result).toEqual([mockRenovationDTO]);
-      expect(mockedApiGet).toHaveBeenCalledWith(
-        `${API_BASE_URL}/refuges/refuge-1/renovations/`
-      );
-    });
-
-    it('should throw error on failure', async () => {
-      mockedApiGet.mockResolvedValue({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error',
-      } as Response);
-
-      await expect(RenovationService.getRenovationsByRefugeId('refuge-1'))
-        .rejects.toThrow("No s'han pogut carregar les renovations del refugi");
-    });
-  });
-
   describe('createRenovation', () => {
     const createRequest = {
       refuge_id: 'refuge-1',
@@ -202,7 +168,7 @@ describe('RenovationService', () => {
 
       expect(result).toEqual(updatedRenovation);
       expect(mockedApiPatch).toHaveBeenCalledWith(
-        `${API_BASE_URL}/renovations/renovation-1/?id=renovation-1`,
+        `${API_BASE_URL}/renovations/renovation-1/`,
         { description: 'Updated' }
       );
     });

@@ -3,10 +3,6 @@ import { usePreventRemove } from '@react-navigation/native';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
 import { useGoBack } from '../../design-system';
 
-/**
- * Formulari per passos en una sola pantalla: el botó d'enrere del telèfon torna un pas, no surt.
- * Mentre s'envia (`sending`) no fa res, i per sortir de debò s'ha de dir abans (`leaving`).
- */
 export function useFormSteps(initial = 0) {
   const navigation = useAppNavigation();
   const goBack = useGoBack();

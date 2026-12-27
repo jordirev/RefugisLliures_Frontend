@@ -1,14 +1,7 @@
-/**
- * Mappers per convertir DTOs del backend al format del frontend per Experiències
- */
-
 import { Experience } from '../../models';
 import { ExperienceDTO } from '../dto/ExperienceDTO';
 import { mapImageMetadataFromDTO } from './RefugiMapper';
 
-/**
- * Converteix un ExperienceDTO al format Experience del frontend
- */
 export function mapExperienceFromDTO(experienceDTO: ExperienceDTO): Experience {
   return {
     id: experienceDTO.id,

@@ -1,8 +1,7 @@
-/** Una proposta explicada: què canvia, com estava i com quedaria. */
 import type { ConditionLevel, IconName, ProposalStatusTone } from '../../design-system';
 import type { Location, RefugeProposal } from '../../models';
 import { formatAltitude, formatCoordinate } from '../../utils/numbers';
-import { AMENITIES, kindOf, placeOf, type AmenityKey } from '../shared/refugeView';
+import { AMENITIES, kindOf, type AmenityKey } from '../shared/refugeView';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 export interface Change {
@@ -11,9 +10,7 @@ export interface Change {
   label: string;
   before: string;
   after: string;
-  /** Text llarg: no hi cap de costat. */
   long?: boolean;
-  /** Un equipament que hi és o no hi és. */
   toggle?: 'added' | 'removed';
 }
 
@@ -47,7 +44,6 @@ function valueText(key: keyof Location, data: any, locale: string, t: Translate)
 const FEATURES: readonly { key: AmenityKey; icon: IconName }[] = [...AMENITIES, { key: 'manque_un_mur', icon: 'brokenWall' }];
 const featureLabel = (key: AmenityKey, t: Translate) => (key === 'manque_un_mur' ? t('propose.field.brokenWall') : t(`amenities.${key}`));
 
-/** Canvis d'una correcció, o totes les dades si el refugi és nou. */
 export function changesOf(proposal: RefugeProposal, locale: string, t: Translate): Change[] {
   const { payload, refuge_snapshot: before, action } = proposal;
   if (!payload || action === 'delete') return [];
@@ -66,11 +62,6 @@ export function changesOf(proposal: RefugeProposal, locale: string, t: Translate
   return changes;
 }
 
-/**
- * Dades del refugi que algú ha canviat després que s'enviés la proposta i que aprovar-la tornaria a canviar.
- * Els equipaments i els enllaços no s'hi miren: el servidor només n'aplica el que l'autor va canviar. La descripció
- * tampoc: el servidor la dona traduïda i sempre semblaria una altra.
- */
 export function outdatedFieldsOf({ action, payload, refuge_snapshot: before }: RefugeProposal, current: Location, locale: string, t: Translate): string[] {
   if (action !== 'update' || !payload || !before) return [];
   return FIELDS.filter(({ key }) => {
@@ -82,7 +73,6 @@ export function outdatedFieldsOf({ action, payload, refuge_snapshot: before }: R
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** Una línia que diu de què va, per a la llista: «Places de 20 a 18, i latrines». */
 export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate): string {
   if (proposal.action === 'delete') return proposal.comment ?? '';
   if (proposal.action === 'create') {
@@ -100,4 +90,3 @@ export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate
 }
 
 export const nameOf = (proposal: RefugeProposal): string => proposal.refuge_snapshot?.name ?? proposal.payload?.name ?? '';
-export const placeOfProposal = (proposal: RefugeProposal) => placeOf(proposal.refuge_snapshot ?? proposal.payload ?? {});

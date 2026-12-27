@@ -1,4 +1,3 @@
-/** La posició per a emergències: no es pot quedar esperant el GPS ni fer passar per nova una d'antiga. */
 import * as ExpoLocation from 'expo-location';
 import { deviceLocation } from '../../../repositories/http/deviceLocation';
 
@@ -27,7 +26,6 @@ it.each([['getCurrent', deviceLocation.getCurrent], ['getExact', deviceLocation.
   const answer = ask();
   await jest.advanceTimersByTimeAsync(2_000);
   expect(await answer).toMatchObject({ latitude: 42.5, longitude: 0.6 });
-  // El diàleg per encendre la ubicació no pot sortir a cada intent
   expect((ExpoLocation.getCurrentPositionAsync as jest.Mock).mock.calls.map(([options]) => options.mayShowUserSettingsDialog)).toEqual([true, false, false]);
 });
 

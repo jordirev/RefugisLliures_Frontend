@@ -17,5 +17,5 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@env$': '<rootDir>/__mocks__/env.js',
   },
-  testTimeout: 30000, // 30 segons per E2E tests
+  testTimeout: 30000,
 };

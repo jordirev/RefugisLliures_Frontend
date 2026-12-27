@@ -10,7 +10,6 @@ const ID_PARAMS = ['id', 'refugeId', 'experienceId'];
 type LinkState = NonNullable<ReturnType<typeof getStateFromPath>>;
 type ListOf<Tab extends 'Saved' | 'Renovations'> = NonNullable<NonNullable<TabParamList[Tab]>['list']>;
 
-/** Sense això, la pantalla no es pot pintar. Navegant hi és sempre: només falta en una adreça escrita a mà. */
 const REQUIRED: Record<string, readonly string[]> = { Report: ['target', 'id', 'refugeId'], RefugePoint: ['latitude', 'longitude'] };
 const SAVED: readonly ListOf<'Saved'>[] = ['favourites', 'visited', 'downloaded'];
 const RENOVATIONS: readonly ListOf<'Renovations'>[] = ['all', 'mine'];
@@ -32,11 +31,9 @@ function hasWhatItNeeds(name: string, params: Record<string, unknown>): boolean 
     && (params.longitude === undefined || isCoordinate(params.longitude, 180));
 }
 
-/** Un enllaç el pot escriure qualsevol: hi ha d'haver el que la pantalla necessita, i amb el seu format, vingui de la ruta o de darrere del «?». */
 function isSafeState(state: LinkState): boolean {
   return state.routes.every((route) => {
     const params = (route.params ?? {}) as Record<string, unknown>;
-    // La denúncia d'una foto porta la clau del fitxer, que no va mai a cap adreça
     const ids = route.name === 'Report' ? ID_PARAMS.filter((key) => key !== 'id') : ID_PARAMS;
     return ids.every((key) => params[key] === undefined || isSafeId(params[key]))
       && (params.date === undefined || isDay(params.date))
@@ -51,10 +48,8 @@ const urlOf = ({ path, kind }: OpenedNotification) => {
   return PREFIX + path;
 };
 
-/** Una adreça per pantalla: al web es poden obrir directament, i els enllaços compartits hi porten. */
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [PREFIX],
-  // Tocar una notificació és com obrir l'enllaç de la seva pantalla
   getInitialURL: () => {
     const opened = pushRepository.takeOpened();
     return opened ? urlOf(opened) : Linking.getInitialURL();
@@ -64,7 +59,6 @@ export const linking: LinkingOptions<RootStackParamList> = {
     const stopOpened = pushRepository.onOpened((opened) => listener(urlOf(opened)));
     return () => { links.remove(); stopOpened(); };
   },
-  // Sense estat, l'app s'obre per la primera pantalla
   getStateFromPath: (path, options) => {
     const state = getStateFromPath(path, options);
     return state && isSafeState(state) ? state : undefined;

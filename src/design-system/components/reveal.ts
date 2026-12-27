@@ -6,16 +6,13 @@ import { duration, spacing } from '../tokens';
 type Reveal = (node: ViewInstance | null) => void;
 const RevealContext = createContext<Reveal | null>(null);
 export const RevealProvider = RevealContext.Provider;
-/** Demana a la pantalla que ensenyi sencer el que s'acaba d'obrir. Fora d'un `Body` no n'hi ha. */
 export const useReveal = () => useContext(RevealContext);
 
-/** Si el teclat és obert. El posa `Screen`. */
 export const KeyboardContext = createContext(false);
 
 /** iOS encongeix la pantalla a poc a poc mentre puja el teclat; Android, de cop. */
 const KEYBOARD_SETTLES = Platform.OS === 'ios' ? 260 : 80;
 
-/** Mentre s'hi escriu, el camp es veu sencer entre la capçalera i el peu, per sobre del teclat. Torna la referència que ha de portar. */
 export function useRevealWhileTyping(focused: boolean) {
   const field = useRef<ViewInstance>(null);
   const reveal = useReveal();
@@ -28,7 +25,6 @@ export function useRevealWhileTyping(focused: boolean) {
   return field;
 }
 
-/** Quan el que es plega i es desplega s'obre, la pantalla l'ensenya sencer. Torna la referència que ha de portar. */
 export function useRevealOnOpen(open: boolean) {
   const row = useRef<ViewInstance>(null);
   const reveal = useReveal();
@@ -37,17 +33,12 @@ export function useRevealOnOpen(open: boolean) {
     if (wasOpen.current === open) return undefined;
     wasOpen.current = open;
     if (!open) return undefined;
-    // Quan ja s'ha desplegat, i si n'hi havia un altre d'obert, quan ja s'ha plegat
     const timer = setTimeout(() => reveal?.(row.current), duration.foldAway);
     return () => clearTimeout(timer);
   }, [open, reveal]);
   return row;
 }
 
-/**
- * El que s'obre al final d'una pantalla creix cap avall, i quedaria sota la barra del sistema.
- * Puja just el que cal, sense que el títol del que s'ha obert surti per dalt.
- */
 export function useRevealing(end: number) {
   const scroll = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);

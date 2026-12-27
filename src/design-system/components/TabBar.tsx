@@ -8,10 +8,8 @@ import { SlidingPiece } from './SlidingPiece';
 
 export interface TabItem { key: string; label: string; icon: IconName; dot?: boolean }
 const GAP = 2;
-/** Com es veu cada icona a la pestanya triada: plena del seu color. */
 const FILLED: Partial<Record<IconName, IconName>> = { map: 'mapFilled', heart: 'heart', tools: 'tools', user: 'user' };
 
-/** Barra de pestanyes flotant. La pantalla canvia a l'instant; la peça verda s'hi desplaça. */
 export function TabBar({ items, active, onPress }: { items: readonly TabItem[]; active: string; onPress: (key: string) => void }) {
   const colors = useColors();
   const styles = useThemed(sheet);

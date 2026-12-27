@@ -2,7 +2,6 @@ import { Paths } from 'expo-file-system';
 import { devicePhotos } from '../../../repositories/http/devicePhotos';
 import { MediaUploadService } from '../../../services/MediaUploadService';
 
-/** Un disc de mentida: camí → existeix. */
 const mockDisk = new Set<string>();
 let mockRoom = Infinity;
 jest.mock('expo-image-picker', () => ({}));

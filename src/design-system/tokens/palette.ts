@@ -1,12 +1,5 @@
-/**
- * Paleta de l'app, definida en HSV (to, saturació, brillantor).
- *
- * És l'ÚNIC lloc on s'escriuen colors. La resta del codi fa servir els noms
- * semàntics de `colors.ts`, de manera que canviar un valor aquí el canvia a tot arreu.
- */
 export type Hsv = readonly [hue: number, saturation: number, value: number];
 
-/** Converteix un color HSV (0-360, 0-100, 0-100) a hexadecimal. */
 export function hsv([h, s, v]: Hsv): string {
   const sat = s / 100;
   const val = v / 100;
@@ -19,13 +12,11 @@ export function hsv([h, s, v]: Hsv): string {
   return `#${channel(5)}${channel(3)}${channel(1)}`.toUpperCase();
 }
 
-/** Afegeix opacitat (0-1) a un color hexadecimal. */
 export function alpha(hex: string, opacity: number): string {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${opacity})`;
 }
 
-/** To del verd de marca: tots els verds i neutres en surten. */
 export const BRAND_HUE = 160;
 const green = (s: number, v: number) => hsv([BRAND_HUE, s, v]);
 
@@ -55,7 +46,6 @@ export const palette = {
   strike: hsv([36, 88, 64]),
   heatLow: green(14, 90),
   heatHigh: green(34, 78),
-  /** Botons que esperen el servidor: el mateix to, més clar. */
   pending: {
     primary: green(20, 90),
     secondary: green(4, 94),
@@ -66,12 +56,10 @@ export const palette = {
   },
 } as const;
 
-/** La mateixa paleta de nit: els tons es mantenen i la brillantor es gira. Els grisos també porten una mica de verd. */
 export const night = {
   ink: green(3, 94),
   inkSoft: green(9, 70),
   pine: green(50, 28),
-  /** Prou fosc perquè el text blanc s'hi llegeixi i prou clar per destacar del fons. */
   refuge: green(74, 50),
   refugeText: green(48, 80),
   brandText: green(26, 88),

@@ -5,7 +5,6 @@ import { useKnownRefuge } from '../shared/useKnownRefuge';
 import { useUndoableRemoval } from '../shared/useUndoableRemoval';
 import { peopleOf } from './renovationView';
 
-/** Façana d'una reforma: les dades, quin paper hi tinc i el que hi puc fer. */
 export function useRenovationDetail(id: string) {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
@@ -23,7 +22,6 @@ export function useRenovationDetail(id: string) {
     renovation, refuge, people, role, uid,
     isError: query.isError && !renovation,
     retry: query.refetch,
-    // S'envia l'id de la reforma que s'està veient, no el de la ruta
     join: () => joinRenovation(renovation!.id),
     leave: () => removeParticipant({ renovationId: renovation!.id, participantUid: uid! }),
     cancel: () => deleteRenovation({ id: renovation!.id, refugeId: renovation!.refuge_id }),

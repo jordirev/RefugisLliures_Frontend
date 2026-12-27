@@ -29,7 +29,7 @@
 | Filtres / cerca / capes | `src/components/FilterPanel.tsx`, `src/components/SearchBar.tsx`, `src/components/LayerSelector.tsx` |
 | Fitxa ràpida | `src/components/RefugeBottomSheet.tsx` |
 | Hook | `src/hooks/useRefugesQuery.ts:13-24` (`useRefuges`), `useRefuge` |
-| Servei | `src/services/RefugisService.ts:33-91` (`getRefugis`), `12-30` (`getRefugiById`) |
+| Servei | `src/services/RefugisService.ts` (`getAllRefugis`, `getRefugiById`) |
 | Offline | `src/components/OfflineMapManager.tsx`, `src/services/MapCacheService.ts` |
 
 ## Diagrama — càrrega i selecció
@@ -46,7 +46,7 @@ sequenceDiagram
     participant BS as RefugeBottomSheet
 
     MS->>H: useRefuges(filterParams | undefined)
-    H->>S: getRefugis(params)
+    H->>S: getAllRefugis()
     S->>BE: GET /api/refuges/?altitude_min&...&type=a,b&condition=0,1
     BE-->>S: {count, results}
     S-->>H: DTOs → mapRefugisFromDTO

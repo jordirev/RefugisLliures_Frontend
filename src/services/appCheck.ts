@@ -10,11 +10,9 @@ import { FIREBASE_APP_CHECK_DEBUG_TOKEN } from '@env';
 
 export const APP_CHECK_HEADER = 'X-Firebase-AppCheck';
 
-/** Les úniques lectures que en demanen són les de moderació; les altres no s'han d'esperar a tenir-lo. */
 export const needsAppCheck = (method: string | undefined, url: string) =>
   (method ?? 'GET') !== 'GET' || /\/(admin|moderation-notices)\//.test(url);
 
-/** Amb mala connexió no es pot esperar per sempre: s'envia sense, i decideix el servidor. */
 const TIMEOUT_MS = 10_000;
 
 let ask: (() => Promise<{ token: string }>) | null | undefined;
@@ -36,7 +34,6 @@ function connect() {
   }
 }
 
-/** El token d'App Check, o null si no se'n pot aconseguir cap. No llança mai. */
 export async function getAppCheckToken(): Promise<string | null> {
   if (ask === undefined) ask = connect();
   if (!ask) return null;

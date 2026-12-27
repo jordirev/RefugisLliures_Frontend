@@ -1,4 +1,3 @@
-/** Les pestanyes no es desmunten mai: el mapa es carrega un sol cop. */
 import React, { useEffect } from 'react';
 import { Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -27,7 +26,6 @@ it('en anar i tornar, el mapa és el mateix, i cada pestanya només es munta qua
   );
   expect(mounted.mock.calls).toEqual([['mapa']]);
   await fireEvent.press(screen.getByTestId('go-Saved'));
-  // Hi segueix sent a sota, però el lector de pantalla ja no el troba
   expect([!!screen.queryByText('pàgina desats'), !!screen.queryByText('pàgina mapa')]).toEqual([true, false]);
   expect(screen.getByText('pàgina mapa', { includeHiddenElements: true })).toBeTruthy();
   await fireEvent.press(screen.getByTestId('go-Map'));

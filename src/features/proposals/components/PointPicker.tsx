@@ -12,36 +12,27 @@ import type { MapFocus } from '../../map/ExplorerContext';
 import { distanceKm } from '../../shared/refugeView';
 import { parseCoordinates, type RefugeDraft } from '../refugeDraft';
 
-/** En una pantalla baixa, a dalt no hi caben el crèdit i l'ajuda alhora. */
 const SHORT = 640;
 const DECIMALS = 5;
 /** El mapa arrodoneix a píxels: per sota d'això, el punt és el que s'ha escrit. */
 const SAME_POINT_KM = 0.005;
 
 export type Point = Pick<RefugeDraft, 'latitude' | 'longitude'>;
-/** Les coordenades com les escriu el mapa. */
 export const pointAt = (lat: number, lng: number): Point => ({ latitude: lat.toFixed(DECIMALS), longitude: lng.toFixed(DECIMALS) });
 
-/**
- * El punt que hi ha sota la marca. El trien el mapa, els dos camps o la ubicació del telèfon.
- * `startTouched`: el punt d'inici ja l'ha triat algú.
- */
 export function usePointPicker(value: Point, onChange: (point: Partial<Point>) => void, startTouched: boolean) {
   const { userLocation } = useExplorer();
   const coordinates = parseCoordinates(value);
   const [touched, setTouched] = useState(startTouched);
   const [showError, setShowError] = useState(false);
-  // On el mapa ha d'arribar sol: les coordenades d'inici o les escrites
   const expected = useRef(coordinates);
   const [focus, setFocus] = useState<MapFocus>(() =>
     coordinates ? { id: 1, lat: coordinates.lat, lng: coordinates.long, zoom: 15 } : userLocation ? { id: 1, lat: userLocation.latitude, lng: userLocation.longitude, zoom: 14 } : { id: 1, ...DEFAULT_VIEW });
 
   const moved = (lat: number, lng: number) => {
-    // El mapa ha arribat on deien les coordenades: no s'han de tornar a omplir
     if (expected.current && distanceKm({ latitude: lat, longitude: lng }, expected.current) < SAME_POINT_KM) return;
     expected.current = null;
     const next = pointAt(lat, lng);
-    // El primer avís del mapa és on s'ha obert, no un lloc triat
     if (value.latitude && (next.latitude !== value.latitude || next.longitude !== value.longitude)) setTouched(true);
     setShowError(false);
     onChange(next);
@@ -54,7 +45,6 @@ export function usePointPicker(value: Point, onChange: (point: Partial<Point>) =
     setFocus((current) => ({ id: current.id + 1, lat: coordinates.lat, lng: coordinates.long, zoom: Math.max(15, current.zoom) }));
   };
   const goTo = (lat: number, lng: number) => setFocus((current) => ({ id: current.id + 1, lat, lng, zoom: 15 }));
-  /** Fals, i ho diu a sota dels camps, si el punt no és bo. */
   const check = () => {
     setShowError(!coordinates);
     return !!coordinates;
@@ -69,15 +59,11 @@ interface PointPickerProps {
   subtitle: string;
   closeIcon: IconName;
   closeLabel: string;
-  /** A sota del títol: els passos del formulari. */
   progress?: React.ReactNode;
-  /** A sobre dels camps: el refugi que ja hi ha a prop. */
   notice?: React.ReactNode;
-  /** Els botons de baix. */
   children: React.ReactNode;
 }
 
-/** Es mou el mapa i la marca queda quieta al mig. */
 export function PointPicker({ picker, kind, title, subtitle, closeIcon, closeLabel, progress, notice, children }: PointPickerProps) {
   const { value, onChange, touched, showError, focus, moved, goTyped, goTo } = picker;
   const styles = useThemed(sheet);
@@ -88,7 +74,6 @@ export function PointPicker({ picker, kind, title, subtitle, closeIcon, closeLab
   const { show } = useSnackbar();
   const { all, isOffline, userLocation, locate } = useExplorer();
   const hasSavedMap = Object.keys(useOfflineMap().zones).length > 0;
-  // Per situar un refugi cal veure el relleu
   const layer = isOffline && hasSavedMap ? 'offline' : 'topo';
   const [panel, setPanel] = useState(240);
   const [header, setHeader] = useState(120);
@@ -101,7 +86,6 @@ export function PointPicker({ picker, kind, title, subtitle, closeIcon, closeLab
     if (!found) show(t('explore.locateDenied'), undefined, 'warning');
     else goTo(found.latitude, found.longitude);
   };
-  // Si el tauler puja, el mapa puja amb ell perquè la marca no quedi mai amagada
   const lift = Math.max(0, Math.min(height / 2 - header - top - 80, height / 2 - (height - panel - 44)));
   const typing = { keyboardType: 'numbers-and-punctuation' as const, autoCorrect: false, onBlur: goTyped, onSubmitEditing: goTyped };
 
@@ -147,7 +131,6 @@ export function PointPicker({ picker, kind, title, subtitle, closeIcon, closeLab
 const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   motion: { transitionProperty: 'transform', transitionDuration: duration.fold, transitionTimingFunction: easeOut } as any,
-  // La punta de la marca cau just al centre del mapa
   pin: { position: 'absolute', left: 0, right: 0, bottom: '50%', alignItems: 'center' },
   stem: { width: 4, height: 16, marginTop: -2, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: colors.accent },
   shadow: { width: 16, height: 6, marginTop: -2, borderRadius: 8, backgroundColor: colors.scrim, opacity: 0.5 },
