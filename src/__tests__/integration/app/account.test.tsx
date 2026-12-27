@@ -273,6 +273,18 @@ describe('Configuració, idioma i ajuda', () => {
     network.mockRestore();
   });
 
+  it('el desacord amb un avís s\'envia al correu de l\'app, i si no hi ha correu l\'ensenya', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const [notice] = await moderationRepository.listNotices('');
+    await renderScreen(NoticesScreen);
+    await screen.findByTestId(`appeal-${notice.id}`, {}, WAIT);
+    await press(`appeal-${notice.id}`);
+    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^mailto:refugislliuresapp@gmail\.com\?subject=/));
+    openURL.mockRejectedValue(new Error('x'));
+    await press(`appeal-${notice.id}`);
+    expect(await seeText(t('helpPage.mailFailed', { email: 'refugislliuresapp@gmail.com' }))).toBeTruthy();
+  });
+
   it('els avisos de moderació només surten al perfil si n\'hi ha algun', async () => {
     const list = jest.spyOn(moderationRepository, 'listNotices');
     const { unmount } = await renderScreen(ProfileScreen);
