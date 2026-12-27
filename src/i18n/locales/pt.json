@@ -2309,5 +2309,42 @@
     "uploadingText": "Pode demorar um pouco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
     "files_other": "{{count}} ficheiros"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "offTitle": "As notificações estão desativadas",
+    "offText": "Ativa-as para saberes o que acontece mesmo com a app fechada.",
+    "blockedText": "Ativa-as nas definições do telemóvel.",
+    "allow": "Ativar as notificações",
+    "openSettings": "Abrir as definições",
+    "failed": "Não foi possível carregar",
+    "failedText": "Desliza para baixo para tentar de novo.",
+    "note": "O que desligares aqui não chegará a nenhum dos teus telemóveis.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Alterações numa renovação",
+        "text": "Se as datas mudarem ou for cancelada uma renovação em que te inscreveste"
+      },
+      "renovation_on_visit": {
+        "title": "Renovação durante a tua visita",
+        "text": "Se alguém organizar uma renovação no refúgio quando lá tens uma visita"
+      },
+      "renovation_joined": {
+        "title": "Pessoas na tua renovação",
+        "text": "Quando alguém se inscreve numa renovação que organizas"
+      },
+      "doubt_answers": {
+        "title": "Respostas às tuas dúvidas",
+        "text": "Quando alguém responde a uma dúvida que colocaste"
+      },
+      "proposals": {
+        "title": "As tuas propostas",
+        "text": "Quando são aprovadas ou rejeitadas"
+      },
+      "moderation": {
+        "title": "Avisos de moderação",
+        "text": "Se um conteúdo teu for retirado"
+      }
+    }
   }
 }

@@ -1,4 +1,7 @@
+import { Linking } from 'react-native';
 import { getStateFromPath, type LinkingOptions } from '@react-navigation/native';
+import { refreshAfter } from '../../hooks/usePush';
+import { pushRepository, type OpenedNotification } from '../../repositories';
 import { isDay } from '../../utils/dates';
 import { isSafeId } from '../../utils/ids';
 import type { RefugeSection, ReportTarget, RootStackParamList, TabParamList } from './types';
@@ -42,9 +45,25 @@ function isSafeState(state: LinkState): boolean {
   });
 }
 
+const PREFIX = 'refugislliures://';
+const urlOf = ({ path, kind }: OpenedNotification) => {
+  if (kind) refreshAfter(kind);
+  return PREFIX + path;
+};
+
 /** Una adreça per pantalla: al web es poden obrir directament, i els enllaços compartits hi porten. */
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['refugislliures://'],
+  prefixes: [PREFIX],
+  // Tocar una notificació és com obrir l'enllaç de la seva pantalla
+  getInitialURL: () => {
+    const opened = pushRepository.takeOpened();
+    return opened ? urlOf(opened) : Linking.getInitialURL();
+  },
+  subscribe: (listener) => {
+    const links = Linking.addEventListener('url', ({ url }) => listener(url));
+    const stopOpened = pushRepository.onOpened((opened) => listener(urlOf(opened)));
+    return () => { links.remove(); stopOpened(); };
+  },
   // Sense estat, l'app s'obre per la primera pantalla
   getStateFromPath: (path, options) => {
     const state = getStateFromPath(path, options);
@@ -81,6 +100,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       ProfilePhoto: 'foto-perfil',
       Language: 'idioma',
       Appearance: 'aparenca',
+      Notifications: 'notificacions',
       ChangeEmail: 'canviar-correu',
       ChangePassword: { path: 'canviar-contrasenya' },
       DeleteAccount: 'eliminar-compte',

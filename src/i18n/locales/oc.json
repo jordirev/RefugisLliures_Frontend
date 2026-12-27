@@ -2309,5 +2309,42 @@
     "uploadingText": "Pòt tardar ua estona. Dèisha era app dubèrta.",
     "files_one": "{{count}} fichèr",
     "files_other": "{{count}} fichèrs"
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "offTitle": "Es notificacions son desactivades",
+    "offText": "Activa-les entà saber qué passe encara que ages era app barrada.",
+    "blockedText": "Activa-les enes paramètres deth telefòn.",
+    "allow": "Activar es notificacions",
+    "openSettings": "Daurir es paramètres",
+    "failed": "Non s’an pogut cargar",
+    "failedText": "Tira entà baish entà tornar-ac a sajar.",
+    "note": "Çò qu’amortes ací non arribarà a cap des tòns mobils.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambis en ua refòrma",
+        "text": "Se cambien es dates o s’anulle ua refòrma a on t’as apuntat"
+      },
+      "renovation_on_visit": {
+        "title": "Refòrma eth dia que i vas",
+        "text": "Se quauqu’un organize ua refòrma en refugi quan i as ua visita"
+      },
+      "renovation_joined": {
+        "title": "Gent ena tua refòrma",
+        "text": "Quan quauqu’un s’apunte a ua refòrma qu’organizes"
+      },
+      "doubt_answers": {
+        "title": "Respòstes as tòns dobtes",
+        "text": "Quan quauqu’un respon un dobte qu’as preguntat"
+      },
+      "proposals": {
+        "title": "Es tues propòstes",
+        "text": "Quan s’apròven o se refusen"
+      },
+      "moderation": {
+        "title": "Avisi de moderacion",
+        "text": "Se se retire un contengut tòn"
+      }
+    }
   }
 }

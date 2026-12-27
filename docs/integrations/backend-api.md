@@ -62,6 +62,8 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 | `GET /api/users/{uid}/moderation-notices/` | llista d'avisos | `MediaModerationService.getModerationNotices` |
 | `POST /api/users/` | + `birth_date` (YYYY-MM-DD) → 403 `underage` si < 16 | `UsersService.createUser` (llança `ApiError('underage')`) |
 | `PATCH /api/users/{uid}/age-confirmation/` | `{birth_date}` → 200 / 403 `underage` | `UsersService.confirmAge` |
+| `PUT /api/users/{uid}/push-devices/` | `{token}` → 204 | `NotificationsService.registerDevice` |
+| `GET/PATCH /api/users/{uid}/notification-settings/` | `{<tipus>: bool}` | `NotificationsService.getSettings` / `updateSettings` |
 
 `MediaItem = {key, url, thumb_url, media_type, width, height, blurhash, creator_uid, uploaded_at, taken_at, experience_id, external_source_url}` → model `ImageMetadata` (àlies `MediaItem`); el mapper només afegeix els camps nous si hi són (fallback per a items antics). El GET d'usuari exposa `age_confirmed` (bool) → `User.age_confirmed`.
 

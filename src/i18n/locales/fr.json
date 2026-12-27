@@ -2308,5 +2308,42 @@
     "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
     "files_one": "{{count}} fichier",
     "files_other": "{{count}} fichiers"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "offTitle": "Les notifications sont désactivées",
+    "offText": "Active-les pour savoir ce qui se passe même quand l’app est fermée.",
+    "blockedText": "Active-les dans les réglages du téléphone.",
+    "allow": "Activer les notifications",
+    "openSettings": "Ouvrir les réglages",
+    "failed": "Chargement impossible",
+    "failedText": "Tire vers le bas pour réessayer.",
+    "note": "Ce que tu désactives ici n’arrivera sur aucun de tes téléphones.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Changements de travaux",
+        "text": "Si les dates changent ou si des travaux où tu es inscrit·e sont annulés"
+      },
+      "renovation_on_visit": {
+        "title": "Travaux pendant ta visite",
+        "text": "Si quelqu’un organise des travaux au refuge quand tu y vas"
+      },
+      "renovation_joined": {
+        "title": "Participants à tes travaux",
+        "text": "Quand quelqu’un s’inscrit à des travaux que tu organises"
+      },
+      "doubt_answers": {
+        "title": "Réponses à tes questions",
+        "text": "Quand quelqu’un répond à une question que tu as posée"
+      },
+      "proposals": {
+        "title": "Tes propositions",
+        "text": "Quand elles sont acceptées ou refusées"
+      },
+      "moderation": {
+        "title": "Avis de modération",
+        "text": "Si un de tes contenus est retiré"
+      }
+    }
   }
 }

@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { proposalRepository, sessionRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { RefugeProposalStatus, Location, RefugeProposal } from '../models';
+import { offerNotifications } from './usePush';
 
 /**
  * Hook to fetch all proposals (admin only)
@@ -359,6 +360,7 @@ export function useCreateRefugeProposal() {
         queryKey: ['proposals'],
         refetchType: 'none'
       });
+      offerNotifications();
     },
   });
 }
@@ -416,6 +418,7 @@ export function useUpdateRefugeProposal() {
         queryKey: ['proposals'],
         refetchType: 'none'
       });
+      offerNotifications();
     },
   });
 }
@@ -465,6 +468,7 @@ export function useDeleteRefugeProposal() {
         queryKey: ['proposals'],
         refetchType: 'none'
       });
+      offerNotifications();
     },
   });
 }

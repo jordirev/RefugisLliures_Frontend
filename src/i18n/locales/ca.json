@@ -2309,5 +2309,42 @@
     "uploadingText": "Pot trigar una estona. Deixa l’app oberta.",
     "files_one": "{{count}} fitxer",
     "files_other": "{{count}} fitxers"
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "offTitle": "Les notificacions estan desactivades",
+    "offText": "Activa-les per saber què passa encara que tinguis l’app tancada.",
+    "blockedText": "Activa-les als ajustos del telèfon.",
+    "allow": "Activar les notificacions",
+    "openSettings": "Obrir els ajustos",
+    "failed": "No s’han pogut carregar",
+    "failedText": "Estira cap avall per tornar-ho a provar.",
+    "note": "El que apaguis aquí no arribarà a cap dels teus mòbils.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Canvis en una reforma",
+        "text": "Si canvien les dates o s’anul·la una reforma on t’has apuntat"
+      },
+      "renovation_on_visit": {
+        "title": "Reforma el dia que hi vas",
+        "text": "Si algú organitza una reforma al refugi quan hi tens una visita"
+      },
+      "renovation_joined": {
+        "title": "Gent a la teva reforma",
+        "text": "Quan algú s’apunta a una reforma que organitzes"
+      },
+      "doubt_answers": {
+        "title": "Respostes als teus dubtes",
+        "text": "Quan algú respon un dubte que has preguntat"
+      },
+      "proposals": {
+        "title": "Les teves propostes",
+        "text": "Quan s’aproven o es rebutgen"
+      },
+      "moderation": {
+        "title": "Avisos de moderació",
+        "text": "Si es retira un contingut teu"
+      }
+    }
   }
 }

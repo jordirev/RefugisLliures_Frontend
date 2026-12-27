@@ -2309,5 +2309,42 @@
     "uploadingText": "Pode tardar un anaco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
     "files_other": "{{count}} ficheiros"
+  },
+  "notifications": {
+    "title": "Notificacións",
+    "offTitle": "As notificacións están desactivadas",
+    "offText": "Actívaas para saber que pasa aínda que teñas a app pechada.",
+    "blockedText": "Actívaas nos axustes do teléfono.",
+    "allow": "Activar as notificacións",
+    "openSettings": "Abrir os axustes",
+    "failed": "Non se puideron cargar",
+    "failedText": "Desliza cara abaixo para volver tentalo.",
+    "note": "O que apagues aquí non chegará a ningún dos teus móbiles.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambios nunha reforma",
+        "text": "Se cambian as datas ou se anula unha reforma na que te anotaches"
+      },
+      "renovation_on_visit": {
+        "title": "Reforma o día que vas",
+        "text": "Se alguén organiza unha reforma no refuxio cando tes unha visita"
+      },
+      "renovation_joined": {
+        "title": "Xente na túa reforma",
+        "text": "Cando alguén se anota nunha reforma que organizas"
+      },
+      "doubt_answers": {
+        "title": "Respostas ás túas dúbidas",
+        "text": "Cando alguén responde unha dúbida que preguntaches"
+      },
+      "proposals": {
+        "title": "As túas propostas",
+        "text": "Cando se aproban ou se rexeitan"
+      },
+      "moderation": {
+        "title": "Avisos de moderación",
+        "text": "Se se retira un contido teu"
+      }
+    }
   }
 }
