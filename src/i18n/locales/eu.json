@@ -275,7 +275,7 @@
     "title": "Baldintzak eta pribatutasuna",
     "terms": "Baldintzak",
     "privacy": "Pribatutasuna",
-    "updated": "2026ko abenduaren 25ean eguneratuak",
+    "updated": "2026ko abenduaren 27ean eguneratuak",
     "acceptance": {
       "name": "Nork erabil dezakeen",
       "summary": "Onarpena eta gutxieneko adina",
@@ -341,8 +341,9 @@
       "p2": "Adina: {{age}} urte edo gehiago dituzula baieztatu duzula gordetzen dugu, ez jaioteguna.",
       "p3": "Jarduera: gordetako eta bisitatutako aterpeak, noiz joateko asmoa duzun, eta egiten dituzun esperientziak, zalantzak, konponketak, proposamenak eta salaketak.",
       "p4": "Igotzen dituzun argazkiak eta bideoak. Argazkietan, zein egunetan egin ziren ere gordetzen dugu. Fitxategi guztietatik kokapena eta telefonoaren datuak kentzen ditugu.",
-      "p5": "Ekintzen erregistro bat, argazki bat igotzea edo ezabatzea adibidez, segurtasunagatik.",
-      "p6": "Ez dago publizitaterik, analitikarik edo jarraipenik."
+      "p5": "Telefonoaren identifikatzailea, jakinarazpenak aktibatzen badituzu bakarrik, zuri bidali ahal izateko.",
+      "p6": "Ekintzen erregistro bat, argazki bat igotzea edo ezabatzea adibidez, segurtasunagatik.",
+      "p7": "Ez dago publizitaterik, analitikarik edo jarraipenik."
     },
     "location": {
       "name": "Zure kokapena",
@@ -373,11 +374,12 @@
       "name": "Hirugarrenen zerbitzuak",
       "summary": "Google, Neon, Cloudflare eta Render",
       "p1": "Google (Firebase): saioa hastea eta kontua kudeatzea.",
-      "p2": "Neon: datu-basea, Frankfurten.",
-      "p3": "Cloudflare: argazkiak eta bideoak.",
-      "p4": "Render: aplikazioaren zerbitzaria.",
-      "p5": "Open-Elevation eta, erantzuten ez badu, Open-Meteo: puntu berri baten altitudea. Gure zerbitzariak galdetzen du: koordenatuak bakarrik bidaltzen ditu, nork eskatzen duen esan gabe. Open-Meteok 90 egunez gorde ditzake.",
-      "p6": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin."
+      "p2": "Google (Firebase Cloud Messaging): jakinarazpenak bidaltzea, aktibatzen badituzu bakarrik. Telefonoaren identifikatzailea eta jakinarazpenaren testua jasotzen ditu.",
+      "p3": "Neon: datu-basea, Frankfurten.",
+      "p4": "Cloudflare: argazkiak eta bideoak.",
+      "p5": "Render: aplikazioaren zerbitzaria.",
+      "p6": "Open-Elevation eta, erantzuten ez badu, Open-Meteo: puntu berri baten altitudea. Gure zerbitzariak galdetzen du: koordenatuak bakarrik bidaltzen ditu, nork eskatzen duen esan gabe. Open-Meteok 90 egunez gorde ditzake.",
+      "p7": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin."
     },
     "retention": {
       "name": "Zenbat denbora gordetzen ditugun",
@@ -385,7 +387,8 @@
       "p1": "Kontua eta argitaratzen duzuna, ezabatzen duzun arte.",
       "p2": "Kontua ezabatzean, profila, argazkiak, bideoak, esperientziak, zalantzak eta antolatzen dituzun konponketak ezabatzen dira. Proposamenak zure izenik gabe geratzen dira.",
       "p3": "Ekintzen erregistroa eta aterpe batera joango zinela esan zenuen egunak, 12 hilabete. Salaketak, 2 urte.",
-      "p4": "Legez kanpoko eduki larriaren frogak, 5 urte arte."
+      "p4": "Jakinarazpenetarako telefonoaren identifikatzailea, kontua ezabatu arte edo, jakinarazpen bat bidaltzean, Googlek jada baliozkoa ez dela esan arte. Googlek gehienez 28 egunez gordetzen ditu entregatu ezin izan dituen jakinarazpenak, eta bere instalazio-identifikatzailea, ezabatzeko eskatu eta gehienez 180 egunera arte.",
+      "p5": "Legez kanpoko eduki larriaren frogak, 5 urte arte."
     },
     "rights": {
       "name": "Zure eskubideak",
