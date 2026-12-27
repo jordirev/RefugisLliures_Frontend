@@ -69,6 +69,7 @@ Screen → hook façana de l'àrea → hook use*Query (React Query) → reposito
 - `docs/flows/` — 01 registre · 02 login/sessió · 03 perfil/compte · 04 preferits/visitats · 05 ocupació · 06 renovations · 07 mapa · 08 detall refugi · 09 fotos · 10 propostes · 11 experiències · 12 dubtes · 13 notificacions push.
 - `docs/integrations/` — backend-api · firebase-auth-google · firebase-app-check · firebase-cloud-messaging · maps-leaflet-tiles · external-apis-device · eas-ci-tooling.
 - `docs/recipes/` — add-endpoint-call · add-service · add-model · add-screen.
+- `docs/legal/` — política de privacitat i termes (esborrany) · compliment-rgpd (registre d'activitats, terminis, pendents).
 - `docs/guides/` — getting-started · firebase-setup · google-signin-setup (passos d'execució/configuració).
 - `docs/architecture/` — design-patterns · i18n (detall d'ARCHITECTURE).
 - `docs/reference/` — experience-service (API i hooks en detall).

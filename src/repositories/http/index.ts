@@ -61,6 +61,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     update: (uid, data) => orFail(UsersService.updateUser(uid, data)),
     confirmAge: (uid, birthDate) => UsersService.confirmAge(uid, birthDate),
     deleteAvatar: (uid) => UsersService.deleteAvatar(uid),
+    exportData: (uid) => UsersService.exportData(uid),
     listFavourites: (uid) => orFail(UsersService.getFavouriteRefuges(uid)),
     addFavourite: (uid, refugeId) => orFail(UsersService.addFavouriteRefuge(uid, refugeId)),
     removeFavourite: (uid, refugeId) => orFail(UsersService.removeFavouriteRefuge(uid, refugeId)),

@@ -12,7 +12,7 @@
 | WhatsApp / Telegram | Enllaços de grup de renovations (validats per regex) | `src/features/renovations/renovationView.ts` |
 | pyrenees-refuges.com, refuges.info | Fonts de dades citades | `src/features/profile/screens/AboutScreen.tsx` |
 
-Cap d'aquests serveis requereix clau **[FET]**. Disponibilitat i límits d'Open-Elevation: **[NO VERIFICAT]**. Open-Meteo (de reserva al backend, PR 108) és gratuït només per a ús no comercial: si l'app portés anuncis o subscripcions caldria pagar-lo o canviar-lo. Demana que se'l citi, amb Copernicus (`AboutScreen`), i guarda registres 90 dies (`legal.providers.p5`).
+Cap d'aquests serveis requereix clau **[FET]**. Disponibilitat i límits d'Open-Elevation: **[NO VERIFICAT]**. Open-Meteo (de reserva al backend, PR 108) és gratuït només per a ús no comercial: si l'app portés anuncis o subscripcions caldria pagar-lo o canviar-lo. Demana que se'l citi, amb Copernicus (`AboutScreen`), i guarda registres 90 dies (`legal.providers.p8`).
 
 ## Permisos d'Android
 L'app només demana la **ubicació**, i només quan algú toca «La meva ubicació». `app.config.js` bloqueja els que afegirien les llibreries (càmera, micròfon, lectura de fotos i vídeos) amb `blockedPermissions` **[FET]**. El mode de desenvolupament en demana un de més, el de la xarxa local, que no va a la versió publicada.

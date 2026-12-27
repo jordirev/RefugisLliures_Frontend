@@ -14,6 +14,8 @@ App mòbil Expo / React Native (TypeScript). Documentació generada a partir del
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — tokens, components comuns, bloqueig en confirmar, moviment i mides de pantalla.
 - [GOTCHAS.md](GOTCHAS.md) — què NO fer.
 - [TECH_DEBT.md](TECH_DEBT.md) — bugs i deute per severitat.
+- [legal/politica-privacitat-i-termes.ca.md](legal/politica-privacitat-i-termes.ca.md) — esborrany de la política de privacitat i dels termes.
+- [legal/compliment-rgpd.ca.md](legal/compliment-rgpd.ca.md) — registre d'activitats, terminis, drets, violacions de seguretat i què falta per complir el RGPD i la LOPDGDD.
 
 ### Guies (passos per executar o configurar)
 - [guides/getting-started.md](guides/getting-started.md) — instal·lar, executar (dev client / Expo Go), scripts i solució de problemes

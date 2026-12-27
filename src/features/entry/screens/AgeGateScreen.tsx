@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Body, Column, Field, Screen, SubmitButton, SubmitError, Text, spacing } from '../../../design-system';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
+import { Body, Button, Column, Field, Screen, SubmitButton, SubmitError, Text, spacing } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatBirthDateInput, MIN_AGE, parseBirthDate } from '../../../utils/ageUtils';
@@ -9,6 +10,7 @@ import { birthDateError } from '../../shared/validation';
 
 export function AgeGateScreen() {
   const { t } = useTranslation();
+  const navigation = useAppNavigation();
   const { confirmAge, logout } = useAuth();
   const [birthDate, setBirthDate] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +32,7 @@ export function AgeGateScreen() {
           <Column gap={spacing.s10}>
             <SubmitButton testID="agegate-submit" label={t('entry.age.confirm')} validate={validate} action={() => confirmAge(parseBirthDate(birthDate)!)} errorText={errorText} />
             <SubmitButton testID="agegate-logout" kind="plain" label={t('entry.age.signOut')} action={logout} />
+            <Button testID="agegate-delete" kind="plain" label={t('prefs.deleteAccount')} onPress={() => navigation.navigate('DeleteAccount', { confirm: true })} />
           </Column>
         </Column>
       </Body>

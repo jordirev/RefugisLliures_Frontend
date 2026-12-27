@@ -61,6 +61,7 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 | `GET /api/users/{uid}/moderation-notices/` | llista d'avisos | `MediaModerationService.getModerationNotices` |
 | `POST /api/users/` | + `birth_date` (YYYY-MM-DD) → 403 `underage` si < 16 | `UsersService.createUser` (llança `ApiError('underage')`) |
 | `PATCH /api/users/{uid}/age-confirmation/` | `{birth_date}` → 200 / 403 `underage` | `UsersService.confirmAge` |
+| `GET /api/users/{uid}/data-export/` | JSON amb totes les dades de la persona; l'app el desa tal com arriba | `UsersService.exportData` |
 | `PUT /api/users/{uid}/push-devices/` | `{token}` → 204 | `NotificationsService.registerDevice` |
 | `GET/PATCH /api/users/{uid}/notification-settings/` | `{<tipus>: bool}` | `NotificationsService.getSettings` / `updateSettings` |
 
