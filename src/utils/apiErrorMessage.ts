@@ -1,6 +1,6 @@
 type Translate = (key: string, options?: any) => string;
 
-const CODE_TO_KEY: Record<string, string> = {
+export const CODE_TO_KEY: Record<string, string> = {
   user_blocked: 'contentErrors.userBlocked',
   age_not_confirmed: 'contentErrors.ageNotConfirmed',
   not_owner: 'contentErrors.notOwner',

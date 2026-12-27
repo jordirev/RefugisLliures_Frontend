@@ -2,6 +2,7 @@ import type { SignUpData, LoginData } from '../../../services/AuthService';
 import { getAuthToken } from '../../../services/authToken';
 import { UsersService } from '../../../services/UsersService';
 import { authErrorKey } from '../../../utils/authErrors';
+import { NO_NETWORK_CODE } from '../../../services/apiErrors';
 import * as firebase from '../../../services/firebase';
 
 const mockGoogleSignin = {
@@ -807,6 +808,13 @@ describe('AuthService - Tests Unitaris', () => {
   });
 
   describe('authErrorKey', () => {
+    it('explica per què el servidor no crea el perfil', () => {
+      expect(authErrorKey('app_check_failed')).toBe('contentErrors.appCheckFailed');
+      expect(authErrorKey('rate_limited')).toBe('contentErrors.rateLimited');
+      expect(authErrorKey('temporarily_blocked')).toBe('contentErrors.temporarilyBlocked');
+      expect(authErrorKey(NO_NETWORK_CODE)).toBe('auth.errors.networkError');
+    });
+
     it('hauria de retornar claus de traducció correctes per errors coneguts', () => {
       expect(authErrorKey('auth/email-already-in-use')).toBe(
         'auth.errors.emailInUse'
