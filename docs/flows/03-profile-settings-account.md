@@ -12,6 +12,9 @@
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 - **Aparença** (Configuració): com el mòbil, clara o fosca. És del telèfon, no del compte.
 - **Notificacions** (Configuració, només Android): un interruptor per tipus ([flux 13](13-push-notifications.md)).
+- **Baixar les meves dades** (Configuració): `useDataDownload` demana la còpia al servidor i la desa en un JSON (a Android es tria la carpeta). Les fotos hi són amb enllaços que caduquen al cap d'una hora **[FET]**.
+- **Eliminar el compte** també es pot fer des d'`AgeGateScreen`: qui no té l'edat mínima no pot entrar a l'app, però sí esborrar les seves dades **[FET]**.
+- **Còpies de seguretat d'Android** desactivades (`android.allowBackup: false`): si no, la còpia del perfil i la bústia de sortida anirien a Google Drive. Cal una build nova.
 - **Correu i contrasenya** surten sempre a Configuració, també amb un compte de Google. Van directes a Firebase: amb el nostre servidor caigut es poden canviar igualment, i si Firebase els rebutja surt el seu motiu i no l'avís del servidor (`isAuthAnswer`).
 - **Proposar un canvi a l'app** (Sobre l'app) obre un correu a `SUPPORT_EMAIL` amb l'assumpte «Proposta de millora» i, al text, el compte de la sessió: el remitent el tria l'app de correu i un `mailto:` no el pot canviar. A sobre hi ha la llicència Creative Commons (`LICENSE`).
 - **Idioma**: aranès, català, anglès, castellà, basc, francès, gallec i portuguès, per ordre alfabètic del nom que es veu ([i18n](../architecture/i18n.md)).

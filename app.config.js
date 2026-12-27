@@ -31,6 +31,13 @@ const withoutPushAutoInit = (config) => withAndroidManifest(config, (result) => 
   return result;
 });
 
+// react-native-compressor porta TAndroidLame, que declara allowBackup="true": sense tools:replace la build falla
+const ownAllowBackup = (config) => withAndroidManifest(config, (result) => {
+  result.modResults = AndroidConfig.Manifest.ensureToolsAvailable(result.modResults);
+  AndroidConfig.Manifest.getMainApplicationOrThrow(result.modResults).$['tools:replace'] = 'android:allowBackup';
+  return result;
+});
+
 export default {
   expo: {
     name: "Refugis Lliures",
@@ -58,6 +65,8 @@ export default {
         backgroundColor: "#FFFFFF"
       },
       package: "com.refugislliures.app",
+      // El perfil i el que encara no s'ha enviat acabarien a la còpia de Google Drive
+      allowBackup: false,
       versionCode: 1,
       googleServicesFile: "./google-services.json",
       permissions: ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],
@@ -88,6 +97,7 @@ export default {
       "@react-native-firebase/app-check",
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1C3D32", "defaultChannel": "avisos" }],
       withoutPushAutoInit,
+      ownAllowBackup,
       "expo-video",
       "expo-image",
       "expo-sharing",

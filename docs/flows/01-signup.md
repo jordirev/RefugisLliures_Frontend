@@ -3,7 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/entry`): `SignUpScreen` (dos passos: nom i data de naixement; correu i contrasenya), `VerifyEmailScreen`, `TermsScreen`.
 - El segon pas torna a comprovar el nom i la data: un enllaç el pot obrir directament.
-- L'idioma surt triat segons el telèfon i es pot canviar al primer pas. Acceptar els termes queda escrit a sobre del botó de crear el compte.
+- L'idioma surt triat segons el telèfon i es pot canviar al primer pas. A sobre del botó de crear el compte hi diu que s'accepten els termes, amb un enllaç a part per saber com es tracten les dades: la privacitat s'explica, no s'accepta.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.

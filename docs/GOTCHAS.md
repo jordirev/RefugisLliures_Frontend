@@ -110,3 +110,5 @@
 65. Si canvia què fa l'app amb les dades, cal canviar el text i la data de `TermsScreen` a tots els idiomes.
 66. `import './src/shell/quietRelease'` ha de ser el primer d'`index.js`: el que s'importi abans pot escriure al registre del telèfon a l'app publicada **[FET]**.
 67. Les notificacions obren una ruta de `linking.ts` que escriu el backend: canviar-la aquí i no allà deixa l'avís sense pantalla ([flux 13](flows/13-push-notifications.md)). I `expo-notifications` es toca només des de `devicePush.ts`: qui escolta els avisos a part els obriria dues vegades.
+68. Una dada personal nova, un proveïdor nou o un termini nou també van a `docs/legal/compliment-rgpd.ca.md` (registre d'activitats), a més del text de la pantalla (#65). El que es desi al telèfon ha de caure en tancar la sessió (#11).
+69. `tools:replace="android:allowBackup"` (`ownAllowBackup`, `app.config.js`) és imprescindible: una llibreria de `react-native-compressor` hi posa `true` i, sense això, la build d'Android falla en ajuntar els manifests **[FET]**. La CI no compila Android: un canvi natiu s'ha de provar amb una build.

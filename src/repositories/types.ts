@@ -40,6 +40,7 @@ export interface UserRepository {
   update(uid: string, data: UserUpdateData): Promise<User | null>;
   confirmAge(uid: string, birthDate: string): Promise<User | null>;
   deleteAvatar(uid: string): Promise<boolean>;
+  exportData(uid: string): Promise<object>;
   listFavourites(uid: string): Promise<Location[] | null>;
   addFavourite(uid: string, refugeId: string): Promise<Location | null>;
   removeFavourite(uid: string, refugeId: string): Promise<boolean>;

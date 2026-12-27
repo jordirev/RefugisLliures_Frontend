@@ -4,6 +4,7 @@ import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/acti
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sharing from 'expo-sharing';
 import NetInfo from '@react-native-community/netinfo';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
@@ -134,6 +135,17 @@ describe('Configuració, idioma i ajuda', () => {
     }
   });
 
+  it('es pot baixar una còpia de les dades, i si falla ho diu', async () => {
+    const copy = jest.spyOn(userRepository, 'exportData').mockRejectedValueOnce(new Error('x'));
+    await renderScreen(SettingsScreen);
+    await press('download-data');
+    expect(await seeText(t('prefs.downloadDataFailed'))).toBeTruthy();
+    await press('download-data');
+    expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
+    expect(copy).toHaveBeenLastCalledWith('marta');
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(expect.stringMatching(/refugis-lliures-\d{4}-\d\d-\d\d\.json$/), { mimeType: 'application/json' });
+  });
+
   it('un compte protegit no veu el botó d\'eliminar-lo', async () => {
     const isProtected = jest.spyOn(PROTECTED_ACCOUNT_UIDS, 'has').mockImplementation((uid) => uid === 'marta');
     await renderScreen(SettingsScreen);
@@ -261,6 +273,18 @@ describe('Configuració, idioma i ajuda', () => {
     network.mockRestore();
   });
 
+  it('el desacord amb un avís s\'envia al correu de l\'app, i si no hi ha correu l\'ensenya', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const [notice] = await moderationRepository.listNotices('');
+    await renderScreen(NoticesScreen);
+    await screen.findByTestId(`appeal-${notice.id}`, {}, WAIT);
+    await press(`appeal-${notice.id}`);
+    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^mailto:refugislliuresapp@gmail\.com\?subject=/));
+    openURL.mockRejectedValue(new Error('x'));
+    await press(`appeal-${notice.id}`);
+    expect(await seeText(t('helpPage.mailFailed', { email: 'refugislliuresapp@gmail.com' }))).toBeTruthy();
+  });
+
   it('els avisos de moderació només surten al perfil si n\'hi ha algun', async () => {
     const list = jest.spyOn(moderationRepository, 'listNotices');
     const { unmount } = await renderScreen(ProfileScreen);
@@ -380,6 +404,8 @@ describe('Verificar el correu, recuperar la contrasenya i l\'edat', () => {
     await press('agegate-submit');
     await waitFor(() => expect(confirm).toHaveBeenCalled(), WAIT);
     expect(await seeText(t('entry.errors.underage', { age: MIN_AGE }))).toBeTruthy();
+    await press('agegate-delete');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('DeleteAccount', { confirm: true });
   });
 });
 

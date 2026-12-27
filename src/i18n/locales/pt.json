@@ -214,7 +214,8 @@
     "register": "Regista-te",
     "acceptPrefix": "Ao continuar, aceitas os",
     "createPrefix": "Ao criar a conta, aceitas os",
-    "termsLink": "termos e a privacidade",
+    "termsLink": "termos",
+    "privacyLink": "Como tratamos os teus dados",
     "offlineHint": "Podes entrar sem sessão e ver os mapas que tenhas transferido.",
     "offlineEnter": "Entrar sem ligação",
     "signUp": {
@@ -279,7 +280,7 @@
     "acceptance": {
       "name": "Quem a pode usar",
       "summary": "Aceitação e idade mínima",
-      "p1": "Ao criares uma conta ou usares Refugis Lliures, aceitas estes termos e a política de privacidade. Se não concordares, não uses a app.",
+      "p1": "Ao criares uma conta ou usares Refugis Lliures, aceitas estes termos. Se não concordares, não uses a app. Mais abaixo, em «Privacidade», explicamos o que fazemos com os teus dados.",
       "p2": "Tens de ter {{age}} anos ou mais. Pedimos-te essa informação quando te registas."
     },
     "service": {
@@ -343,7 +344,8 @@
       "p4": "Fotos e vídeos que envias. No caso das fotos, guardamos também o dia em que foram tiradas. De todos os ficheiros removemos a localização e os dados do telemóvel.",
       "p5": "Identificador do telemóvel, só se ativares as notificações, para as podermos enviar.",
       "p6": "Um registo de ações, como enviar ou apagar uma foto, por segurança.",
-      "p7": "Não há publicidade, análise de utilização nem rastreio."
+      "p7": "O endereço IP, para travar abusos, e dados da app e do telefone para verificar que são autênticos.",
+      "p8": "Não há publicidade, análise de utilização nem rastreio."
     },
     "location": {
       "name": "A tua localização",
@@ -363,38 +365,43 @@
       "summary": "O serviço e a segurança",
       "p1": "Para te prestar o serviço: a conta, o que publicas e quanta gente irá a cada refúgio. Fazemo-lo porque tu nos pedes isso ao registares-te.",
       "p2": "Por segurança e para rever denúncias. Fazemo-lo por interesse legítimo e por obrigação legal.",
-      "p3": "Não vendemos os teus dados nem os usamos para publicidade ou para treinar inteligência artificial."
+      "p3": "Só te enviamos notificações se deres permissão. Podes desativá-las quando quiseres nas definições.",
+      "p4": "Se o sistema detetar um abuso, pode bloquear o acesso de forma automática, por 30 dias no máximo. Escreve para {{email}} e uma pessoa irá rever.",
+      "p5": "Não vendemos os teus dados nem os usamos para publicidade ou para treinar inteligência artificial."
     },
     "visible": {
       "name": "Quem vê o quê",
       "summary": "O que veem os outros utilizadores",
-      "p1": "Os outros utilizadores veem o teu nome, a foto de perfil e o que publicas. Não veem o teu e-mail."
+      "p1": "Os outros utilizadores veem o teu nome, a foto de perfil e o que publicas. Não veem o teu e-mail.",
+      "p2": "Se te inscreveres numa renovação, veem lá o teu nome. Dos dias em que queres ir a um refúgio, só veem quanta gente vai."
     },
     "providers": {
       "name": "Serviços de terceiros",
-      "summary": "Google, Neon, Cloudflare e Render",
+      "summary": "Google, Neon, Cloudflare, Render e Upstash",
       "p1": "Google (Firebase): iniciar a sessão e gerir a conta.",
       "p2": "Google (Firebase Cloud Messaging): enviar as notificações, só se as ativares. Recebe o identificador do telemóvel e o texto do aviso.",
-      "p3": "Neon: a base de dados, em Frankfurt.",
-      "p4": "Cloudflare: as fotos e os vídeos.",
-      "p5": "Render: o servidor da app.",
-      "p6": "Open-Elevation e, se não responder, Open-Meteo: a altitude de um ponto novo. A consulta é feita pelo nosso servidor, que só envia as coordenadas e não diz quem a pede. O Open-Meteo pode guardá-las durante 90 dias.",
-      "p7": "Alguns são empresas dos Estados Unidos. Podem tratar dados fora da União Europeia com as garantias exigidas pelo RGPD."
+      "p3": "Google (Firebase App Check e Play Integrity): verificar que a app e o telefone são autênticos. Recebe dados de ambos.",
+      "p4": "Neon: a base de dados, em Frankfurt.",
+      "p5": "Cloudflare: as fotos e os vídeos.",
+      "p6": "Render: o servidor da app.",
+      "p7": "Upstash: travar os abusos. Recebe um código feito a partir do endereço IP ou da conta, e apaga-o ao fim de 30 dias, no máximo.",
+      "p8": "Open-Elevation e, se não responder, Open-Meteo: a altitude de um ponto novo. A consulta é feita pelo nosso servidor, que só envia as coordenadas e não diz quem a pede. O Open-Meteo pode guardá-las durante 90 dias.",
+      "p9": "Alguns são empresas dos Estados Unidos. Podem tratar dados fora da União Europeia com as garantias exigidas pelo RGPD: o quadro de privacidade de dados UE-EUA ou as cláusulas-tipo da Comissão Europeia."
     },
     "retention": {
       "name": "Durante quanto tempo os guardamos",
       "summary": "E o que acontece se eliminares a conta",
       "p1": "A conta e o que publicas, até os apagares.",
-      "p2": "Ao eliminares a conta, são apagados o perfil, as fotos, os vídeos, as experiências, as dúvidas e as renovações que organizas. As propostas ficam sem o teu nome.",
-      "p3": "O registo de ações e os dias em que disseste que irias a um refúgio, 12 meses. As denúncias, 2 anos.",
-      "p4": "O identificador do telemóvel para as notificações, até eliminares a conta ou até que, ao enviar-lhe um aviso, a Google nos diga que já não é válido. A Google guarda os avisos que não conseguiu entregar durante 28 dias, no máximo. A app pede à Google que apague o seu identificador da instalação quando terminas a sessão ou eliminas a conta, e a Google pode demorar até 180 dias.",
+      "p2": "Ao eliminares a conta, são apagados o perfil, as fotos, os vídeos, as experiências, as dúvidas e as renovações que organizas. As propostas ficam sem o teu nome. Das renovações já realizadas, ficam apenas o refúgio e as datas.",
+      "p3": "O registo de ações e os dias em que disseste que irias a um refúgio, 12 meses. As denúncias, 2 anos. O conteúdo teu que retiramos, 6 meses, caso queiras reclamar.",
+      "p4": "O identificador do telemóvel para as notificações, até eliminares a conta ou até que, ao enviar-lhe um aviso, a Google nos diga que já não é válido. A Google guarda os avisos que não conseguiu entregar durante 28 dias, no máximo. A app pede à Google que apague o seu identificador da instalação quando terminas a sessão ou eliminas a conta, e a Google pode demorar até 180 dias. Se um telemóvel passar 270 dias sem se ligar, também apagamos o seu identificador.",
       "p5": "As provas de conteúdo ilegal grave, até 5 anos."
     },
     "rights": {
       "name": "Os teus direitos",
       "summary": "Aceder, corrigir e eliminar",
-      "p1": "Podes pedir uma cópia dos teus dados, corrigi-los, apagá-los, limitar a sua utilização ou opor-te a ela. Escreve para {{email}} e responderemos no prazo de um mês.",
-      "p2": "Também podes eliminar a conta por ti, nas definições.",
+      "p1": "Podes pedir uma cópia dos teus dados, levá-los para outro serviço, corrigi-los, apagá-los, limitar a sua utilização ou opor-te a ela, e retirar uma permissão que tenhas dado. Escreve para {{email}} e responderemos no prazo de um mês.",
+      "p2": "Nas definições podes descarregar uma cópia dos teus dados e eliminar a conta por ti.",
       "p3": "Se achares que não o fizemos bem, podes reclamar junto da Agência Espanhola de Proteção de Dados (aepd.es) ou, em França, junto da CNIL (cnil.fr)."
     },
     "security": {
@@ -1003,6 +1010,9 @@
     "suggestSubject": "Proposta de melhoria",
     "about": "Sobre a app",
     "terms": "Termos e privacidade",
+    "downloadData": "Descarregar os meus dados",
+    "downloadDataText": "Um ficheiro com tudo o que guardamos sobre ti",
+    "downloadDataFailed": "Não foi possível descarregar os dados. Tenta novamente.",
     "signOut": "Terminar sessão",
     "deleteAccount": "Eliminar a conta"
   },

@@ -385,4 +385,17 @@ describe('UsersService', () => {
         .rejects.toThrow('Error del servidor');
     });
   });
+
+  describe('exportData', () => {
+    it('torna la còpia tal com arriba', async () => {
+      mockedApiGet.mockResolvedValue({ ok: true, status: 200, json: async () => ({ account: { uid: 'user-123' } }) } as Response);
+      await expect(UsersService.exportData('user-123')).resolves.toEqual({ account: { uid: 'user-123' } });
+      expect(mockedApiGet).toHaveBeenCalledWith(expect.stringMatching(/\/users\/user-123\/data-export\/$/));
+    });
+
+    it('llança si el servidor falla', async () => {
+      mockedApiGet.mockResolvedValue({ ok: false, status: 500, json: async () => null } as Response);
+      await expect(UsersService.exportData('user-123')).rejects.toMatchObject({ status: 500 });
+    });
+  });
 });

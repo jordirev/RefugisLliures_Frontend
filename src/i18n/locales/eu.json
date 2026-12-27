@@ -214,7 +214,8 @@
     "register": "Eman izena",
     "acceptPrefix": "Jarraituz gero, hauek onartzen dituzu:",
     "createPrefix": "Kontua sortzean, hauek onartzen dituzu:",
-    "termsLink": "baldintzak eta pribatutasuna",
+    "termsLink": "baldintzak",
+    "privacyLink": "Nola tratatzen ditugun zure datuak",
     "offlineHint": "Saiorik gabe sar zaitezke eta deskargatu dituzun mapak ikusi.",
     "offlineEnter": "Sartu konexiorik gabe",
     "signUp": {
@@ -279,7 +280,7 @@
     "acceptance": {
       "name": "Nork erabil dezakeen",
       "summary": "Onarpena eta gutxieneko adina",
-      "p1": "Kontu bat sortzean edo Refugis Lliures erabiltzean, baldintza hauek eta pribatutasun-politika onartzen dituzu. Ados ez bazaude, ez erabili aplikazioa.",
+      "p1": "Kontu bat sortzean edo Refugis Lliures erabiltzean, baldintza hauek onartzen dituzu. Ados ez bazaude, ez erabili aplikazioa. Beherago, «Pribatutasuna» atalean, zure datuekin zer egiten dugun azaltzen dizugu.",
       "p2": "{{age}} urte edo gehiago izan behar dituzu. Izena ematean galdetzen dizugu."
     },
     "service": {
@@ -343,7 +344,8 @@
       "p4": "Igotzen dituzun argazkiak eta bideoak. Argazkietan, zein egunetan egin ziren ere gordetzen dugu. Fitxategi guztietatik kokapena eta telefonoaren datuak kentzen ditugu.",
       "p5": "Telefonoaren identifikatzailea, jakinarazpenak aktibatzen badituzu bakarrik, zuri bidali ahal izateko.",
       "p6": "Ekintzen erregistro bat, argazki bat igotzea edo ezabatzea adibidez, segurtasunagatik.",
-      "p7": "Ez dago publizitaterik, analitikarik edo jarraipenik."
+      "p7": "IP helbidea, abusuak geldiarazteko, eta aplikazioaren eta telefonoaren datuak, benetakoak direla egiaztatzeko.",
+      "p8": "Ez dago publizitaterik, analitikarik edo jarraipenik."
     },
     "location": {
       "name": "Zure kokapena",
@@ -363,38 +365,43 @@
       "summary": "Zerbitzua eta segurtasuna",
       "p1": "Zerbitzua eskaintzeko: kontua, argitaratzen duzuna eta aterpe bakoitzera zenbat jende joango den. Izena ematean zuk eskatzen diguzulako egiten dugu.",
       "p2": "Segurtasunagatik eta salaketak berrikusteko. Interes legitimoagatik eta lege-betebeharragatik egiten dugu.",
-      "p3": "Ez ditugu zure datuak saltzen, ezta publizitaterako edo adimen artifiziala entrenatzeko erabiltzen ere."
+      "p3": "Jakinarazpenak baimena ematen baduzu bakarrik bidaltzen dizkizugu. Nahi duzunean desaktiba ditzakezu ezarpenetan.",
+      "p4": "Sistemak abusu bat antzematen badu, sarbidea automatikoki blokea dezake, gehienez 30 egunez. Idatzi {{email}} helbidera eta pertsona batek berrikusiko du.",
+      "p5": "Ez ditugu zure datuak saltzen, ezta publizitaterako edo adimen artifiziala entrenatzeko erabiltzen ere."
     },
     "visible": {
       "name": "Nork zer ikusten duen",
       "summary": "Beste erabiltzaileek ikusten dutena",
-      "p1": "Beste erabiltzaileek zure izena, profileko argazkia eta argitaratzen duzuna ikusten dituzte. Ez dute zure posta ikusten."
+      "p1": "Beste erabiltzaileek zure izena, profileko argazkia eta argitaratzen duzuna ikusten dituzte. Ez dute zure posta ikusten.",
+      "p2": "Konponketa batean izena ematen baduzu, zure izena ikusten dute bertan. Aterpe batera joateko egunetatik, zenbat jende doan bakarrik ikusten dute."
     },
     "providers": {
       "name": "Hirugarrenen zerbitzuak",
-      "summary": "Google, Neon, Cloudflare eta Render",
+      "summary": "Google, Neon, Cloudflare, Render eta Upstash",
       "p1": "Google (Firebase): saioa hastea eta kontua kudeatzea.",
       "p2": "Google (Firebase Cloud Messaging): jakinarazpenak bidaltzea, aktibatzen badituzu bakarrik. Telefonoaren identifikatzailea eta jakinarazpenaren testua jasotzen ditu.",
-      "p3": "Neon: datu-basea, Frankfurten.",
-      "p4": "Cloudflare: argazkiak eta bideoak.",
-      "p5": "Render: aplikazioaren zerbitzaria.",
-      "p6": "Open-Elevation eta, erantzuten ez badu, Open-Meteo: puntu berri baten altitudea. Gure zerbitzariak galdetzen du: koordenatuak bakarrik bidaltzen ditu, nork eskatzen duen esan gabe. Open-Meteok 90 egunez gorde ditzake.",
-      "p7": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin."
+      "p3": "Google (Firebase App Check eta Play Integrity): aplikazioa eta telefonoa benetakoak direla egiaztatzea. Bien datuak jasotzen ditu.",
+      "p4": "Neon: datu-basea, Frankfurten.",
+      "p5": "Cloudflare: argazkiak eta bideoak.",
+      "p6": "Render: aplikazioaren zerbitzaria.",
+      "p7": "Upstash: abusuak geldiaraztea. IP helbidetik edo kontutik sortutako kode bat jasotzen du, eta gehienez 30 egunera ezabatzen du.",
+      "p8": "Open-Elevation eta, erantzuten ez badu, Open-Meteo: puntu berri baten altitudea. Gure zerbitzariak galdetzen du: koordenatuak bakarrik bidaltzen ditu, nork eskatzen duen esan gabe. Open-Meteok 90 egunez gorde ditzake.",
+      "p9": "Batzuk Estatu Batuetako enpresak dira. Datuak Europar Batasunetik kanpo trata ditzakete, DBEOk eskatzen dituen bermeekin: EBren eta Estatu Batuen arteko datuen pribatutasun-esparrua edo Europako Batzordearen klausula tipoak."
     },
     "retention": {
       "name": "Zenbat denbora gordetzen ditugun",
       "summary": "Eta zer gertatzen den kontua ezabatzen baduzu",
       "p1": "Kontua eta argitaratzen duzuna, ezabatzen duzun arte.",
-      "p2": "Kontua ezabatzean, profila, argazkiak, bideoak, esperientziak, zalantzak eta antolatzen dituzun konponketak ezabatzen dira. Proposamenak zure izenik gabe geratzen dira.",
-      "p3": "Ekintzen erregistroa eta aterpe batera joango zinela esan zenuen egunak, 12 hilabete. Salaketak, 2 urte.",
-      "p4": "Jakinarazpenetarako telefonoaren identifikatzailea, kontua ezabatu arte edo, jakinarazpen bat bidaltzean, Googlek jada baliozkoa ez dela esan arte. Googlek gehienez 28 egunez gordetzen ditu entregatu ezin izan dituen jakinarazpenak. Saioa ixtean edo kontua ezabatzean, aplikazioak Googleri bere instalazio-identifikatzailea ezabatzeko eskatzen dio, eta Googlek 180 egun behar izan ditzake gehienez.",
+      "p2": "Kontua ezabatzean, profila, argazkiak, bideoak, esperientziak, zalantzak eta antolatzen dituzun konponketak ezabatzen dira. Proposamenak zure izenik gabe geratzen dira. Jada egin diren konponketetatik, aterpea eta datak bakarrik geratzen dira.",
+      "p3": "Ekintzen erregistroa eta aterpe batera joango zinela esan zenuen egunak, 12 hilabete. Salaketak, 2 urte. Kentzen dizugun edukia, 6 hilabete, erreklamatu nahi baduzu ere.",
+      "p4": "Jakinarazpenetarako telefonoaren identifikatzailea, kontua ezabatu arte edo, jakinarazpen bat bidaltzean, Googlek jada baliozkoa ez dela esan arte. Googlek gehienez 28 egunez gordetzen ditu entregatu ezin izan dituen jakinarazpenak. Saioa ixtean edo kontua ezabatzean, aplikazioak Googleri bere instalazio-identifikatzailea ezabatzeko eskatzen dio, eta Googlek 180 egun behar izan ditzake gehienez. Telefono batek 270 egun konektatu gabe ematen baditu, haren identifikatzailea ere ezabatzen dugu.",
       "p5": "Legez kanpoko eduki larriaren frogak, 5 urte arte."
     },
     "rights": {
       "name": "Zure eskubideak",
       "summary": "Ikusi, zuzendu eta ezabatu",
-      "p1": "Zure datuen kopia eska dezakezu, zuzendu, ezabatu, erabilera mugatu edo aurka egin. Idatzi {{email}} helbidera eta hilabeteko epean erantzungo dizugu.",
-      "p2": "Kontua zuk zeuk ere ezaba dezakezu, ezarpenetatik.",
+      "p1": "Zure datuen kopia eska dezakezu, beste zerbitzu batera eraman, zuzendu, ezabatu, erabilera mugatu edo aurka egin, eta emandako baimena kendu. Idatzi {{email}} helbidera eta hilabeteko epean erantzungo dizugu.",
+      "p2": "Ezarpenetan, zuk zeuk deskarga dezakezu datuen kopia bat, eta kontua ezabatu.",
       "p3": "Ondo egin ez dugula uste baduzu, Datuak Babesteko Espainiako Agentzian (aepd.es) edo, Frantzian, CNILen (cnil.fr) erreklama dezakezu."
     },
     "security": {
@@ -1003,6 +1010,9 @@
     "suggestSubject": "Hobekuntza-proposamena",
     "about": "Aplikazioari buruz",
     "terms": "Baldintzak eta pribatutasuna",
+    "downloadData": "Deskargatu nire datuak",
+    "downloadDataText": "Zutaz gordetzen dugun guztia fitxategi batean",
+    "downloadDataFailed": "Ezin izan dira datuak deskargatu. Saiatu berriro.",
     "signOut": "Amaitu saioa",
     "deleteAccount": "Ezabatu kontua"
   },
