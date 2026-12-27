@@ -387,7 +387,7 @@
       "p1": "El compte i el que publiques, fins que ho esborres.",
       "p2": "En eliminar el compte s’esborren el perfil, les fotos, els vídeos, les experiències, els dubtes i les reformes que organitzes. Les propostes es queden sense el teu nom.",
       "p3": "El registre d’accions i els dies que vas dir que aniries a un refugi, 12 mesos. Les denúncies, 2 anys.",
-      "p4": "L’identificador del mòbil per a les notificacions, fins que elimines el compte o fins que, en enviar-hi un avís, Google ens diu que ja no és vàlid. Google guarda els avisos que no ha pogut entregar 28 dies com a màxim, i el seu identificador de la instal·lació, fins a 180 dies després que li’n demanem l’esborrat.",
+      "p4": "L’identificador del mòbil per a les notificacions, fins que elimines el compte o fins que, en enviar-hi un avís, Google ens diu que ja no és vàlid. Google guarda els avisos que no ha pogut entregar 28 dies com a màxim. L’app demana a Google que esborri el seu identificador de la instal·lació quan tanques la sessió o elimines el compte, i Google hi pot trigar fins a 180 dies.",
       "p5": "Les proves de contingut il·legal greu, fins a 5 anys."
     },
     "rights": {

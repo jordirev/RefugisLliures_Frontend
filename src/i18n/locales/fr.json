@@ -387,7 +387,7 @@
       "p1": "Le compte et ce que tu publies, jusqu’à ce que tu les supprimes.",
       "p2": "En supprimant le compte, on efface le profil, les photos, les vidéos, les expériences, les questions et les chantiers que tu organises. Les propositions restent sans ton nom.",
       "p3": "Le journal des actions et les jours où tu as dit aller à un refuge, 12 mois. Les signalements, 2 ans.",
-      "p4": "L’identifiant du téléphone pour les notifications, jusqu’à ce que tu supprimes ton compte ou que Google nous dise, lors d’un envoi, qu’il n’est plus valide. Google garde 28 jours au maximum les notifications qu’il n’a pas pu remettre, et son identifiant d’installation jusqu’à 180 jours après notre demande de suppression.",
+      "p4": "L’identifiant du téléphone pour les notifications, jusqu’à ce que tu supprimes ton compte ou que Google nous dise, lors d’un envoi, qu’il n’est plus valide. Google garde 28 jours au maximum les notifications qu’il n’a pas pu remettre. L’app demande à Google de supprimer son identifiant d’installation quand tu te déconnectes ou supprimes ton compte, et Google peut mettre jusqu’à 180 jours.",
       "p5": "Les preuves de contenu illégal grave, jusqu’à 5 ans."
     },
     "rights": {
