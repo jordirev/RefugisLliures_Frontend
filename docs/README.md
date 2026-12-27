@@ -39,11 +39,13 @@ App mòbil Expo / React Native (TypeScript). Documentació generada a partir del
 | 10 | Crear/editar/eliminar refugi via propostes i revisió admin | [flows/10-refuge-proposals.md](flows/10-refuge-proposals.md) |
 | 11 | Experiències | [flows/11-experiences.md](flows/11-experiences.md) |
 | 12 | Dubtes i respostes | [flows/12-doubts.md](flows/12-doubts.md) |
+| 13 | Notificacions push | [flows/13-push-notifications.md](flows/13-push-notifications.md) |
 
 ### Integracions externes
 - [integrations/backend-api.md](integrations/backend-api.md) — API REST del backend (costat client)
 - [integrations/firebase-auth-google.md](integrations/firebase-auth-google.md) — Firebase Auth i Google Sign-In
 - [integrations/firebase-app-check.md](integrations/firebase-app-check.md) — App Check: el token que demostra que la petició ve de l'app
+- [integrations/firebase-cloud-messaging.md](integrations/firebase-cloud-messaging.md) — notificacions push a Android
 - [integrations/maps-leaflet-tiles.md](integrations/maps-leaflet-tiles.md) — Leaflet/WebView, OpenTopoMap/OSM, cache offline
 - [integrations/external-apis-device.md](integrations/external-apis-device.md) — Open-Elevation, Windy, Wikiloc, capacitats natives
 - [integrations/eas-ci-tooling.md](integrations/eas-ci-tooling.md) — Expo/EAS, GitHub Actions, Sonar, Codecov, Jest

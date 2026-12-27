@@ -2305,5 +2305,42 @@
     "uploadingText": "Puede tardar un rato. Deja la app abierta.",
     "files_one": "{{count}} archivo",
     "files_other": "{{count}} archivos"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "offTitle": "Las notificaciones están desactivadas",
+    "offText": "Actívalas para saber qué pasa aunque tengas la app cerrada.",
+    "blockedText": "Actívalas en los ajustes del teléfono.",
+    "allow": "Activar las notificaciones",
+    "openSettings": "Abrir los ajustes",
+    "failed": "No se han podido cargar",
+    "failedText": "Desliza hacia abajo para volver a intentarlo.",
+    "note": "Lo que apagues aquí no llegará a ninguno de tus móviles.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Cambios en una reforma",
+        "text": "Si cambian las fechas o se anula una reforma a la que te has apuntado"
+      },
+      "renovation_on_visit": {
+        "title": "Reforma el día que vas",
+        "text": "Si alguien organiza una reforma en el refugio cuando tienes una visita"
+      },
+      "renovation_joined": {
+        "title": "Gente en tu reforma",
+        "text": "Cuando alguien se apunta a una reforma que organizas"
+      },
+      "doubt_answers": {
+        "title": "Respuestas a tus dudas",
+        "text": "Cuando alguien responde una duda que has preguntado"
+      },
+      "proposals": {
+        "title": "Tus propuestas",
+        "text": "Cuando se aprueban o se rechazan"
+      },
+      "moderation": {
+        "title": "Avisos de moderación",
+        "text": "Si se retira un contenido tuyo"
+      }
+    }
   }
 }

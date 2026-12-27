@@ -7,6 +7,7 @@ import type { CreateRenovationRequest, UpdateRenovationRequest } from '../servic
 import { renovationRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import { Renovation } from '../models';
+import { offerNotifications } from './usePush';
 
 /**
  * Hook to fetch all active renovations
@@ -69,6 +70,7 @@ export function useCreateRenovation() {
 
       // Invalidar dades del user (num_renovated_refuges)
       void queryClient.invalidateQueries({ queryKey: ['users', 'detail'] });
+      offerNotifications();
     },
   });
 }
@@ -143,6 +145,7 @@ export function useJoinRenovation() {
       if (data.refuge_id) {
         void queryClient.invalidateQueries({ queryKey: ['renovations', 'refuge', data.refuge_id] });
       }
+      offerNotifications();
     },
   });
 }

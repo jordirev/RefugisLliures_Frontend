@@ -2295,5 +2295,42 @@
     "uploadingText": "This may take a while. Keep the app open.",
     "files_one": "{{count}} file",
     "files_other": "{{count}} files"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "offTitle": "Notifications are off",
+    "offText": "Turn them on to know what’s happening even when the app is closed.",
+    "blockedText": "Turn them on in your phone settings.",
+    "allow": "Turn on notifications",
+    "openSettings": "Open settings",
+    "failed": "Couldn’t load them",
+    "failedText": "Pull down to try again.",
+    "note": "Anything you turn off here won’t reach any of your phones.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Changes to a repair",
+        "text": "If the dates change or a repair you joined is cancelled"
+      },
+      "renovation_on_visit": {
+        "title": "Repair during your visit",
+        "text": "If someone organises a repair at the hut while you’re visiting"
+      },
+      "renovation_joined": {
+        "title": "People joining your repair",
+        "text": "When someone joins a repair you organise"
+      },
+      "doubt_answers": {
+        "title": "Answers to your questions",
+        "text": "When someone answers a question you asked"
+      },
+      "proposals": {
+        "title": "Your proposals",
+        "text": "When they’re approved or rejected"
+      },
+      "moderation": {
+        "title": "Moderation notices",
+        "text": "If any of your content is removed"
+      }
+    }
   }
 }

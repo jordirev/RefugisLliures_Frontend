@@ -2309,5 +2309,42 @@
     "uploadingText": "Pixka bat iraun dezake. Utzi aplikazioa irekita.",
     "files_one": "Fitxategi {{count}}",
     "files_other": "{{count}} fitxategi"
+  },
+  "notifications": {
+    "title": "Jakinarazpenak",
+    "offTitle": "Jakinarazpenak desaktibatuta daude",
+    "offText": "Aktibatu itzazu, aplikazioa itxita egonda ere zer gertatzen den jakiteko.",
+    "blockedText": "Aktibatu itzazu telefonoaren ezarpenetan.",
+    "allow": "Aktibatu jakinarazpenak",
+    "openSettings": "Ireki ezarpenak",
+    "failed": "Ezin izan dira kargatu",
+    "failedText": "Tiratu behera berriro saiatzeko.",
+    "note": "Hemen itzaltzen duzuna ez da zure telefono batera ere iritsiko.",
+    "kinds": {
+      "renovation_changes": {
+        "title": "Aldaketak auzolan batean",
+        "text": "Izena emandako auzolan baten datak aldatzen badira edo bertan behera geratzen bada"
+      },
+      "renovation_on_visit": {
+        "title": "Auzolana zure bisita egunean",
+        "text": "Norbaitek aterpean auzolan bat antolatzen badu zuk bisita duzunean"
+      },
+      "renovation_joined": {
+        "title": "Jendea zure auzolanean",
+        "text": "Norbaitek zuk antolatutako auzolan batean izena ematen duenean"
+      },
+      "doubt_answers": {
+        "title": "Zure galderen erantzunak",
+        "text": "Norbaitek zuk egindako galdera bati erantzuten dionean"
+      },
+      "proposals": {
+        "title": "Zure proposamenak",
+        "text": "Onartzen edo baztertzen direnean"
+      },
+      "moderation": {
+        "title": "Moderazio-oharrak",
+        "text": "Zure edukiren bat kentzen bada"
+      }
+    }
   }
 }

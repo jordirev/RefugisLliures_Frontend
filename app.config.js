@@ -59,7 +59,7 @@ export default {
       versionCode: 1, // S'incrementar amb cada nova versió de producció
       // IMPORTANT: Expo farà servir aquest fitxer de l'arrel per generar la carpeta android/
       googleServicesFile: "./google-services.json",
-      // L'únic permís que es demana és la ubicació. Les fotos es trien amb el selector del sistema
+      // Es demanen la ubicació i, amb expo-notifications, les notificacions. Les fotos es trien amb el selector del sistema
       permissions: ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],
       // Les llibreries n'afegeixen d'altres que l'app no fa servir
       blockedPermissions: [
@@ -88,6 +88,7 @@ export default {
       // App Check (mòduls natius: cal una build nova)
       "@react-native-firebase/app",
       "@react-native-firebase/app-check",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1C3D32", "defaultChannel": "avisos" }],
       "expo-video",
       "expo-image",
       "expo-sharing",

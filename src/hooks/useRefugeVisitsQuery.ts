@@ -10,6 +10,7 @@ import type {
   UserRefugeVisit 
 } from '../services/RefugeVisitService';
 import { RefugeVisit } from '../models';
+import { offerNotifications } from './usePush';
 
 /**
  * Hook to fetch refuge visits (current and future)
@@ -85,6 +86,7 @@ export function useCreateRefugeVisit() {
       
       // Also invalidate user visits to refresh them on next access
       void queryClient.invalidateQueries({ queryKey: ['refugeVisits', 'user'] });
+      offerNotifications();
     },
   });
 }

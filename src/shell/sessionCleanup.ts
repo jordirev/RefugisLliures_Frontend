@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { forgetPending } from '../features/entry/useEmailVerification';
 import { forgetRefugeDraft } from '../features/proposals/savedDraft';
-import { mediaRepository, sessionRepository } from '../repositories';
+import { mediaRepository, pushRepository, sessionRepository } from '../repositories';
 
 /** El que un compte deixa en memòria no l'ha de trobar el següent que entri en aquest telèfon. */
 export function startSessionCleanup(): () => void {
@@ -17,6 +17,8 @@ export function startSessionCleanup(): () => void {
       forgetRefugeDraft();
       mediaRepository.clearPicked();
     }
+    // Sense sessió també: si en tancar-la no hi havia connexió, encara no s'havia pogut fer
+    if (!uid || (last && last !== uid)) pushRepository.forget().catch(() => undefined);
     last = uid;
   });
 }

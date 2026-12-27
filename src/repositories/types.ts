@@ -5,7 +5,7 @@
  * D'on surten les dades (API, memòria) es decideix a `index.ts`.
  */
 import type {
-  Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice,
+  Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice, NotificationKind, NotificationSettings,
   RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
 } from '../models';
 import type { LoginData, SignUpData } from '../services/AuthService';
@@ -213,6 +213,27 @@ export interface ServerRepository {
   isUp(): Promise<boolean>;
 }
 
+export interface OpenedNotification { path: string; kind?: NotificationKind }
+export interface PushRepository {
+  /** De moment, només Android. */
+  isSupported: boolean;
+  /** `blocked`: el sistema ja no ho torna a preguntar, només es pot canviar als ajustos del telèfon. */
+  permission(): Promise<'granted' | 'askable' | 'blocked'>;
+  /** Torna si hi ha permís. Android deixa de preguntar tot sol quan s'ha dit que no dues vegades. */
+  ask(): Promise<boolean>;
+  register(uid: string): Promise<void>;
+  onTokenChange(uid: string, onError: (error: unknown) => void): () => void;
+  /** Aquest mòbil deixa de rebre els avisos del compte que hi havia. */
+  forget(): Promise<void>;
+  /** L'avís que ha obert l'app. Només el dona un cop. */
+  takeOpened(): OpenedNotification | null;
+  onOpened(listener: (opened: OpenedNotification) => void): () => void;
+  /** Un avís que arriba amb l'app oberta. */
+  onReceived(listener: (kind: NotificationKind) => void): () => void;
+  getSettings(uid: string): Promise<NotificationSettings>;
+  updateSettings(uid: string, changes: Partial<NotificationSettings>): Promise<NotificationSettings>;
+}
+
 export interface Repositories {
   capabilities: Capabilities;
   session: SessionRepository;
@@ -230,4 +251,5 @@ export interface Repositories {
   downloads: DownloadRepository;
   avalanches: AvalancheRepository;
   server: ServerRepository;
+  push: PushRepository;
 }
