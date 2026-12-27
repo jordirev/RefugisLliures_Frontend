@@ -4,8 +4,10 @@ import { isolateTests, press, seeText, gone } from '../../testHelpers/actions';
 import { renderHook, screen, waitFor, act } from '@testing-library/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import { AppState, Linking, type AppStateStatus } from 'react-native';
 import { queryClient } from '../../../config/queryClient';
 import { NotificationsScreen, SettingsScreen } from '../../../features/profile';
+import { refreshAfter, usePushRegistration } from '../../../hooks/usePush';
 import { useJoinRenovation } from '../../../hooks/useRenovationsQuery';
 import { pushRepository, renovationRepository } from '../../../repositories';
 
@@ -43,4 +45,49 @@ it('en apuntar-se a una reforma es demana el permís i es registra el mòbil', a
   expect(ask).not.toHaveBeenCalled();
   await act(async () => { await result.current.mutateAsync('r1'); });
   await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
+});
+
+describe('registre del mòbil', () => {
+  let toActive: (state: AppStateStatus) => void = () => undefined;
+  beforeEach(() => {
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => { toActive = listener as typeof toActive; return { remove: jest.fn() } as never; });
+  });
+
+  it('només amb permís, i ho torna a mirar en tornar a l\'app', async () => {
+    const permission = jest.spyOn(pushRepository, 'permission').mockResolvedValue('askable');
+    const register = jest.spyOn(pushRepository, 'register').mockRejectedValueOnce(new Error('xarxa'));
+    const { unmount } = await renderHook(() => usePushRegistration('marta'));
+    await waitFor(() => expect(permission).toHaveBeenCalledTimes(1));
+    expect(register).not.toHaveBeenCalled();
+    permission.mockResolvedValue('granted');
+    await act(async () => toActive('background'));
+    expect(register).not.toHaveBeenCalled();
+    await act(async () => toActive('active'));
+    await act(async () => toActive('active'));
+    expect(register.mock.calls).toEqual([['marta'], ['marta']]);
+    await unmount();
+  });
+
+  it('sense sessió no fa res', async () => {
+    const permission = jest.spyOn(pushRepository, 'permission');
+    await renderHook(() => usePushRegistration(undefined));
+    expect(permission).not.toHaveBeenCalled();
+  });
+
+  it('si s\'activen als ajustos del telèfon, la pantalla ho veu en tornar', async () => {
+    const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    const permission = jest.spyOn(pushRepository, 'permission').mockResolvedValue('blocked');
+    await renderScreen(NotificationsScreen);
+    await press('allow-notifications');
+    expect(settings).toHaveBeenCalled();
+    permission.mockResolvedValue('granted');
+    await act(async () => toActive('active'));
+    await gone('allow-notifications');
+  });
+});
+
+it('en arribar un avís es tornen a demanar les dades que ha canviat', () => {
+  const invalidate = jest.spyOn(queryClient, 'invalidateQueries').mockResolvedValue(undefined);
+  refreshAfter('doubt_answers');
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['doubts'] });
 });

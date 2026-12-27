@@ -60,3 +60,41 @@ it('no torna a preguntar quan el sistema ja no ho permet', async () => {
   native.requestPermissionsAsync.mockResolvedValue({ granted: true } as never);
   expect(await push.ask()).toBe(true);
 });
+
+it('registra el token nou quan Firebase el canvia, i avisa si no pot', async () => {
+  const onError = jest.fn();
+  const stop = push.onTokenChange('marta', onError);
+  const change = native.addPushTokenListener.mock.calls[0][0];
+  change({ type: 'android', data: 'nou' });
+  await push.forget();
+  expect(mockRegister).toHaveBeenCalledWith('marta', 'nou');
+  mockRegister.mockRejectedValueOnce(new Error('xarxa'));
+  change({ type: 'android', data: 'un altre' });
+  await push.forget();
+  expect(onError).toHaveBeenCalledTimes(1);
+  stop();
+  expect(native.addPushTokenListener.mock.results[0].value.remove).toHaveBeenCalled();
+});
+
+it('amb l\'app oberta diu de quin tipus és l\'avís, i també l\'ensenya', async () => {
+  const listener = jest.fn();
+  push.onReceived(listener);
+  const receive = native.addNotificationReceivedListener.mock.calls[0][0];
+  receive((response('1', { kind: 'proposals' }) as { notification: never }).notification);
+  receive((response('2', { kind: 'desconegut' }) as { notification: never }).notification);
+  expect(listener.mock.calls).toEqual([['proposals']]);
+  const { handleNotification } = native.setNotificationHandler.mock.calls[0][0]!;
+  expect(await handleNotification({} as never)).toMatchObject({ shouldShowBanner: true, shouldShowList: true });
+});
+
+it('a l\'iPhone no fa res', async () => {
+  jest.resetModules();
+  jest.clearAllMocks();
+  require('react-native').Platform.OS = 'ios';
+  const ios: PushRepository = require('../../../repositories/http/devicePush').devicePush;
+  const nativeIos: typeof native = require('expo-notifications');
+  expect([ios.isSupported, await ios.permission(), await ios.ask(), ios.takeOpened()]).toEqual([false, 'blocked', false, null]);
+  [ios.onTokenChange('marta', jest.fn()), ios.onOpened(jest.fn()), ios.onReceived(jest.fn())].forEach((stop) => stop());
+  await ios.forget();
+  for (const call of [nativeIos.setNotificationHandler, nativeIos.requestPermissionsAsync, nativeIos.addPushTokenListener, nativeIos.unregisterForNotificationsAsync]) expect(call).not.toHaveBeenCalled();
+});
