@@ -83,7 +83,7 @@ No venem les teves dades. Només les comuniquem a:
 | Fitxers en procés de pujada no confirmats | 1 dia |
 | Registres d'accés i d'accions | 12 mesos |
 | Denúncies, decisions de moderació i avisos | 2 anys, per poder atendre reclamacions i recursos |
-| Proves de contingut il·legal greu | El temps imprescindible per comunicar-lo a les autoritats i el que aquestes indiquin, amb accés restringit |
+| Proves de contingut il·legal greu | Fins a 5 anys, amb accés restringit |
 | Identificador del mòbil per a les notificacions | Fins que elimines el compte o fins que, en enviar-hi un avís, Google diu que ja no és vàlid. També s'esborra si el mòbil passa 270 dies sense connectar-s'hi |
 | Prova de la verificació d'edat | Mentre el compte és actiu |
 

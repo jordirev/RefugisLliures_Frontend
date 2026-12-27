@@ -52,5 +52,5 @@ No sembla obligatòria **[INFERÈNCIA]**: no hi ha categories especials, perfils
 - [ ] Guardar una còpia dels contractes d'encarregat del tractament (art. 28) de Google, Neon (Databricks), Render, Cloudflare i Upstash. Ja són dins de les condicions estàndard de cada servei i no s'han de signar; a Google Cloud, mirar si «IAM i administració → Privacitat» demana acceptar-lo. Comprovar la regió de cadascun i si són al Marc de Privacitat de Dades UE-EUA **[NO VERIFICAT]**.
 - [ ] Publicar la política de privacitat en una web, que Google Play també demana.
 - [ ] Confirmar amb l'advocat que l'app no és una activitat econòmica (vegeu «Identificació del titular»).
-- [ ] Decidir quant es guarden les proves de `moderation-hold/` (TECH_DEBT R28 del backend): els fitxers no caduquen mai.
+- [ ] Confirmar amb un advocat si les proves de contingut il·legal greu s'han de conservar 5 anys, com ara, o lliurar-les a les autoritats i no guardar-les. Els fitxers s'esborren amb la seva denúncia.
 - [ ] Revisió d'un advocat, sobretot dels terminis i de l'evidència d'abús de menors.
