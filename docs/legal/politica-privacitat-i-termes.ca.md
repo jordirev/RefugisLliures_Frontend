@@ -22,7 +22,7 @@ Aquesta política s'aplica als usuaris de l'app **Refugis Lliures** (l'«App») 
 | Fotografies i vídeos | Imatges i vídeos que puges a refugis, experiències o com a avatar | Tu |
 | Metadades de les fotos | Data de presa, mida i dimensions. **Eliminem en pujar el fitxer la ubicació GPS, el model del dispositiu i la resta de metadades incrustades.** La data de presa, la data de pujada i l'autoria es desen només a la base de dades de l'App, no dins del fitxer. | El fitxer / l'App |
 | Moderació | Denúncies que fas o que reps, motius, decisions, avisos i infraccions acumulades | Tu / altres usuaris / nosaltres |
-| Dades tècniques | Registres d'accés i d'accions (identificador d'usuari, acció, data), adreça IP als registres del servidor | Automàtic |
+| Dades tècniques | Registres d'accés i d'accions (identificador d'usuari, acció, data), adreça IP als registres del servidor. Si actives les notificacions, l'identificador del mòbil | Automàtic |
 | Comunicacions | Missatges a suport, denúncies per correu i reclamacions | Tu |
 
 No hi ha pagaments, publicitat, cookies de seguiment ni analítica de tercers a l'App.
@@ -57,7 +57,7 @@ No venem les teves dades. Només les comuniquem a:
 - **Proveïdors que treballen per nosaltres** (encarregats del tractament, art. 28 RGPD):
   - Google Ireland / Google LLC — Firebase Authentication i Cloud Firestore (comptes i base de dades) [regió: verificar].
   - Google Ireland / Google LLC — Firebase App Check i Google Play Integrity (comproven que l'app és autèntica i que el telèfon no està manipulat) [verificar les dades que tracten i el termini].
-  - Google Ireland / Google LLC — Firebase Cloud Messaging (envia les notificacions al mòbil: identificador del mòbil i text de l'avís), només si actives les notificacions [verificar el termini].
+  - Google Ireland / Google LLC — Firebase Cloud Messaging (envia les notificacions al mòbil: identificador del mòbil i text de l'avís), només si actives les notificacions. Guarda els avisos no entregats 28 dies com a màxim ([font](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan)) i l'identificador de la instal·lació (Firebase installation ID) fins que en demanem l'esborrat, que es completa en 180 dies ([font](https://firebase.google.com/support/privacy)). Si el mòbil passa 270 dies sense connectar-s'hi, el registre caduca ([font](https://firebase.google.com/docs/cloud-messaging/manage-tokens)).
   - Cloudflare, Inc. — R2 (emmagatzematge de fotos i vídeos) [jurisdicció de la ubicació: verificar].
   - Render Services, Inc. — allotjament del servidor de l'API [regió: verificar].
   - [Proveïdor de Redis] — memòria cau temporal.
@@ -77,6 +77,7 @@ No venem les teves dades. Només les comuniquem a:
 | Registres d'accés i d'accions | 12 mesos |
 | Denúncies, decisions de moderació i avisos | [3] anys, per poder atendre reclamacions i recursos |
 | Proves de contingut il·legal greu | El temps imprescindible per comunicar-lo a les autoritats i el que aquestes indiquin, amb accés restringit |
+| Identificador del mòbil per a les notificacions | Fins que elimines el compte o fins que, en enviar-hi un avís, Google diu que ja no és vàlid |
 | Prova de la verificació d'edat | Mentre el compte és actiu |
 
 ## 7. Els teus drets

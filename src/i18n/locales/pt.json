@@ -275,7 +275,7 @@
     "title": "Termos e privacidade",
     "terms": "Termos",
     "privacy": "Privacidade",
-    "updated": "Atualizados em 25 de dezembro de 2026",
+    "updated": "Atualizados em 27 de dezembro de 2026",
     "acceptance": {
       "name": "Quem a pode usar",
       "summary": "Aceitação e idade mínima",
@@ -341,8 +341,9 @@
       "p2": "Idade: guardamos que confirmaste que tens {{age}} anos ou mais, não a data de nascimento.",
       "p3": "Atividade: os refúgios guardados e visitados, quando pensas lá ir, e as experiências, as dúvidas, as renovações, as propostas e as denúncias que fazes.",
       "p4": "Fotos e vídeos que envias. No caso das fotos, guardamos também o dia em que foram tiradas. De todos os ficheiros removemos a localização e os dados do telemóvel.",
-      "p5": "Um registo de ações, como enviar ou apagar uma foto, por segurança.",
-      "p6": "Não há publicidade, análise de utilização nem rastreio."
+      "p5": "Identificador do telemóvel, só se ativares as notificações, para as podermos enviar.",
+      "p6": "Um registo de ações, como enviar ou apagar uma foto, por segurança.",
+      "p7": "Não há publicidade, análise de utilização nem rastreio."
     },
     "location": {
       "name": "A tua localização",
@@ -373,11 +374,12 @@
       "name": "Serviços de terceiros",
       "summary": "Google, Neon, Cloudflare e Render",
       "p1": "Google (Firebase): iniciar a sessão e gerir a conta.",
-      "p2": "Neon: a base de dados, em Frankfurt.",
-      "p3": "Cloudflare: as fotos e os vídeos.",
-      "p4": "Render: o servidor da app.",
-      "p5": "Open-Elevation e, se não responder, Open-Meteo: a altitude de um ponto novo. A consulta é feita pelo nosso servidor, que só envia as coordenadas e não diz quem a pede. O Open-Meteo pode guardá-las durante 90 dias.",
-      "p6": "Alguns são empresas dos Estados Unidos. Podem tratar dados fora da União Europeia com as garantias exigidas pelo RGPD."
+      "p2": "Google (Firebase Cloud Messaging): enviar as notificações, só se as ativares. Recebe o identificador do telemóvel e o texto do aviso.",
+      "p3": "Neon: a base de dados, em Frankfurt.",
+      "p4": "Cloudflare: as fotos e os vídeos.",
+      "p5": "Render: o servidor da app.",
+      "p6": "Open-Elevation e, se não responder, Open-Meteo: a altitude de um ponto novo. A consulta é feita pelo nosso servidor, que só envia as coordenadas e não diz quem a pede. O Open-Meteo pode guardá-las durante 90 dias.",
+      "p7": "Alguns são empresas dos Estados Unidos. Podem tratar dados fora da União Europeia com as garantias exigidas pelo RGPD."
     },
     "retention": {
       "name": "Durante quanto tempo os guardamos",
@@ -385,7 +387,8 @@
       "p1": "A conta e o que publicas, até os apagares.",
       "p2": "Ao eliminares a conta, são apagados o perfil, as fotos, os vídeos, as experiências, as dúvidas e as renovações que organizas. As propostas ficam sem o teu nome.",
       "p3": "O registo de ações e os dias em que disseste que irias a um refúgio, 12 meses. As denúncias, 2 anos.",
-      "p4": "As provas de conteúdo ilegal grave, até 5 anos."
+      "p4": "O identificador do telemóvel para as notificações, até eliminares a conta ou até que, ao enviar-lhe um aviso, a Google nos diga que já não é válido. A Google guarda os avisos que não conseguiu entregar durante 28 dias, no máximo, e o seu identificador da instalação até 180 dias depois de pedirmos que o apague.",
+      "p5": "As provas de conteúdo ilegal grave, até 5 anos."
     },
     "rights": {
       "name": "Os teus direitos",
