@@ -6,7 +6,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { MIN_AGE } from '../../../utils/ageUtils';
 
 const TERMS = { acceptance: 2, service: 3, permissions: 2, content: 4, reports: 3, mountain: 3, license: 2, changes: 2 } as const;
-const PRIVACY = { controller: 1, collected: 7, location: 3, phone: 2, usage: 3, visible: 1, providers: 7, retention: 5, rights: 3, security: 2 } as const;
+const PRIVACY = { controller: 1, collected: 8, location: 3, phone: 2, usage: 5, visible: 2, providers: 9, retention: 5, rights: 3, security: 2 } as const;
 const VALUES = { age: MIN_AGE, email: SUPPORT_EMAIL };
 
 function Clauses({ title, clauses }: { title: string; clauses: Readonly<Record<string, number>> }) {

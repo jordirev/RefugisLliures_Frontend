@@ -71,7 +71,12 @@ export function RootNavigator() {
             <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
           </Stack.Group>
         ) : null}
-        {stage === 'age' ? <Stack.Screen name="AgeGate" component={AgeGateScreen} /> : null}
+        {stage === 'age' ? (
+          <Stack.Group navigationKey="age">
+            <Stack.Screen name="AgeGate" component={AgeGateScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+          </Stack.Group>
+        ) : null}
         {stage === 'app' ? (
           <Stack.Group navigationKey="app">
             <Stack.Screen name="Tabs" component={TabsNavigator} />

@@ -58,6 +58,8 @@ export default {
         backgroundColor: "#FFFFFF"
       },
       package: "com.refugislliures.app",
+      // El perfil i el que encara no s'ha enviat acabarien a la còpia de Google Drive
+      allowBackup: false,
       versionCode: 1,
       googleServicesFile: "./google-services.json",
       permissions: ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],

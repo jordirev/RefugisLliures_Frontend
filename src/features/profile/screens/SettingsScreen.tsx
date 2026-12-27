@@ -8,6 +8,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useProposals } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { useDataDownload } from '../useDataDownload';
 import { useSupportMail } from '../useSupportMail';
 import { LANGUAGES, type LanguageCode } from '../../../i18n';
 import { pushRepository, sessionRepository } from '../../../repositories';
@@ -16,6 +17,7 @@ import { useReportQueue } from '../../moderation';
 export function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const writeMail = useSupportMail();
+  const { download, isDownloading } = useDataDownload();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
   const { firebaseUser, logout } = useAuth();
@@ -52,6 +54,7 @@ export function SettingsScreen() {
         </ListGroup>
         <Card>
           <Rows>
+            {firebaseUser ? <ListRow testID="download-data" icon="download" title={t('prefs.downloadData')} subtitle={t(isDownloading ? 'ds.loading' : 'prefs.downloadDataText')} right={null} onPress={() => download(firebaseUser.uid)} /> : null}
             <ListRow testID="sign-out" icon="logout" title={t('prefs.signOut')} right={null} onPress={() => logout().catch(() => show(t('ds.submitFailed'), undefined, 'warning'))} />
             {canDelete ? <ListRow testID="open-delete-account" icon="trash" tone="danger" title={t('prefs.deleteAccount')} onPress={() => navigation.navigate('DeleteAccount')} /> : null}
           </Rows>

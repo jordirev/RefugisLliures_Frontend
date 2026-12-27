@@ -7,10 +7,12 @@ import { useTranslation } from '../../../hooks/useTranslation';
 export function TermsNotice({ prefix }: { prefix: 'acceptPrefix' | 'createPrefix' }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
+  const link = (testID: string, text: string) => (
+    <Text testID={testID} variant="small" tone="accent" style={styles.link} accessibilityRole="link" onPress={() => navigation.navigate('Terms')}>{text}</Text>
+  );
   return (
     <Text variant="small" tone="soft" align="center">
-      {`${t(`entry.${prefix}`)} `}
-      <Text testID="open-terms" variant="small" tone="accent" style={styles.link} accessibilityRole="link" onPress={() => navigation.navigate('Terms')}>{t('entry.termsLink')}</Text>.
+      {`${t(`entry.${prefix}`)} `}{link('open-terms', t('entry.termsLink'))}. {link('open-privacy', t('entry.privacyLink'))}.
     </Text>
   );
 }

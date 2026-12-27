@@ -214,7 +214,8 @@
     "register": "Enregistra-te",
     "acceptPrefix": "En contunhar accèptes es",
     "createPrefix": "En crear eth compde accèptes es",
-    "termsLink": "tèrmes e era privacitat",
+    "termsLink": "tèrmes",
+    "privacyLink": "Com tractam es tues donades",
     "offlineHint": "Pòdes entrar sense session e guardar es mapes qu'ages descargat.",
     "offlineEnter": "Entrar sense connexion",
     "signUp": {
@@ -279,7 +280,7 @@
     "acceptance": {
       "name": "Qui la pòt emplegar",
       "summary": "Acceptacion e edat minima",
-      "p1": "En crear un compde o emplegar Refugis Lliures accèptes aguesti tèrmes e era politica de privacitat. Se non i ès d’acòrd, non emplegues era app.",
+      "p1": "En crear un compde o emplegar Refugis Lliures accèptes aguesti tèrmes. Se non i ès d’acòrd, non emplegues era app. Mès enjós, en «Privacitat», t’explicam qué hèm damb es tues donades.",
       "p2": "As d’auer {{age}} ans o mès. T’ac demanam en enregistrar-te."
     },
     "service": {
@@ -343,7 +344,8 @@
       "p4": "Fotos e vidèos que puges. Enes fotos sauvam tanben eth dia que se heren. De toti es fichèrs ne trèm era ubicacion e es donades deth telefòn.",
       "p5": "Identificador deth mobil, sonque s’actives es notificacions, entà poder enviar-te-les.",
       "p6": "Un registre d’accions, coma pujar o esborrar ua foto, per seguretat.",
-      "p7": "Non i a publicitat, analitica ne seguiment."
+      "p7": "Era adreça IP, entà frenar abusi, e donades dera app e deth telefòn entà comprovar que son autentics.",
+      "p8": "Non i a publicitat, analitica ne seguiment."
     },
     "location": {
       "name": "Era tua ubicacion",
@@ -363,38 +365,43 @@
       "summary": "Eth servici e era seguretat",
       "p1": "Entà aufrir-te eth servici: eth compde, çò que publiques e guaire gent anarà en cada refugi. Ac hèm pr’amor que tu mos ac demanes en enregistrar-te.",
       "p2": "Per seguretat e entà revisar denóncies. Ac hèm per interès legitim e per obligacion legau.",
-      "p3": "Non venem es tues donades ne les emplegam entà publicitat o entà entrenar intelligéncia artificiau."
+      "p3": "Es notificacions te les enviam sonque s’i dònes permís. Les pòdes desactivar quan volgues des dera configuracion.",
+      "p4": "S’eth sistèma detècte un abús, pòt blocar er accès de manèra automatica, 30 dies coma maxim. Escriu a {{email}} e ac revisarà ua persona.",
+      "p5": "Non venem es tues donades ne les emplegam entà publicitat o entà entrenar intelligéncia artificiau."
     },
     "visible": {
       "name": "Qui ve qué",
       "summary": "Çò que ven es auti usatgèrs",
-      "p1": "Es auti usatgèrs ven eth tòn nòm, era foto de perfil e çò que publiques. Non ven eth tòn corrèu."
+      "p1": "Es auti usatgèrs ven eth tòn nòm, era foto de perfil e çò que publiques. Non ven eth tòn corrèu.",
+      "p2": "Se t’apuntes a ua reforma, i ven eth tòn nòm. Des dies que vòs anar en un refugi, sonque ven guaire gent i va."
     },
     "providers": {
       "name": "Servicis de tresaus",
-      "summary": "Google, Neon, Cloudflare e Render",
+      "summary": "Google, Neon, Cloudflare, Render e Upstash",
       "p1": "Google (Firebase): iniciar era session e gestionar eth compde.",
       "p2": "Google (Firebase Cloud Messaging): enviar es notificacions, sonque se les actives. Recep er identificador deth mobil e eth tèxte der avís.",
-      "p3": "Neon: era basa de donades, en Frankfurt.",
-      "p4": "Cloudflare: es fotos e es vidèos.",
-      "p5": "Render: eth servidor dera app.",
-      "p6": "Open-Elevation e, se non respon, Open-Meteo: era altitud d’un punt nau. Ac consulte eth nòste servidor, que sonque envie es coordenades e non ditz qui ac demane. Open-Meteo les pòt sauvar 90 dies.",
-      "p7": "Quauqui servicis son d’empreses des Estats Units. Pòden tractar donades dehòra dera Union Europèa damb es garanties qu’exigís eth RGPD."
+      "p3": "Google (Firebase App Check e Play Integrity): comprovar qu’era app e eth telefòn son autentics. Recep donades de toti dus.",
+      "p4": "Neon: era basa de donades, en Frankfurt.",
+      "p5": "Cloudflare: es fotos e es vidèos.",
+      "p6": "Render: eth servidor dera app.",
+      "p7": "Upstash: frenar es abusi. Recep un còdi hèt a compdar dera adreça IP o deth compde, e l’esborre as 30 dies coma maxim.",
+      "p8": "Open-Elevation e, se non respon, Open-Meteo: era altitud d’un punt nau. Ac consulte eth nòste servidor, que sonque envie es coordenades e non ditz qui ac demane. Open-Meteo les pòt sauvar 90 dies.",
+      "p9": "Quauqui servicis son d’empreses des Estats Units. Pòden tractar donades dehòra dera Union Europèa damb es garanties qu’exigís eth RGPD: eth marc de privacitat de donades entre era UE e es Estats Units o es clausules tipe dera Comission Europèa."
     },
     "retention": {
       "name": "Guaire temps les sauvam",
       "summary": "E qué passe s’elimines eth compde",
       "p1": "Eth compde e çò que publiques, enquia qu’ac esborres.",
-      "p2": "En eliminar eth compde s’esborren eth perfil, es fotos, es vidèos, es experiéncies, es dobtes e es reformes qu’organizes. Es prepauses demòren sense eth tòn nòm.",
-      "p3": "Eth registre d’accions e es dies que dideres qu’anaries en un refugi, 12 mesi. Es denóncies, 2 ans.",
-      "p4": "Er identificador deth mobil entàs notificacions, enquia qu’elimines eth compde o enquia que, en enviar-i un avís, Google mos ditz que ja non ei valid. Google sauve es avisi que non a pogut autrejar 28 dies coma maxim. Era app demane a Google qu’esborre eth sòn identificador dera installacion quan barres era session o elimines eth compde, e Google i pòt tardar enquia 180 dies.",
+      "p2": "En eliminar eth compde s’esborren eth perfil, es fotos, es vidèos, es experiéncies, es dobtes e es reformes qu’organizes. Es prepauses demòren sense eth tòn nòm. Des reformes que ja s’an hèt, sonque demòren eth refugi e es dates.",
+      "p3": "Eth registre d’accions e es dies que dideres qu’anaries en un refugi, 12 mesi. Es denóncies, 2 ans. Eth contengut tòn que retiram, 6 mesi, per s’i vòs reclamar.",
+      "p4": "Er identificador deth mobil entàs notificacions, enquia qu’elimines eth compde o enquia que, en enviar-i un avís, Google mos ditz que ja non ei valid. Google sauve es avisi que non a pogut autrejar 28 dies coma maxim. Era app demane a Google qu’esborre eth sòn identificador dera installacion quan barres era session o elimines eth compde, e Google i pòt tardar enquia 180 dies. S’un mobil passe 270 dies sense connectar-se, tanben n’esborram er identificador.",
       "p5": "Es pròves de contengut illegau grèu, enquia 5 ans."
     },
     "rights": {
       "name": "Es tòns drets",
       "summary": "Accedir, corregir e eliminar",
-      "p1": "Pòdes demanar ua còpia des tues donades, corregir-les, esborrar-les, limitar-ne er usatge o opausar-t’i. Escriu a {{email}} e te responeram en un mes.",
-      "p2": "Tanben pòdes eliminar eth compde tu madeish, des dera configuracion.",
+      "p1": "Pòdes demanar ua còpia des tues donades, hèr-te-les a vier en un aute servici, corregir-les, esborrar-les, limitar-ne er usatge o opausar-t’i, e retirar un permís qu’ages dat. Escriu a {{email}} e te responeram en un mes.",
+      "p2": "Ena configuracion pòdes baishar tu madeish ua còpia des donades e eliminar eth compde.",
       "p3": "Se creses que non ac auem hèt ben, pòdes reclamar ara Agéncia Espanhòla de Proteccion de Donades (aepd.es) o, en França, ara CNIL (cnil.fr)."
     },
     "security": {
@@ -1003,6 +1010,9 @@
     "suggestSubject": "Prepausa de milhora",
     "about": "Sus era app",
     "terms": "Tèrmes e privacitat",
+    "downloadData": "Baishar es mies donades",
+    "downloadDataText": "Un fichèr damb tot çò que sauvam de tu",
+    "downloadDataFailed": "Non s’an pogut baishar es donades. Torna-ac a provar.",
     "signOut": "Barrar era session",
     "deleteAccount": "Eliminar eth compde"
   },

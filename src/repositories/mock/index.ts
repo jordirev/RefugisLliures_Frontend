@@ -149,6 +149,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     update: (uid, data) => respond(() => Object.assign(userOf(uid), data) as any),
     confirmAge: (uid) => respond(() => Object.assign(userOf(uid), { age_confirmed: true })),
     deleteAvatar: (uid) => respond(() => !!Object.assign(userOf(uid), { avatar_metadata: null })),
+    exportData: (uid) => respond(() => ({ account: userOf(uid), experiences: db.experiences.filter((item) => item.creator_uid === uid) })),
     listFavourites: (uid) => respond(() => pickRefuges(userOf(uid).favourite_refuges)),
     addFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, true), refugeOf(refugeId))),
     removeFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, false), true)),

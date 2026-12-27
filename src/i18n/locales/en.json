@@ -214,7 +214,8 @@
     "register": "Sign up",
     "acceptPrefix": "By continuing you accept the",
     "createPrefix": "By creating the account you accept the",
-    "termsLink": "terms and privacy policy",
+    "termsLink": "terms",
+    "privacyLink": "How we handle your data",
     "offlineHint": "You can go in without signing in and see the maps you downloaded.",
     "offlineEnter": "Enter offline",
     "signUp": {
@@ -279,7 +280,7 @@
     "acceptance": {
       "name": "Who can use it",
       "summary": "Acceptance and minimum age",
-      "p1": "By creating an account or using Refugis Lliures you accept these terms and the privacy policy. If you don’t agree, don’t use the app.",
+      "p1": "By creating an account or using Refugis Lliures you accept these terms. If you don’t agree, don’t use the app. Further down, under “Privacy”, we explain what we do with your data.",
       "p2": "You must be {{age}} or older. We ask you when you sign up."
     },
     "service": {
@@ -343,7 +344,8 @@
       "p4": "Photos and videos you upload. For photos we also store the day they were taken. We remove the location and phone details from every file.",
       "p5": "Phone identifier, only if you turn on notifications, so we can send them to you.",
       "p6": "A log of actions, such as uploading or deleting a photo, for security.",
-      "p7": "There is no advertising, analytics or tracking."
+      "p7": "Your IP address, to stop abuse, and data about the app and the phone to check that they are genuine.",
+      "p8": "There is no advertising, analytics or tracking."
     },
     "location": {
       "name": "Your location",
@@ -363,38 +365,43 @@
       "summary": "The service and security",
       "p1": "To provide the service: your account, what you post and how many people will be at each hut. We do this because you ask us to when you sign up.",
       "p2": "For security and to review reports. We do this out of legitimate interest and legal obligation.",
-      "p3": "We don’t sell your data or use it for advertising or to train artificial intelligence."
+      "p3": "We only send you notifications if you give permission. You can turn them off whenever you like in the settings.",
+      "p4": "If the system detects abuse, it can block access automatically, for 30 days at most. Write to {{email}} and a person will review it.",
+      "p5": "We don’t sell your data or use it for advertising or to train artificial intelligence."
     },
     "visible": {
       "name": "Who sees what",
       "summary": "What other users see",
-      "p1": "Other users see your name, your profile photo and what you post. They don’t see your email."
+      "p1": "Other users see your name, your profile photo and what you post. They don’t see your email.",
+      "p2": "If you join a repair, they see your name on it. For the days you plan to be at a hut, they only see how many people are going."
     },
     "providers": {
       "name": "Third-party services",
-      "summary": "Google, Neon, Cloudflare and Render",
+      "summary": "Google, Neon, Cloudflare, Render and Upstash",
       "p1": "Google (Firebase): signing in and managing your account.",
       "p2": "Google (Firebase Cloud Messaging): sending notifications, only if you turn them on. It receives the phone identifier and the text of the notification.",
-      "p3": "Neon: the database, in Frankfurt.",
-      "p4": "Cloudflare: photos and videos.",
-      "p5": "Render: the app’s server.",
-      "p6": "Open-Elevation and, if it doesn’t answer, Open-Meteo: the altitude of a new point. Our server asks for it, sends only the coordinates and doesn’t say who wants it. Open-Meteo may keep them for 90 days.",
-      "p7": "Some are companies based in the United States. They may handle data outside the European Union with the safeguards the GDPR requires."
+      "p3": "Google (Firebase App Check and Play Integrity): checking that the app and the phone are genuine. It receives data about both.",
+      "p4": "Neon: the database, in Frankfurt.",
+      "p5": "Cloudflare: photos and videos.",
+      "p6": "Render: the app’s server.",
+      "p7": "Upstash: stopping abuse. It receives a code made from the IP address or the account, and deletes it after 30 days at most.",
+      "p8": "Open-Elevation and, if it doesn’t answer, Open-Meteo: the altitude of a new point. Our server asks for it, sends only the coordinates and doesn’t say who wants it. Open-Meteo may keep them for 90 days.",
+      "p9": "Some are companies based in the United States. They may handle data outside the European Union with the safeguards the GDPR requires: the EU-US Data Privacy Framework or the European Commission’s standard contractual clauses."
     },
     "retention": {
       "name": "How long we keep it",
       "summary": "And what happens if you delete your account",
       "p1": "Your account and what you post, until you delete it.",
-      "p2": "When you delete your account, we delete your profile, photos, videos, experiences, questions and the repairs you organise. Proposals stay without your name.",
-      "p3": "The log of actions and the days you said you’d be at a hut, 12 months. Reports, 2 years.",
-      "p4": "The phone identifier for notifications, until you delete your account or until Google tells us, when we send a notification to it, that it is no longer valid. Google keeps notifications it couldn’t deliver for 28 days at most. The app asks Google to delete its installation identifier when you sign out or delete your account, and Google may take up to 180 days.",
+      "p2": "When you delete your account, we delete your profile, photos, videos, experiences, questions and the repairs you organise. Proposals stay without your name. For repairs that have already taken place, only the hut and the dates remain.",
+      "p3": "The log of actions and the days you said you’d be at a hut, 12 months. Reports, 2 years. Content of yours that we remove, 6 months, in case you want to appeal.",
+      "p4": "The phone identifier for notifications, until you delete your account or until Google tells us, when we send a notification to it, that it is no longer valid. Google keeps notifications it couldn’t deliver for 28 days at most. The app asks Google to delete its installation identifier when you sign out or delete your account, and Google may take up to 180 days. If a phone goes 270 days without connecting, we delete its identifier too.",
       "p5": "Evidence of serious illegal content, up to 5 years."
     },
     "rights": {
       "name": "Your rights",
       "summary": "Access, correct and delete",
-      "p1": "You can ask for a copy of your data, correct it, delete it, limit its use or object to it. Write to {{email}} and we’ll reply within a month.",
-      "p2": "You can also delete your account yourself, from the settings.",
+      "p1": "You can ask for a copy of your data, take it to another service, correct it, delete it, limit its use or object to it, and withdraw any permission you have given. Write to {{email}} and we’ll reply within a month.",
+      "p2": "In the settings you can download a copy of your data and delete your account yourself.",
       "p3": "If you think we haven’t handled it properly, you can complain to the Spanish Data Protection Agency (aepd.es) or, in France, to the CNIL (cnil.fr)."
     },
     "security": {
@@ -1003,6 +1010,9 @@
     "suggestSubject": "Improvement suggestion",
     "about": "About the app",
     "terms": "Terms and privacy",
+    "downloadData": "Download my data",
+    "downloadDataText": "A file with everything we keep about you",
+    "downloadDataFailed": "Your data couldn’t be downloaded. Try again.",
     "signOut": "Sign out",
     "deleteAccount": "Delete account"
   },

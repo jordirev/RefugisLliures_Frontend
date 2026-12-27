@@ -4,6 +4,7 @@ import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/acti
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sharing from 'expo-sharing';
 import NetInfo from '@react-native-community/netinfo';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
 import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
@@ -132,6 +133,17 @@ describe('Configuració, idioma i ajuda', () => {
       await press(row);
       expect(mockNavigation.navigate).toHaveBeenLastCalledWith(target);
     }
+  });
+
+  it('es pot baixar una còpia de les dades, i si falla ho diu', async () => {
+    const copy = jest.spyOn(userRepository, 'exportData').mockRejectedValueOnce(new Error('x'));
+    await renderScreen(SettingsScreen);
+    await press('download-data');
+    expect(await seeText(t('prefs.downloadDataFailed'))).toBeTruthy();
+    await press('download-data');
+    expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
+    expect(copy).toHaveBeenLastCalledWith('marta');
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(expect.stringMatching(/refugis-lliures-\d{4}-\d\d-\d\d\.json$/), { mimeType: 'application/json' });
   });
 
   it('un compte protegit no veu el botó d\'eliminar-lo', async () => {
@@ -380,6 +392,8 @@ describe('Verificar el correu, recuperar la contrasenya i l\'edat', () => {
     await press('agegate-submit');
     await waitFor(() => expect(confirm).toHaveBeenCalled(), WAIT);
     expect(await seeText(t('entry.errors.underage', { age: MIN_AGE }))).toBeTruthy();
+    await press('agegate-delete');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('DeleteAccount', { confirm: true });
   });
 });
 

@@ -22,7 +22,7 @@ Aquesta política s'aplica als usuaris de l'app **Refugis Lliures** (l'«App») 
 | Fotografies i vídeos | Imatges i vídeos que puges a refugis, experiències o com a avatar | Tu |
 | Metadades de les fotos | Data de presa, mida i dimensions. **Eliminem en pujar el fitxer la ubicació GPS, el model del dispositiu i la resta de metadades incrustades.** La data de presa, la data de pujada i l'autoria es desen només a la base de dades de l'App, no dins del fitxer. | El fitxer / l'App |
 | Moderació | Denúncies que fas o que reps, motius, decisions, avisos i infraccions acumulades | Tu / altres usuaris / nosaltres |
-| Dades tècniques | Registres d'accés i d'accions (identificador d'usuari, acció, data), adreça IP als registres del servidor. Si actives les notificacions, l'identificador del mòbil | Automàtic |
+| Dades tècniques | Registres d'accés i d'accions (identificador d'usuari, acció, data), adreça IP, que rep el servidor i que només desem convertida en un codi per al control d'abusos; dades de l'app i del telèfon per comprovar que són autèntics. Si actives les notificacions, l'identificador del mòbil | Automàtic |
 | Comunicacions | Missatges a suport, denúncies per correu i reclamacions | Tu |
 
 No hi ha pagaments, publicitat, cookies de seguiment ni analítica de tercers a l'App.
@@ -38,8 +38,11 @@ No demanem ni analitzem de manera intencionada categories especials de dades (sa
 | Seguretat, registres d'accés, prevenció d'abusos, moderació del contingut i bloqueig d'usuaris reincidents | Interès legítim (6.1.f) |
 | Atendre denúncies, retirar contingut il·legal, conservar-ne proves i comunicar-lo a les autoritats | Obligació legal (6.1.c) |
 | Avisos del servei (canvis, incidències de seguretat, decisions de moderació) | Contracte i interès legítim |
+| Notificacions al mòbil | Consentiment (6.1.a): es dona amb el permís del telèfon i es retira des de la configuració |
 
 **Moderació automàtica.** Per detectar material d'abús sexual infantil, comparem una empremta (hash) de les imatges amb llistes de contingut il·legal conegut. Si hi ha coincidència, la imatge no es publica i una persona en revisa el cas. Cap decisió amb efectes sobre el teu compte es pren de manera exclusivament automatitzada sense possibilitat de revisió humana.
+
+**Bloqueig automàtic per abús.** Si el servidor rep moltes peticions seguides d'un compte o d'una adreça IP, els bloqueja 1 hora, 24 hores o 30 dies. Pots escriure'ns perquè ho revisi una persona.
 
 ## 4. Les teves fotografies
 
@@ -55,12 +58,13 @@ No demanem ni analitzem de manera intencionada categories especials de dades (sa
 No venem les teves dades. Només les comuniquem a:
 
 - **Proveïdors que treballen per nosaltres** (encarregats del tractament, art. 28 RGPD):
-  - Google Ireland / Google LLC — Firebase Authentication i Cloud Firestore (comptes i base de dades) [regió: verificar].
-  - Google Ireland / Google LLC — Firebase App Check i Google Play Integrity (comproven que l'app és autèntica i que el telèfon no està manipulat) [verificar les dades que tracten i el termini].
+  - Google Ireland / Google LLC — Firebase Authentication (comptes) [regió: verificar].
+  - Neon, Inc. — base de dades PostgreSQL, a Frankfurt.
+  - Google Ireland / Google LLC — Firebase App Check i Google Play Integrity (comproven que l'app és autèntica i que el telèfon no està manipulat). Play Integrity rep dades de l'app (nom del paquet, versió, certificat) i del telèfon ([font](https://developer.android.com/google/play/integrity/terms)); Google no en publica un termini de conservació concret.
   - Google Ireland / Google LLC — Firebase Cloud Messaging (envia les notificacions al mòbil: identificador del mòbil i text de l'avís), només si actives les notificacions. Guarda els avisos no entregats 28 dies com a màxim ([font](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan)) i l'identificador de la instal·lació (Firebase installation ID) fins que tanques la sessió o elimines el compte: llavors l'app en demana l'esborrat, que Google completa en 180 dies com a màxim ([font](https://firebase.google.com/support/privacy)). Si el mòbil passa 270 dies sense connectar-s'hi, el registre caduca ([font](https://firebase.google.com/docs/cloud-messaging/manage-tokens)).
   - Cloudflare, Inc. — R2 (emmagatzematge de fotos i vídeos) [jurisdicció de la ubicació: verificar].
   - Render Services, Inc. — allotjament del servidor de l'API [regió: verificar].
-  - [Proveïdor de Redis] — memòria cau temporal.
+  - Upstash, Inc. — límit de peticions i bloqueig d'abusos. Només rep un codi (HMAC) fet a partir de l'adreça IP o del compte, que caduca al cap de 30 dies com a màxim [regió: verificar].
   - [Si s'activen] Microsoft (PhotoDNA) o Google (Content Safety API) — detecció de material d'abús sexual infantil.
 - **Autoritats judicials, policials o administratives**, quan la llei ho exigeixi o per comunicar contingut il·legal greu.
 - **Altres usuaris**, que veuen el contingut que publiques i el teu nom d'usuari i avatar.
@@ -71,20 +75,23 @@ No venem les teves dades. Només les comuniquem a:
 
 | Dada | Termini |
 | --- | --- |
-| Compte, perfil i contingut | Mentre el compte és actiu. En donar-te de baixa s'esborren; les fotos s'eliminen de l'emmagatzematge en un màxim de [30] dies |
+| Compte, perfil i contingut | Mentre el compte és actiu. En donar-te de baixa s'esborren; les fotos s'eliminen de l'emmagatzematge en el mateix moment. De les reformes passades en queden el refugi i les dates, i de les propostes, el canvi proposat, sense el teu nom |
 | Foto o vídeo esborrat | Deixa de ser visible a l'instant i s'elimina de l'emmagatzematge en el mateix moment; les còpies de seguretat del proveïdor, si n'hi ha, es purguen en un màxim de [90] dies |
+| Foto o vídeo retirat per moderació | 6 mesos, el termini per reclamar |
+| Codis del control d'abusos | 30 dies com a màxim |
+| Visites previstes | 12 mesos |
 | Fitxers en procés de pujada no confirmats | 1 dia |
 | Registres d'accés i d'accions | 12 mesos |
-| Denúncies, decisions de moderació i avisos | [3] anys, per poder atendre reclamacions i recursos |
+| Denúncies, decisions de moderació i avisos | 2 anys, per poder atendre reclamacions i recursos |
 | Proves de contingut il·legal greu | El temps imprescindible per comunicar-lo a les autoritats i el que aquestes indiquin, amb accés restringit |
-| Identificador del mòbil per a les notificacions | Fins que elimines el compte o fins que, en enviar-hi un avís, Google diu que ja no és vàlid |
+| Identificador del mòbil per a les notificacions | Fins que elimines el compte o fins que, en enviar-hi un avís, Google diu que ja no és vàlid. També s'esborra si el mòbil passa 270 dies sense connectar-s'hi |
 | Prova de la verificació d'edat | Mentre el compte és actiu |
 
 ## 7. Els teus drets
 
-Pots exercir en qualsevol moment els drets d'accés, rectificació, supressió, limitació del tractament, portabilitat i oposició. A França, també pots deixar instruccions sobre les teves dades després de la mort; a Espanya, pots designar-ne un hereu digital.
+Pots exercir en qualsevol moment els drets d'accés, rectificació, supressió, limitació del tractament, portabilitat i oposició, i retirar un consentiment que hagis donat. A França, també pots deixar instruccions sobre les teves dades després de la mort; a Espanya, pots designar-ne un hereu digital.
 
-Per exercir-los, escriu a **[privacitat@domini]**. També pots esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
+Per exercir-los, escriu a **[privacitat@domini]**. També pots baixar-te una còpia de les teves dades, en format JSON, des de **Perfil > Configuració > Baixar les meves dades**, esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
 
 Si consideres que no hem tractat bé les teves dades, pots reclamar davant l'**Agencia Española de Protección de Datos** (aepd.es), la **CNIL** (cnil.fr) o l'autoritat del país de la UE on resideixis.
 
@@ -104,7 +111,7 @@ Si consideres que no hem tractat bé les teves dades, pots reclamar davant l'**A
 
 **Punt de contacte únic (art. 11 i 12 DSA)** per a autoritats i usuaris: **[contacte@domini]**, en català, castellà, francès o anglès.
 
-En registrar-te o fer servir l'App acceptes aquests termes i la Política de privacitat. Si no hi estàs d'acord, no facis servir l'App.
+En registrar-te o fer servir l'App acceptes aquests termes. La Política de privacitat t'explica com tractem les teves dades. Si no hi estàs d'acord, no facis servir l'App.
 
 ## 2. Registre, edat i compte
 
@@ -198,12 +205,12 @@ També pots denunciar per correu a **[denuncies@domini]** sense tenir compte. In
 # Llista de comprovació abans de publicar (intern, no publicar)
 
 - [ ] Omplir NIF, adreça, correus (privacitat, denúncies, contacte), ciutat i dates.
-- [ ] Verificar les regions i les adreces de Firebase, Cloudflare R2, Render i el proveïdor de Redis, i l'adhesió al DPF; signar o acceptar els DPA (art. 28).
-- [ ] Registre d'activitats de tractament (art. 30) i valorar una DPIA (contingut generat per usuaris amb imatges de persones).
+- [ ] Verificar les regions i les adreces de Firebase, Cloudflare R2, Render i Upstash, i l'adhesió al DPF; signar o acceptar els DPA (art. 28).
+- [x] Registre d'activitats de tractament (art. 30) i valoració d'una DPIA: [compliment-rgpd.ca.md](compliment-rgpd.ca.md).
 - [ ] Traduir al francès (obligatori per a França) i al castellà.
 - [ ] Publicar els enllaços a l'App, a Google Play i en una web pública.
 - [ ] Correus de contacte operatius i registre de notificacions i decisions.
-- [ ] R2: lifecycle de `quarantine/` (1 dia) i CORS; Firestore: TTL de `audit_logs` i `upload_intents`.
+- [ ] R2: lifecycle de `quarantine/` (1 dia) i CORS. Engegar les purgues diàries del backend (TECH_DEBT R18): sense elles, els terminis de la secció 6 no es compleixen.
 - [ ] Sol·licitar l'accés a PhotoDNA / Google Content Safety API; amb domini propi, activar el Cloudflare CSAM Scanning Tool.
 - [ ] Revisar les obligacions del Codi de consum de Catalunya.
 - [ ] Revisió final per un advocat coneixedor del dret espanyol i del francès.

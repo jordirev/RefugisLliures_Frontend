@@ -214,7 +214,8 @@
     "register": "Inscris-toi",
     "acceptPrefix": "En continuant, tu acceptes les",
     "createPrefix": "En créant le compte, tu acceptes les",
-    "termsLink": "conditions et la confidentialité",
+    "termsLink": "conditions",
+    "privacyLink": "Comment nous traitons tes données",
     "offlineHint": "Tu peux entrer sans session et voir les cartes téléchargées.",
     "offlineEnter": "Entrer hors connexion",
     "signUp": {
@@ -279,7 +280,7 @@
     "acceptance": {
       "name": "Qui peut l’utiliser",
       "summary": "Acceptation et âge minimum",
-      "p1": "En créant un compte ou en utilisant Refugis Lliures, tu acceptes ces conditions et la politique de confidentialité. Si tu n’es pas d’accord, n’utilise pas l’app.",
+      "p1": "En créant un compte ou en utilisant Refugis Lliures, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas l’app. Plus bas, dans « Confidentialité », nous t’expliquons ce que nous faisons de tes données.",
       "p2": "Tu dois avoir {{age}} ans ou plus. Nous te le demandons à l’inscription."
     },
     "service": {
@@ -343,7 +344,8 @@
       "p4": "Photos et vidéos que tu ajoutes. Pour les photos, nous gardons aussi le jour où elles ont été prises. Nous retirons de tous les fichiers la position et les données du téléphone.",
       "p5": "Identifiant du téléphone, seulement si tu actives les notifications, pour pouvoir te les envoyer.",
       "p6": "Un journal des actions, comme ajouter ou supprimer une photo, pour la sécurité.",
-      "p7": "Il n’y a ni publicité, ni analyse d’audience, ni suivi."
+      "p7": "L’adresse IP, pour freiner les abus, et des données de l’app et du téléphone pour vérifier qu’ils sont authentiques.",
+      "p8": "Il n’y a ni publicité, ni analyse d’audience, ni suivi."
     },
     "location": {
       "name": "Ta position",
@@ -363,38 +365,43 @@
       "summary": "Le service et la sécurité",
       "p1": "À te fournir le service : le compte, ce que tu publies et combien de personnes iront à chaque refuge. Nous le faisons parce que tu nous le demandes en t’inscrivant.",
       "p2": "À la sécurité et à l’examen des signalements. Nous le faisons par intérêt légitime et par obligation légale.",
-      "p3": "Nous ne vendons pas tes données et ne les utilisons ni pour la publicité ni pour entraîner une intelligence artificielle."
+      "p3": "Nous ne t’envoyons des notifications que si tu l’autorises. Tu peux les désactiver quand tu veux depuis les réglages.",
+      "p4": "Si le système détecte un abus, il peut bloquer l’accès automatiquement, 30 jours au maximum. Écris à {{email}} et une personne examinera la situation.",
+      "p5": "Nous ne vendons pas tes données et ne les utilisons ni pour la publicité ni pour entraîner une intelligence artificielle."
     },
     "visible": {
       "name": "Qui voit quoi",
       "summary": "Ce que voient les autres utilisateurs",
-      "p1": "Les autres utilisateurs voient ton nom, ta photo de profil et ce que tu publies. Ils ne voient pas ton e-mail."
+      "p1": "Les autres utilisateurs voient ton nom, ta photo de profil et ce que tu publies. Ils ne voient pas ton e-mail.",
+      "p2": "Si tu participes à un chantier, ils y voient ton nom. Pour les jours où tu comptes aller à un refuge, ils voient seulement combien de personnes y vont."
     },
     "providers": {
       "name": "Services tiers",
-      "summary": "Google, Neon, Cloudflare et Render",
+      "summary": "Google, Neon, Cloudflare, Render et Upstash",
       "p1": "Google (Firebase) : se connecter et gérer le compte.",
       "p2": "Google (Firebase Cloud Messaging) : envoyer les notifications, seulement si tu les actives. Il reçoit l’identifiant du téléphone et le texte de la notification.",
-      "p3": "Neon : la base de données, à Francfort.",
-      "p4": "Cloudflare : les photos et les vidéos.",
-      "p5": "Render : le serveur de l’app.",
-      "p6": "Open-Elevation et, s’il ne répond pas, Open-Meteo : l’altitude d’un nouveau point. Notre serveur la demande en n’envoyant que les coordonnées, sans dire pour qui. Open-Meteo peut les conserver 90 jours.",
-      "p7": "Certains sont des entreprises des États-Unis. Ils peuvent traiter des données hors de l’Union européenne avec les garanties exigées par le RGPD."
+      "p3": "Google (Firebase App Check et Play Integrity) : vérifier que l’app et le téléphone sont authentiques. Il reçoit des données des deux.",
+      "p4": "Neon : la base de données, à Francfort.",
+      "p5": "Cloudflare : les photos et les vidéos.",
+      "p6": "Render : le serveur de l’app.",
+      "p7": "Upstash : freiner les abus. Il reçoit un code créé à partir de l’adresse IP ou du compte, et l’efface au bout de 30 jours au maximum.",
+      "p8": "Open-Elevation et, s’il ne répond pas, Open-Meteo : l’altitude d’un nouveau point. Notre serveur la demande en n’envoyant que les coordonnées, sans dire pour qui. Open-Meteo peut les conserver 90 jours.",
+      "p9": "Certains sont des entreprises des États-Unis. Ils peuvent traiter des données hors de l’Union européenne avec les garanties exigées par le RGPD : le cadre de protection des données UE-États-Unis ou les clauses types de la Commission européenne."
     },
     "retention": {
       "name": "Combien de temps nous les gardons",
       "summary": "Et si tu supprimes ton compte",
       "p1": "Le compte et ce que tu publies, jusqu’à ce que tu les supprimes.",
-      "p2": "En supprimant le compte, on efface le profil, les photos, les vidéos, les expériences, les questions et les chantiers que tu organises. Les propositions restent sans ton nom.",
-      "p3": "Le journal des actions et les jours où tu as dit aller à un refuge, 12 mois. Les signalements, 2 ans.",
-      "p4": "L’identifiant du téléphone pour les notifications, jusqu’à ce que tu supprimes ton compte ou que Google nous dise, lors d’un envoi, qu’il n’est plus valide. Google garde 28 jours au maximum les notifications qu’il n’a pas pu remettre. L’app demande à Google de supprimer son identifiant d’installation quand tu te déconnectes ou supprimes ton compte, et Google peut mettre jusqu’à 180 jours.",
+      "p2": "En supprimant le compte, on efface le profil, les photos, les vidéos, les expériences, les questions et les chantiers que tu organises. Les propositions restent sans ton nom. Des chantiers déjà réalisés, il ne reste que le refuge et les dates.",
+      "p3": "Le journal des actions et les jours où tu as dit aller à un refuge, 12 mois. Les signalements, 2 ans. Le contenu que nous te retirons, 6 mois, au cas où tu voudrais contester.",
+      "p4": "L’identifiant du téléphone pour les notifications, jusqu’à ce que tu supprimes ton compte ou que Google nous dise, lors d’un envoi, qu’il n’est plus valide. Google garde 28 jours au maximum les notifications qu’il n’a pas pu remettre. L’app demande à Google de supprimer son identifiant d’installation quand tu te déconnectes ou supprimes ton compte, et Google peut mettre jusqu’à 180 jours. Si un téléphone passe 270 jours sans se connecter, nous effaçons aussi son identifiant.",
       "p5": "Les preuves de contenu illégal grave, jusqu’à 5 ans."
     },
     "rights": {
       "name": "Tes droits",
       "summary": "Accéder, corriger et supprimer",
-      "p1": "Tu peux demander une copie de tes données, les corriger, les effacer, en limiter l’usage ou t’y opposer. Écris à {{email}} et nous te répondrons dans un délai d’un mois.",
-      "p2": "Tu peux aussi supprimer ton compte toi-même, depuis les réglages.",
+      "p1": "Tu peux demander une copie de tes données, les emporter vers un autre service, les corriger, les effacer, en limiter l’usage ou t’y opposer, et retirer une autorisation que tu as donnée. Écris à {{email}} et nous te répondrons dans un délai d’un mois.",
+      "p2": "Dans les réglages, tu peux télécharger toi-même une copie de tes données et supprimer ton compte.",
       "p3": "Si tu penses que nous n’avons pas bien fait, tu peux saisir l’Agence espagnole de protection des données (aepd.es) ou, en France, la CNIL (cnil.fr)."
     },
     "security": {
@@ -1003,6 +1010,9 @@
     "suggestSubject": "Proposition d’amélioration",
     "about": "À propos de l’app",
     "terms": "Conditions et confidentialité",
+    "downloadData": "Télécharger mes données",
+    "downloadDataText": "Un fichier avec tout ce que nous gardons sur toi",
+    "downloadDataFailed": "Impossible de télécharger les données. Réessaie.",
     "signOut": "Se déconnecter",
     "deleteAccount": "Supprimer le compte"
   },
