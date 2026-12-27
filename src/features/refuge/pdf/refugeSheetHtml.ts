@@ -6,10 +6,8 @@ import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
 import { AMENITIES, conditionOf, kindOf, placeOf } from '../../shared/refugeView';
 import { sourceName } from '../components/SourceTag';
 import { photoDate } from '../photoGroups';
-import { linesOf } from '../../../utils/lines';
+import { esc, pageStyles, paragraphs, type PdfFonts } from '../../shared/pdf/page';
 
-/** A4 en punts, que és com ho demana la impressió, i en píxels de CSS. */
-export const PAGE = { width: 595, height: 842 };
 export const MAP = { width: 694, height: 300 };
 
 export interface PdfPhoto { src: string; media: ImageMetadata }
@@ -21,15 +19,11 @@ export interface RefugeSheet {
   photoCount: number;
   names: Readonly<Record<string, string>>;
   images: { cover: string; logo: string; tiles: readonly { src: string; left: number; top: number }[] };
-  fonts: Readonly<Record<400 | 500 | 600 | 700, string>>;
+  fonts: PdfFonts;
   today: string;
 }
 
 const colors = themes.light;
-const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ENTITIES[char]);
-const cssText = (text: string) => `"${text.replace(/[^\p{L}\p{N} .,·’()/-]/gu, (char) => `\\${char.codePointAt(0)!.toString(16)} `)}"`;
-const paragraphs = (text: string, className = '') => linesOf(text).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
 
 const icon = (name: IconName, size: number, width = 1.75) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${colors.accentText}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]
@@ -73,14 +67,8 @@ function shade() {
 }
 
 const styles = (sheet: RefugeSheet, footer: readonly [string, string]) => `
-${([400, 500, 600, 700] as const).map((weight) => `@font-face{font-family:HG;font-weight:${weight};src:url(${sheet.fonts[weight]})}`).join('')}
-@page{size:A4;margin:50px 0 62px;background:${colors.background};
-@bottom-left{content:${cssText(footer[0])};padding-left:50px;font:400 11px HG,sans-serif;color:${colors.textSoft}}
-@bottom-center{content:${cssText(footer[1])};font:400 11px HG,sans-serif;color:${colors.textSoft}}
-@bottom-right{content:counter(page) " / " counter(pages);padding-right:50px;font:400 11px HG,sans-serif;color:${colors.textSoft}}}
+${pageStyles(sheet.fonts, footer)}
 @page:first{margin-top:0}
-*{box-sizing:border-box}html{background:${colors.background}}body{margin:0;font:400 14.5px/1.55 HG,sans-serif;color:${colors.text};-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow-wrap:anywhere}
-p{margin:0;text-wrap:pretty;orphans:3;widows:3}
 .hero{position:relative;height:392px;background:${colors.brandDark};color:${palette.white};overflow:hidden}
 .hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .hero .shade{position:absolute;left:0;right:0;bottom:0}
@@ -89,16 +77,12 @@ h1{font:700 40px/1.1 HG,sans-serif;margin:0 0 8px;letter-spacing:-.4px}.place{fo
 .tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;font:600 13px HG,sans-serif;margin-bottom:14px}
 .facts{position:relative;margin:-36px 50px 0;background:${colors.surface};border-radius:20px;display:flex;border:1px solid ${colors.line}}
 .facts>div{flex:1 1 auto;padding:16px 18px;border-left:1px solid ${colors.line}}.facts>div:first-child{border:0}.facts b{display:flex;align-items:center;gap:8px;font:700 19px/1.25 HG,sans-serif;white-space:nowrap}.facts span{color:${colors.textSoft};font-size:13px}
-section{margin:30px 50px 0}h2{font:700 21px/1.25 HG,sans-serif;margin:0 0 12px;break-after:avoid}.p{margin:0 0 9px}
-.card{background:${colors.surface};border-radius:18px;overflow:hidden}.whole{break-inside:avoid}
 .grid{display:grid;grid-template-columns:repeat(4,1fr)}.grid div{border-left:1px solid ${colors.line};border-top:1px solid ${colors.line};margin:-1px 0 0 -1px;padding:14px 10px 13px;text-align:center;font:600 13px/1.25 HG,sans-serif}.grid svg{display:block;margin:0 auto 7px}
-.small{margin:10px 2px 0;color:${colors.textSoft};font-size:13px}.warn{margin-top:10px;padding:11px 16px;border-radius:14px;background:${colors.warningSoft};color:${colors.warning};font-weight:600;font-size:13.5px}
+.warn{margin-top:10px;padding:11px 16px;border-radius:14px;background:${colors.warningSoft};color:${colors.warning};font-weight:600;font-size:13.5px}
 .map{position:relative;height:${MAP.height}px;overflow:hidden}.map img{position:absolute;width:256px;height:256px}.map .pin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid ${palette.white};background:${colors.accent};display:flex;align-items:center;justify-content:center}
 .credit{position:absolute;left:10px;bottom:8px;background:${colors.attribution};border-radius:6px;padding:1px 7px;font:500 10.5px/1.5 HG,sans-serif;color:${colors.textSoft}}
 .coord{display:flex}.coord div{flex:1;white-space:nowrap;padding:12px 18px;border-left:1px solid ${colors.line}}.coord div:first-child{border:0}.coord div:last-child{flex:1.7}.coord b{display:block;font:600 16px/1.35 HG,sans-serif;font-variant-numeric:tabular-nums}.coord span{font-size:12.5px;color:${colors.textSoft}}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photos figure{margin:0;break-inside:avoid}.photos img{width:100%;height:196px;object-fit:cover;border-radius:12px;display:block}.photos figcaption{font-size:11.5px;color:${colors.textSoft};margin:3px 2px 0}
-.exp{padding:14px 18px;background:${colors.surface};border-top:1px solid ${colors.line};break-inside:avoid}.exp:first-child{border:0;border-radius:18px 18px 0 0}.exp:last-child{border-radius:0 0 18px 18px}.exp:only-child{border-radius:18px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:3px}.top b{font:600 14.5px HG,sans-serif}.top i{font-style:normal;color:${colors.textSoft};font-size:13px}.top em{margin-left:auto;font:600 13px HG,sans-serif;display:inline-flex;gap:6px;align-items:center}
 .a{margin-top:9px;padding-left:14px;border-left:3px solid ${colors.heatLow}}`;
 
 export function refugeSheetHtml(sheet: RefugeSheet, t: TFunction, locale: string): string {

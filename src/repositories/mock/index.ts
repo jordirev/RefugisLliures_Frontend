@@ -1,4 +1,4 @@
-import { NOTIFICATION_KINDS, type Answer, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
+import { NOTIFICATION_KINDS, type Answer, type DataExport, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { serverStatus } from '../../services/serverStatus';
 import { toISODate } from '../../utils/dates';
@@ -58,6 +58,30 @@ const textOf = (kind: TextReportKind, id: string) => {
   return { text: item.message, creator: item.creator_uid, refugeId: doubt.refuge_id };
 };
 const pickRefuges = (ids: readonly string[] = []) => ids.map((id) => db.refuges.find((refuge) => refuge.id === id)).filter((refuge): refuge is Location => !!refuge);
+
+const dataOf = (uid: string): DataExport => {
+  const user = userOf(uid);
+  const mine = <T extends { creator_uid: string; refuge_id?: string | null }>(items: readonly T[]) =>
+    items.filter((item) => item.creator_uid === uid).map((item) => ({ ...item, refuge_name: db.refuges.find(({ id }) => id === item.refuge_id)?.name }));
+  const experiences = mine(db.experiences);
+  return {
+    account: { username: user.username, language: user.language, created_at: user.created_at, age_confirmed_at: user.created_at, age_threshold: 16, moderation_strikes: db.notices.length, is_blocked: false },
+    sign_in: { email: 'marta@exemple.com', providers: [{ provider: 'password', email: 'marta@exemple.com' }], last_sign_in_at: now() },
+    activity: {
+      favourite_refuges: pickRefuges(user.favourite_refuges).map(({ name }) => ({ refuge_name: name, created_at: user.created_at })),
+      visited_refuges: pickRefuges(user.visited_refuges).map(({ id, name }) => ({ refuge_name: name, visited_on: db.visitedOn[id] ?? null })),
+      planned_visits: [],
+      experiences: experiences.map((item) => ({ ...item, created_at: item.modified_at })),
+      doubts: mine(db.doubts),
+      answers: mine(db.doubts.flatMap(({ answers, refuge_id }) => (answers ?? []).map((item) => ({ ...item, refuge_id })))),
+      renovations_created: mine(db.renovations), renovations_joined: [], renovations_expelled: [],
+      proposals: mine(db.proposals),
+    },
+    avatar: [], media: [],
+    moderation: { reports_sent: [], notices: db.notices },
+    notifications: { devices: [], muted: NOTIFICATION_KINDS.filter((kind) => !db.notificationSettings[kind]) },
+  };
+};
 
 const makeUser = (email: string, emailVerified = true): SessionUser => ({ uid: seed.ME, email, emailVerified, getIdToken: async () => 'mock-token' });
 let current: SessionUser | null = startsSignedOut ? null : makeUser('marta@exemple.com');
@@ -149,7 +173,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     update: (uid, data) => respond(() => Object.assign(userOf(uid), data) as any),
     confirmAge: (uid) => respond(() => Object.assign(userOf(uid), { age_confirmed: true })),
     deleteAvatar: (uid) => respond(() => !!Object.assign(userOf(uid), { avatar_metadata: null })),
-    exportData: (uid) => respond(() => ({ account: userOf(uid), experiences: db.experiences.filter((item) => item.creator_uid === uid) })),
+    exportData: (uid) => respond(() => dataOf(uid)),
     listFavourites: (uid) => respond(() => pickRefuges(userOf(uid).favourite_refuges)),
     addFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, true), refugeOf(refugeId))),
     removeFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, false), true)),

@@ -10,6 +10,7 @@ export { LanguageScreen } from './screens/LanguageScreen';
 export { ChangeEmailScreen } from './screens/ChangeEmailScreen';
 export { ChangePasswordScreen } from './screens/ChangePasswordScreen';
 export { DeleteAccountScreen } from './screens/DeleteAccountScreen';
+export { MyDataScreen } from './screens/MyDataScreen';
 export { HelpScreen } from './screens/HelpScreen';
 export { AboutScreen } from './screens/AboutScreen';
 export { useProfileAlerts } from './useNotices';

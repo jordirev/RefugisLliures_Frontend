@@ -91,7 +91,7 @@ No venem les teves dades. Només les comuniquem a:
 
 Pots exercir en qualsevol moment els drets d'accés, rectificació, supressió, limitació del tractament, portabilitat i oposició, i retirar un consentiment que hagis donat. A França, també pots deixar instruccions sobre les teves dades després de la mort; a Espanya, pots designar-ne un hereu digital.
 
-Per exercir-los, escriu a **refugislliuresapp@gmail.com**. També pots baixar-te una còpia de les teves dades, en format JSON, des de **Perfil > Configuració > Baixar les meves dades**, esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
+Per exercir-los, escriu a **refugislliuresapp@gmail.com**. També pots baixar-te una còpia de les teves dades, en PDF o en un fitxer de dades (JSON), des de **Perfil > Configuració > Informació > Baixar les meves dades**, esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
 
 Si consideres que no hem tractat bé les teves dades, pots reclamar davant l'**Agencia Española de Protección de Datos** (aepd.es), la **CNIL** (cnil.fr) o l'autoritat del país de la UE on resideixis.
 

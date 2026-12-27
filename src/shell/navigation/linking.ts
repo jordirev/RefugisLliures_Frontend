@@ -98,6 +98,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       ChangeEmail: 'canviar-correu',
       ChangePassword: { path: 'canviar-contrasenya' },
       DeleteAccount: 'eliminar-compte',
+      MyData: 'les-meves-dades',
       Help: 'ajuda',
       About: 'sobre',
       MyProposals: 'propostes',

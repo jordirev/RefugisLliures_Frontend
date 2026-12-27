@@ -1,4 +1,4 @@
-import { User, Location, VisitedLocation } from '../models';
+import { DataExport, User, Location, VisitedLocation } from '../models';
 import { UserDTO } from './dto';
 import { mapperUserRefugiInfoDTO, mapperUserRefugiInfoResponseDTO, mapUserFromDTO } from './mappers';
 import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
@@ -170,7 +170,7 @@ export class UsersService {
     return true;
   }
 
-  static async exportData(uid: string): Promise<object> {
+  static async exportData(uid: string): Promise<DataExport> {
     const response = await apiGet(userUrl(uid, 'data-export/'));
     if (!response.ok) throw await buildApiError(response, "No s'han pogut baixar les dades");
     return response.json();

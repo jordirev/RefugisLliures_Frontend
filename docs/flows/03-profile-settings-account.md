@@ -12,7 +12,7 @@
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
 - **Aparença** (Configuració): com el mòbil, clara o fosca. És del telèfon, no del compte.
 - **Notificacions** (Configuració, només Android): un interruptor per tipus ([flux 13](13-push-notifications.md)).
-- **Baixar les meves dades** (Configuració): `useDataDownload` demana la còpia al servidor i la desa en un JSON (a Android es tria la carpeta). Les fotos hi són amb enllaços que caduquen al cap d'una hora **[FET]**.
+- **Baixar les meves dades** (Configuració → Informació, `MyDataScreen`): `useDataDownload` demana la còpia al servidor i la desa en PDF, per llegir-la, o en JSON, per portar-la a una altra app (portabilitat, art. 20 RGPD); a Android es tria la carpeta. El PDF el fa `pdf/myDataHtml.ts` i no porta identificadors, enllaços a les fotos, pujades a mitges ni el registre d'accions: ho diu al final i són al JSON. Un apartat nou de la còpia s'hi ha d'afegir a mà. Al JSON les fotos hi són amb enllaços que caduquen al cap d'una hora **[FET]**.
 - **Eliminar el compte** també es pot fer des d'`AgeGateScreen`: qui no té l'edat mínima no pot entrar a l'app, però sí esborrar les seves dades **[FET]**.
 - **Còpies de seguretat d'Android** desactivades (`android.allowBackup: false`): si no, la còpia del perfil i la bústia de sortida anirien a Google Drive. Cal una build nova.
 - **Correu i contrasenya** surten sempre a Configuració, també amb un compte de Google. Van directes a Firebase: amb el nostre servidor caigut es poden canviar igualment, i si Firebase els rebutja surt el seu motiu i no l'avís del servidor (`isAuthAnswer`).

@@ -29,7 +29,7 @@ Mesures de seguretat (art. 32): TLS, RLS per usuari a la base de dades, fotos pr
 ## Drets (art. 12 a 22)
 | Dret | Com |
 |---|---|
-| Accés i portabilitat | Configuració → «Baixar les meves dades» (JSON), o per correu |
+| Accés i portabilitat | Configuració → Informació → «Baixar les meves dades» (PDF per llegir-ho, i JSON per a la portabilitat de l'art. 20), o per correu |
 | Rectificació | Editar el perfil i el que s'ha publicat |
 | Supressió | Configuració → «Eliminar el compte», també a la pantalla de l'edat. Inclou l'identificador del mòbil a Google |
 | Retirar el consentiment | Configuració → «Notificacions», o el permís del telèfon |
