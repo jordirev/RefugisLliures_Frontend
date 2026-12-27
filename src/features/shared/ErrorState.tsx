@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Column, EmptyState, spacing } from '../../design-system';
+import { StyleSheet } from 'react-native';
+import { Button, EmptyState, spacing } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import { serverStatus } from '../../services/serverStatus';
 import { useIsOffline } from './useConnectivity';
 import { useServerState } from './useServerState';
+import { UpperThird } from './UpperThird';
 
 /**
  * Què no s'ha carregat i com tornar-ho a provar. Diu si és que no hi ha connexió, si el servidor no respon o si només ha fallat això.
@@ -22,17 +23,9 @@ export function ErrorState({ title, onRetry, inList = false }: { title: string; 
     </EmptyState>
   );
   if (inList) return message;
-  return (
-    <Column flex={1} style={styles.host}>
-      <View style={styles.before} />
-      {message}
-      <View style={styles.after} />
-    </Column>
-  );
+  return <UpperThird style={styles.host}>{message}</UpperThird>;
 }
 
 const styles = StyleSheet.create({
   host: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: spacing.s24, paddingVertical: spacing.s8 },
-  before: { flex: 1 },
-  after: { flex: 2 },
 });

@@ -11,6 +11,7 @@ import type { Renovation } from '../../../models';
 import { formatMonthOf } from '../../../utils/dates';
 import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
+import { UpperThird } from '../../shared/UpperThird';
 import { RenovationCard } from '../components/RenovationCard';
 import { peopleOf } from '../renovationView';
 
@@ -43,7 +44,8 @@ export function RenovationsScreen() {
 
   const content = (kind: List) => {
     if (isLoading) return <Column gap={spacing.s8}><Skeleton width={120} height={20} /><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={136} rounded={radius.card} /></Column>;
-    if (!groups[kind].length) return <EmptyState icon={{ name: 'tools', tone: 'accent' }} title={t(kind === 'all' ? 'reform.emptyTitle' : 'reform.mineEmptyTitle')} text={t(kind === 'all' ? 'reform.emptyText' : 'reform.mineEmptyText')} />;
+    if (isError && !data) return <UpperThird><ErrorState inList title={t('state.errorRenovations')} onRetry={refetch} /></UpperThird>;
+    if (!groups[kind].length) return <UpperThird><EmptyState icon={{ name: 'tools', tone: 'accent' }} title={t(kind === 'all' ? 'reform.emptyTitle' : 'reform.mineEmptyTitle')} text={t(kind === 'all' ? 'reform.emptyText' : 'reform.mineEmptyText')} /></UpperThird>;
     return (
       <>
         {groups[kind].map((group, index) => (
@@ -60,11 +62,9 @@ export function RenovationsScreen() {
   return (
     <Screen testID="renovations-screen">
       <LargeHeader title={t('reform.title')} right={<IconButton testID="create-renovation" icon="plus" look="solid" label={t('reform.create')} onPress={() => navigation.navigate('RenovationForm')} />} />
-      {isError && !data ? <ErrorState title={t('state.errorRenovations')} onRetry={refetch} /> : (
-        <SwipeTabs testID="renovation-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(`reform.${value}`) }))}>
-          {LISTS.map((kind) => <Body key={kind} reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
-        </SwipeTabs>
-      )}
+      <SwipeTabs testID="renovation-list" value={list} onChange={choose} options={LISTS.map((value) => ({ value, label: t(`reform.${value}`) }))}>
+        {LISTS.map((kind) => <Body key={kind} reload={reload} gap={spacing.s8} padding={styles.body} tabBar>{content(kind)}</Body>)}
+      </SwipeTabs>
     </Screen>
   );
 }

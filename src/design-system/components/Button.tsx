@@ -3,6 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { serverStatus } from '../../services/serverStatus';
+import { isAuthAnswer } from '../../utils/authErrors';
 import { useTranslation } from '../../hooks/useTranslation';
 import { duration, layout, radius, shadows, spacing } from '../tokens';
 import { themed, useColors, useThemed } from '../theme';
@@ -134,6 +135,7 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
     try {
       return await action();
     } catch (error) {
+      if (isAuthAnswer(error)) throw error;
       // `network`: el telèfon es pensa que té connexió, però la petició no ha arribat enlloc
       if (!(await serverStatus.isUnreachable()) && (error as { code?: string })?.code !== 'network') throw error;
       show(t(serverStatus.get() === 'down' ? 'state.errorText' : 'state.errorOffline'), undefined, 'warning');
