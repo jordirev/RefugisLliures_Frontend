@@ -8,7 +8,6 @@ export function logApi(method: string, url: string, extra?: any) {
       extraStr = typeof extra === 'string' ? extra : JSON.stringify(extra);
     }
   } catch (e) {
-    // ignore serialization errors
   }
   console.log(`[API] ${time} ${method.toUpperCase()} ${url}${extraStr ? ' ' + extraStr : ''}`);
 }
@@ -17,14 +16,10 @@ export async function fetchWithLog(input: RequestInfo, init?: RequestInit) {
   const method = (init && init.method) ? init.method : 'GET';
   const urlStr = typeof input === 'string' ? input : (input as Request).url;
 
-  // Log només el mètode i la URL, sense el body per seguretat (pot contenir tokens o dades sensibles)
   logApi(method, urlStr, undefined);
 
-  // Use the original fetch implementation captured at module load time to avoid
-  // recursive calls if global.fetch is replaced with this function.
   const originalFetch: any = (global as any)?.__originalFetch || (global as any)?.fetch;
 
-  // L'app publicada no escriu res: les adreces porten ids d'usuari, i les respostes, dades personals
   if (!__DEV__) return (originalFetch && originalFetch !== fetchWithLog ? originalFetch : fetch)(input as any, init as any);
 
   const start = Date.now();
@@ -34,7 +29,6 @@ export async function fetchWithLog(input: RequestInfo, init?: RequestInit) {
       const res: Response = await fetchImpl(input as any, init as any);
       const duration = Date.now() - start;
 
-      // Try to read a short snippet of the response body only if not ok
       let bodySnippet: string | undefined;
       try {
         // clone response if possible (some RN fetch impl may not support clone)
@@ -44,10 +38,8 @@ export async function fetchWithLog(input: RequestInfo, init?: RequestInit) {
           bodySnippet = text.length > 300 ? text.substring(0, 300) + '...' : text;
         }
       } catch (e) {
-        // ignore body reading errors
       }
 
-      // Log status + optional body snippet when not ok
       const statusMsg = `${res.status} ${res.statusText || ''}`.trim();
       if (!res.ok) {
         logApi(method, urlStr, `status=${statusMsg} timeMs=${duration}${bodySnippet ? ' error="' + bodySnippet.replaceAll(/\n/g, ' ') + '"' : ''}`);
@@ -68,9 +60,5 @@ export async function fetchWithLog(input: RequestInfo, init?: RequestInit) {
     return doFetch(originalFetch);
   }
 
-  // Fallback: attempt to call the global fetch (may cause recursion if caller
-  // overwrote global.fetch without setting __originalFetch). In practice, index.js
-  // sets global.fetch to this wrapper after requiring this module, so callers
-  // should set global.__originalFetch = global.fetch BEFORE overwriting.
   return doFetch(fetch);
 }

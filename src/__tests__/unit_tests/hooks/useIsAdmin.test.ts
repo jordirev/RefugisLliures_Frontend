@@ -1,4 +1,3 @@
-/** Qui veu les eines d'administració: ningú fins que se sap, i mai per culpa d'un error. */
 import { act, renderHook } from '@testing-library/react-native';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAdminState, useIsAdmin } from '../../../hooks/useIsAdmin';

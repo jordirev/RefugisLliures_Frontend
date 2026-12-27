@@ -1,4 +1,3 @@
-/** Baixar un refugi des de la fitxa, trobar-lo a Desats i treure'l. */
 import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { act, screen } from '@testing-library/react-native';
 import NetInfo from '@react-native-community/netinfo';
@@ -86,7 +85,6 @@ it('una còpia es pot tornar a baixar, sola o amb totes les altres, i diu quante
   await press('refresh-downloads');
   expect(await seeText(t('downloads.someFailed', { count: 1 }))).toBeTruthy();
   expect(save.mock.calls.slice(1).flat().sort()).toEqual(['armena', 'aula']);
-  // La que ha fallat no es perd
   expect(await downloadRepository.list()).toHaveLength(2);
   save.mockRestore();
 });
@@ -117,7 +115,6 @@ it('els refugis d\'una zona surten a Baixats dins de la zona, i no gasten el lí
 });
 
 describe('sense connexió, els baixats surten a Preferits i a Visitats', () => {
-  // `aula` és preferit i no visitat, `turguilla` és visitat i no preferit, i `clos`, que no és baixat, és preferit
   beforeEach(async () => {
     for (const id of ['armena', 'aula', 'turguilla']) await downloadRepository.save(id);
     const noNetwork = Object.assign(new Error('x'), { code: 'network' });

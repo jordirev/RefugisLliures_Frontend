@@ -1,31 +1,21 @@
-/**
- * Tests for useRefugesQuery hooks
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useRefuges,
   useRefuge,
-  useRefugesBatch,
-  useCreateRefuge,
-  useUpdateRefuge,
-  useDeleteRefuge,
 } from '../../hooks/useRefugesQuery';
 import { RefugisService } from '../../services/RefugisService';
 
-// Mock the RefugisService
 jest.mock('../../services/RefugisService');
 
 const mockedService = RefugisService as jest.Mocked<typeof RefugisService>;
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+      gcTime: Infinity,
     },
     mutations: {
       retry: false,
@@ -33,7 +23,6 @@ const createTestQueryClient = () => new QueryClient({
   },
 });
 
-// Create wrapper component
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>
@@ -43,7 +32,6 @@ const createWrapper = (queryClient: QueryClient) => {
   return Wrapper;
 };
 
-// Mock refuge data
 const mockRefuge = {
   id: 'refuge-1',
   name: 'Test Refuge',
@@ -88,21 +76,6 @@ describe('useRefuges', () => {
 
     expect(result.current.data).toEqual(mockRefugesList);
     expect(mockedService.getAllRefugis).toHaveBeenCalledWith();
-  });
-
-  it('should fetch refuges with filters', async () => {
-    mockedService.getRefugis.mockResolvedValue([mockRefuge]);
-
-    const filters = { region: 'Catalunya' };
-    const { result } = await renderHook(() => useRefuges(filters), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(mockedService.getRefugis).toHaveBeenCalledWith(filters);
   });
 
   it('should handle error', async () => {
@@ -152,7 +125,6 @@ describe('useRefuge', () => {
       wrapper: createWrapper(queryClient),
     });
 
-    // Query should not be enabled
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockedService.getRefugiById).not.toHaveBeenCalled();
   });
@@ -167,149 +139,5 @@ describe('useRefuge', () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-  });
-});
-
-describe('useRefugesBatch', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should fetch multiple refuges by IDs', async () => {
-    mockedService.getRefugiById
-      .mockResolvedValueOnce(mockRefugesList[0])
-      .mockResolvedValueOnce(mockRefugesList[1]);
-
-    const { result } = await renderHook(() => useRefugesBatch(['refuge-1', 'refuge-2']), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(result.current.data).toBeInstanceOf(Map);
-    expect(result.current.data?.get('refuge-1')).toEqual(mockRefugesList[0]);
-    expect(result.current.data?.get('refuge-2')).toEqual(mockRefugesList[1]);
-  });
-
-  it('should not fetch when IDs is undefined', async () => {
-    const { result } = await renderHook(() => useRefugesBatch(undefined), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(mockedService.getRefugiById).not.toHaveBeenCalled();
-  });
-
-  it('should not fetch when IDs is empty array', async () => {
-    const { result } = await renderHook(() => useRefugesBatch([]), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-  });
-
-  it('should handle partial failures', async () => {
-    mockedService.getRefugiById
-      .mockResolvedValueOnce(mockRefugesList[0])
-      .mockRejectedValueOnce(new Error('Not found'));
-
-    const { result } = await renderHook(() => useRefugesBatch(['refuge-1', 'invalid']), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    // Should still return the successful one
-    expect(result.current.data?.get('refuge-1')).toEqual(mockRefugesList[0]);
-    expect(result.current.data?.get('invalid')).toBeUndefined();
-  });
-});
-
-describe('useCreateRefuge', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should throw error directing to use RefugeProposalsService', async () => {
-    const { result } = await renderHook(() => useCreateRefuge(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync({ payload: mockRefuge });
-      })
-    ).rejects.toThrow('Use RefugeProposalsService.proposalCreateRefuge instead');
-  });
-});
-
-describe('useUpdateRefuge', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should throw error directing to use RefugeProposalsService', async () => {
-    const { result } = await renderHook(() => useUpdateRefuge(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync({ 
-          refugeId: 'refuge-1', 
-          payload: { name: 'Updated' } 
-        });
-      })
-    ).rejects.toThrow('Use RefugeProposalsService.proposalEditRefuge instead');
-  });
-});
-
-describe('useDeleteRefuge', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = createTestQueryClient();
-    jest.clearAllMocks();
-  });
-
-  afterEach(() => {
-    queryClient.clear();
-  });
-
-  it('should throw error directing to use RefugeProposalsService', async () => {
-    const { result } = await renderHook(() => useDeleteRefuge(), {
-      wrapper: createWrapper(queryClient),
-    });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync({ refugeId: 'refuge-1' });
-      })
-    ).rejects.toThrow('Use RefugeProposalsService.proposalDeleteRefuge instead');
   });
 });

@@ -1,4 +1,3 @@
-/** Gestos: ampliar una foto i arrossegar els límits d'un filtre. Es criden com ho fa la llibreria. */
 import React from 'react';
 import { Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -20,7 +19,7 @@ const frame = () => mockReactions.at(-1)!();
 jest.mock('react-native-reanimated', () => {
   const { useState } = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
-  const chain = (): any => new Proxy(function chained() { /* només encadena */ }, { get: (_target, key) => (key === 'then' || typeof key === 'symbol' ? undefined : () => chain()) });
+  const chain = (): any => new Proxy(function chained() { }, { get: (_target, key) => (key === 'then' || typeof key === 'symbol' ? undefined : () => chain()) });
   return {
     __esModule: true,
     default: { View, createAnimatedComponent: (Component: unknown) => Component },
@@ -28,7 +27,6 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: chain(), FadeOut: chain(), LinearTransition: chain(),
     useReducedMotion: () => false,
     useAnimatedStyle: (style: () => object) => style(),
-    // En el mòbil es mira a cada fotograma
     useAnimatedReaction: (prepare: () => unknown, react: (value: unknown) => void) => { mockReactions.push(() => react(prepare())); },
     withTiming: (value: number) => value,
     withSpring: (value: number) => value,
@@ -57,7 +55,7 @@ describe('Passar de llista lliscant', () => {
     last('pan').onStart();
     last('pan').onUpdate({ translationX });
     frame();
-    expect(onChange).not.toHaveBeenCalled(); // amb el dit posat, React no pinta res
+    expect(onChange).not.toHaveBeenCalled();
     last('pan').onEnd({ translationX, velocityX });
     last('pan').onFinalize();
     frame();
@@ -91,7 +89,6 @@ describe('Passar de llista lliscant', () => {
     last('pan').onUpdate({ translationX: -200 });
     const [position] = mockValues;
     expect(position.get()).toBe(0.5);
-    // S'allarga a mig camí i arriba amb la mida de sempre
     expect([follow(0, 1), follow(0.5, 1).center, follow(1, 1)]).toEqual([{ center: 0, stretch: 1 }, 0.5, { center: 1, stretch: 1 }]);
     expect(follow(0.5, 1).stretch).toBeCloseTo(1.3);
   });
@@ -182,7 +179,6 @@ describe('Barra de lletres', () => {
     expect(screen.getByTestId('barra-bubble')).toHaveTextContent('A');
     expect(impactAsync).not.toHaveBeenCalled();
 
-    // 300 punts de recorregut: 120 és el 40 %, i 130 encara és a la mateixa lletra
     await act(async () => last('pan').onUpdate({ translationY: 120 }));
     await act(async () => last('pan').onUpdate({ translationY: 130 }));
     expect(screen.getByTestId('barra-bubble')).toHaveTextContent('B');

@@ -1,4 +1,3 @@
-/** Entrar, registrar-se i el compte. */
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
@@ -80,9 +79,7 @@ describe('Un idioma que el servidor encara no coneix', () => {
     await renderScreen(LanguageScreen);
     await press(`language-${language}`);
     await waitFor(() => expect(update).toHaveBeenCalledWith('marta', { language }), WAIT);
-    // En tornar a obrir l'app, el compte encara diu català: s'ha de tornar a provar de desar
     expect(await applyAccountLanguage('ca')).toBe(language);
-    // Quan el servidor ja el té, l'elecció deixa d'estar pendent
     expect(await applyAccountLanguage(language)).toBeNull();
     expect(await applyAccountLanguage('ca')).toBeNull();
     update.mockRestore();
@@ -105,7 +102,7 @@ describe('Editar el perfil', () => {
     await press('save-profile');
     await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled(), WAIT);
     expect(upload.mock.calls[0][0]).toMatchObject({ target: 'avatar', files: [expect.any(Object)] });
-    expect(update).toHaveBeenCalledWith('marta', expect.objectContaining({ username: 'Marta S.' }), expect.anything());
+    expect(update).toHaveBeenCalledWith('marta', { username: 'Marta S.' });
   });
 
   it('treu la foto que hi ha', async () => {
@@ -164,7 +161,6 @@ describe('Configuració, idioma i ajuda', () => {
     await renderScreen(HelpScreen);
     await press('question-1');
     expect(await seeText(t('helpPage.a1'))).toBeTruthy();
-    // Només n'hi ha una d'oberta alhora, i tornant-la a tocar es tanca
     const opened = () => [1, 2, 3, 4].filter((number) => screen.getByTestId(`question-${number}`).props.accessibilityState.expanded);
     await press('question-3');
     expect(opened()).toEqual([3]);
@@ -217,7 +213,6 @@ describe('Configuració, idioma i ajuda', () => {
     await type('new-password', 'curta');
     await press('create-password-submit');
     expect(create).not.toHaveBeenCalled();
-    // Tirar enrere a Google no és cap error, tampoc amb el servidor caigut
     const down = jest.spyOn(serverStatus, 'isUnreachable').mockResolvedValue(true);
     create.mockRejectedValueOnce(new Error('LOGIN_CANCELLED'));
     await type('new-password', 'NovaClau25!');
@@ -324,7 +319,6 @@ describe('Registrar-se', () => {
     await press('signup-submit');
     expect(await screen.findByTestId('signup-username', {}, WAIT)).toBeTruthy();
     expect(signUp).not.toHaveBeenCalled();
-    // El que ja hi havia escrit es conserva
     await fillFirst();
     expect(screen.getByTestId('signup-email').props.value).toBe('nova@exemple.com');
   });

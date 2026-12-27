@@ -7,7 +7,7 @@ import { Body, Card, Column, DisclosureRow, Field, Footer, Header, RadioRow, Row
 import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { mediaSource } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
@@ -16,7 +16,6 @@ import { COMMON_REASONS, MORE_REASONS, TEXT_COMMON_REASONS, TEXT_MORE_REASONS, r
 const DETAILS_MAX = 1000;
 const ERROR_KEYS: Record<string, string> = { own_media: 'own', own_content: 'own', already_reported: 'already', not_found: 'gone' };
 
-/** Denunciar una foto, una experiència, un dubte o una resposta. */
 export function ReportScreen() {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -68,7 +67,7 @@ export function ReportScreen() {
           label={t('report.submit')}
           validate={validate}
           action={() => report({ target, id, refugeId, reason: reason!, details: details.trim() || undefined })}
-          errorText={(error) => (ERROR_KEYS[error?.code] ? t(`report.errors.${ERROR_KEYS[error.code]}`) : getContentErrorMessage(error, t, 'ds.submitFailed').message)}
+          errorText={(error) => (ERROR_KEYS[error?.code] ? t(`report.errors.${ERROR_KEYS[error.code]}`) : submitErrorText(error, t))}
           onDone={() => { show(t('report.sent')); navigation.goBack(); }}
         />
       </Footer>

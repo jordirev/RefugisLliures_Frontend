@@ -1,20 +1,14 @@
-/**
- * Tests for ExperienceService
- */
-
 import { API_BASE_URL } from '../../config/api';
 import { ExperienceService } from '../../services/ExperienceService';
-import { apiGet, apiClient, apiPost, apiPatch } from '../../services/apiClient';
+import { apiGet, apiDelete, apiPost, apiPatch } from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 
 const mockedApiGet = apiGet as jest.MockedFunction<typeof apiGet>;
-const mockedApiClient = apiClient as jest.MockedFunction<typeof apiClient>;
+const mockedApiDelete = apiDelete as jest.MockedFunction<typeof apiDelete>;
 const mockedApiPost = apiPost as jest.MockedFunction<typeof apiPost>;
 const mockedApiPatch = apiPatch as jest.MockedFunction<typeof apiPatch>;
 
-// Mock data
 const mockExperienceDTO = {
   id: 'exp-1',
   refuge_id: 'refuge-1',
@@ -127,7 +121,6 @@ describe('ExperienceService', () => {
       const result = await ExperienceService.createExperience(request);
 
       expect(result).toEqual(mockCreateResponse);
-      // Flux nou: JSON (els fitxers es pugen després amb upload-intents)
       expect(mockedApiPost).toHaveBeenCalledWith(
         `${API_BASE_URL}/experiences/`,
         { refuge_id: 'refuge-1', comment: 'Great experience!', condition: 2 }
@@ -306,20 +299,17 @@ describe('ExperienceService', () => {
 
   describe('deleteExperience', () => {
     it('should delete an experience', async () => {
-      mockedApiClient.mockResolvedValue({
+      mockedApiDelete.mockResolvedValue({
         ok: true,
         status: 204,
       } as Response);
 
       await expect(ExperienceService.deleteExperience('exp-1')).resolves.toBeUndefined();
-      expect(mockedApiClient).toHaveBeenCalledWith(
-        `${API_BASE_URL}/experiences/exp-1/`,
-        { method: 'DELETE' }
-      );
+      expect(mockedApiDelete).toHaveBeenCalledWith(`${API_BASE_URL}/experiences/exp-1/`);
     });
 
     it('should throw error when not authenticated', async () => {
-      mockedApiClient.mockResolvedValue({
+      mockedApiDelete.mockResolvedValue({
         ok: false,
         status: 401,
         json: async () => ({}),
@@ -330,7 +320,7 @@ describe('ExperienceService', () => {
     });
 
     it('should throw error when not authorized', async () => {
-      mockedApiClient.mockResolvedValue({
+      mockedApiDelete.mockResolvedValue({
         ok: false,
         status: 403,
         json: async () => ({}),
@@ -341,7 +331,7 @@ describe('ExperienceService', () => {
     });
 
     it('should throw error when experience not found', async () => {
-      mockedApiClient.mockResolvedValue({
+      mockedApiDelete.mockResolvedValue({
         ok: false,
         status: 404,
         json: async () => ({ error: 'Experiència no trobada' }),
@@ -352,7 +342,7 @@ describe('ExperienceService', () => {
     });
 
     it('should handle network errors', async () => {
-      mockedApiClient.mockRejectedValue(new Error('Network error'));
+      mockedApiDelete.mockRejectedValue(new Error('Network error'));
 
       await expect(ExperienceService.deleteExperience('exp-1'))
         .rejects.toThrow('Network error');

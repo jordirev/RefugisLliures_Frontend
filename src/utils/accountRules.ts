@@ -1,4 +1,3 @@
-/** Regles de nom i contrasenya, iguals al registre i en canviar-los. */
 export const USERNAME_MIN = 2;
 export const USERNAME_MAX = 20;
 

@@ -36,7 +36,6 @@ export function SignUpScreen() {
     if (!next.username && !next.birthDate) setStep(1);
   };
   const validate = () => {
-    // Un enllaç pot obrir el segon pas directament, amb el primer buit
     const who = whoErrors();
     if (who.username || who.birthDate) {
       setErrors(who);

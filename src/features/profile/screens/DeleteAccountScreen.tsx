@@ -12,7 +12,6 @@ import { forgetAccountData } from '../../shared/accountData';
 import { useProfileSummary } from '../useProfileSummary';
 import { isWrongPassword } from '../wrongPassword';
 
-/** Abans d'esborrar res: què s'hi perd, i que tancar la sessió ja serveix per marxar una temporada. */
 function Before() {
   const colors = useColors();
   const { t } = useTranslation();

@@ -1,24 +1,9 @@
-/**
- * Tests unitaris per als hooks useRenovationsQuery
- * 
- * Aquest fitxer cobreix:
- * - useRenovations: fetch totes les renovacions
- * - useRenovation: fetch una renovació per ID
- * - useRefugeRenovations: fetch renovacions d'un refugi
- * - useCreateRenovation: crear una nova renovació
- * - useUpdateRenovation: actualitzar una renovació
- * - useDeleteRenovation: eliminar una renovació
- * - useJoinRenovation: unir-se a una renovació
- * - useLeaveRenovation: sortir d'una renovació
- */
-
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   useRenovations,
   useRenovation,
-  useRefugeRenovations,
   useCreateRenovation,
   useUpdateRenovation,
   useDeleteRenovation,
@@ -27,7 +12,6 @@ import {
 } from '../../../hooks/useRenovationsQuery';
 import { RenovationService } from '../../../services/RenovationService';
 
-// Mock RenovationService
 jest.mock('../../../services/RenovationService', () => ({
   RenovationService: {
     getAllRenovations: jest.fn(),
@@ -41,7 +25,6 @@ jest.mock('../../../services/RenovationService', () => ({
   },
 }));
 
-// Mock del mapper
 jest.mock('../../../services/mappers/RenovationMapper', () => ({
   mapRenovationFromDTO: jest.fn((dto) => ({
     id: dto.id,
@@ -78,7 +61,7 @@ describe('useRenovationsQuery Hooks', () => {
       defaultOptions: {
         queries: {
           retry: false,
-          gcTime: Infinity, // evita que la cache es buidi sense observadors (flaky sota càrrega)
+          gcTime: Infinity,
         },
         mutations: {
           retry: false,
@@ -161,7 +144,6 @@ describe('useRenovationsQuery Hooks', () => {
         wrapper: createWrapper(),
       });
 
-      // La query hauria d'estar deshabilitada
       expect(result.current.fetchStatus).toBe('idle');
       expect(RenovationService.getRenovationById).not.toHaveBeenCalled();
     });
@@ -178,32 +160,6 @@ describe('useRenovationsQuery Hooks', () => {
       });
 
       expect(result.current.error?.message).toBe('Renovation not found');
-    });
-  });
-
-  describe('useRefugeRenovations', () => {
-    it('hauria de fer fetch de renovacions per refugi', async () => {
-      (RenovationService.getRenovationsByRefugeId as jest.Mock).mockResolvedValue([mockRenovationDTO]);
-
-      const { result } = await renderHook(() => useRefugeRenovations('refuge-1'), {
-        wrapper: createWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isSuccess).toBe(true);
-      });
-
-      expect(RenovationService.getRenovationsByRefugeId).toHaveBeenCalledWith('refuge-1');
-      expect(result.current.data).toHaveLength(1);
-    });
-
-    it('no hauria de fer fetch si no hi ha refugeId', async () => {
-      const { result } = await renderHook(() => useRefugeRenovations(undefined), {
-        wrapper: createWrapper(),
-      });
-
-      expect(result.current.fetchStatus).toBe('idle');
-      expect(RenovationService.getRenovationsByRefugeId).not.toHaveBeenCalled();
     });
   });
 

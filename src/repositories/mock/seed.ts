@@ -1,7 +1,3 @@
-/**
- * Dades de prova. Reprodueixen els exemples del disseny perquè les captures es puguin comparar.
- * Les dates són relatives a avui: així sempre hi ha una setmana amb gent apuntada.
- */
 import { Image } from 'react-native';
 import type { AvalancheLevel, AvalancheZone, Doubt, Experience, ImageMetadata, InfoComp, Location, MediaReport, ModerationNotice, RefugeProposal, RefugeVisit, Renovation, TextReport, User } from '../../models';
 import zones from './avalancheZones.json';
@@ -85,7 +81,6 @@ const named: Location[] = [
   refuge('clarans', 'Cabane de Clarans', 'Ascou', 'Ariège', 42.7381, 1.9012, 1720, 6, 1),
 ];
 
-/** Refugis de farciment, sempre els mateixos, per veure els grups del mapa i una llista llarga. */
 function filler(): Location[] {
   let state = 7;
   const random = () => ((state = (state * 1103515245 + 12345) % 2147483648) / 2147483648);

@@ -1,18 +1,5 @@
-/**
- * Test d'integració (MSW) del contracte nou de visites, reformes i dubtes.
- *
- * Es fan servir l'apiClient real (Bearer + fetchWithLog), els serveis i els hooks de
- * React Query contra handlers MSW que reprodueixen les respostes del backend nou:
- * - 403 {error, code, message} amb user_blocked / age_not_confirmed a les escriptures
- * - 403 not_owner en esborrar contingut d'altri
- * - group_link omès, 404 de refugi inexistent, ?active_only=true
- * - esborrar una resposta esborra el subarbre i es refà la consulta del dubte
- */
-
-jest.mock('../../../services/AuthService', () => ({
-  AuthService: {
-    getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
-  },
+jest.mock('../../../services/authToken', () => ({
+  getAuthToken: jest.fn(() => Promise.resolve('mock-token-123')),
 }));
 
 import { API_BASE_URL } from '../../../config/api';
@@ -81,11 +68,10 @@ describe('Integració: contracte de visites, reformes i dubtes', () => {
       });
     });
 
-    it('dubtes: crear dubte (hook), respondre dubte i resposta', async () => {
+    it('dubtes: crear dubte (hook) i respondre', async () => {
       server.use(
         http.post(`${API}/doubts/`, () => err403('user_blocked')),
-        http.post(`${API}/doubts/d1/answers/`, () => err403('age_not_confirmed')),
-        http.post(`${API}/doubts/d1/answers/a1/`, () => err403('age_not_confirmed'))
+        http.post(`${API}/doubts/d1/answers/`, () => err403('age_not_confirmed'))
       );
       const { wrapper } = makeWrapper();
       const { result } = await renderHook(() => useCreateDoubt(), { wrapper });
@@ -95,9 +81,6 @@ describe('Integració: contracte de visites, reformes i dubtes', () => {
         });
       });
       await expect(DoubtsService.createAnswer('d1', { message: 'x' })).rejects.toMatchObject({
-        code: 'age_not_confirmed',
-      });
-      await expect(DoubtsService.createAnswerReply('d1', 'a1', { message: 'x' })).rejects.toMatchObject({
         code: 'age_not_confirmed',
       });
     });
@@ -137,12 +120,9 @@ describe('Integració: contracte de visites, reformes i dubtes', () => {
       expect(result.current.data).not.toHaveProperty('expelled_uids');
     });
 
-    it('refugi inexistent: 404 en crear i en llistar', async () => {
+    it('refugi inexistent: 404 en crear', async () => {
       server.use(
-        http.post(`${API}/renovations/`, () => HttpResponse.json({ error: 'Refugi no trobat' }, { status: 404 })),
-        http.get(`${API}/refuges/nope/renovations/`, () =>
-          HttpResponse.json({ error: 'Refugi no trobat' }, { status: 404 })
-        )
+        http.post(`${API}/renovations/`, () => HttpResponse.json({ error: 'Refugi no trobat' }, { status: 404 }))
       );
       await expect(
         RenovationService.createRenovation({
@@ -153,22 +133,6 @@ describe('Integració: contracte de visites, reformes i dubtes', () => {
           group_link: 'https://t.me/grup',
         })
       ).rejects.toMatchObject({ code: 'not_found', status: 404 });
-      await expect(RenovationService.getRenovationsByRefugeId('nope')).rejects.toMatchObject({
-        code: 'not_found',
-      });
-    });
-
-    it('active_only: només s\'envia quan es demana', async () => {
-      const seen: Array<string | null> = [];
-      server.use(
-        http.get(`${API}/refuges/r1/renovations/`, ({ request }) => {
-          seen.push(new URL(request.url).searchParams.get('active_only'));
-          return HttpResponse.json([]);
-        })
-      );
-      await RenovationService.getRenovationsByRefugeId('r1');
-      await RenovationService.getRenovationsByRefugeId('r1', { activeOnly: true });
-      expect(seen).toEqual([null, 'true']);
     });
   });
 

@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/** Cada `open` és una app acabada d'obrir: memòria buida i el que hi hagi desat al telèfon. */
 const open = () => {
   let client!: typeof import('../../../services/apiClient');
   const send = jest.fn();
@@ -8,7 +7,7 @@ const open = () => {
     jest.doMock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: AsyncStorage }));
     jest.doMock('../../../i18n', () => ({ __esModule: true, default: {} }));
     jest.doMock('../../../services/fetchWithLog', () => ({ fetchWithLog: send }));
-    jest.doMock('../../../services/AuthService', () => ({ AuthService: { getAuthToken: jest.fn().mockResolvedValue('t') } }));
+    jest.doMock('../../../services/authToken', () => ({ getAuthToken: jest.fn().mockResolvedValue('t') }));
     client = require('../../../services/apiClient');
   });
   const keys = () => send.mock.calls.map(([, init]) => init.headers['Idempotency-Key']);

@@ -11,14 +11,12 @@ const AppearanceContext = createContext<{ choice: AppearanceChoice; choose: (cho
 // Al web no hi és: allà el tema només el decideix l'app
 const applyToSystem = (choice: AppearanceChoice) => Appearance.setColorScheme?.(choice);
 
-/** Clar o fosc: com el mòbil o, si se n'ha triat un a Configuració, sempre aquell. La tria és del mòbil, no del compte. */
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
   const [choice, setChoice] = useState<AppearanceChoice | null>(null);
   useEffect(() => {
     void AsyncStorage.getItem(KEY).catch(() => null).then((saved) => {
       const stored = APPEARANCE_CHOICES.find((item) => item === saved) ?? 'auto';
-      // El teclat i les finestres del sistema també l'han de seguir
       if (stored !== 'auto') applyToSystem(stored);
       setChoice(stored);
     });
@@ -31,7 +29,6 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
       AsyncStorage.setItem(KEY, next).catch(() => undefined);
     },
   }), [choice]);
-  // Fins que no se sap la tria no es pinta res: si no, es veuria un instant de l'altre mode
   if (!choice) return null;
   const wanted: Scheme = system === 'dark' ? 'dark' : 'light';
   return (

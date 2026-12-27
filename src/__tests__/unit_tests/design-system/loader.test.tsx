@@ -1,4 +1,3 @@
-/** El loader només surt si l'espera s'allarga, però el botó es bloqueja a l'instant. */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Button, duration } from '../../../design-system';

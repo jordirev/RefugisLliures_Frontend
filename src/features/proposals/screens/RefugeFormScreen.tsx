@@ -7,7 +7,7 @@ import { Body, Button, Card, Column, ConditionPicker, Field, Footer, Header, Not
 import { useCreateRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, refugeRepository, type PossibleDuplicate } from '../../../repositories';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
@@ -24,7 +24,6 @@ import { forgetRefugeDraft, keepRefugeDraft, savedRefugeDraft } from '../savedDr
 
 const STEPS = ['where', 'data', 'kind', 'inside', 'review'] as const;
 const FIELDS_BY_STEP: readonly (readonly DraftField[])[] = [['latitude', 'longitude'], ['name', 'altitude', 'places'], [], [], ['links']];
-/** Més lluny d'això el municipi del refugi veí ja no diu res d'aquest. */
 const NEIGHBOUR_KM = 5;
 
 function SummaryRow({ label, value, onPress, testID }: { label: string; value: string; onPress: () => void; testID: string }) {
@@ -37,7 +36,6 @@ function SummaryRow({ label, value, onPress, testID }: { label: string; value: s
   );
 }
 
-/** Proposar un refugi en cinc passos. El botó d'enrere del telèfon torna un pas, no surt. */
 export function RefugeFormScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
@@ -46,7 +44,6 @@ export function RefugeFormScreen() {
   const queuedText = useQueuedText();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
-  // Un refugi que no s'havia pogut enviar es revisa a part: no toca l'esborrany que hi hagi a mitges
   const [queued] = useState(() => queuedRefuge(params?.queued));
   const [form, setForm] = useState(queued?.form ?? savedRefugeDraft());
   const { step, previous, goTo: moveTo, leave, leaving, sending } = useFormSteps(parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0);
@@ -72,7 +69,6 @@ export function RefugeFormScreen() {
     const point = parseCoordinates(draft)!;
     const from = { latitude: point.lat, longitude: point.long };
     const [neighbour] = all.map((refuge) => ({ refuge, km: distanceKm(from, refuge.coord) })).filter(({ km, refuge }) => km < NEIGHBOUR_KM && (refuge.region || refuge.departement)).sort((a, b) => a.km - b.km);
-    // Només s'omple el que ningú no ha escrit
     const fill = approximate || (!draft.region && !draft.departement);
     update({
       approximate: fill && !!neighbour,
@@ -81,7 +77,6 @@ export function RefugeFormScreen() {
     goTo(1);
     void fillAltitude(point);
   };
-  // El servidor la calcula del punt. Si no respon, el camp queda buit i s'omple a mà
   const fillAltitude = async (point: { lat: number; long: number }) => {
     if (draft.altitude.trim() && !approximateAltitude) return;
     const metres = await refugeRepository.getElevation(point.lat, point.long).catch(() => null);
@@ -122,7 +117,7 @@ export function RefugeFormScreen() {
       setDuplicates(error.duplicates);
       return null;
     }
-    return error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : getContentErrorMessage(error, t, 'ds.submitFailed').message;
+    return error?.code === LINK_ALREADY_USED_CODE ? t('newRefuge.linkUsed') : submitErrorText(error, t);
   };
   const steps = STEPS.map((key, index) => ({ label: t(`newRefuge.steps.${key}`), onPress: () => goTo(index) }));
 

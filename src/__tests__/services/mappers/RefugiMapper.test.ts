@@ -1,7 +1,3 @@
-/**
- * Tests for RefugiMapper functions
- */
-
 import {
   mapCoordFromDTO,
   mapCoordToDTO,

@@ -9,12 +9,10 @@ interface DataFieldsProps {
   value: RefugeDraft;
   onChange: (change: Partial<RefugeDraft>) => void;
   errors: DraftErrors;
-  /** Municipi i regió són els del refugi veí, no els ha escrit ningú. */
   approximate?: boolean;
   approximateAltitude?: boolean;
 }
 
-/** Nom, municipi, regió, altitud i places: el pas «Dades» de tots els formularis d'un refugi. */
 export function DataFields({ value, onChange, errors, approximate, approximateAltitude }: DataFieldsProps) {
   const { t } = useTranslation();
   const text = (field: DraftField) => ({ value: value[field] as string, onChangeText: (next: string) => onChange({ [field]: next }), error: errors[field], testID: `refuge-${field}` });

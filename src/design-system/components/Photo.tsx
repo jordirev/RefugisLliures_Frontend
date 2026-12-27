@@ -3,14 +3,12 @@ import { PixelRatio, StyleSheet, View, type ImageStyle, type StyleProp, type Vie
 import { Image } from 'expo-image';
 
 export interface PhotoFile { uri: string; cacheKey?: string }
-/** Una foto del servidor: la miniatura, la completa per quan es veu gran i l'esborrany de mentre es carrega. */
 export interface PhotoSource extends PhotoFile { large?: PhotoFile; blurhash?: string | null }
 
-/** Costat llarg de les miniatures del servidor, i quant es poden estirar abans que es noti. */
 const THUMB_EDGE = 400;
 const STRETCH = 1.5;
 
-interface PhotoProps { source: PhotoSource | number | null | undefined; style?: StyleProp<ImageStyle>; transition?: number; recyclingKey?: string; /** Cert mentre se'n baixa alguna. Una il·lustració de l'app no compta. */ onLoading?: (loading: boolean) => void; testID?: string; /** `contain` l'ensenya sencera, sense retallar-la. */ fit?: 'cover' | 'contain' }
+interface PhotoProps { source: PhotoSource | number | null | undefined; style?: StyleProp<ImageStyle>; transition?: number; recyclingKey?: string; onLoading?: (loading: boolean) => void; testID?: string; fit?: 'cover' | 'contain' }
 
 /**
  * Foto que omple el seu lloc. Comença amb la miniatura i, si el lloc és massa gran per a ella, hi posa la completa
@@ -24,7 +22,6 @@ export function Photo({ source, style, transition = 150, recyclingKey, onLoading
   const [shown, setShown] = useState<{ uri: string; cacheKey?: string }>();
   const photo = typeof source === 'object' ? source : null;
   const key = photo?.cacheKey ?? photo?.uri;
-  // El servidor signa les adreces: la mateixa foto torna amb una altra, i tornar-la a posar la faria parpellejar
   const thumb = photo && shown?.cacheKey && shown.cacheKey === photo.cacheKey ? shown : photo && { uri: photo.uri, cacheKey: photo.cacheKey };
   const large = edge * PixelRatio.get() > THUMB_EDGE * STRETCH ? photo?.large : undefined;
   return (

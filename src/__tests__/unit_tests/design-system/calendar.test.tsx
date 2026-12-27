@@ -1,4 +1,3 @@
-/** La franja que uneix la primera data triada i l'última: una de sola per setmana, i les puntes a mig dia. */
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';

@@ -1,30 +1,10 @@
-/**
- * Tests unitaris per AuthService
- * 
- * Aquest fitxer cobreix:
- * - Registre d'usuaris (signUp)
- * - Login amb email/password (login)
- * - Login amb Google (loginWithGoogle)
- * - Tancament de sessió (logout)
- * - Recuperació de contrasenya (resetPassword)
- * - Reenviar email de verificació (resendVerificationEmail)
- * - Obtenir token d'autenticació (getAuthToken)
- * - Obtenir usuari actual (getCurrentUser)
- * - Observador d'estat (onAuthStateChange)
- * - Recarregar usuari (reloadUser)
- * - Eliminar compte (deleteAccount)
- * - Canviar contrasenya (changePassword)
- * - Canviar email (changeEmail)
- * - Utilitats (getErrorMessageKey, isGoogleSignInAvailable)
- * 
- * Escenaris d'èxit i límit per màxim coverage
- */
-
 import type { SignUpData, LoginData } from '../../../services/AuthService';
+import { getAuthToken } from '../../../services/authToken';
 import { UsersService } from '../../../services/UsersService';
+import { authErrorKey } from '../../../utils/authErrors';
+import { NO_NETWORK_CODE } from '../../../services/apiErrors';
 import * as firebase from '../../../services/firebase';
 
-// Mock de Google Sign In - definit abans del mock del mòdul
 const mockGoogleSignin = {
   configure: jest.fn(),
   hasPlayServices: jest.fn(),
@@ -33,10 +13,8 @@ const mockGoogleSignin = {
   signOut: jest.fn().mockResolvedValue(undefined),
 };
 
-// Mock del credential de GoogleAuthProvider
 const mockGoogleCredential = jest.fn().mockReturnValue('google-credential');
 
-// Mock de les dependències
 jest.mock('../../../services/firebase');
 jest.mock('../../../services/UsersService');
 jest.mock('@env', () => ({
@@ -47,15 +25,12 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   GoogleSignin: mockGoogleSignin,
 }));
 
-// Necessitem fer que AuthService carregui el mock de GoogleSignin
 let AuthService: typeof import('../../../services/AuthService').AuthService;
 
 describe('AuthService - Tests Unitaris', () => {
   beforeAll(() => {
-    // Carregar AuthService després que els mocks estiguin configurats
     AuthService = require('../../../services/AuthService').AuthService;
   });
-  // Mocks de Firebase
   const mockAuth = {
     currentUser: null,
   } as any;
@@ -91,7 +66,6 @@ describe('AuthService - Tests Unitaris', () => {
     };
 
     it('hauria de registrar un usuari amb èxit', async () => {
-      // Arrange
       (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
       (firebase.updateProfile as jest.Mock).mockResolvedValue(undefined);
       (firebase.sendEmailVerification as jest.Mock).mockResolvedValue(undefined);
@@ -104,10 +78,8 @@ describe('AuthService - Tests Unitaris', () => {
       });
       (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       const result = await AuthService.signUp(signUpData);
 
-      // Assert
       expect(firebase.createUserWithEmailAndPassword).toHaveBeenCalledWith(
         mockAuth,
         signUpData.email,
@@ -122,26 +94,33 @@ describe('AuthService - Tests Unitaris', () => {
           username: signUpData.username,
           email: signUpData.email,
           language: signUpData.language,
-        },
-        'mock-token'
+        }
       );
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
       expect(result).toBe(mockUser);
     });
 
     it('hauria d\'eliminar l\'usuari de Firebase si falla la creació al backend', async () => {
-      // Arrange
       (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
       (firebase.updateProfile as jest.Mock).mockResolvedValue(undefined);
       (firebase.sendEmailVerification as jest.Mock).mockResolvedValue(undefined);
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('mock-token');
       (UsersService.createUser as jest.Mock).mockResolvedValue(null);
 
-      // Act & Assert
       await expect(AuthService.signUp(signUpData)).rejects.toThrow(
         'Error creant l\'usuari al backend'
       );
       expect(mockUser.delete).toHaveBeenCalled();
+    });
+
+    it.each(['eu', 'gl', 'oc', 'pt'] as const)('si el servidor no coneix %s, crea el compte en català', async (language) => {
+      (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
+      (UsersService.createUser as jest.Mock).mockResolvedValueOnce(null).mockResolvedValueOnce({ uid: mockUser.uid });
+
+      await AuthService.signUp({ ...signUpData, language });
+
+      expect((UsersService.createUser as jest.Mock).mock.calls.map(([data]) => data.language)).toEqual([language, 'ca']);
+      expect(mockUser.delete).not.toHaveBeenCalled();
     });
 
     it('hauria d\'enviar birth_date i esborrar l\'usuari de Firebase si el backend respon underage', async () => {
@@ -156,32 +135,26 @@ describe('AuthService - Tests Unitaris', () => {
         code: 'underage',
       });
       expect(UsersService.createUser).toHaveBeenCalledWith(
-        expect.objectContaining({ birth_date: '2015-01-01' }),
-        'mock-token'
+        expect.objectContaining({ birth_date: '2015-01-01' })
       );
       expect(mockUser.delete).toHaveBeenCalled();
-      // No s'envia el correu de verificació d'un compte esborrat
       expect(firebase.sendEmailVerification).not.toHaveBeenCalled();
     });
 
     it('hauria de propagar errors de Firebase', async () => {
-      // Arrange
       const firebaseError = new Error('auth/email-already-in-use');
       (firebase.createUserWithEmailAndPassword as jest.Mock).mockRejectedValue(firebaseError);
 
-      // Act & Assert
       await expect(AuthService.signUp(signUpData)).rejects.toThrow(firebaseError);
     });
 
     it('hauria de gestionar errors en l\'enviament d\'email de verificació', async () => {
-      // Arrange
       (firebase.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
       (firebase.updateProfile as jest.Mock).mockResolvedValue(undefined);
       (firebase.sendEmailVerification as jest.Mock).mockRejectedValue(
         new Error('Failed to send verification email')
       );
 
-      // Act & Assert
       await expect(AuthService.signUp(signUpData)).rejects.toThrow();
     });
   });
@@ -193,13 +166,10 @@ describe('AuthService - Tests Unitaris', () => {
     };
 
     it('hauria de fer login amb credencials correctes', async () => {
-      // Arrange
       (firebase.signInWithEmailAndPassword as jest.Mock).mockResolvedValue(mockUserCredential);
 
-      // Act
       const result = await AuthService.login(loginData);
 
-      // Assert
       expect(firebase.signInWithEmailAndPassword).toHaveBeenCalledWith(
         mockAuth,
         loginData.email,
@@ -209,34 +179,27 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de retornar l\'usuari amb totes les propietats', async () => {
-      // Arrange
       const verifiedUser = { ...mockUser, emailVerified: true };
       (firebase.signInWithEmailAndPassword as jest.Mock).mockResolvedValue({
         user: verifiedUser,
       });
 
-      // Act
       const result = await AuthService.login(loginData);
 
-      // Assert
       expect(result.emailVerified).toBe(true);
     });
 
     it('hauria de fallar amb credencials incorrectes', async () => {
-      // Arrange
       const authError = new Error('auth/wrong-password');
       (firebase.signInWithEmailAndPassword as jest.Mock).mockRejectedValue(authError);
 
-      // Act & Assert
       await expect(AuthService.login(loginData)).rejects.toThrow(authError);
     });
 
     it('hauria de fallar amb usuari no existent', async () => {
-      // Arrange
       const authError = new Error('auth/user-not-found');
       (firebase.signInWithEmailAndPassword as jest.Mock).mockRejectedValue(authError);
 
-      // Act & Assert
       await expect(AuthService.login(loginData)).rejects.toThrow(authError);
     });
   });
@@ -260,7 +223,6 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de fer login amb Google per usuari existent', async () => {
-      // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       mockGoogleSignin.signIn.mockResolvedValue({
         data: { idToken: 'google-id-token' },
@@ -275,21 +237,17 @@ describe('AuthService - Tests Unitaris', () => {
         email: mockGoogleUser.email,
       });
 
-      // Act
       const result = await AuthService.loginWithGoogle();
 
-      // Assert
       expect(mockGoogleSignin.configure).toHaveBeenCalled();
       expect(mockGoogleSignin.hasPlayServices).toHaveBeenCalled();
       expect(mockGoogleSignin.signIn).toHaveBeenCalled();
-      // S'oblida el compte anterior abans, perquè sempre surti el selector
       expect(mockGoogleSignin.signOut.mock.invocationCallOrder.at(-1)).toBeLessThan(mockGoogleSignin.signIn.mock.invocationCallOrder.at(-1)!);
       expect(firebase.signInWithCredential).toHaveBeenCalledWith(mockAuth, 'google-credential');
       expect(result).toBe(mockGoogleUser);
     });
 
     it('hauria de crear usuari al backend per usuari nou de Google', async () => {
-      // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       mockGoogleSignin.signIn.mockResolvedValue({
         data: { idToken: 'google-id-token' },
@@ -305,47 +263,39 @@ describe('AuthService - Tests Unitaris', () => {
         email: mockGoogleUser.email,
       });
 
-      // Act
       const result = await AuthService.loginWithGoogle();
 
-      // Assert
       expect(UsersService.createUser).toHaveBeenCalledWith(
         {
           username: mockGoogleUser.displayName,
           email: mockGoogleUser.email,
           language: 'ca',
-        },
-        'google-token'
+        }
       );
       expect(result).toBe(mockGoogleUser);
     });
 
     it('hauria de gestionar error si no hi ha ID token', async () => {
-      // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       mockGoogleSignin.signIn.mockResolvedValue({
         data: { idToken: null },
       });
 
-      // Act & Assert
       await expect(AuthService.loginWithGoogle()).rejects.toThrow(
         'No s\'ha pogut obtenir l\'ID token de Google'
       );
     }, 10000);
 
     it('hauria de gestionar cancel·lació del login', async () => {
-      // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       const log = jest.spyOn(console, 'error');
       mockGoogleSignin.signIn.mockResolvedValue({ type: 'cancelled', data: null });
 
-      // Act & Assert
       await expect(AuthService.loginWithGoogle()).rejects.toThrow('LOGIN_CANCELLED');
       expect(log).not.toHaveBeenCalled();
     }, 10000);
 
     it('hauria de continuar encara que falli la creació al backend', async () => {
-      // Arrange
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       mockGoogleSignin.signIn.mockResolvedValue({
         data: { idToken: 'google-id-token' },
@@ -356,15 +306,12 @@ describe('AuthService - Tests Unitaris', () => {
       (UsersService.getUserByUid as jest.Mock).mockResolvedValue(null);
       (UsersService.createUser as jest.Mock).mockResolvedValue(null);
 
-      // Act
       const result = await AuthService.loginWithGoogle();
 
-      // Assert
       expect(result).toBe(mockGoogleUser);
     });
 
     it('hauria de gestionar nom d\'usuari alternatiu quan displayName és null', async () => {
-      // Arrange
       const userWithoutName = { ...mockGoogleUser, displayName: null };
       mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
       mockGoogleSignin.signIn.mockResolvedValue({
@@ -379,28 +326,22 @@ describe('AuthService - Tests Unitaris', () => {
         uid: userWithoutName.uid,
       });
 
-      // Act
       await AuthService.loginWithGoogle();
 
-      // Assert
       expect(UsersService.createUser).toHaveBeenCalledWith(
         expect.objectContaining({
           username: 'google',
-        }),
-        expect.any(String)
+        })
       );
     });
   });
 
   describe('logout', () => {
     it('hauria de tancar sessió correctament', async () => {
-      // Arrange
       (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.logout();
 
-      // Assert
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
       expect(mockGoogleSignin.signOut).toHaveBeenCalled();
     });
@@ -426,11 +367,9 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de propagar errors de Firebase', async () => {
-      // Arrange
       const error = new Error('Sign out failed');
       (firebase.signOut as jest.Mock).mockRejectedValue(error);
 
-      // Act & Assert
       await expect(AuthService.logout()).rejects.toThrow(error);
     });
   });
@@ -439,65 +378,50 @@ describe('AuthService - Tests Unitaris', () => {
     const email = 'reset@example.com';
 
     it('hauria d\'enviar email de recuperació', async () => {
-      // Arrange
       (firebase.sendPasswordResetEmail as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.resetPassword(email);
 
-      // Assert
       expect(firebase.sendPasswordResetEmail).toHaveBeenCalledWith(mockAuth, email);
     });
 
     it('hauria de propagar errors de Firebase', async () => {
-      // Arrange
       const error = new Error('auth/user-not-found');
       (firebase.sendPasswordResetEmail as jest.Mock).mockRejectedValue(error);
 
-      // Act & Assert
       await expect(AuthService.resetPassword(email)).rejects.toThrow(error);
     });
   });
 
   describe('resendVerificationEmail', () => {
     it('hauria d\'enviar email de verificació amb usuari proporcionat', async () => {
-      // Arrange
       (firebase.sendEmailVerification as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.resendVerificationEmail(mockUser);
 
-      // Assert
       expect(firebase.sendEmailVerification).toHaveBeenCalledWith(mockUser);
     });
 
     it('hauria d\'utilitzar currentUser si no es proporciona usuari', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       (firebase.sendEmailVerification as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.resendVerificationEmail();
 
-      // Assert
       expect(firebase.sendEmailVerification).toHaveBeenCalledWith(mockUser);
     });
 
     it('hauria de fallar si no hi ha usuari autenticat', async () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act & Assert
       await expect(AuthService.resendVerificationEmail()).rejects.toThrow(
         'No hi ha cap usuari autenticat'
       );
     });
 
     it('hauria de fallar si l\'email ja està verificat', async () => {
-      // Arrange
       const verifiedUser = { ...mockUser, emailVerified: true };
 
-      // Act & Assert
       await expect(AuthService.resendVerificationEmail(verifiedUser)).rejects.toThrow(
         'L\'email ja està verificat'
       );
@@ -512,10 +436,18 @@ describe('AuthService - Tests Unitaris', () => {
       );
       (firebase.signOut as jest.Mock).mockResolvedValue(undefined);
 
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       expect(token).toBeNull();
       expect(firebase.signOut).toHaveBeenCalledWith(mockAuth);
+    });
+
+    it('si no la pot tancar, tampoc dona cap token ni peta', async () => {
+      mockAuth.currentUser = mockUser;
+      (mockUser.getIdToken as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('expired'), { code: 'auth/user-token-expired' }));
+      (firebase.signOut as jest.Mock).mockRejectedValueOnce(new Error('x'));
+
+      expect(await getAuthToken()).toBeNull();
     });
 
     it('no tanca la sessió per un error de xarxa', async () => {
@@ -524,7 +456,7 @@ describe('AuthService - Tests Unitaris', () => {
         Object.assign(new Error('net'), { code: 'auth/network-request-failed' })
       );
 
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
       expect(token).toBeNull();
       expect(firebase.signOut).not.toHaveBeenCalled();
@@ -533,126 +465,71 @@ describe('AuthService - Tests Unitaris', () => {
 
   describe('getAuthToken', () => {
     it('hauria de retornar el token d\'un usuari autenticat', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('test-token');
 
-      // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
-      // Assert
       expect(token).toBe('test-token');
       expect(mockUser.getIdToken).toHaveBeenCalledWith(false);
     });
 
     it('hauria de forçar refresh si es sol·licita', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       (mockUser.getIdToken as jest.Mock).mockResolvedValue('refreshed-token');
 
-      // Act
-      const token = await AuthService.getAuthToken(true);
+      const token = await getAuthToken(true);
 
-      // Assert
       expect(token).toBe('refreshed-token');
       expect(mockUser.getIdToken).toHaveBeenCalledWith(true);
     });
 
     it('hauria de retornar null si no hi ha usuari', async () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
-      // Assert
       expect(token).toBeNull();
     });
 
     it('hauria de retornar null en cas d\'error', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       (mockUser.getIdToken as jest.Mock).mockRejectedValue(new Error('Token error'));
 
-      // Act
-      const token = await AuthService.getAuthToken();
+      const token = await getAuthToken();
 
-      // Assert
       expect(token).toBeNull();
     });
   });
 
   describe('getCurrentUser', () => {
     it('hauria de retornar l\'usuari actual', () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
 
-      // Act
       const user = AuthService.getCurrentUser();
 
-      // Assert
       expect(user).toBe(mockUser);
     });
 
     it('hauria de retornar null si no hi ha usuari', () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act
       const user = AuthService.getCurrentUser();
 
-      // Assert
       expect(user).toBeNull();
     });
   });
 
   describe('onAuthStateChange', () => {
     it('hauria de subscriure a canvis d\'estat', () => {
-      // Arrange
       const callback = jest.fn();
       const unsubscribe = jest.fn();
       (firebase.onAuthStateChanged as jest.Mock).mockReturnValue(unsubscribe);
 
-      // Act
       const result = AuthService.onAuthStateChange(callback);
 
-      // Assert
       expect(firebase.onAuthStateChanged).toHaveBeenCalledWith(mockAuth, callback);
       expect(result).toBe(unsubscribe);
-    });
-  });
-
-  describe('reloadUser', () => {
-    it('hauria de recarregar informació de l\'usuari', async () => {
-      // Arrange
-      mockAuth.currentUser = mockUser;
-      (mockUser.reload as jest.Mock).mockResolvedValue(undefined);
-
-      // Act
-      await AuthService.reloadUser();
-
-      // Assert
-      expect(mockUser.reload).toHaveBeenCalled();
-    });
-
-    it('hauria de fallar si no hi ha usuari', async () => {
-      // Arrange
-      mockAuth.currentUser = null;
-
-      // Act & Assert
-      await expect(AuthService.reloadUser()).rejects.toThrow(
-        'No hi ha cap usuari autenticat'
-      );
-    });
-
-    it('hauria de propagar errors de reload', async () => {
-      // Arrange
-      mockAuth.currentUser = mockUser;
-      const error = new Error('Reload failed');
-      (mockUser.reload as jest.Mock).mockRejectedValue(error);
-
-      // Act & Assert
-      await expect(AuthService.reloadUser()).rejects.toThrow(error);
     });
   });
 
@@ -723,11 +600,11 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('delete_unauthorized es tradueix a auth.errors.deleteUnauthorized', () => {
-      expect(AuthService.getErrorMessageKey('delete_unauthorized')).toBe('auth.errors.deleteUnauthorized');
+      expect(authErrorKey('delete_unauthorized')).toBe('auth.errors.deleteUnauthorized');
     });
 
     it('delete_failed es tradueix a auth.errors.deleteFailed', () => {
-      expect(AuthService.getErrorMessageKey('delete_failed')).toBe('auth.errors.deleteFailed');
+      expect(authErrorKey('delete_failed')).toBe('auth.errors.deleteFailed');
     });
 
     it("si el tancament de sessió local falla després d'esborrar, no llança", async () => {
@@ -740,10 +617,8 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de fallar si no hi ha usuari', async () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act & Assert
       await expect(AuthService.deleteAccount()).rejects.toThrow(
         'No hi ha cap usuari autenticat'
       );
@@ -841,17 +716,14 @@ describe('AuthService - Tests Unitaris', () => {
     const newPassword = 'NewPass123!';
 
     it('hauria de canviar la contrasenya correctament', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       const mockCredential = { providerId: 'password' };
       (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue(mockCredential);
       (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
       (firebase.updatePassword as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.changePassword(currentPassword, newPassword);
 
-      // Assert
       expect(firebase.EmailAuthProvider.credential).toHaveBeenCalledWith(
         mockUser.email,
         currentPassword
@@ -864,33 +736,27 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de fallar si no hi ha usuari', async () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act & Assert
       await expect(AuthService.changePassword(currentPassword, newPassword)).rejects.toThrow(
         'No hi ha cap usuari autenticat'
       );
     });
 
     it('hauria de fallar si l\'usuari no té email', async () => {
-      // Arrange
       mockAuth.currentUser = { ...mockUser, email: null };
 
-      // Act & Assert
       await expect(AuthService.changePassword(currentPassword, newPassword)).rejects.toThrow(
         'No hi ha cap usuari autenticat'
       );
     });
 
     it('hauria de propagar errors de reautenticació', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       const error = new Error('auth/wrong-password');
       (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue({});
       (firebase.reauthenticateWithCredential as jest.Mock).mockRejectedValue(error);
 
-      // Act & Assert
       await expect(AuthService.changePassword(currentPassword, newPassword)).rejects.toThrow(
         error
       );
@@ -902,17 +768,14 @@ describe('AuthService - Tests Unitaris', () => {
     const newEmail = 'newemail@example.com';
 
     it('hauria de canviar l\'email correctament', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       const mockCredential = { providerId: 'password' };
       (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue(mockCredential);
       (firebase.reauthenticateWithCredential as jest.Mock).mockResolvedValue(undefined);
       (firebase.verifyBeforeUpdateEmail as jest.Mock).mockResolvedValue(undefined);
 
-      // Act
       await AuthService.changeEmail(password, newEmail);
 
-      // Assert
       expect(firebase.EmailAuthProvider.credential).toHaveBeenCalledWith(
         mockUser.email,
         password
@@ -925,17 +788,14 @@ describe('AuthService - Tests Unitaris', () => {
     });
 
     it('hauria de fallar si no hi ha usuari', async () => {
-      // Arrange
       mockAuth.currentUser = null;
 
-      // Act & Assert
       await expect(AuthService.changeEmail(password, newEmail)).rejects.toThrow(
         'No hi ha cap usuari autenticat'
       );
     });
 
     it('hauria de propagar errors de verifyBeforeUpdateEmail', async () => {
-      // Arrange
       mockAuth.currentUser = mockUser;
       const mockCredential = { providerId: 'password' };
       (firebase.EmailAuthProvider.credential as jest.Mock).mockReturnValue(mockCredential);
@@ -943,52 +803,57 @@ describe('AuthService - Tests Unitaris', () => {
       const error = new Error('auth/email-already-in-use');
       (firebase.verifyBeforeUpdateEmail as jest.Mock).mockRejectedValue(error);
 
-      // Act & Assert
       await expect(AuthService.changeEmail(password, newEmail)).rejects.toThrow(error);
     });
   });
 
-  describe('getErrorMessageKey', () => {
+  describe('authErrorKey', () => {
+    it('explica per què el servidor no crea el perfil', () => {
+      expect(authErrorKey('app_check_failed')).toBe('contentErrors.appCheckFailed');
+      expect(authErrorKey('rate_limited')).toBe('contentErrors.rateLimited');
+      expect(authErrorKey('temporarily_blocked')).toBe('contentErrors.temporarilyBlocked');
+      expect(authErrorKey(NO_NETWORK_CODE)).toBe('auth.errors.networkError');
+    });
+
     it('hauria de retornar claus de traducció correctes per errors coneguts', () => {
-      expect(AuthService.getErrorMessageKey('auth/email-already-in-use')).toBe(
+      expect(authErrorKey('auth/email-already-in-use')).toBe(
         'auth.errors.emailInUse'
       );
-      expect(AuthService.getErrorMessageKey('auth/invalid-email')).toBe(
+      expect(authErrorKey('auth/invalid-email')).toBe(
         'auth.errors.invalidEmail'
       );
-      expect(AuthService.getErrorMessageKey('auth/weak-password')).toBe(
+      expect(authErrorKey('auth/weak-password')).toBe(
         'auth.errors.weakPassword'
       );
-      expect(AuthService.getErrorMessageKey('auth/user-disabled')).toBe(
+      expect(authErrorKey('auth/user-disabled')).toBe(
         'auth.errors.userDisabled'
       );
-      expect(AuthService.getErrorMessageKey('auth/user-not-found')).toBe(
+      expect(authErrorKey('auth/user-not-found')).toBe(
         'auth.errors.invalidCredentials'
       );
-      expect(AuthService.getErrorMessageKey('auth/wrong-password')).toBe(
+      expect(authErrorKey('auth/wrong-password')).toBe(
         'auth.errors.invalidCredentials'
       );
-      expect(AuthService.getErrorMessageKey('auth/too-many-requests')).toBe(
+      expect(authErrorKey('auth/too-many-requests')).toBe(
         'auth.errors.tooManyRequests'
       );
-      expect(AuthService.getErrorMessageKey('auth/network-request-failed')).toBe(
+      expect(authErrorKey('auth/network-request-failed')).toBe(
         'auth.errors.networkError'
       );
-      expect(AuthService.getErrorMessageKey('GOOGLE_SIGNIN_NOT_AVAILABLE')).toBe(
+      expect(authErrorKey('GOOGLE_SIGNIN_NOT_AVAILABLE')).toBe(
         'auth.errors.googleSigninNotAvailable'
       );
     });
 
     it('hauria de retornar clau genèrica per errors desconeguts', () => {
-      expect(AuthService.getErrorMessageKey('unknown-error')).toBe('auth.errors.generic');
-      expect(AuthService.getErrorMessageKey('custom/error')).toBe('auth.errors.generic');
-      expect(AuthService.getErrorMessageKey('')).toBe('auth.errors.generic');
+      expect(authErrorKey('unknown-error')).toBe('auth.errors.generic');
+      expect(authErrorKey('custom/error')).toBe('auth.errors.generic');
+      expect(authErrorKey('')).toBe('auth.errors.generic');
     });
   });
 
   describe('isGoogleSignInAvailable', () => {
     it('hauria de retornar true si Google Sign In està disponible', () => {
-      // L'import del mock ja fa que estigui disponible
       expect(AuthService.isGoogleSignInAvailable()).toBe(true);
     });
   });

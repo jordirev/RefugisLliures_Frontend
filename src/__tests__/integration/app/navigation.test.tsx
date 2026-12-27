@@ -1,4 +1,3 @@
-/** Quines pantalles hi ha segons la sessió, i la barra de pestanyes. */
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 

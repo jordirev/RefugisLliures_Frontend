@@ -6,7 +6,7 @@ import { getMediaErrorKey } from '../../hooks/useMediaUpload';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { PreparedMediaFile } from '../../repositories';
 import { useAppNavigation } from '../../shell/navigation/useAppNavigation';
-import { getContentErrorMessage } from '../../utils/apiErrorMessage';
+import { submitErrorText } from '../../utils/apiErrorMessage';
 import { formatLongDate } from '../../utils/dates';
 import { discard, filesOf, retry, type OutboxJob, type Unsent } from './outbox';
 import { useIsCutOff } from './useConnectivity';
@@ -17,7 +17,6 @@ const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfa
 const THUMB = 56;
 const SHOWN = 4;
 
-/** Les primeres fotos que esperen, i quantes n'hi ha més. */
 function Thumbs({ files }: { files: readonly PreparedMediaFile[] }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -45,8 +44,7 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   const day = 'date' in job ? formatLongDate(job.date, i18n.language) : null;
   const text = day && job.kind === 'visit' ? t('unsent.visitText', { date: day, count: job.people }) : day ?? written;
   const files = filesOf(job);
-  const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? getContentErrorMessage(error, t, 'ds.submitFailed').message : null;
-  // Un vídeo pot trigar minuts. La resta és un moment: dir-ho només faria pampallugues
+  const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? submitErrorText(error, t) : null;
   const uploading = sending && job.kind === 'media';
   const status = failed ? 'failed' : uploading ? 'uploading' : 'waiting';
   const tone = failed ? colors.danger : colors.warning;
@@ -76,7 +74,6 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge }: { i
   );
 }
 
-/** El que només és al telèfon: espera la connexió o no s'ha pogut enviar. `atRefuge`: ja som a la fitxa, el nom no cal. */
 export function UnsentCards({ items, atRefuge = false }: { items: readonly Unsent[]; atRefuge?: boolean }) {
   return <>{items.map((item) => <UnsentCard key={item.id} item={item} atRefuge={atRefuge} />)}</>;
 }

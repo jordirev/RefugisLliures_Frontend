@@ -1,16 +1,6 @@
-/**
- * Tests unitaris per a authUtils
- *
- * Aquest fitxer cobreix:
- * - isUserAdmin
- * - getUserRole
- * - Gestió d'errors
- */
-
-import { isUserAdmin, getUserRole } from '../../../utils/authUtils';
+import { isUserAdmin } from '../../../utils/authUtils';
 import { getAuth } from 'firebase/auth';
 
-// Mock firebase/auth
 jest.mock('firebase/auth', () => ({
   getAuth: jest.fn(),
 }));
@@ -80,66 +70,6 @@ describe('authUtils', () => {
       const result = await isUserAdmin();
 
       expect(result).toBe(false);
-    });
-  });
-
-  describe('getUserRole', () => {
-    it('hauria de retornar el rol de l\'usuari', async () => {
-      const mockUser = {
-        getIdTokenResult: jest.fn().mockResolvedValue({
-          claims: { role: 'admin' },
-        }),
-      };
-      mockGetAuth.mockReturnValue({ currentUser: mockUser });
-
-      const result = await getUserRole();
-
-      expect(result).toBe('admin');
-    });
-
-    it('hauria de retornar null si no hi ha usuari', async () => {
-      mockGetAuth.mockReturnValue({ currentUser: null });
-
-      const result = await getUserRole();
-
-      expect(result).toBeNull();
-    });
-
-    it('hauria de retornar null si no hi ha claim de rol', async () => {
-      const mockUser = {
-        getIdTokenResult: jest.fn().mockResolvedValue({
-          claims: {},
-        }),
-      };
-      mockGetAuth.mockReturnValue({ currentUser: mockUser });
-
-      const result = await getUserRole();
-
-      expect(result).toBeNull();
-    });
-
-    it('hauria de retornar null si hi ha un error', async () => {
-      const mockUser = {
-        getIdTokenResult: jest.fn().mockRejectedValue(new Error('Token error')),
-      };
-      mockGetAuth.mockReturnValue({ currentUser: mockUser });
-
-      const result = await getUserRole();
-
-      expect(result).toBeNull();
-    });
-
-    it('hauria de retornar el rol correcte per a usuari normal', async () => {
-      const mockUser = {
-        getIdTokenResult: jest.fn().mockResolvedValue({
-          claims: { role: 'user' },
-        }),
-      };
-      mockGetAuth.mockReturnValue({ currentUser: mockUser });
-
-      const result = await getUserRole();
-
-      expect(result).toBe('user');
     });
   });
 });

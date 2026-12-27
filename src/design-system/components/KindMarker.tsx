@@ -7,7 +7,6 @@ import { markerPaths } from '../icons/markerPaths';
 
 const SIZES = { map: { size: 34, glyph: 24, border: 2.5 }, pin: { size: 44, glyph: 30, border: 3 }, picker: { size: 60, glyph: 36, border: 3 } };
 
-/** Marca del mapa: `pin` assenyala un sol refugi i `picker` és la que es queda quieta mentre es mou el mapa. */
 export function KindMarker({ kind = 'open', variant = 'map' }: { kind?: RefugeKind; variant?: keyof typeof SIZES }) {
   const colors = useColors();
   const styles = useThemed(sheet);

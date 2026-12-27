@@ -1,4 +1,3 @@
-/** El que l'app publicada no pot deixar anar: registres, i dades d'un compte que ja no hi és. */
 import { fetchWithLog, logApi } from '../../../services/fetchWithLog';
 import { forgetPending } from '../../../features/entry/useEmailVerification';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';

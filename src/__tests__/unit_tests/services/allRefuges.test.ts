@@ -1,4 +1,3 @@
-/** La llista sencera de refugis: dues respostes del backend en una. */
 import { fetchAllRefuges } from '../../../services/allRefuges';
 
 const point = (id: string) => ({ id, name: `Refugi ${id}`, coord: { lat: 42, long: 1 }, geohash: 'sp' });

@@ -1,7 +1,3 @@
-/**
- * Pinta una pantalla amb la sessió, les memòries i els repositoris de prova de debò.
- * Només es simula la navegació. S'ha d'importar abans que cap pantalla.
- */
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
@@ -41,7 +37,6 @@ import { mockControl } from '../../repositories/mock';
 mockControl.latency = 0;
 export { mockControl };
 
-/** Com el navegador de debò: cap pantalla es pinta fins que se sap si hi ha sessió. */
 function WhenReady({ children }: { children: React.ReactNode }) {
   return useAuth().isLoading ? null : <>{children}</>;
 }
@@ -63,10 +58,8 @@ export async function renderScreen(Screen: React.ComponentType, params?: Record<
   );
 }
 
-/** Per al que passa al cap d'una estona, sense còpia del perfil al telèfon. Torna com fer avançar el rellotge; després cal `jest.useRealTimers()`. */
 export async function renderWithClock(Screen: React.ComponentType, testID: string, params?: Record<string, unknown>) {
   await AsyncStorage.clear();
-  // Un test anterior pot haver deixat el telèfon sense connexió
   jest.mocked(NetInfo.addEventListener).mockImplementation(() => () => undefined);
   jest.useFakeTimers();
   const { queryByTestId } = await renderScreen(Screen, params);

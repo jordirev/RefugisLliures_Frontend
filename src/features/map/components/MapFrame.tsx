@@ -8,7 +8,6 @@ import type { MapFrameHandle, MapFrameProps } from './MapFrame.types';
 // Els tipus de la llibreria no lliguen amb `strict: false`
 const Web = WebView as unknown as React.ComponentType<WebViewProps & React.RefAttributes<WebView>>;
 
-/** El mapa al telèfon. La pàgina es crea un sol cop; després tot són missatges. */
 export const MapFrame = forwardRef<MapFrameHandle, MapFrameProps>(function MapFrame({ options, onEvent, title }, ref) {
   const styles = useThemed(sheet);
   const [html] = useState(() => buildMapDocument(options));
@@ -28,7 +27,6 @@ export const MapFrame = forwardRef<MapFrameHandle, MapFrameProps>(function MapFr
         try {
           onEvent(JSON.parse(event.nativeEvent.data));
         } catch {
-          // Un missatge que no és nostre no ha de fer caure el mapa
         }
       }}
       javaScriptEnabled

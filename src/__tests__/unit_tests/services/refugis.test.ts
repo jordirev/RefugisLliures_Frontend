@@ -1,13 +1,3 @@
-/**
- * Tests unitaris per a models, mappers, DTOs i validacions de Refugis Lliures
- * 
- * Aquest fitxer cobreix:
- * - Models de dades (Location, Coord, Filters)
- * - DTOs (RefugiDTO, CoordDTO, InfoCompDTO, etc.)
- * - Mappers (RefugiMapper, CoordMapper)
- * - Validacions i conversions
- */
-
 import { Location, Coord, Filters } from '../../../models';
 import {
   RefugiDTO,
@@ -870,7 +860,7 @@ describe('Validacions i casos límit', () => {
         id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
-        altitude: 8848, // Everest
+        altitude: 8848,
       };
 
       expect(location.altitude).toBe(8848);
@@ -985,11 +975,11 @@ describe('Validacions i casos límit', () => {
         id: '1',
         name: 'Test',
         coord: { long: 1, lat: 42 },
-        type: '  FERMÉE  ', // amb espais
+        type: '  FERMÉE  ',
       };
 
       const location = mapRefugiFromDTO(refugiDTO);
-      expect(location.type).toBe('  FERMÉE  '); // es manté tal qual
+      expect(location.type).toBe('  FERMÉE  ');
     });
   });
 });

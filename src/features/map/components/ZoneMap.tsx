@@ -13,11 +13,9 @@ interface ZoneMapProps {
   selected: string | null;
   onSelect: (id: string) => void;
   layer: MapLayer | 'offline';
-  /** Alçada que tapa el plafó de sota: la zona triada s'ha de veure sencera. */
   covered: number;
 }
 
-/** El mapa partit en rectangles, per triar quin tros es baixa. */
 export function ZoneMap({ areas, selected, onSelect, layer, covered }: ZoneMapProps) {
   const { t } = useTranslation();
   const scheme = useScheme();

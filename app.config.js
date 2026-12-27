@@ -1,10 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-// 1. Ruta a l'arrel del projecte (on Expo busca per defecte durant el prebuild)
 const rootPath = path.resolve(__dirname, 'google-services.json');
 
-// 2. Injecció del fitxer de Firebase des de la variable d'entorn d'EAS: de tipus fitxer (EAS en dona la ruta) o text en Base64
 const googleServices = process.env.GOOGLE_SERVICES_JSON_BASE64;
 if (googleServices) {
   try {
@@ -12,10 +10,8 @@ if (googleServices) {
       ? fs.readFileSync(googleServices, 'utf-8')
       : Buffer.from(googleServices, 'base64').toString('utf-8');
 
-    // Validem que el contingut sigui un JSON vàlid
     JSON.parse(config);
 
-    // Escrivim el fitxer a l'arrel
     fs.writeFileSync(rootPath, config);
 
     console.log("✅ google-services.json generat correctament a l'arrel per al prebuild.");
@@ -41,14 +37,12 @@ export default {
     
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "cat.refugislliures.app", // Cambiar valor. Abans s'ha de crear una IOs APP al firebase
-      buildNumber: "1", // S'incrementar amb cada nova versió de producció
-      // IMPORTANT: Expo farà servir aquest fitxer de l'arrel per generar la carpeta ios/
+      bundleIdentifier: "cat.refugislliures.app",
+      buildNumber: "1",
       googleServicesFile: "./GoogleService-Info.plist"
     },
     
     android: {
-      // Es veu un instant entre el logo i l'app: el mateix color que el fons del logo
       backgroundColor: "#1C3D32",
       adaptiveIcon: {
         foregroundImage: "./assets/logo.png",
@@ -56,10 +50,8 @@ export default {
         backgroundColor: "#FFFFFF"
       },
       package: "com.refugislliures.app",
-      versionCode: 1, // S'incrementar amb cada nova versió de producció
-      // IMPORTANT: Expo farà servir aquest fitxer de l'arrel per generar la carpeta android/
+      versionCode: 1,
       googleServicesFile: "./google-services.json",
-      // Es demanen la ubicació i, amb expo-notifications, les notificacions. Les fotos es trien amb el selector del sistema
       permissions: ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],
       // Les llibreries n'afegeixen d'altres que l'app no fa servir
       blockedPermissions: [
@@ -75,7 +67,6 @@ export default {
     },
 
     plugins: [
-      // El que es veu mentre s'obre l'app: igual que `Splash` de RootNavigator, sense salts de color
       ["expo-splash-screen", { "image": "./src/assets/images/logo-white.png", "imageWidth": 150, "backgroundColor": "#1C3D32", "dark": { "image": "./src/assets/images/logo-white.png", "backgroundColor": "#24473C" } }],
       [
         "expo-location",
@@ -85,7 +76,6 @@ export default {
       ],
       ["expo-image-picker", { "cameraPermission": false, "microphonePermission": false }],
       "@react-native-google-signin/google-signin",
-      // App Check (mòduls natius: cal una build nova)
       "@react-native-firebase/app",
       "@react-native-firebase/app-check",
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#1C3D32", "defaultChannel": "avisos" }],
@@ -93,7 +83,6 @@ export default {
       "expo-image",
       "expo-sharing",
       "expo-status-bar",
-      // Compressió de vídeo al client (mòdul natiu: cal un nou build EAS / dev client)
       "react-native-compressor"
     ],
 

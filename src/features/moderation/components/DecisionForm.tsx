@@ -4,7 +4,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Card, EmptyState, Field, Footer, Header, Note, RadioRow, Rows, Screen, Skeleton, SubmitButton, SubmitError, radius, spacing, useSnackbar } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportAction } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 
 const ACTIONS: readonly { action: MediaReportAction; key: 'keep' | 'remove' | 'strike' }[] = [
   { action: 'dismiss', key: 'keep' },
@@ -14,7 +14,6 @@ const ACTIONS: readonly { action: MediaReportAction; key: 'keep' | 'remove' | 's
 const STATEMENT_MAX = 1000;
 const ERROR_KEYS = { already_resolved: 'moderate.gone', not_found: 'moderate.gone', media_review_pending: 'moderate.photoFirst' };
 
-/** Decidir què es fa amb una cosa denunciada i explicar-ne el motiu. `about` tria si els textos parlen d'una foto o d'un text. */
 export function DecisionForm({ about, subtitle, children, consequence, onResolve }: {
   about: 'photo' | 'text'; subtitle?: string; children: React.ReactNode; consequence?: string; onResolve: (action: MediaReportAction, statement: string) => Promise<unknown>;
 }) {
@@ -47,7 +46,7 @@ export function DecisionForm({ about, subtitle, children, consequence, onResolve
           label={t(keeps ? `moderate.${about}.submitKeep` : `moderate.${about}.submitRemove`)}
           validate={validate}
           action={() => onResolve(action, statement.trim())}
-          errorText={(failure) => getContentErrorMessage(failure, t, 'ds.submitFailed', ERROR_KEYS).message}
+          errorText={(failure) => submitErrorText(failure, t, ERROR_KEYS)}
           onDone={() => { show(t(keeps ? `moderate.${about}.kept` : `moderate.${about}.removed`)); navigation.goBack(); }}
         />
       </Footer>
@@ -55,7 +54,6 @@ export function DecisionForm({ about, subtitle, children, consequence, onResolve
   );
 }
 
-/** Mentre es carrega, o si algú altre ja l'ha resolta. */
 export function MissingReport({ about, isLoading }: { about: 'photo' | 'text'; isLoading: boolean }) {
   const { t } = useTranslation();
   return (

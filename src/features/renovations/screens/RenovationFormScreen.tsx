@@ -7,7 +7,7 @@ import { Body, Calendar, Card, Column, Field, Footer, Header, ListRow, Note, Row
 import { useCreateRenovation, useRenovation, useUpdateRenovation } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location, Renovation } from '../../../models';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude, formatNumber } from '../../../utils/numbers';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 import { useExplorer } from '../../map';
@@ -22,19 +22,16 @@ const MATERIALS_MAX = 500;
 const SUGGESTIONS = 4;
 type Errors = Partial<Record<'refuge' | 'days' | 'description' | 'link', string | null>>;
 
-/** El refugi triat. Obre la fitxa per sobre del formulari: en tornar enrere, tot el que hi havia escrit hi és. */
 function PickedRefuge({ refuge }: { refuge: Location }) {
   const navigation = useAppNavigation();
   return <RefugeListItem refuge={refuge} onPress={(id) => navigation.push('Refuge', { id })} withArrow />;
 }
 
-/** Tria del refugi: s'escriu el nom i les propostes surten a sota. */
 function RefugePicker({ refuge, onPick, error }: { refuge: Location | null; onPick: (refuge: Location | null) => void; error?: string | null }) {
   const { t, i18n } = useTranslation();
   const { all } = useExplorer();
   const [text, setText] = useState('');
   const results = useMemo(() => (refuge ? [] : searchRefuges(all, text, SUGGESTIONS).refuges), [all, refuge, text]);
-  // El teclat taparia el refugi triat i el calendari, que és el que ve després
   const pick = (item: Location) => {
     Keyboard.dismiss();
     onPick(item);
@@ -74,7 +71,6 @@ function RenovationForm({ renovation, initialRefuge }: { renovation?: Renovation
   const from = days[0];
   const to = days.at(-1);
 
-  // Primer toc: el dia d'inici. Segon toc, més tard: l'últim dia. Qualsevol altre torna a començar.
   const pickDay = (day: string) => {
     setDays((current) => (current.length === 1 && day > current[0] ? [current[0], day] : [day]));
     setErrors((current) => ({ ...current, days: null }));
@@ -101,7 +97,7 @@ function RenovationForm({ renovation, initialRefuge }: { renovation?: Renovation
       setOverlapId(error.overlappingRenovation.id);
       return t('reform.form.overlap');
     }
-    return getContentErrorMessage(error, t, 'ds.submitFailed').message;
+    return submitErrorText(error, t);
   };
 
   return (

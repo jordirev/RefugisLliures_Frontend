@@ -34,7 +34,13 @@ EXPO_PUBLIC_USE_MOCKS=1 pnpm expo start --web
 ```
 A PowerShell: `$env:EXPO_PUBLIC_USE_MOCKS=1; pnpm expo start --web`. Fa servir les dades de `src/repositories/mock`; els canvis duren fins que es recarrega la pàgina. Des de l'adreça es poden forçar casos: `?sessio=no`, `?sessio=edat`, `?dades=error`, `?dades=buit`, `?dades=lent`; i des de la consola, `__refugisMock.latency`, `.offline` i `.hang`.
 
-Per publicar des d'una build local cal el token de proves d'App Check al `.env`: [integrations/firebase-app-check.md](../integrations/firebase-app-check.md#token-de-proves).
+### Proves en local amb una development build: token de desenvolupador
+> **Fes servir sempre un token de desenvolupador (*debug token*) d'App Check.** Play Integrity no accepta una build feta a l'ordinador, i el servidor publicat exigeix App Check: sense el token pots entrar i consultar, però crear un compte, publicar, pujar fotos, apuntar-te a una visita o moderar dona un 403 `app_check_failed`.
+
+1. Crea'l a la consola de Firebase i posa'l al `.env` com a `FIREBASE_APP_CHECK_DEBUG_TOKEN` ([passos](../integrations/firebase-app-check.md#token-de-proves)).
+2. `pnpm run android` i, si Metro ja estava obert, `pnpm expo start -c`.
+
+És secret i de cadascú: mai al repositori, al xat ni a EAS. No cal desactivar App Check al servidor per fer proves. Al web amb dades de prova (`EXPO_PUBLIC_USE_MOCKS=1`) i als tests no en cal cap.
 
 ## 4. Scripts útils
 ```bash

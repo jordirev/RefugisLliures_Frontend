@@ -6,7 +6,6 @@ import type { Change } from '../proposalView';
 
 function Side({ label, value, proposed, long }: { label: string; value: string; proposed?: boolean; long?: boolean }) {
   const styles = useThemed(sheet);
-  // Un número es llegeix gros; un text llarg, com un paràgraf
   const variant = long ? 'body' : value.length <= 12 ? 'figure' : 'card';
   return (
     <Column gap={spacing.s2} style={[styles.side, long ? null : styles.half, proposed ? styles.proposed : null]}>
@@ -16,7 +15,6 @@ function Side({ label, value, proposed, long }: { label: string; value: string; 
   );
 }
 
-/** Una dada: com consta ara i com quedaria. */
 export function ChangeCard({ change }: { change: Change }) {
   const colors = useColors();
   const styles = useThemed(sheet);

@@ -9,7 +9,6 @@ import { EASE_OUT_POINTS, duration } from '../../design-system';
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;
 
-/** Foto que s'amplia amb dos dits o tocant dues vegades, i es mou mentre està ampliada. */
 export function ZoomablePhoto({ source, width, height, label, active, onZoom }: { source: ImageSource; width: number; height: number; label: string; active: boolean; onZoom: (zoomed: boolean) => void }) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
@@ -48,7 +47,6 @@ export function ZoomablePhoto({ source, width, height, label, active, onZoom }: 
     .averageTouches(true)
     .manualActivation(true)
     .onTouchesMove((_event, state) => {
-      // Sense ampliar, el dit passa de foto i el gest és de la llista
       if (scale.get() > 1) state.activate();
       else state.fail();
     })

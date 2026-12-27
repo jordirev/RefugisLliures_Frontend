@@ -23,11 +23,9 @@ export interface TextProps extends RNTextProps {
   tone?: TextTone;
   color?: string;
   align?: TextStyle['textAlign'];
-  /** Xifres de la mateixa amplada: els números no ballen en canviar. */
   numeric?: boolean;
 }
 
-/** Tot el text de l'app. La mida surt de l'escala; no s'escriuen `fontSize` fora d'aquí. */
 export function Text({ variant = 'body', weight, tone = 'default', color, align, numeric, style, ...rest }: TextProps) {
   const tones = useThemed(tonesOf);
   const isHeading = HEADING_VARIANTS.includes(variant);

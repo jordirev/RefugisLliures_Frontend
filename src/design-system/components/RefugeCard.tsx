@@ -14,18 +14,14 @@ export interface RefugeCardProps {
   places: number | null;
   condition: ConditionLevel | null;
   image: PhotoSource | number;
-  /** Línia de sota: la data d'una visita o un avís. */
   extra?: string;
   extraTone?: 'accent' | 'danger';
   onPress?: (id: string) => void;
-  /** Un altre botó al costat: no obre el refugi. */
   right?: React.ReactNode;
-  /** Fletxa que diu que s'obre. És part de la targeta: tota ella es toca. */
   arrow?: boolean;
   testID?: string;
 }
 
-/** Targeta de refugi, igual a la llista, als desats, a les reformes i al perfil. */
 export const RefugeCard = memo(function RefugeCard({ id, name, place, altitude, places, condition, image, extra, extraTone = 'accent', onPress, right, arrow, testID }: RefugeCardProps) {
   const colors = useColors();
   const styles = useThemed(sheet);

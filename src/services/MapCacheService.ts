@@ -6,7 +6,6 @@ import { fetchAllRefuges } from './allRefuges';
 import { serverStatus } from './serverStatus';
 
 export interface TileCoord { x: number; y: number; z: number }
-/** Què hi ha baixat d'una zona. `done` compta les peces que ja són al telèfon. */
 export interface ZoneRecord { done: number; total: number; isComplete: boolean; downloadedAt: string | null }
 type ZoneRecords = Record<string, ZoneRecord>;
 
@@ -24,18 +23,15 @@ interface BasicRefugeInfo {
   departement?: string | null;
 }
 
-/** De lluny, tots els Pirineus són poques peces i es comparteixen entre zones. De prop, només les de la zona. */
 const FAR = { min: 6, max: 9 };
 const NEAR = { min: 10, max: 14 };
 const BATCH = 5;
 const PAUSE_MS = 100;
 const nameOf = ({ z, x, y }: TileCoord) => `${z}_${x}_${y}.png`;
 
-/** Peces del mapa desades al telèfon, per zones. */
 export class MapCacheService {
   private static readonly CACHE_DIR = `${Paths.document.uri}map_cache/`;
   private static readonly ZONES_KEY = 'map_cache_zones';
-  /** El que es desava quan només es podien baixar els Pirineus sencers. */
   private static readonly WHOLE_KEY = 'map_cache_metadata';
   private static readonly REFUGES_KEY = 'map_cache_refuges';
   private static readonly TILE_SERVER = 'https://a.tile.opentopomap.org';
@@ -78,10 +74,8 @@ export class MapCacheService {
     }
   }
 
-  /** Baixa les peces que faltin d'una zona. `true` si les té totes. */
   static async downloadZone(zoneId: string, onProgress: (progress: number) => void, signal: AbortSignal): Promise<boolean> {
     const tiles = this.tilesOfZone(zoneId);
-    // Sense la llista de refugis el mapa sortiria buit: no cal començar
     if (!(await this.downloadRefuges())) return false;
     const folder = new Directory(this.CACHE_DIR);
     if (!folder.exists) folder.create({ intermediates: true });
@@ -95,7 +89,6 @@ export class MapCacheService {
       done += (await Promise.all(batch.map((tile) => this.downloadTile(tile)))).filter(Boolean).length;
       seen += batch.length;
       onProgress(seen / tiles.length);
-      // Només s'espera pel servidor: en reprendre, el que ja hi és passa de seguida
       if (!already) {
         await record(false);
         await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
@@ -111,13 +104,11 @@ export class MapCacheService {
     return saved ? JSON.parse(saved) : this.adoptWholeMap();
   }
 
-  /** MB que ocupa cada zona. Les peces compartides compten a cadascuna. */
   static async sizes(zoneIds: readonly string[]): Promise<Record<string, number>> {
     const bytes = this.filesByName();
     return Object.fromEntries(zoneIds.map((id) => [id, this.tilesOfZone(id).reduce((sum, tile) => sum + (bytes.get(nameOf(tile))?.size ?? 0), 0) / 1024 ** 2]));
   }
 
-  /** Treu una zona, però no les peces que també són d'una altra de baixada. Amb l'última se'n va tot. */
   static async removeZone(zoneId: string): Promise<void> {
     const { [zoneId]: removed, ...rest } = await this.getZones();
     if (!removed) return;
@@ -137,7 +128,6 @@ export class MapCacheService {
     await Promise.all([this.ZONES_KEY, this.WHOLE_KEY, this.REFUGES_KEY].map((key) => AsyncStorage.removeItem(key)));
   }
 
-  /** Desa el bàsic de cada refugi: el que cal per veure la fitxa curta i filtrar sense connexió. */
   static async downloadRefuges(): Promise<boolean> {
     try {
       const refuges = await serverStatus.watch(fetchAllRefuges((url) => fetch(url)));
@@ -158,7 +148,6 @@ export class MapCacheService {
       return true;
     } catch (error) {
       logApi('ERROR', `Error downloading refuges: ${error}`);
-      // Si ja n'hi havia de desats, la zona nova també els pot fer servir
       return (await this.getOfflineRefuges()) !== null;
     }
   }
@@ -178,14 +167,12 @@ export class MapCacheService {
     await AsyncStorage.setItem(this.ZONES_KEY, JSON.stringify({ ...(await this.getZones()), [zoneId]: record }));
   }
 
-  /** Qui havia baixat els Pirineus sencers, o a mitges, no ha de tornar a començar: es mira quines zones ja té. */
   private static async adoptWholeMap(): Promise<ZoneRecords> {
     const whole = await AsyncStorage.getItem(this.WHOLE_KEY);
     if (!whole) return {};
     const files = this.filesByName();
     const zones: ZoneRecords = {};
     for (const { id, bounds } of MAP_ZONES) {
-      // Les de lluny no diuen res d'una zona: són les mateixes per a totes
       if (!this.getTilesForBounds(bounds, NEAR.min, NEAR.max).some((tile) => files.has(nameOf(tile)))) continue;
       const tiles = this.tilesOfZone(id);
       const done = tiles.filter((tile) => files.has(nameOf(tile))).length;

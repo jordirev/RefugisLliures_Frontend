@@ -10,10 +10,6 @@ import { useAuthor } from '../../shared/useAuthor';
 
 export interface CardAction { icon: IconName; label: string; onPress: () => void; danger?: boolean; testID?: string }
 
-/**
- * Què es pot fer amb el contingut d'algú: el propi es gestiona, el dels altres es denuncia.
- * Un admin pot fer les dues coses. `null` si no hi ha res a oferir.
- */
 export function useContentMenu(target: ReportTarget, id: string, refugeId: string, uid: string, own: readonly CardAction[]) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
@@ -26,7 +22,6 @@ export function useContentMenu(target: ReportTarget, id: string, refugeId: strin
   return { rows: [], direct: canReport ? report : null };
 }
 
-/** Qui ho ha escrit i quan, amb el botó de més opcions a la dreta. */
 export function AuthorLine({ uid, when, markMe, size = 42, tag, menu, open, onToggle, menuLabel }: {
   uid: string; when: string; markMe?: boolean; size?: number; tag?: React.ReactNode; menu: ReturnType<typeof useContentMenu>; open: boolean; onToggle: () => void; menuLabel: string;
 }) {

@@ -16,7 +16,6 @@ export function useRefugePhotos(id: string) {
   return { ...query, photos };
 }
 
-/** Façana de la fitxa: ajunta refugi, experiències, fotos i gent apuntada. */
 export function useRefugeSheet(id: string) {
   const known = useKnownRefuge(id);
   const { data: experiences } = useExperiences(id);

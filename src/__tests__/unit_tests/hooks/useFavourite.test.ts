@@ -1,23 +1,12 @@
-/**
- * Tests unitaris per al hook useFavourite
- * 
- * Aquest fitxer cobreix:
- * - Inicialització del hook amb diferents estats
- * - Toggle de favorits
- * - Estats de processament
- */
-
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import useFavourite from '../../../hooks/useFavourite';
 import { useAuth } from '../../../contexts/AuthContext';
 
-// Mock del context d'autenticació
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
 
-// Mock de useUsersQuery hooks
 const mockMutateAsyncAdd = jest.fn();
 const mockMutateAsyncRemove = jest.fn();
 
@@ -111,7 +100,6 @@ describe('useFavourite Hook', () => {
 
       const { result } = await renderHook(() => useFavourite('10'));
       
-      // Encara retorna true perquè l'estat local es basa en favouriteRefugeIds
       expect(result.current.isFavourite).toBe(true);
     });
   });
@@ -120,7 +108,7 @@ describe('useFavourite Hook', () => {
     it('hauria d\'afegir un refugi als favorits', async () => {
       mockUseAuth.mockReturnValue({
         ...defaultAuthReturn,
-        favouriteRefugeIds: ['10', '20'], // No inclou '50'
+        favouriteRefugeIds: ['10', '20'],
       });
 
       const { result } = await renderHook(() => useFavourite('50'));
@@ -187,7 +175,7 @@ describe('useFavourite Hook', () => {
 
       mockUseAuth.mockReturnValue({
         ...defaultAuthReturn,
-        favouriteRefugeIds: [], // No és favorit, així que s'afegirà
+        favouriteRefugeIds: [],
       });
 
       const { result } = await renderHook(() => useFavourite('50'));
@@ -212,7 +200,6 @@ describe('useFavourite Hook', () => {
           await result.current.toggleFavourite();
         });
       } catch (e) {
-        // Expected error
       }
       
       expect(result.current.isProcessing).toBe(false);

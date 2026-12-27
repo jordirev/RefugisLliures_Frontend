@@ -3,7 +3,6 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Row, spacing, useColors } from '../../../design-system';
 
 const HALF_C = 'M10.9 10.2a2.5 2.5 0 1 0 0 3.6M17.3 10.2a2.5 2.5 0 1 0 0 3.6';
-/** CC, reconeixement, no comercial i compartir igual. */
 const MARKS = [
   HALF_C,
   'M12 6.1v.01M9.4 9.4h5.2v4.2h-1.1v4.6h-3v-4.6H9.4z',
@@ -11,7 +10,6 @@ const MARKS = [
   'M7.700 10.300a4.700 4.700 0 1 1-.1 3.200M5.900 8.700l1.800 1.900 2.100-1.600',
 ] as const;
 
-/** Les quatre marques de la llicència, dibuixades amb el traç de l'app. El nom el diu el text del costat. */
 export function LicenseMarks({ size = 34 }: { size?: number }) {
   const colors = useColors();
   return (

@@ -1,7 +1,3 @@
-/**
- * Tests unitaris del hook useMediaUpload: triar i preparar fitxers, pujar-los i avisar la resta de l'app.
- * Els avisos els ensenya la pantalla: el hook en torna el motiu.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -27,7 +23,6 @@ describe('useMediaUpload', () => {
 
   beforeEach(() => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-    MediaUploadService.resetSessionRights();
     mockedPicker.launchImageLibraryAsync.mockClear();
     mockedPicker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [photo, pdf] } as any);
     uploadSpy = jest.spyOn(MediaUploadService, 'uploadFiles').mockResolvedValue({ uploaded: [{ key: 'k1', url: 'u', uploaded_at: 'd', creator_uid: 'me' }], failed: [] });
@@ -69,13 +64,9 @@ describe('useMediaUpload', () => {
     expect(mockedPicker.requestMediaLibraryPermissionsAsync).not.toHaveBeenCalled();
   });
 
-  it('en pujar deixa constància de la declaració de drets abans d\'enviar res', async () => {
-    uploadSpy.mockImplementationOnce(async () => {
-      expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(true);
-      return { uploaded: [], failed: [] };
-    });
+  it('envia el que s\'ha triat, sense l\'usuari', async () => {
+    uploadSpy.mockResolvedValueOnce({ uploaded: [], failed: [] });
     const { result } = await renderUpload();
-    expect(MediaUploadService.hasConfirmedRightsThisSession()).toBe(false);
     await run(() => result.current.upload({ target: 'refuge', refugeId: 'r1', uid: 'me', files: prepared }));
     expect(uploadSpy).toHaveBeenCalledWith(expect.objectContaining({ target: 'refuge', refugeId: 'r1', files: prepared }));
     expect(uploadSpy.mock.calls[0][0]).not.toHaveProperty('uid');

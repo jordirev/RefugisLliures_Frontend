@@ -22,7 +22,7 @@
 |---|---|
 | Hook únic de pujada | `src/hooks/useMediaUpload.ts` (`pickMedia`, `pickAndUpload`, `uploadPrepared`, `rightsModalProps`, `progress`) |
 | Servei | `src/services/MediaUploadService.ts` (llista blanca, compressió, `createUploadIntents`, `putFile`, `confirmUploads`, `uploadFiles`) |
-| Declaració de drets | `src/components/RightsDeclarationModal.tsx` + `src/services/mediaSession.ts` (1 cop per sessió; es reinicia al logout) |
+| Declaració de drets | S'accepta amb les condicions; `MediaUploadService` envia `rights_confirmed` a cada intent |
 | Invalidacions | `src/hooks/mediaInvalidation.ts` (`invalidateMediaQueries`, registre `queryKeys`) |
 | Entrades UI | `RefugeDetailScreen.handleUploadPhotos` (carrusel, galeria buida) i `QuickActionsMenu` (prop `onAddPhoto`, delega al pare) |
 | Renderitzat | `src/components/MediaImage.tsx` (`expo-image`), `src/components/MediaThumbnail.tsx` (miniatura / pòster / fallback `VideoThumbnail`) |

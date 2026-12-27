@@ -36,7 +36,6 @@ export function StatusTag({ status }: { status: ProposalStatusTone }) {
   return <Tag label={t(`proposal.status.${status}`)} {...skins[status]} />;
 }
 
-/** Estat del refugi: una cabana amb la marca a dins. Es llegeix pel dibuix, pel color i pel nom. */
 export const ConditionMark = memo(function ConditionMark({ level, size = 20 }: { level: ConditionLevel; size?: number }) {
   const colors = useColors();
   const star = level === 3;
@@ -57,7 +56,6 @@ export function ConditionTag({ level }: { level: ConditionLevel }) {
   return <Tag label={t(`conditions.${level}`)} background={tone.ground} color={tone.text} leading={<ConditionMark level={level} size={18} />} />;
 }
 
-/** Si ningú n'ha dit l'estat, no surt res. */
 export function ConditionLabel({ level }: { level: ConditionLevel | null }) {
   const { t } = useTranslation();
   if (level === null) return null;
@@ -97,7 +95,6 @@ export function initialsOf(name?: string | null): string {
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
 }
 
-/** Foto de perfil o inicials sobre un verd que depèn del nom. */
 export const Avatar = memo(function Avatar({ name, uri, cacheKey, size = 40 }: { name?: string | null; uri?: string | null; cacheKey?: string; size?: number }) {
   const colors = useColors();
   const shape = { width: size, height: size, borderRadius: size / 2 };
@@ -111,7 +108,6 @@ export const Avatar = memo(function Avatar({ name, uri, cacheKey, size = 40 }: {
   );
 });
 
-/** Cares solapades, cada una amb una vora del color del fons perquè no es confonguin. `more` afegeix una rodona amb «+N». */
 export function AvatarStack({ children, more = 0, size = 40 }: { children: React.ReactElement[]; more?: number; size?: number }) {
   const colors = useColors();
   const ring = { padding: RING, borderRadius: size / 2 + RING, backgroundColor: colors.surface };

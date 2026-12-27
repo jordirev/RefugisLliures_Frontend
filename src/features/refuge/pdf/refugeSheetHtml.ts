@@ -1,7 +1,3 @@
-/**
- * El full del refugi, en HTML per imprimir-lo a PDF: tot el que se'n sap, sense botons ni enllaços.
- * És pur: rep les dades i les imatges ja a punt. El paper sempre és clar, encara que l'app estigui en fosc.
- */
 import type { TFunction } from 'i18next';
 import { alpha, conditionHut, conditionMarks, iconPaths, markerPaths, palette, themes, type ConditionLevel, type IconName } from '../../../design-system';
 import type { Doubt, Experience, ImageMetadata, Location } from '../../../models';
@@ -10,6 +6,7 @@ import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
 import { AMENITIES, conditionOf, kindOf, placeOf } from '../../shared/refugeView';
 import { sourceName } from '../components/SourceTag';
 import { photoDate } from '../photoGroups';
+import { linesOf } from '../../../utils/lines';
 
 /** A4 en punts, que és com ho demana la impressió, i en píxels de CSS. */
 export const PAGE = { width: 595, height: 842 };
@@ -20,7 +17,6 @@ export interface RefugeSheet {
   refuge: Location;
   experiences: readonly Experience[];
   doubts: readonly Doubt[];
-  /** Les més noves, ja triades. `photoCount` és quantes n'hi ha en total. */
   photos: readonly PdfPhoto[];
   photoCount: number;
   names: Readonly<Record<string, string>>;
@@ -31,10 +27,9 @@ export interface RefugeSheet {
 
 const colors = themes.light;
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-/** Tot el que ha escrit algú passa per aquí: el full no pot executar ni trencar res. */
 const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ENTITIES[char]);
 const cssText = (text: string) => `"${text.replace(/[^\p{L}\p{N} .,·’()/-]/gu, (char) => `\\${char.codePointAt(0)!.toString(16)} `)}"`;
-const paragraphs = (text: string, className = '') => text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
+const paragraphs = (text: string, className = '') => linesOf(text).map((line) => `<p class="${className}">${esc(line)}</p>`).join('');
 
 const icon = (name: IconName, size: number, width = 1.75) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${colors.accentText}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]
@@ -48,7 +43,6 @@ function toDegrees(value: number, [positive, negative]: readonly [string, string
   const seconds = ((tenths % 600) / 10).toFixed(1).replace('.', decimal);
   return `${Math.floor(tenths / 36000)}° ${Math.floor((tenths % 36000) / 600)}′ ${seconds}″ ${value < 0 ? negative : positive}`;
 }
-/** Graus, minuts i segons. Est i oest s'escriuen E i W, com als mapes i al GPS. */
 export const degreesOf = ({ lat, long }: Location['coord'], locale: string) => {
   const decimal = locale.startsWith('en') ? '.' : ',';
   return `${toDegrees(lat, ['N', 'S'], decimal)}, ${toDegrees(long, ['E', 'W'], decimal)}`;

@@ -11,7 +11,6 @@ import { useObstacle } from '../../shared/useDownloads';
 import type { MapArea } from '../mapDocument';
 import { estimatedMb, useOfflineMap } from '../offlineMap';
 
-/** Tria quin tros de mapa es baixa: es toca al mapa, o s'hi va amb les fletxes. */
 export function OfflineZonesScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

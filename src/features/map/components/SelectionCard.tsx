@@ -11,7 +11,6 @@ import { conditionOf, kindOf, placeOf } from '../../shared/refugeView';
 import { useCover } from '../../shared/useCover';
 import { useSavedRefuge } from '../../shared/useSavedRefuge';
 
-/** Fitxa curta del refugi triat al mapa. */
 export function SelectionCard({ refuge }: { refuge: Location }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

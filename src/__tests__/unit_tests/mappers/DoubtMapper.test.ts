@@ -1,11 +1,3 @@
-/**
- * Tests unitaris per DoubtMapper
- * 
- * Cobreix:
- * - mapAnswerFromDTO
- * - mapDoubtFromDTO
- */
-
 import { mapAnswerFromDTO, mapDoubtFromDTO } from '../../../services/mappers/DoubtMapper';
 import { DoubtDTO, AnswerDTO } from '../../../services/dto/DoubtDTO';
 

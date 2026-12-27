@@ -6,9 +6,7 @@ export const ALTITUDE_LIMITS = [0, 3200] as const;
 export const PLACES_LIMITS = [0, 20] as const;
 
 export interface RefugeFilters {
-  /** Municipi o regió triats a la cerca. */
   place: string | null;
-  /** Tipus i estats que es volen veure. Cap de marcat vol dir tots. */
   kinds: readonly RefugeKind[];
   conditions: readonly ConditionLevel[];
   altitude: readonly [number, number];
@@ -17,7 +15,6 @@ export interface RefugeFilters {
 }
 export const NO_FILTERS: RefugeFilters = { place: null, kinds: [], conditions: [], altitude: ALTITUDE_LIMITS, places: PLACES_LIMITS, amenities: [] };
 
-/** L'últim valor del control vol dir «o més»: no talla per dalt. */
 function inRange(value: number | null | undefined, [from, to]: readonly [number, number], [min, max]: readonly [number, number]) {
   if (from === min && to === max) return true;
   if (typeof value !== 'number') return false;
@@ -36,7 +33,6 @@ export function matches(refuge: Location, filters: RefugeFilters): boolean {
 }
 export const filterRefuges = (refuges: readonly Location[], filters: RefugeFilters) => refuges.filter((refuge) => matches(refuge, filters));
 
-/** Un filtre actiu: com es diu i com queden els filtres sense ell. */
 export interface ActiveFilter {
   id: string;
   kind: 'place' | 'kinds' | 'conditions' | 'altitude' | 'places' | 'amenity';
@@ -47,7 +43,6 @@ export interface ActiveFilter {
 export function activeFilters(filters: RefugeFilters): ActiveFilter[] {
   const active: ActiveFilter[] = [];
   if (filters.place) active.push({ id: 'place', kind: 'place', without: { ...filters, place: null } });
-  // Marcar-los tots és el mateix que no marcar-ne cap
   if (filters.kinds.length && filters.kinds.length < KINDS.length) active.push({ id: 'kinds', kind: 'kinds', without: { ...filters, kinds: [] } });
   if (filters.conditions.length) active.push({ id: 'conditions', kind: 'conditions', without: { ...filters, conditions: [] } });
   filters.amenities.forEach((amenity) =>
@@ -58,7 +53,6 @@ export function activeFilters(filters: RefugeFilters): ActiveFilter[] {
   return active;
 }
 
-/** Quin filtre convé treure quan no en surt cap: el que en deixa veure més. */
 export function suggestRemoval(refuges: readonly Location[], filters: RefugeFilters): { filter: ActiveFilter; count: number } | null {
   const options = activeFilters(filters)
     .map((filter) => ({ filter, count: filterRefuges(refuges, filter.without).length }))

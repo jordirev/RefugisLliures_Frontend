@@ -1,7 +1,3 @@
-/**
- * Servei per gestionar les propostes de refugis
- */
-
 import { RefugeProposal, Location, RefugeProposalStatus } from '../models';
 import { 
   RefugeProposalDTO, 
@@ -11,29 +7,13 @@ import {
 import { mapRefugeProposalFromDTO, mapRefugeProposalsFromDTO } from './mappers/RefugeProposalMapper';
 import { mapPartialRefugiToDTO } from './mappers/RefugiMapper';
 import { apiGet, apiPost } from './apiClient';
-import { ApiError, CONTENT_WRITE_ERROR_CODES, extractApiErrorCode } from './apiErrors';
+import { ApiError, COMMON_FAILURES, contentWriteError, detailLines, extractApiErrorCode, failure, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 import { ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
 
 export * from './proposalCodes';
 
-/**
- * Interfície per la resposta d'errors de l'API
- */
-interface ApiErrorResponse {
-  error: string;
-  details?: Record<string, string[]>;
-}
-
-/**
- * Interfície per la resposta d'èxit de les accions
- */
-interface ApiSuccessResponse {
-  message: string;
-}
-
-/** Error 409 `possible_duplicates`: porta la llista de refugis semblants (per distància) */
 export class PossibleDuplicatesError extends ApiError {
   duplicates: PossibleDuplicate[];
 
@@ -51,295 +31,88 @@ function parsePossibleDuplicates(raw: unknown): PossibleDuplicate[] {
     .map((d) => ({ id: String(d.id), name: d.name, distance_m: Number(d.distance_m) || 0 }));
 }
 
+const REVIEW_NOT_FOUND = "No s'ha trobat la proposta especificada";
+const ALREADY_REVIEWED = 'Aquesta proposta ja ha estat revisada anteriorment';
+
+async function fetchProposals(path: string, filters: Record<string, string | undefined>, forbidden: Record<number, string>, other: string): Promise<RefugeProposal[]> {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, value); });
+  const query = params.toString();
+  const response = await apiGet(`${API_BASE_URL}/${path}/${query ? `?${query}` : ''}`);
+  if (!response.ok) {
+    throw await failure(response, {
+      fixed: { ...COMMON_FAILURES, ...forbidden },
+      fallback: { 400: 'Paràmetres de filtre invàlids' },
+      other,
+    });
+  }
+  const proposals: RefugeProposalDTO[] = await response.json();
+  if (!Array.isArray(proposals)) {
+    console.error('Expected array but got:', proposals);
+    return [];
+  }
+  return mapRefugeProposalsFromDTO(proposals);
+}
+
 export class RefugeProposalsService {
-  /**
-   * Crea una nova proposta de refugi
-   * 
-   * @param data - Dades de la proposta
-   * @returns La proposta creada o null si hi ha error
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async createProposal(data: RefugeProposalCreateDTO): Promise<RefugeProposal> {
-    try {
-      const url = `${API_BASE_URL}/refuges-proposals/`;
-      const response = await apiPost(url, data);
-      
-      if (!response.ok) {
-        // Gestionar diferents codis d'error
-        const errorData: ApiErrorResponse & Record<string, any> = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-
-        if (response.status === 409 && extractApiErrorCode(errorData, [POSSIBLE_DUPLICATES_CODE])) {
-          throw new PossibleDuplicatesError(
-            errorData.message || errorData.error,
-            parsePossibleDuplicates(errorData.possible_duplicates),
-            errorData
-          );
-        }
-        if (response.status === 403) {
-          // user_blocked / age_not_confirmed (decidit pel codi, no pel text)
-          const code = extractApiErrorCode(errorData, CONTENT_WRITE_ERROR_CODES) || 'forbidden';
-          throw new ApiError(errorData.message || errorData.error || 'Forbidden', code, 403, errorData);
-        }
-        
-        if (response.status === 400) {
-          // Error de validació
-          if (errorData.details) {
-            const errorMessages = Object.entries(errorData.details)
-              .map(([field, messages]) => {
-                const msgArray = Array.isArray(messages) ? messages : [messages];
-                return `${field}: ${msgArray.join(', ')}`;
-              })
-              .join('; ');
-            throw new Error(`Dades invàlides: ${errorMessages}`);
-          }
-          throw new Error(errorData.error || 'Dades invàlides per crear la proposta');
-        } else if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-        
-        throw new Error(errorData.error || 'No s\'ha pogut crear la proposta');
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/`, data);
+    if (response.status === 403) throw await contentWriteError(response, 'Forbidden');
+    if (!response.ok) {
+      const body = await readJsonSafe(response);
+      if (response.status === 409 && extractApiErrorCode(body, [POSSIBLE_DUPLICATES_CODE])) {
+        throw new PossibleDuplicatesError(body.message || body.error, parsePossibleDuplicates(body.possible_duplicates), body);
       }
-      
-      const proposalDTO: RefugeProposalDTO = await response.json();
-      return mapRefugeProposalFromDTO(proposalDTO);
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      console.error('Error creating refuge proposal:', error);
-      throw new Error('No s\'ha pogut crear la proposta de refugi');
+      if (response.status === 400 && body?.details) throw new Error(`Dades invàlides: ${detailLines(body.details).join('; ')}`);
+      throw await failure(response, {
+        fixed: COMMON_FAILURES,
+        fallback: { 400: 'Dades invàlides per crear la proposta' },
+        other: "No s'ha pogut crear la proposta",
+      }, body);
     }
+    return mapRefugeProposalFromDTO(await response.json());
   }
 
-  /**
-   * Llista totes les propostes de refugis (només admins)
-   * 
-   * @param status - Filtre opcional per status (pending, approved, rejected)
-   * @param refugeId - Filtre opcional per ID del refugi
-   * @returns Array de propostes
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
-  static async listProposals(
-    status?: RefugeProposalStatus,
-    refugeId?: string
-  ): Promise<RefugeProposal[]> {
-    try {
-      const params = new URLSearchParams();
-      
-      if (status) {
-        params.append('status', status);
-      }
-      if (refugeId) {
-        params.append('refuge-id', refugeId);
-      }
-      
-      const queryString = params.toString();
-      const url = `${API_BASE_URL}/refuges-proposals/${queryString ? `?${queryString}` : ''}`;
-      
-      const response = await apiGet(url);
-      
-      if (!response.ok) {
-        const errorData: ApiErrorResponse = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-        
-        if (response.status === 400) {
-          throw new Error(errorData.error || 'Paràmetres de filtre invàlids');
-        } else if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 403) {
-          throw new Error('No tens permisos per veure les propostes. Només els administradors poden accedir a aquesta funcionalitat.');
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-        
-        throw new Error(errorData.error || 'No s\'han pogut carregar les propostes');
-      }
-      
-      const proposalsDTO: RefugeProposalDTO[] = await response.json();
-      
-      if (!Array.isArray(proposalsDTO)) {
-        console.error('Expected array but got:', proposalsDTO);
-        return [];
-      }
-      
-      return mapRefugeProposalsFromDTO(proposalsDTO);
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      console.error('Error listing refuge proposals:', error);
-      throw new Error('No s\'han pogut carregar les propostes de refugis');
-    }
+  static async listProposals(status?: RefugeProposalStatus): Promise<RefugeProposal[]> {
+    return fetchProposals('refuges-proposals', { status }, {
+      403: 'No tens permisos per veure les propostes. Només els administradors poden accedir a aquesta funcionalitat.',
+    }, "No s'han pogut carregar les propostes");
   }
 
-  /**
-   * Llista les propostes creades per l'usuari autenticat
-   *
-   * @param status - Filtre opcional per status (pending, approved, rejected)
-   * @returns Array de propostes creades per l'usuari
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
-  static async listMyProposals(
-    status?: RefugeProposalStatus
-  ): Promise<RefugeProposal[]> {
-    try {
-      const params = new URLSearchParams();
-      if (status) {
-        params.append('status', status);
-      }
-
-      const queryString = params.toString();
-      const url = `${API_BASE_URL}/my-refuges-proposals/${queryString ? `?${queryString}` : ''}`;
-
-      const response = await apiGet(url);
-
-      if (!response.ok) {
-        const errorData: ApiErrorResponse = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-
-        if (response.status === 400) {
-          throw new Error(errorData.error || 'Paràmetres de filtre invàlids');
-        } else if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-
-        throw new Error(errorData.error || 'No s\'han pogut carregar les teves propostes');
-      }
-
-      const proposalsDTO: RefugeProposalDTO[] = await response.json();
-
-      if (!Array.isArray(proposalsDTO)) {
-        console.error('Expected array but got:', proposalsDTO);
-        return [];
-      }
-
-      console.log('[RefugeProposalsService] Mapping', proposalsDTO.length, 'proposals');
-      return mapRefugeProposalsFromDTO(proposalsDTO);
-    } catch (error) {
-      if (error instanceof Error) {
-        console.error('[RefugeProposalsService] Error in listMyProposals:', error.message, error);
-        throw error;
-      }
-      console.error('Error listing my refuge proposals:', error);
-      throw new Error('No s\'han pogut carregar les teves propostes de refugis');
-    }
+  static async listMyProposals(): Promise<RefugeProposal[]> {
+    return fetchProposals('my-refuges-proposals', {}, {}, "No s'han pogut carregar les teves propostes");
   }
 
-  /**
-   * Aprova una proposta de refugi (només admins)
-   * 
-   * @param proposalId - ID de la proposta a aprovar
-   * @returns true si s'ha aprovat correctament
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async approveProposal(proposalId: string): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/approve/`;
-      const response = await apiPost(url, {});
-      
-      if (!response.ok) {
-        const errorData: ApiErrorResponse = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-        
-        if (response.status === 400) {
-          throw new Error(errorData.error || 'Paràmetres invàlids');
-        } else if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 403) {
-          throw new Error('No tens permisos per aprovar propostes. Només els administradors poden fer aquesta acció.');
-        } else if (response.status === 404) {
-          throw new Error('No s\'ha trobat la proposta especificada');
-        } else if (response.status === 409) {
-          // 409 amb codi estable: link_already_used / refuge_not_found; sense codi = proposta ja revisada
-          const code = extractApiErrorCode(errorData, [LINK_ALREADY_USED_CODE, REFUGE_NOT_FOUND_CODE]);
-          if (code) {
-            throw new ApiError((errorData as any).message || errorData.error, code, 409, errorData);
-          }
-          throw new ApiError('Aquesta proposta ja ha estat revisada anteriorment', ALREADY_REVIEWED_CODE, 409, errorData);
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-        
-        throw new Error(errorData.error || 'No s\'ha pogut aprovar la proposta');
-      }
-      
-      return true;
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      console.error('Error approving refuge proposal:', error);
-      throw new Error('No s\'ha pogut aprovar la proposta de refugi');
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/approve/`, {});
+    if (response.status === 409) {
+      const body = await readJsonSafe(response);
+      const code = extractApiErrorCode(body, [LINK_ALREADY_USED_CODE, REFUGE_NOT_FOUND_CODE]);
+      throw code ? new ApiError(body.message || body.error, code, 409, body) : new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409, body);
     }
+    if (!response.ok) {
+      throw await failure(response, {
+        fixed: { ...COMMON_FAILURES, 403: 'No tens permisos per aprovar propostes. Només els administradors poden fer aquesta acció.', 404: REVIEW_NOT_FOUND },
+        fallback: { 400: 'Paràmetres invàlids' },
+        other: "No s'ha pogut aprovar la proposta",
+      });
+    }
+    return true;
   }
 
-  /**
-   * Rebutja una proposta de refugi (només admins)
-   * 
-   * @param proposalId - ID de la proposta a rebutjar
-   * @param reason - Raó opcional del rebuig
-   * @returns true si s'ha rebutjat correctament
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
-  static async rejectProposal(
-    proposalId: string, 
-    reason?: string
-  ): Promise<boolean> {
-    try {
-      const url = `${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/reject/`;
-      const body: RefugeProposalRejectDTO = reason ? { reason } : {};
-      
-      const response = await apiPost(url, body);
-      
-      if (!response.ok) {
-        const errorData: ApiErrorResponse = await response.json().catch(() => ({ 
-          error: `Error ${response.status}: ${response.statusText}` 
-        }));
-        
-        if (response.status === 400) {
-          throw new Error(errorData.error || 'Paràmetres invàlids');
-        } else if (response.status === 401) {
-          throw new Error('No estàs autenticat. Si us plau, inicia sessió.');
-        } else if (response.status === 403) {
-          throw new Error('No tens permisos per rebutjar propostes. Només els administradors poden fer aquesta acció.');
-        } else if (response.status === 404) {
-          throw new Error('No s\'ha trobat la proposta especificada');
-        } else if (response.status === 409) {
-          throw new Error('Aquesta proposta ja ha estat revisada anteriorment');
-        } else if (response.status === 500) {
-          throw new Error('Error del servidor. Si us plau, intenta-ho més tard.');
-        }
-        
-        throw new Error(errorData.error || 'No s\'ha pogut rebutjar la proposta');
-      }
-      
-      return true;
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      console.error('Error rejecting refuge proposal:', error);
-      throw new Error('No s\'ha pogut rebutjar la proposta de refugi');
+  static async rejectProposal(proposalId: string, reason?: string): Promise<boolean> {
+    const body: RefugeProposalRejectDTO = reason ? { reason } : {};
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/reject/`, body);
+    if (!response.ok) {
+      throw await failure(response, {
+        fixed: { ...COMMON_FAILURES, 403: 'No tens permisos per rebutjar propostes. Només els administradors poden fer aquesta acció.', 404: REVIEW_NOT_FOUND, 409: ALREADY_REVIEWED },
+        fallback: { 400: 'Paràmetres invàlids' },
+        other: "No s'ha pogut rebutjar la proposta",
+      });
     }
+    return true;
   }
 
-  /**
-   * Crea una proposta per crear un nou refugi
-   * 
-   * @param payload - Dades del refugi a crear (format Location del frontend)
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalCreateRefuge(
     payload: Location,
     comment?: string
@@ -353,15 +126,6 @@ export class RefugeProposalsService {
     return await this.createProposal(data);
   }
 
-  /**
-   * Crea una proposta per editar un refugi existent
-   * 
-   * @param refugeId - ID del refugi a editar
-   * @param payload - Dades a modificar del refugi (format Partial<Location> del frontend)
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalEditRefuge(
     refugeId: string,
     payload: Partial<Location>,
@@ -377,14 +141,6 @@ export class RefugeProposalsService {
     return await this.createProposal(data);
   }
 
-  /**
-   * Crea una proposta per eliminar un refugi existent
-   * 
-   * @param refugeId - ID del refugi a eliminar
-   * @param comment - Comentari opcional de la proposta
-   * @returns La proposta creada
-   * @throws Error amb missatge descriptiu en cas d'error
-   */
   static async proposalDeleteRefuge(
     refugeId: string,
     comment?: string

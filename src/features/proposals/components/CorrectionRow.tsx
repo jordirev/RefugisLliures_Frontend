@@ -7,7 +7,6 @@ interface CorrectionRowProps {
   testID: string;
   label: string;
   value: string;
-  /** Valor d'abans, si s'ha canviat. */
   before: string | null;
   open: boolean;
   onToggle: () => void;
@@ -15,7 +14,6 @@ interface CorrectionRowProps {
   children: React.ReactNode;
 }
 
-/** Una dada del refugi. En tocar-la s'obre l'editor a sota; si s'ha canviat, es pot recuperar. */
 export function CorrectionRow({ testID, label, value, before, open, onToggle, onRestore, children }: CorrectionRowProps) {
   const colors = useColors();
   const styles = useThemed(sheet);

@@ -35,7 +35,6 @@ function FloatingTabBar({ state, navigation }: KeptTabBarProps) {
 export function TabsNavigator() {
   return (
     <Tab.Navigator id={undefined} tabBar={(props) => <FloatingTabBar {...props} />}>
-      {/* El mapa es carrega un sol cop i es queda a sota de les altres pestanyes */}
       <Tab.Screen name="Map" component={ExplorerScreen} options={{ stays: true }} />
       <Tab.Screen name="Saved" component={SavedScreen} />
       <Tab.Screen name="Renovations" component={RenovationsScreen} />

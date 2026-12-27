@@ -1,4 +1,3 @@
-/** Les fotos s'han de veure bé: ni a 16 píxels ni amb la miniatura estirada. */
 import React from 'react';
 import { PixelRatio } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -29,7 +28,6 @@ it('en una targeta n\'hi ha prou amb la miniatura; a tot l\'ample carrega la com
   // La miniatura es queda a sota: si es canviés per la completa, Android ensenyaria el fons un instant
   expect(large()!.props.source).toEqual({ uri: 'https://x/full', cacheKey: 'a' });
   expect(image().props.source.uri).toBe('https://x/thumb');
-  // Encara queda la completa: fins que no hi és, continua carregant
   expect(onLoading).not.toHaveBeenCalledWith(false);
   await act(async () => { large()!.props.onLoadEnd(); });
   expect(onLoading).toHaveBeenLastCalledWith(false);

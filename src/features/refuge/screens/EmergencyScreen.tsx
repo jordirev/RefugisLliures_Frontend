@@ -19,10 +19,8 @@ function Coordinate({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** A partir d'aquí, la persona es pot haver mogut prou perquè calgui dir-ho. */
 const OLD_MINUTES = 2;
 
-/** Fins a quin punt es pot refiar qui llegeix les coordenades. */
 function Trust({ position }: { position: ExactPosition }) {
   const { t } = useTranslation();
   const { accuracy, minutesOld } = position;
@@ -32,10 +30,6 @@ function Trust({ position }: { position: ExactPosition }) {
   return accuracy === null ? null : <Text variant="small" tone="soft">{t('emergency.accuracy', { meters: Math.max(1, Math.round(accuracy)) })}</Text>;
 }
 
-/**
- * Tot el que cal dir al 112, amb números grossos. No demana res a la xarxa.
- * Des d'un refugi comença amb les coordenades del refugi; des del mapa, busca les de la persona.
- */
 export function EmergencyScreen() {
   const { t, i18n } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Emergency'>>();

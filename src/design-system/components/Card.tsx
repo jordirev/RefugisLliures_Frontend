@@ -19,7 +19,6 @@ export function Divider({ inset = spacing.s16 }: { inset?: number }) {
   return <View style={[styles.divider, { marginLeft: inset }]} />;
 }
 
-/** Posa una línia entre els fills que hi ha de veritat. */
 export function Rows({ children, inset }: { children: React.ReactNode; inset?: number }) {
   const items = React.Children.toArray(children);
   return (
@@ -78,7 +77,6 @@ export function ListRow({ title, subtitle, icon, value, right = 'chevronRight', 
   );
 }
 
-/** Grup de files amb títol opcional. */
 export function ListGroup({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <Column gap={spacing.s8}>
@@ -88,7 +86,6 @@ export function ListGroup({ title, children }: { title?: string; children: React
   );
 }
 
-/** Títol de secció amb una acció de text a la dreta. */
 export function SectionHeader({ title, action, onAction, variant = 'section' }: { title: string; action?: string; onAction?: () => void; variant?: 'section' | 'card' }) {
   const styles = useThemed(sheet);
   return (

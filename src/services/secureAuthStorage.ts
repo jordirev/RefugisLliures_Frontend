@@ -44,7 +44,6 @@ export const secureAuthStorage = {
     const parts: string[] = [];
     for (let i = 0; i < count; i++) {
       const part = await SecureStore.getItemAsync(chunkKey(base, i), OPTIONS);
-      // Valor corrupte o incomplet: es tracta com a inexistent (l'usuari haurà de tornar a entrar)
       if (part === null) return null;
       parts.push(part);
     }
@@ -64,10 +63,8 @@ export const secureAuthStorage = {
     for (let i = 0; i < chunks.length; i++) {
       await SecureStore.setItemAsync(chunkKey(base, i), chunks[i], OPTIONS);
     }
-    // El recompte s'escriu al final: una lectura mai veu un valor a mitges
     await SecureStore.setItemAsync(countKey(base), String(chunks.length), OPTIONS);
 
-    // Eliminar blocs sobrants d'un valor anterior més llarg
     for (let i = chunks.length; i < previousCount; i++) {
       await SecureStore.deleteItemAsync(chunkKey(base, i), OPTIONS);
     }

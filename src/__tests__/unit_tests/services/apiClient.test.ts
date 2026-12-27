@@ -1,33 +1,18 @@
-/**
- * Tests unitaris per apiClient
- * 
- * Aquest fitxer cobreix:
- * - apiClient amb gestió automàtica de tokens
- * - Refresc automàtic de tokens en cas de 401
- * - Headers per defecte (getDefaultHeaders)
- * - Helpers HTTP (apiGet, apiPost, apiPatch, apiPut, apiDelete)
- * - Opcions skipAuth i skipRetry
- * - Escenaris d'error i límits
- * 
- * Escenaris d'èxit i límit per màxim coverage
- */
-
-import { apiClient, getDefaultHeaders, apiGet, apiPost, apiPatch, apiPut, apiDelete } from '../../../services/apiClient';
-import { AuthService } from '../../../services/AuthService';
+import { apiClient, apiGet, apiPost, apiPatch, apiDelete } from '../../../services/apiClient';
+import { getAuthToken } from '../../../services/authToken';
 import { rejectedSession } from '../../../services/rejectedSession';
 import { requestPace } from '../../../services/requestPace';
 import { fetchWithLog } from '../../../services/fetchWithLog';
 
-// Mock de les dependències
 jest.mock('../../../services/fetchWithLog');
-jest.mock('../../../services/AuthService');
+jest.mock('../../../services/authToken');
 const mockAppCheckToken = jest.fn();
 jest.mock('../../../services/appCheck', () => ({ ...jest.requireActual('../../../services/appCheck'), getAppCheckToken: () => mockAppCheckToken() }));
 const mockI18n: { language?: string } = {};
 jest.mock('../../../i18n', () => ({ __esModule: true, get default() { return mockI18n; } }));
 
 const mockedFetchWithLog = fetchWithLog as jest.MockedFunction<typeof fetchWithLog>;
-const mockedAuthService = AuthService as jest.Mocked<typeof AuthService>;
+const mockedGetAuthToken = getAuthToken as jest.MockedFunction<typeof getAuthToken>;
 
 describe('apiClient', () => {
   beforeEach(() => {
@@ -40,7 +25,7 @@ describe('apiClient', () => {
 
   describe('límit de peticions', () => {
     const answer = (body: unknown) => mockedFetchWithLog.mockResolvedValue(new Response(JSON.stringify(body), { status: 429 }));
-    beforeEach(() => { mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t'); });
+    beforeEach(() => { mockedGetAuthToken.mockResolvedValue('t'); });
 
     it('un 429 rate_limited es llança amb el codi, sense repetir la petició', async () => {
       answer({ code: 'rate_limited', message: 'Massa peticions', retry_after: 42 });
@@ -76,7 +61,6 @@ describe('apiClient', () => {
     it('després d\'un 429, les lectures surten d\'una en una i el servidor ja no en rebutja cap', async () => {
       jest.useFakeTimers();
       try {
-        // Un servidor com el de debò: 20 seguides i 2 per segon
         let tokens = 20;
         let last = Date.now();
         let rejected = 0;
@@ -91,7 +75,6 @@ describe('apiClient', () => {
           return new Response('{}', { status: 200 });
         });
         let done = 0;
-        // Com baixar una zona de 180 refugis: tres alhora, i quatre lectures de cada un
         const worker = async () => {
           for (let i = 0; i < 60; i += 1) {
             await Promise.all([1, 2, 3, 4].map(() => apiGet('https://api.test.com/x/')));
@@ -118,7 +101,7 @@ describe('apiClient', () => {
   describe('App Check', () => {
     const sentHeaders = () => (mockedFetchWithLog.mock.calls[0][1]?.headers ?? {}) as Record<string, string>;
     beforeEach(() => {
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t');
+      mockedGetAuthToken.mockResolvedValue('t');
       mockedFetchWithLog.mockResolvedValue(new Response('{}', { status: 200 }));
     });
 
@@ -155,9 +138,8 @@ describe('apiClient', () => {
 
   describe('apiClient', () => {
     it('ha de fer una petició GET amb token d\'autenticació per defecte', async () => {
-      // Arrange
       const mockToken = 'test-token-123';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200,
@@ -165,11 +147,9 @@ describe('apiClient', () => {
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       const response = await apiClient('https://api.test.com/users');
 
-      // Assert
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalledWith();
+      expect(mockedGetAuthToken).toHaveBeenCalledWith();
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -183,7 +163,7 @@ describe('apiClient', () => {
 
     it('demana les dades en l\'idioma triat a l\'app', async () => {
       mockI18n.language = 'fr';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue('t');
+      mockedGetAuthToken.mockResolvedValue('t');
       mockedFetchWithLog.mockResolvedValue(new Response('{}', { status: 200 }));
       await apiClient('https://api.test.com/refuges');
       expect(mockedFetchWithLog.mock.calls[0][1]?.headers).toEqual({ 'Accept-Language': 'fr', Authorization: 'Bearer t' });
@@ -191,17 +171,14 @@ describe('apiClient', () => {
     });
 
     it('ha de fer una petició sense token si skipAuth és true', async () => {
-      // Arrange
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiClient('https://api.test.com/public', { skipAuth: true });
 
-      // Assert
-      expect(mockedAuthService.getAuthToken).not.toHaveBeenCalled();
+      expect(mockedGetAuthToken).not.toHaveBeenCalled();
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/public',
         expect.not.objectContaining({
@@ -212,20 +189,17 @@ describe('apiClient', () => {
       );
     });
 
-    it('ha de fer una petició sense token si AuthService retorna null', async () => {
-      // Arrange
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(null);
+    it('ha de fer una petició sense token si getAuthToken retorna null', async () => {
+      mockedGetAuthToken.mockResolvedValue(null);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiClient('https://api.test.com/users');
 
-      // Assert
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalled();
+      expect(mockedGetAuthToken).toHaveBeenCalled();
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.not.objectContaining({
@@ -237,13 +211,12 @@ describe('apiClient', () => {
     });
 
     it('ha de refrescar el token i reintentar la petició quan rep 401', async () => {
-      // Arrange
       const oldToken = 'old-token';
       const newToken = 'new-token-refreshed';
       
-      mockedAuthService.getAuthToken = jest.fn()
-        .mockResolvedValueOnce(oldToken)  // Primera crida - token antic
-        .mockResolvedValueOnce(newToken); // Segona crida amb forceRefresh
+      mockedGetAuthToken
+        .mockResolvedValueOnce(oldToken)
+        .mockResolvedValueOnce(newToken);
       
       const response401 = new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
@@ -256,19 +229,16 @@ describe('apiClient', () => {
       });
       
       mockedFetchWithLog
-        .mockResolvedValueOnce(response401)  // Primera petició retorna 401
-        .mockResolvedValueOnce(response200); // Segona petició (retry) retorna 200
+        .mockResolvedValueOnce(response401)
+        .mockResolvedValueOnce(response200);
 
-      // Act
       const response = await apiClient('https://api.test.com/protected');
 
-      // Assert
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalledTimes(2);
-      expect(mockedAuthService.getAuthToken).toHaveBeenNthCalledWith(1); // Primera sense forceRefresh
-      expect(mockedAuthService.getAuthToken).toHaveBeenNthCalledWith(2, true); // Segona amb forceRefresh
+      expect(mockedGetAuthToken).toHaveBeenCalledTimes(2);
+      expect(mockedGetAuthToken).toHaveBeenNthCalledWith(1);
+      expect(mockedGetAuthToken).toHaveBeenNthCalledWith(2, true);
       
       expect(mockedFetchWithLog).toHaveBeenCalledTimes(2);
-      // Verificar que el nou token s'ha utilitzat en el retry
       expect(mockedFetchWithLog).toHaveBeenCalledWith('https://api.test.com/protected',
         expect.objectContaining({
           headers: { 'Authorization': `Bearer ${newToken}` }
@@ -279,11 +249,10 @@ describe('apiClient', () => {
     });
 
     it('ha de retornar 401 si el refresc del token també falla amb 401', async () => {
-      // Arrange
       const oldToken = 'old-token';
       const newToken = 'new-token-but-invalid';
       
-      mockedAuthService.getAuthToken = jest.fn()
+      mockedGetAuthToken
         .mockResolvedValueOnce(oldToken)
         .mockResolvedValueOnce(newToken);
       
@@ -299,18 +268,15 @@ describe('apiClient', () => {
         .mockResolvedValueOnce(response401First)
         .mockResolvedValueOnce(response401Second);
 
-      // Act
       const response = await apiClient('https://api.test.com/protected');
 
-      // Assert
       expect(response.status).toBe(401);
-      // Console.log removed for security - no retry status logging
     });
 
     it('si el token renovat també es rebutja, no hi insisteix fins que canvia', async () => {
       const answer = (status: number) => Promise.resolve(new Response('{}', { status }));
       let token = 'vell';
-      mockedAuthService.getAuthToken = jest.fn(async (refresh?: boolean) => { if (refresh) token = 'nou'; return token; });
+      mockedGetAuthToken.mockImplementation(async (refresh?: boolean) => { if (refresh) token = 'nou'; return token; });
       mockedFetchWithLog.mockImplementation(() => answer(401));
       await apiClient('https://api.test.com/a');
       expect(mockedFetchWithLog).toHaveBeenCalledTimes(2);
@@ -323,12 +289,11 @@ describe('apiClient', () => {
     });
 
     it('ha de retornar 401 original si no pot obtenir un nou token', async () => {
-      // Arrange
       const oldToken = 'old-token';
       
-      mockedAuthService.getAuthToken = jest.fn()
-        .mockResolvedValueOnce(oldToken)   // Token inicial
-        .mockResolvedValueOnce(null);      // Refresc falla, retorna null
+      mockedGetAuthToken
+        .mockResolvedValueOnce(oldToken)
+        .mockResolvedValueOnce(null);
       
       const response401 = new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401
@@ -336,20 +301,16 @@ describe('apiClient', () => {
       
       mockedFetchWithLog.mockResolvedValue(response401);
 
-      // Act
       const response = await apiClient('https://api.test.com/protected');
 
-      // Assert
       expect(response.status).toBe(401);
-      // Console.error removed for security - no token logging
-      expect(mockedFetchWithLog).toHaveBeenCalledTimes(1); // No retry perquè no hi ha nou token
+      expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
     });
 
     it('ha de gestionar errors durant el refresc del token', async () => {
-      // Arrange
       const oldToken = 'old-token';
       
-      mockedAuthService.getAuthToken = jest.fn()
+      mockedGetAuthToken
         .mockResolvedValueOnce(oldToken)
         .mockRejectedValueOnce(new Error('Network error during token refresh'));
       
@@ -359,18 +320,14 @@ describe('apiClient', () => {
       
       mockedFetchWithLog.mockResolvedValue(response401);
 
-      // Act
       const response = await apiClient('https://api.test.com/protected');
 
-      // Assert
       expect(response.status).toBe(401);
-      // Console.error removed for security - no token error logging
     });
 
     it('no ha de reintentar si skipRetry és true', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const response401 = new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401
@@ -378,19 +335,16 @@ describe('apiClient', () => {
       
       mockedFetchWithLog.mockResolvedValue(response401);
 
-      // Act
       const response = await apiClient('https://api.test.com/protected', { skipRetry: true });
 
-      // Assert
       expect(response.status).toBe(401);
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalledTimes(1); // Només la crida inicial
-      expect(mockedFetchWithLog).toHaveBeenCalledTimes(1); // No retry
+      expect(mockedGetAuthToken).toHaveBeenCalledTimes(1);
+      expect(mockedFetchWithLog).toHaveBeenCalledTimes(1);
     });
 
     it('ha de preservar els headers existents quan afegeix el token', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
@@ -402,12 +356,10 @@ describe('apiClient', () => {
         'Accept-Language': 'ca'
       };
 
-      // Act
       await apiClient('https://api.test.com/users', { 
         headers: customHeaders 
       });
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -421,16 +373,14 @@ describe('apiClient', () => {
     });
 
     it('ha de passar totes les opcions de fetch correctament', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiClient('https://api.test.com/users', {
         method: 'POST',
         body: JSON.stringify({ name: 'Test' }),
@@ -438,7 +388,6 @@ describe('apiClient', () => {
         mode: 'cors'
       });
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -455,64 +404,18 @@ describe('apiClient', () => {
     });
   });
 
-  describe('getDefaultHeaders', () => {
-    it('ha de retornar headers amb Content-Type i Authorization per defecte', async () => {
-      // Arrange
-      const mockToken = 'test-token-123';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
-
-      // Act
-      const headers = await getDefaultHeaders();
-
-      // Assert
-      expect(headers).toEqual({
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${mockToken}`
-      });
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalled();
-    });
-
-    it('ha de retornar headers sense Authorization si includeAuth és false', async () => {
-      // Act
-      const headers = await getDefaultHeaders(false);
-
-      // Assert
-      expect(headers).toEqual({
-        'Content-Type': 'application/json'
-      });
-      expect(mockedAuthService.getAuthToken).not.toHaveBeenCalled();
-    });
-
-    it('ha de retornar headers sense Authorization si el token és null', async () => {
-      // Arrange
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(null);
-
-      // Act
-      const headers = await getDefaultHeaders(true);
-
-      // Assert
-      expect(headers).toEqual({
-        'Content-Type': 'application/json'
-      });
-      expect(mockedAuthService.getAuthToken).toHaveBeenCalled();
-    });
-  });
-
   describe('apiGet', () => {
     it('ha de fer una petició GET correctament', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       const response = await apiGet('https://api.test.com/users');
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -526,22 +429,19 @@ describe('apiClient', () => {
     });
 
     it('ha de passar opcions addicionals correctament', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ data: 'test' }), {
         status: 200
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiGet('https://api.test.com/users', {
         skipAuth: false,
         headers: { 'X-Custom': 'value' }
       });
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -557,9 +457,8 @@ describe('apiClient', () => {
 
   describe('apiPost', () => {
     it('ha de fer una petició POST amb body JSON', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ id: 1 }), {
         status: 201
@@ -568,10 +467,8 @@ describe('apiClient', () => {
 
       const body = { name: 'Test User', email: 'test@example.com' };
 
-      // Act
       const response = await apiPost('https://api.test.com/users', body);
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -588,21 +485,18 @@ describe('apiClient', () => {
     });
 
     it('ha de preservar headers personalitzats', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ id: 1 }), {
         status: 201
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiPost('https://api.test.com/users', { name: 'Test' }, {
         headers: { 'X-Custom': 'value' }
       });
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users',
         expect.objectContaining({
@@ -619,9 +513,8 @@ describe('apiClient', () => {
 
   describe('apiPatch', () => {
     it('ha de fer una petició PATCH amb body JSON', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ updated: true }), {
         status: 200
@@ -630,10 +523,8 @@ describe('apiClient', () => {
 
       const body = { name: 'Updated Name' };
 
-      // Act
       const response = await apiPatch('https://api.test.com/users/1', body);
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users/1',
         expect.objectContaining({
@@ -649,53 +540,18 @@ describe('apiClient', () => {
     });
   });
 
-  describe('apiPut', () => {
-    it('ha de fer una petició PUT amb body JSON', async () => {
-      // Arrange
-      const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
-      
-      const mockResponse = new Response(JSON.stringify({ replaced: true }), {
-        status: 200
-      });
-      mockedFetchWithLog.mockResolvedValue(mockResponse);
-
-      const body = { name: 'Replaced Name', email: 'new@example.com' };
-
-      // Act
-      const response = await apiPut('https://api.test.com/users/1', body);
-
-      // Assert
-      expect(mockedFetchWithLog).toHaveBeenCalledWith(
-        'https://api.test.com/users/1',
-        expect.objectContaining({
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${mockToken}`
-          },
-          body: JSON.stringify(body)
-        })
-      );
-      expect(response.status).toBe(200);
-    });
-  });
-
   describe('apiDelete', () => {
     it('ha de fer una petició DELETE', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(null, {
         status: 204
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       const response = await apiDelete('https://api.test.com/users/1');
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users/1',
         expect.objectContaining({
@@ -709,21 +565,18 @@ describe('apiClient', () => {
     });
 
     it('ha de passar opcions addicionals correctament', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(null, {
         status: 204
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiDelete('https://api.test.com/users/1', {
         headers: { 'X-Reason': 'cleanup' }
       });
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/users/1',
         expect.objectContaining({
@@ -739,23 +592,19 @@ describe('apiClient', () => {
 
   describe('Escenaris d\'error i límits', () => {
     it('ha de propagar errors de xarxa', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const networkError = new Error('Network request failed');
       mockedFetchWithLog.mockRejectedValue(networkError);
 
-      // Act & Assert
       await expect(apiGet('https://api.test.com/users')).rejects.toThrow('Network request failed');
     });
 
     it('ha de gestionar respostes amb diferents codis d\'estat', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
 
-      // Test 404
       const response404 = new Response(JSON.stringify({ error: 'Not Found' }), {
         status: 404
       });
@@ -764,7 +613,6 @@ describe('apiClient', () => {
       const result404 = await apiGet('https://api.test.com/users/999');
       expect(result404.status).toBe(404);
 
-      // Test 500
       const response500 = new Response(JSON.stringify({ error: 'Internal Server Error' }), {
         status: 500
       });
@@ -773,7 +621,6 @@ describe('apiClient', () => {
       const result500 = await apiGet('https://api.test.com/users');
       expect(result500.status).toBe(500);
 
-      // Test 403
       const response403 = new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403
       });
@@ -784,19 +631,16 @@ describe('apiClient', () => {
     });
 
     it('ha de gestionar body buit en POST', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ created: true }), {
         status: 201
       });
       mockedFetchWithLog.mockResolvedValue(mockResponse);
 
-      // Act
       await apiPost('https://api.test.com/items', {});
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/items',
         expect.objectContaining({
@@ -806,9 +650,8 @@ describe('apiClient', () => {
     });
 
     it('ha de gestionar body amb objectes complexos', async () => {
-      // Arrange
       const mockToken = 'test-token';
-      mockedAuthService.getAuthToken = jest.fn().mockResolvedValue(mockToken);
+      mockedGetAuthToken.mockResolvedValue(mockToken);
       
       const mockResponse = new Response(JSON.stringify({ created: true }), {
         status: 201
@@ -828,10 +671,8 @@ describe('apiClient', () => {
         }
       };
 
-      // Act
       await apiPost('https://api.test.com/complex', complexBody);
 
-      // Assert
       expect(mockedFetchWithLog).toHaveBeenCalledWith(
         'https://api.test.com/complex',
         expect.objectContaining({

@@ -1,8 +1,4 @@
-/**
- * Mappers per convertir DTOs del backend al format del frontend
- */
-
-import { Location, Coord, ImageMetadata, VisitedLocation } from '../../models';
+import { INFO_COMP_KEYS, type InfoComp, Location, Coord, ImageMetadata, VisitedLocation } from '../../models';
 import { 
   RefugiDTO, 
   RefugiBodyDTO, 
@@ -11,9 +7,6 @@ import {
   ImageMetadataDTO 
 } from '../dto/RefugiDTO';
 
-/**
- * Converteix les coordenades del DTO al format del frontend
- */
 export function mapCoordFromDTO(coordDTO: CoordDTO): Coord {
   return {
     long: coordDTO.long,
@@ -21,29 +14,10 @@ export function mapCoordFromDTO(coordDTO: CoordDTO): Coord {
   };
 }
 
-export function mapInfoCompFromDTO(infoCompDTO: any | undefined): any | undefined {
-  if (!infoCompDTO) return undefined;
-  return {
-    manque_un_mur: infoCompDTO.manque_un_mur === 1 ? true : false,
-    cheminee: infoCompDTO.cheminee === 1 ? true : false,
-    poele: infoCompDTO.poele === 1 ? true : false,
-    couvertures: infoCompDTO.couvertures === 1 ? true : false,
-    latrines: infoCompDTO.latrines === 1 ? true : false,
-    bois: infoCompDTO.bois === 1 ? true : false,
-    eau: infoCompDTO.eau === 1 ? true : false,
-    matelas: infoCompDTO.matelas === 1 ? true : false,
-    couchage: infoCompDTO.couchage === 1 ? true : false,
-    bas_flancs: infoCompDTO.bas_flancs === 1 ? true : false,
-    lits: infoCompDTO.lits === 1 ? true : false,
-    mezzanine_etage: infoCompDTO.mezzanine_etage === 1 ? true : false,
-  };
+export function mapInfoCompFromDTO(dto?: Record<string, any> | null): InfoComp | undefined {
+  return dto ? (Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, dto[key] === 1])) as InfoComp) : undefined;
 }
 
-/**
- * Converteix un MediaItem del backend al model del frontend.
- * Els camps nous (miniatura, blurhash, mides...) només s'afegeixen si hi són,
- * de manera que els items antics continuen funcionant (fallback a `url`).
- */
 export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetadata {
   const media: ImageMetadata = {
     key: imageDTO.key,
@@ -62,12 +36,6 @@ export function mapImageMetadataFromDTO(imageDTO: ImageMetadataDTO): ImageMetada
   return media;
 }
 
-/** Àlies amb el nom del contracte d'API */
-export const mapMediaItemFromDTO = mapImageMetadataFromDTO;
-
-/**
- * Converteix un RefugiDTO al format Location del frontend
- */
 export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
   try {
     if (!refugiDTO.coord) {
@@ -88,7 +56,6 @@ export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
       modified_at: refugiDTO.modified_at,
       region: refugiDTO.region,
       departement: refugiDTO.departement,
-      // Sense valoracions no s'inventa cap estat: la interfície diu «Estat sense valorar»
       condition: refugiDTO.condition ?? undefined,
       visitors: refugiDTO.visitors,
       images_metadata: refugiDTO.images_metadata ? refugiDTO.images_metadata.map(mapImageMetadataFromDTO) : undefined,
@@ -99,16 +66,10 @@ export function mapRefugiFromDTO(refugiDTO: RefugiDTO): Location {
   }
 }
 
-/**
- * Converteix un array de RefugiDTO al format Location[]
- */
 export function mapRefugisFromDTO(refugisDTO: RefugiDTO[]): Location[] {
   return refugisDTO.map(mapRefugiFromDTO);
 }
 
-/**
- * Converteix un UserRefugiInfoDTO al format Location del frontend 
- */
 export function mapperUserRefugiInfoDTO(userRefugiInfoDTO: UserRefugiInfoDTO): VisitedLocation {
   const coordData = userRefugiInfoDTO.coord;
   
@@ -128,16 +89,10 @@ export function mapperUserRefugiInfoDTO(userRefugiInfoDTO: UserRefugiInfoDTO): V
   };
 }
 
-/**
- * Converteix un array de UserRefugiInfoDTO al format Location[]
- */
 export function mapperUserRefugiInfoResponseDTO(userRefugiInfoDTOs: UserRefugiInfoDTO[]): VisitedLocation[] {
   return userRefugiInfoDTOs.map(mapperUserRefugiInfoDTO);
 }
 
-/**
- * Converteix les coordenades del frontend al format DTO
- */
 export function mapCoordToDTO(coord: Coord): CoordDTO {
   return {
     long: coord.long,
@@ -145,31 +100,10 @@ export function mapCoordToDTO(coord: Coord): CoordDTO {
   };
 }
 
-/**
- * Converteix la informació complementària del frontend al format DTO
- */
-export function mapInfoCompToDTO(infoComp: any | undefined): any | undefined {
-  if (!infoComp) return undefined;
-  return {
-    manque_un_mur: infoComp.manque_un_mur ? 1 : 0,
-    cheminee: infoComp.cheminee ? 1 : 0,
-    poele: infoComp.poele ? 1 : 0,
-    couvertures: infoComp.couvertures ? 1 : 0,
-    latrines: infoComp.latrines ? 1 : 0,
-    bois: infoComp.bois ? 1 : 0,
-    eau: infoComp.eau ? 1 : 0,
-    matelas: infoComp.matelas ? 1 : 0,
-    couchage: infoComp.couchage ? 1 : 0,
-    bas_flancs: infoComp.bas_flancs ? 1 : 0,
-    lits: infoComp.lits ? 1 : 0,
-    mezzanine_etage: infoComp.mezzanine_etage ? 1 : 0,
-  };
+export function mapInfoCompToDTO(info?: Partial<InfoComp> | null): any {
+  return info ? Object.fromEntries(INFO_COMP_KEYS.map((key) => [key, info[key] ? 1 : 0])) : undefined;
 }
 
-/**
- * Converteix un Partial<Location> del frontend al format Partial<RefugiDTO> per al backend
- * Útil per a actualitzacions parcials (només els camps que es volen modificar)
- */
 export function mapPartialRefugiToDTO(location: Partial<Location>, action: string): Partial<RefugiBodyDTO> {
   const dto: Partial<RefugiBodyDTO> = {};
 

@@ -8,13 +8,11 @@ import { Column, Press, Row, Text } from '../primitives';
 import { Card } from './Card';
 import { IconButton } from './IconButton';
 
-/** Mida de la rodona d'un dia, i el que baixa dins de la seva fila. */
 const DAY = 40;
 const DAY_TOP = 2;
 
 type Heat = 'none' | 'low' | 'high' | 'full';
 
-/** Com de ple estarà el refugi segons la gent apuntada i les places que té. */
 export function heatOf(people: number, places: number | null | undefined): Heat {
   if (!people) return 'none';
   if (!places) return 'low';
@@ -29,9 +27,8 @@ const heatSkinsOf = themed((colors) => ({
   full: { background: colors.warningSoft, text: colors.warning },
 } as const));
 
-interface DayMarkProps { day: number; people?: number; places?: number | null; selected?: boolean; today?: boolean; /** Entre el primer i l'últim dia triats: el fons és la franja de la setmana. */ between?: boolean; caption?: string | null; disabled?: boolean }
+interface DayMarkProps { day: number; people?: number; places?: number | null; selected?: boolean; today?: boolean; between?: boolean; caption?: string | null; disabled?: boolean }
 
-/** El mateix dia a tot arreu: a la setmana de la fitxa, al mes i a les reformes. */
 export const DayMark = memo(function DayMark({ day, people = 0, places, selected, today, between, caption, disabled }: DayMarkProps) {
   const colors = useColors();
   const skins = useThemed(heatSkinsOf);
@@ -72,10 +69,8 @@ function Legend() {
 }
 
 export interface CalendarProps {
-  /** Dates triades, en format AAAA-MM-DD. Amb dues, es marquen la primera i l'última, i una franja més clara les uneix. */
   selected: readonly string[];
   onSelect: (date: string) => void;
-  /** Gent apuntada per dia. Si hi és, cada dia diu quants en van i surt la llegenda. */
   occupancy?: Readonly<Record<string, number>>;
   places?: number | null;
   minDate?: string;
@@ -103,7 +98,6 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
     const day = index - offset + 1;
     return day < 1 || day > total ? null : `${month}-${String(day).padStart(2, '0')}`;
   };
-  /** De la primera a l'última data, la part que cau en aquesta setmana: una sola franja, que surt de mig dia triat i hi acaba. */
   const band = (week: number) => {
     const days = Array.from({ length: 7 }, (_, column) => ({ column, date: dateOf(week * 7 + column) })).filter(({ date }) => date && date >= first && date <= last);
     if (!days.length || first === last) return null;
@@ -111,7 +105,6 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
     const to = days[days.length - 1];
     const starts = from.date === first;
     const ends = to.date === last;
-    // Si aquí només hi ha un dels dies triats, la seva rodona ja ho diu
     if (from === to && (starts || ends)) return null;
     const part = (columns: number) => `${(columns / 7) * 100}%` as const;
     return <View testID="calendar-band" pointerEvents="none" style={[styles.band, { left: part(from.column + (starts ? 0.5 : 0)), right: part(6 - to.column + (ends ? 0.5 : 0)) }, starts ? null : styles.bandStart, ends ? null : styles.bandEnd]} />;
@@ -153,7 +146,6 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
 
 export interface WeekDay { date: string; people: number }
 
-/** La setmana és un sol botó: es toqui on es toqui, obre el calendari. */
 export function WeekStrip({ days, places, onPress, accessibilityLabel }: { days: readonly WeekDay[]; places?: number | null; onPress: () => void; accessibilityLabel: string }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

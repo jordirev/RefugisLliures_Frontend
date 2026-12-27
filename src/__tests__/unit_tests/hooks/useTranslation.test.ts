@@ -1,17 +1,7 @@
-/**
- * Tests unitaris per al hook useTranslation
- * 
- * Aquest fitxer cobreix:
- * - Wrapper del hook react-i18next
- * - Retorn de la funció de traducció
- * - Integració amb i18next
- */
-
 import { renderHook } from '@testing-library/react-native';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useTranslation as useTranslationOriginal } from 'react-i18next';
 
-// Mock de react-i18next
 jest.mock('react-i18next', () => ({
   useTranslation: jest.fn(),
 }));
@@ -377,7 +367,6 @@ describe('useTranslation Hook', () => {
         t: jest.fn(),
         i18n: { language: 'ca' },
         ready: true,
-        // Propietats addicionals que react-i18next pot proporcionar
         defaultNS: 'common',
         reportNS: {},
       };
@@ -392,8 +381,6 @@ describe('useTranslation Hook', () => {
 
   describe('Exportació per defecte', () => {
     it('hauria d\'estar disponible com a exportació per defecte', () => {
-      // useTranslation també està exportat com a default
-      // ja que el codi fa: export default useTranslation;
       expect(useTranslation).toBeDefined();
       expect(typeof useTranslation).toBe('function');
     });

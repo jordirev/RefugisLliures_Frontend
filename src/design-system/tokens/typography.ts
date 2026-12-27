@@ -22,7 +22,6 @@ const text = (fontSize: number): TextStyle => ({
   lineHeight: Math.round(fontSize * 1.42 * 10) / 10,
 });
 
-/** Escala tipogràfica. Els títols grans van més junts i el text petit respira. */
 export const typography = {
   display: heading(34, -0.024, 1.12),
   title: heading(28, -0.024, 1.12),
@@ -32,7 +31,6 @@ export const typography = {
   body: text(16),
   small: text(14),
   caption: text(13),
-  /** Crèdit de les dades d'un mapa: ha de cabre en una línia. */
   credit: text(10),
 } satisfies Record<string, TextStyle>;
 

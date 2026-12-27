@@ -5,7 +5,6 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { dayOfMonth, formatShortMonth } from '../../../utils/dates';
 import { lengthOf } from '../renovationView';
 
-/** Dia, mes i durada: el que decideix si hi pots anar, llegible d'una ullada. */
 export function DateBlock({ renovation }: { renovation: { ini_date: string; fin_date: string } }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();

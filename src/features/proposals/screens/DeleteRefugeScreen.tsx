@@ -6,7 +6,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Card, Field, Footer, Header, ListRow, Screen, SubmitButton, SubmitError, spacing, useSnackbar } from '../../../design-system';
 import { useDeleteRefugeProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { getContentErrorMessage } from '../../../utils/apiErrorMessage';
+import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { LIMITS } from '../refugeDraft';
@@ -40,7 +40,7 @@ export function DeleteRefugeScreen() {
           label={t('deleteRefugePage.submit')}
           validate={validate}
           action={() => propose({ refugeId: params.id, comment: comment.trim() })}
-          errorText={(failure) => getContentErrorMessage(failure, t, 'ds.submitFailed').message}
+          errorText={(failure) => submitErrorText(failure, t)}
           onDone={(proposal) => { show(t('propose.sent')); navigation.replace('Proposal', { id: (proposal as { id: string }).id }); }}
         />
       </Footer>

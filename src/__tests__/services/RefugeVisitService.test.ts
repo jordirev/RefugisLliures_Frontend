@@ -1,15 +1,9 @@
-/**
- * Tests for RefugeVisitService
- */
-
 import { RefugeVisitService } from '../../services/RefugeVisitService';
 import * as apiClient from '../../services/apiClient';
 
-// Mock apiClient
 jest.mock('../../services/apiClient');
 const mockedApiClient = apiClient as jest.Mocked<typeof apiClient>;
 
-// Mock visit data matching RefugeVisitListItemDTO format
 const mockVisitDTO = {
   date: '2024-06-15',
   refuge_id: 'refuge-1',

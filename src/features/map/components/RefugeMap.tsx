@@ -18,17 +18,13 @@ interface RefugeMapProps {
   layer: MapLayer | 'offline';
   representation?: Representation;
   userLocation?: UserCoordinates | null;
-  /** Zones d'allaus que es pinten sota els refugis. */
   zones?: readonly MapZone[];
-  /** Mode de tria: diu on és el centre cada cop que el mapa s'atura. */
   onMove?: (lat: number, lng: number) => void;
-  /** Diu si el punt de l'usuari es veu al tros de mapa que hi ha a la pantalla. */
   onUserSeen?: (seen: boolean) => void;
 }
 const NONE: readonly Location[] = [];
 const NO_ZONES: readonly MapZone[] = [];
 
-/** Mapa de refugis. Tradueix els canvis de les propietats en missatges per a la pàgina de Leaflet. */
 export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, layer, representation = 'cluster', userLocation, zones = NO_ZONES, onMove, onUserSeen }: RefugeMapProps) {
   const { t } = useTranslation();
   const scheme = useScheme();
@@ -72,7 +68,6 @@ export function RefugeMap({ refuges = NONE, selectedId = null, onSelect, focus, 
   useEffect(() => {
     if (!ready || (!zones.length && !painted.current.length)) return;
     painted.current = zones;
-    // El color de la vora ve del tema: en canviar-lo, les zones es tornen a pintar
     send({ type: 'zones', zones: [...zones] });
   }, [ready, scheme, send, zones]);
 

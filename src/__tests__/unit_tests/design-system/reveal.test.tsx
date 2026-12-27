@@ -1,10 +1,8 @@
-/** El que s'obre al final d'una pantalla es veu sencer, i no sota la barra del sistema. */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { DisclosureRow, Field, SelectField, Text, duration } from '../../../design-system';
 import { KeyboardContext, RevealProvider, useRevealing } from '../../../design-system/components/reveal';
 
-// La part que es desplaça va de 100 a 700
 const move = async (end: number, scrolled: number, rowTop: number, rowHeight: number) => {
   const scrollTo = jest.fn();
   let page: ReturnType<typeof useRevealing>;

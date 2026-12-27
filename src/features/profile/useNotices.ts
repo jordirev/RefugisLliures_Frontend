@@ -9,7 +9,6 @@ import { useUnsent } from '../shared/useUnsent';
 
 const NONE: ModerationNotice[] = [];
 
-/** Avisos de moderació. El servidor no sap quins s'han llegit: es recorda al telèfon. */
 export function useNotices() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
@@ -32,7 +31,6 @@ export function useNotices() {
   return { notices, unseen, isLoading, markSeen };
 }
 
-/** Punt vermell de la pestanya de perfil: hi ha un avís per llegir o una cosa que no s'ha pogut enviar. */
 export function useProfileAlerts() {
   const { unseen } = useNotices();
   const items = useUnsent();

@@ -5,6 +5,7 @@
 - **Hooks**: `useEmailVerification`.
 - `RootNavigator` tria l'etapa (entrada, edat o app) segons la sessió. Els textos d'error surten al camp o sota el botó.
 - Tancar el selector de comptes de Google no ensenya cap missatge: `LOGIN_CANCELLED` no és un error (`authErrorText` torna `null`).
+- Si el servidor no crea el perfil en el primer accés amb Google (App Check, límit de peticions o sense connexió), el missatge diu el motiu (`authErrorKey`) i no «S'ha produït un error» **[FET]**.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
 > **[FET]** comprovat al codi · **[INFERÈNCIA]** deducció · **[NO VERIFICAT]** depèn de config externa.
@@ -64,23 +65,23 @@ sequenceDiagram
     autonumber
     participant S as *Service
     participant AP as apiClient
-    participant AS as AuthService
+    participant AT as authToken
     participant FB as Firebase Auth
     participant BE as Backend
 
     S->>AP: apiGet/apiPost/...(url)
-    AP->>AS: getAuthToken()
-    AS->>FB: currentUser.getIdToken(false)
+    AP->>AT: getAuthToken()
+    AT->>FB: currentUser.getIdToken(false)
     AP->>BE: fetch amb Authorization Bearer
     alt 401
-        AP->>AS: getAuthToken(true)
+        AP->>AT: getAuthToken(true)
         AP->>BE: reintent únic
     end
     AP-->>S: Response (el servei decideix si llança o retorna null)
 ```
 
 ## Passos
-- **Login email**: `LoginScreen.handleLogin` (67-204) → `AuthService.login` (`AuthService.ts:110-125`). Errors via `AuthService.getErrorMessageKey` (claus `auth.errors.*`).
+- **Login email**: `LoginScreen.handleLogin` (67-204) → `AuthService.login` (`AuthService.ts:110-125`). Errors via `authErrorKey` (claus `auth.errors.*`).
 - **Google**: `LoginScreen.handleGoogleLogin` (232-262) → `AuthService.loginWithGoogle` (134-203): `@react-native-google-signin/google-signin` (requerit condicionalment, L25-31) amb `webClientId` = variable `FIREBASE_WEB_CLIENT_ID` → `GoogleAuthProvider.credential(idToken)` → `signInWithCredential` → `GET /users/{uid}/` → si no existeix, `POST /users/` amb `language: 'ca'`.
 - **Recuperar contrasenya**: `LoginScreen.handleForgotPassword` (264-311) → `sendPasswordResetEmail` (`AuthService.ts:223-230`). Firebase envia el correu (plantilla configurable a la consola, enllaç amb caducitat) i la nova contrasenya s'introdueix a la pàgina allotjada per Firebase, no a l'app; després l'usuari torna a fer login.
 - **Reenviar verificació**: des de l'alerta d'email no verificat → `AuthService.resendVerificationEmail` (237-255) i logout.
@@ -96,14 +97,13 @@ sequenceDiagram
 - **Google**: abans de cada entrada s'oblida el compte recordat, perquè sempre surti el selector **[FET]**.
 - **Pantalla d'entrada**: la capçalera (`EntryHero fill`) ocupa el que sobra; només es desplaça si no hi cap tot (teclat obert, lletra molt gran) **[FET]**.
 - **Sessió persistent (resolt)**: `firebase.ts` fa `initializeAuth(app, { persistence: getReactNativePersistence(secureAuthStorage) })`. `secureAuthStorage` (`src/services/secureAuthStorage.ts`) desa l'estat d'Auth (ID token + refresh token, mai la contrasenya) a Android Keystore / iOS Keychain amb `expo-secure-store` (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), en blocs de 1800 caràcters. En reobrir l'app `onAuthStateChanged` restaura l'usuari i no cal fer login.
-- **Caducitat de tokens**: l'ID token dura 1 h; Firebase el renova sol amb el refresh token (`getIdToken()`), i `apiClient` força un refresc en 401. Si el refresh token ja no és vàlid (`auth/user-token-expired`, `user-disabled`, `user-not-found`), `AuthService.getAuthToken` tanca la sessió i l'usuari torna al login. Sense xarxa la sessió es manté.
+- **Caducitat de tokens**: l'ID token dura 1 h; Firebase el renova sol amb el refresh token (`getIdToken()`), i `apiClient` força un refresc en 401. Si el refresh token ja no és vàlid (`auth/user-token-expired`, `user-disabled`, `user-not-found`), `getAuthToken` (`src/services/authToken.ts`) tanca la sessió i l'usuari torna al login. Sense xarxa la sessió es manté.
 - **Reautenticació per a accions sensibles**: canviar contrasenya/correu demanen la contrasenya actual; `deleteAccount(password?)` reautentica **abans** d'esborrar res (contrasenya per a comptes email, selector de Google per als de Google). `SettingsScreen` mostra un modal de contrasenya.
 - **Logout**: fa `GoogleSignin.signOut()` (errors ignorats) i `signOut(auth)`, que esborra la sessió persistida.
 - Quan canvia l'`uid` de la sessió, `AuthContext` fa `queryClient.clear()` i descarta les respostes tardanes del compte anterior; `shell/sessionCleanup.ts` buida l'esborrany de refugi i les cerques recents s'esborren del telèfon **[FET]**.
 - Google: usuari backend creat amb `language: 'ca'` fix (`AuthService.ts:180`) i si el `POST` falla només es loggeja (185-189) → usuari sense fila al backend **[FET]**.
 - Carrera entre els reintents del listener (3 × 1 s) i el `POST /users/` del flux Google; amb el backend en *cold start* de Render `backendUser` pot quedar `null` **[INFERÈNCIA]**.
 - `isUserAdmin` no força refresc del token: un canvi de rol no es veu fins al refresc horari **[FET + INFERÈNCIA]**.
-- `AuthContext.authToken` i els paràmetres `authToken?` de `UsersService` **no s'usen** per a les peticions: `apiClient` sempre llegeix `auth.currentUser` **[FET]**.
 - El refresc de token és només un reintent en 401: no hi ha cua, refresc proactiu ni `onIdTokenChanged` **[FET]** (motivació i límits: [integrations/firebase-auth-google.md](../integrations/firebase-auth-google.md#tokens)).
 - Strings hard-coded en català a les alertes offline i de Google (`LoginScreen.tsx:95-105,169-179,236`) **[FET]**.
 - Si l'alerta "email no verificat" es tanca amb el botó enrere d'Android, no es fa logout **[INFERÈNCIA]** (`LoginScreen.tsx:116-149` + `CustomAlert` `onRequestClose`).

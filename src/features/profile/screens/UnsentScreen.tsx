@@ -5,7 +5,6 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { UnsentCards } from '../../shared/UnsentCards';
 import { useUnsent } from '../../shared/useUnsent';
 
-/** Tot el que aquest compte ha escrit i encara no és al servidor. */
 export function UnsentScreen() {
   const { t } = useTranslation();
   const items = useUnsent();

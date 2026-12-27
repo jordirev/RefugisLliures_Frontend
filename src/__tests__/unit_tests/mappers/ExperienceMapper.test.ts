@@ -1,10 +1,3 @@
-/**
- * Tests unitaris per ExperienceMapper
- * 
- * Cobreix:
- * - mapExperienceFromDTO
- */
-
 import { mapExperienceFromDTO } from '../../../services/mappers/ExperienceMapper';
 import { ExperienceDTO } from '../../../services/dto/ExperienceDTO';
 

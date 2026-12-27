@@ -1,13 +1,8 @@
-/**
- * MSW Handlers per a mockejar les crides HTTP als serveis
- */
 import { API_BASE_URL } from '../../../config/api';
 import { http, HttpResponse } from 'msw';
 
-/** Host fictici per a les URL PUT prefirmades de R2 als tests */
 export const MOCK_R2_PUT_BASE = 'https://mock-r2.example.com';
 
-// Mock data per als refugis (format DTO del backend)
 export const mockRefugis = [
   {
     id: '1',
@@ -50,7 +45,6 @@ export const mockRefugis = [
   },
 ];
 
-// Mock data per als usuaris
 export const mockUser = {
   id: 1,
   uid: 'test-uid-123',
@@ -66,7 +60,6 @@ export const mockUser = {
 };
 
 export const handlers = [
-  // GET /refuges/ - Obtenir tots els refugis amb filtres opcionals
   http.get(`${API_BASE_URL}/refuges/`, ({ request }) => {
     const url = new URL(request.url);
     const altitudeMin = url.searchParams.get('altitude_min');
@@ -77,7 +70,6 @@ export const handlers = [
     const condition = url.searchParams.get('condition');
     const name = url.searchParams.get('name');
 
-    // Com el backend de debò: sense cap filtre només hi ha el nom i el punt
     if (![...url.searchParams.keys()].some((key) => ['name', 'type', 'condition', 'altitude_min', 'altitude_max', 'places_min', 'places_max'].includes(key))) {
       return HttpResponse.json({ count: mockRefugis.length, results: mockRefugis.map(({ id, name: label, coord }) => ({ id, name: label, coord, geohash: null })) });
     }
@@ -106,9 +98,6 @@ export const handlers = [
       filtered = filtered.filter(r => r.places <= parseInt(placesMax));
     }
 
-    // Type and condition filtering would require mapping logic
-    // For now, ignore these filters in tests
-
     return HttpResponse.json({
       count: filtered.length,
       next: null,
@@ -117,7 +106,6 @@ export const handlers = [
     });
   }),
 
-  // GET /refuges/:id/ - Obtenir un refugi específic
   http.get(`${API_BASE_URL}/refuges/:id/`, ({ params }) => {
     const { id } = params;
     const refugi = mockRefugis.find(r => r.id === id);
@@ -129,12 +117,10 @@ export const handlers = [
     return HttpResponse.json(refugi);
   }),
 
-  // GET /users/:uid/moderation-notices/ - Avisos de moderació de l'usuari (cap per defecte)
   http.get(`${API_BASE_URL}/users/:uid/moderation-notices/`, () => {
     return HttpResponse.json({ notices: [] });
   }),
 
-  // GET /users/me/ - Obtenir l'usuari actual
   http.get(`${API_BASE_URL}/users/me/`, ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -145,7 +131,6 @@ export const handlers = [
     return HttpResponse.json(mockUser);
   }),
 
-  // GET /users/uid/:uid/ - Obtenir usuari per UID de Firebase
   http.get(`${API_BASE_URL}/users/uid/:uid/`, ({ params, request }) => {
     const { uid } = params;
     const authHeader = request.headers.get('Authorization');
@@ -161,7 +146,6 @@ export const handlers = [
     return new HttpResponse(null, { status: 404 });
   }),
 
-  // POST /users/ - Crear nou usuari
   http.post(`${API_BASE_URL}/users/`, async ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -179,7 +163,6 @@ export const handlers = [
     }, { status: 201 });
   }),
 
-  // PATCH /users/me/ - Actualitzar usuari actual
   http.patch(`${API_BASE_URL}/users/me/`, async ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -195,7 +178,6 @@ export const handlers = [
     });
   }),
 
-  // DELETE /users/me/ - Eliminar usuari actual
   http.delete(`${API_BASE_URL}/users/me/`, ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -206,7 +188,6 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  // GET /users/me/favorites/ - Obtenir favorits de l'usuari
   http.get(`${API_BASE_URL}/users/me/favorites/`, ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -214,7 +195,6 @@ export const handlers = [
       return new HttpResponse(null, { status: 401 });
     }
 
-    // Retornar els refugis que estan als favorits
     const favorites = mockRefugis.filter(r => ['1', '2'].includes(r.id));
     
     return HttpResponse.json({
@@ -223,7 +203,6 @@ export const handlers = [
     });
   }),
 
-  // POST /users/me/favorites/:id/ - Afegir a favorits
   http.post(`${API_BASE_URL}/users/me/favorites/:id/`, ({ params, request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -234,7 +213,6 @@ export const handlers = [
     return HttpResponse.json({ success: true }, { status: 201 });
   }),
 
-  // DELETE /users/me/favorites/:id/ - Eliminar de favorits
   http.delete(`${API_BASE_URL}/users/me/favorites/:id/`, ({ params, request }) => {
     const authHeader = request.headers.get('Authorization');
     
@@ -245,11 +223,6 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  // ---------------------------------------------------------------------------
-  // Mitjans (contracte d'API de la feature `images`; vegeu docs/integrations/backend-api.md)
-  // ---------------------------------------------------------------------------
-
-  // POST /media/upload-intents/ → una URL PUT prefirmada per fitxer
   http.post(`${API_BASE_URL}/media/upload-intents/`, async ({ request }) => {
     const authHeader = request.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -278,7 +251,6 @@ export const handlers = [
     );
   }),
 
-  // PUT directe a R2 (URL prefirmada): no porta Bearer
   http.put(`${MOCK_R2_PUT_BASE}/quarantine/:uploadId`, ({ request }) => {
     if (request.headers.get('Authorization')) {
       return new HttpResponse(null, { status: 400 });
@@ -286,7 +258,6 @@ export const handlers = [
     return new HttpResponse(null, { status: 200 });
   }),
 
-  // POST /media/upload-intents/confirm/ → MediaItem[] + failed
   http.post(`${API_BASE_URL}/media/upload-intents/confirm/`, async ({ request }) => {
     const body = (await request.json()) as any;
     const ids: string[] = body?.upload_ids || [];
@@ -308,7 +279,6 @@ export const handlers = [
     });
   }),
 
-  // POST /media/reports/
   http.post(`${API_BASE_URL}/media/reports/`, async ({ request }) => {
     const body = (await request.json()) as any;
     return HttpResponse.json(
@@ -327,17 +297,13 @@ export const handlers = [
     );
   }),
 
-  // GET /admin/media-reports/
   http.get(`${API_BASE_URL}/admin/media-reports/`, () => HttpResponse.json({ count: 0, reports: [] })),
 
-  // GET /users/:uid/moderation-notices/
   http.get(`${API_BASE_URL}/users/:uid/moderation-notices/`, () => HttpResponse.json({ notices: [] })),
 
-  // PATCH /users/:uid/age-confirmation/
   http.patch(`${API_BASE_URL}/users/:uid/age-confirmation/`, async ({ params, request }) => {
     const body = (await request.json()) as any;
     if (!body?.birth_date) return HttpResponse.json({ error: 'Dades invàlides', details: { birth_date: ['required'] } }, { status: 400 });
     return HttpResponse.json({ ...mockUser, uid: params.uid, age_confirmed: true });
   }),
 ];
-

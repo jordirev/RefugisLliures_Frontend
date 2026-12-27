@@ -5,7 +5,6 @@ import { BusyIcon, Icon, Press, Text, radius, shadows, spacing, themed, useColor
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MapLayer } from '../ExplorerContext';
 
-/** Botó fosc que passa del mapa a la llista i al revés. */
 export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconName; label: string; onPress: () => void; busy?: boolean; testID?: string }) {
   const colors = useColors();
   const styles = useThemed(sheet);
@@ -17,7 +16,6 @@ export function ModeButton({ icon, label, onPress, busy, testID }: { icon: IconN
   );
 }
 
-/** Drecera al 112 amb les coordenades d'on ets. No truca: obre la pantalla on es llegeixen. */
 export function EmergencyButton() {
   const colors = useColors();
   const styles = useThemed(sheet);

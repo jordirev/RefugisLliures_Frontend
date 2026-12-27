@@ -11,7 +11,6 @@ import { complaintsOf, versionsOf } from '../reportQueue';
 import { reasonKey } from '../reportReasons';
 import { useReportQueue } from '../useReportQueue';
 
-/** Revisar una experiència, un dubte o una resposta denunciats. */
 export function ReviewTextScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ReviewText'>>();
@@ -23,7 +22,6 @@ export function ReviewTextScreen() {
   if (item?.kind !== 'text' || !report) return <MissingReport about="text" isLoading={isLoading} />;
   const gone = report.current_text === null;
   const [latest, ...older] = versionsOf(item.reports);
-  // N'hi ha prou que una denúncia parli d'un text que ja no és el d'ara
   const edited = !gone && item.reports.some(({ text }) => text && text !== report.current_text);
   return (
     <DecisionForm

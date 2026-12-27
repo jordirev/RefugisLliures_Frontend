@@ -1,9 +1,3 @@
-/**
- * Contenidor de repositoris: l'únic lloc que tria d'on surten les dades.
- *
- * `EXPO_PUBLIC_USE_MOCKS=1` fa anar l'app sense backend ni Firebase. En producció la
- * condició és constant i Metro no empaqueta les dades de prova.
- */
 import type { Repositories } from './types';
 
 const repositories: Repositories =
@@ -31,6 +25,5 @@ export const {
   push: pushRepository,
 } = repositories;
 
-export const isUsingMocks = process.env.EXPO_PUBLIC_USE_MOCKS === '1';
 export type * from './types';
 export * from './errorCodes';

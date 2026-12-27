@@ -1,4 +1,3 @@
-/** Els fitxers d'un refugi baixat: què queda al telèfon quan una baixada va bé i quan es talla. */
 const mockDisk = new Map<string, string>();
 const mockFails = new Set<string>();
 jest.mock('expo-file-system', () => {

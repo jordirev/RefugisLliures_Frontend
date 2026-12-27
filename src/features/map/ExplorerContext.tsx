@@ -17,47 +17,38 @@ export type { SortBy };
 
 export type MapLayer = 'osm' | 'topo';
 export type Representation = 'cluster' | 'heatmap';
-/** On ha d'anar el mapa. `id` canvia a cada petició: demanar dues vegades el mateix lloc també el mou. */
 export interface MapFocus { id: number; lat: number; lng: number; zoom: number }
 
 const PREFERENCES_KEY = '@refugis_map_preferences';
 const MAX_RECENT = 5;
 const recentKey = (uid: string) => `@refugis_recent_searches:${uid}`;
-interface Preferences { layer: MapLayer; representation: Representation; /** Fals si l'usuari ha apagat la ubicació: no torna sola en obrir l'app. */ showMe: boolean; /** Zones d'allaus pintades al mapa. */ showAvalanches: boolean }
+interface Preferences { layer: MapLayer; representation: Representation; showMe: boolean; showAvalanches: boolean }
 const DEFAULTS: Preferences = { layer: 'osm', representation: 'cluster', showMe: true, showAvalanches: false };
 
 interface ExplorerValue extends Preferences {
-  /** Últimes cerques d'aquest compte. */
   recent: readonly string[];
   isOffline: boolean;
   all: readonly Location[];
   results: readonly Location[];
   isLoading: boolean;
-  /** No s'ha pogut carregar la llista, tot i tenir connexió: `all` només té els baixats. */
   isError: boolean;
-  /** Torna a demanar la llista i diu si ha tornat a fallar. */
   retry: () => Promise<{ isError: boolean }>;
-  /** La llista classificada per municipis. No canvia l'ordre, ni el mapa. */
   byTown: boolean;
   setByTown: (byTown: boolean) => void;
   filters: RefugeFilters;
   setFilters: (filters: RefugeFilters) => void;
   sortBy: SortBy;
   setSortBy: (sort: SortBy) => void;
-  /** Si l'ordre triat es pot girar, i si ho està. */
   canReverse: boolean;
   isReversed: boolean;
   reverseSort: () => void;
   selected: Location | null;
   select: (id: string | null) => void;
   focus: MapFocus | null;
-  /** Centra el mapa en un refugi i el deixa triat. */
   showOnMap: (refuge: Location) => void;
   showArea: (refuges: readonly Location[]) => void;
   userLocation: UserCoordinates | null;
-  /** Fals si no hi ha permís o el GPS no respon. */
   locate: () => Promise<UserCoordinates | null>;
-  /** L'usuari ha demanat veure's al mapa. */
   isLocated: boolean;
   hideLocation: () => void;
   setLayer: (layer: MapLayer) => void;
@@ -68,12 +59,9 @@ interface ExplorerValue extends Preferences {
 }
 
 const ExplorerContext = createContext<ExplorerValue | null>(null);
-/** Si l'última posició coneguda queda més lluny que això de la bona, el mapa es torna a centrar. */
 const FAR_KM = 0.05;
-/** La posició amb què s'obre el mapa, abans que ningú l'hagi mogut. */
 const FIRST = 1;
 const NO_REFUGES: readonly Location[] = [];
-/** Quan no arriba la llista del servidor: els refugis del mapa baixat i, per davant, els que s'han baixat sencers. */
 async function listOffline() {
   const [onMap, copies] = await Promise.all([offlineMapRepository.listRefuges(), downloadRepository.isAvailable ? downloadRepository.list() : []]);
   const whole = copies.map((copy) => copy.refuge);
@@ -81,16 +69,14 @@ async function listOffline() {
   return [...whole, ...onMap.filter((refuge) => !ids.has(refuge.id))];
 }
 
-/** A sota de les baixades: en baixar o treure un refugi, aquesta llista també es torna a llegir. */
 const OFFLINE_KEY = [...queryKeys.downloads(), 'explorer'] as const;
 
-/** Façana de l'exploració: refugis, filtres, tria i preferències del mapa, compartits per mapa, llista, cerca i filtres. */
 export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const { firebaseUser, isAuthenticated, isOfflineMode } = useAuth();
   const uid = firebaseUser?.uid;
   const noSignal = useIsOffline();
   const isOffline = noSignal || isOfflineMode;
-  const { data, isLoading, isError, refetch } = useRefuges(undefined, isAuthenticated);
+  const { data, isLoading, isError, refetch } = useRefuges(isAuthenticated);
   const isMissing = !data && (isOffline || isError);
   const downloaded = useQuery({ queryKey: OFFLINE_KEY, queryFn: listOffline, enabled: isMissing, networkMode: 'always' });
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -106,7 +92,6 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
   const lastUid = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    // Diuen on vol anar algú: són de cada compte, i en sortir s'esborren del telèfon
     const previous = lastUid.current;
     lastUid.current = uid;
     setRecent([]);
@@ -119,14 +104,12 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(PREFERENCES_KEY).then((saved) => {
-      // Abans les cerques recents es desaven aquí, sense dir de qui eren
       const { recent: shared, ...own } = saved ? JSON.parse(saved) : {} as { recent?: unknown };
       const stored: Preferences = { ...DEFAULTS, ...own };
       if (shared) AsyncStorage.setItem(PREFERENCES_KEY, JSON.stringify(stored)).catch(() => undefined);
       if (saved) setPreferences(stored);
       return stored.showMe;
     }, () => DEFAULTS.showMe).then((showMe) => {
-      // Sense demanar permís: el permís només es demana quan algú toca «La meva ubicació»
       return showMe ? locationRepository.getLastKnown() : null;
     }).then((position) => {
       if (!position) return;
@@ -137,7 +120,6 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
 
   const { showMe } = preferences;
   useEffect(() => {
-    // Si s'apaga la ubicació del mòbil, el punt ja no diu res de cert: es treu, i torna en encendre-la
     const check = async () => {
       if (!(await locationRepository.isAvailable())) {
         setUserLocation(null);
@@ -182,7 +164,6 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
       update({ showMe: true });
       return position;
     };
-    // El GPS pot trigar uns quants segons: mentrestant, s'ensenya l'última posició que se'n sap
     const last = await locationRepository.getLastKnown().catch(() => null);
     if (!last) {
       const position = await locationRepository.getCurrent();
@@ -202,7 +183,6 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     update({ showMe: false });
   }, [update]);
 
-  // Obrir l'app sense connexió lluny de la zona baixada deixava el mapa en blanc: s'obre a la més propera
   const opensEmpty = isOffline && !data && !!downloaded.data && focus?.id === FIRST;
   useEffect(() => {
     if (!opensEmpty || !focus) return undefined;
@@ -218,7 +198,6 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
     return () => { stale = true; };
   }, [opensEmpty, focus, moveTo]);
 
-  // Mentre es torna a demanar la llista, els baixats no marxen del mapa
   const all = data ?? (isMissing || isLoading ? downloaded.data : undefined) ?? NO_REFUGES;
   const byDefault = userLocation ? 'distance' : 'name';
   const sortBy = chosen && (chosen.sort !== 'distance' || userLocation) ? chosen.sort : byDefault;

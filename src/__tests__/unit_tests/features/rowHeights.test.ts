@@ -10,7 +10,6 @@ describe('On comença cada fila', () => {
     heights.measure('r2', 120);
     heights.estimate();
     expect(heights.at(2)).toEqual({ index: 2, offset: 38 + 108, length: 128 });
-    // 5 títols de 38 i 45 targetes de 118 de mitjana
     expect(heights.at(50).offset).toBe(5 * 38 + 45 * 118);
   });
 

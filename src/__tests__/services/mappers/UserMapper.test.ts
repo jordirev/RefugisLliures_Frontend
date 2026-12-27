@@ -1,7 +1,3 @@
-/**
- * Tests for UserMapper functions
- */
-
 import {
   mapAvatarMetadataFromDTO,
   mapUserFromDTO,
@@ -101,7 +97,6 @@ describe('UserMapper', () => {
         username: 'testuser',
         language: 'ca',
         created_at: '2024-01-01T00:00:00Z',
-        // Arrays are undefined
       };
 
       const result = mapUserFromDTO(userWithUndefinedArrays);

@@ -34,11 +34,9 @@ function ZoneRow({ zone }: { zone: AvalancheZone }) {
   );
 }
 
-/** Perill d'allaus de la zona del refugi. En tocar-lo s'obre el butlletí oficial. Fora de temporada no hi surt res. */
 export function AvalancheCard({ refuge }: { refuge: Location }) {
   const { t } = useTranslation();
   const { zone, inSeason, isError, retry } = useAvalancheRisk(refuge);
-  // Que no se sàpiga no vol dir que no hi hagi perill: s'ha de dir
   if (isError) return <Card><ListRow testID="avalanche-retry" icon="warning" title={t('avalanche.failed')} subtitle={t('avalanche.failedText')} right={null} onPress={() => void retry()} /></Card>;
   if (!inSeason) return null;
   if (!zone) return <Card><ListRow testID="avalanche-outside" icon="mountain" title={t('avalanche.outside')} subtitle={t('avalanche.outsideText')} right={null} /></Card>;

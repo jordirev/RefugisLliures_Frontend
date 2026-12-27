@@ -17,7 +17,6 @@ import { AuthorLine, MenuFold, useContentMenu } from './ContentCard';
 const LEVELS: readonly ConditionLevel[] = [3, 2, 1, 0];
 const isLevel = (value: unknown): value is ConditionLevel => value === 0 || value === 1 || value === 2 || value === 3;
 
-/** «12 de desembre» si és d'enguany; si no, amb l'any. */
 const visitDate = (item: Experience, locale: string) => {
   const date = item.visited_on ?? item.modified_at;
   return date.slice(0, 4) === String(new Date().getFullYear()) ? formatDay(date, locale) : formatLongDate(date, locale);

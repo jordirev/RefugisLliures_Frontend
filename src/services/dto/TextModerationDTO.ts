@@ -1,9 +1,5 @@
-/**
- * DTOs de les denúncies de textos
- */
 export type TextContentTypeDTO = 'experience' | 'doubt' | 'answer';
 
-/** Cos de POST /api/text-reports/ */
 export interface TextReportCreateDTO {
   content_type: TextContentTypeDTO;
   content_id: string;
@@ -11,7 +7,6 @@ export interface TextReportCreateDTO {
   details?: string;
 }
 
-/** Element de GET /api/admin/text-reports/ */
 export interface TextReportDTO {
   id: string;
   content_type: TextContentTypeDTO;
@@ -37,7 +32,6 @@ export interface TextReportDTO {
   statement?: string | null;
 }
 
-/** Cos de PATCH /api/admin/text-reports/{id}/ */
 export interface TextReportResolveDTO {
   action: 'dismiss' | 'remove' | 'remove_and_strike';
   statement: string;

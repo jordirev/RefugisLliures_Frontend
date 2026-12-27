@@ -1,4 +1,3 @@
-/** El mapa desat al telèfon, tal com el veu la resta de l'app. */
 import { File } from 'expo-file-system';
 import { deviceOfflineMap } from '../../../repositories/http/deviceOfflineMap';
 import { MapCacheService } from '../../../services/MapCacheService';
