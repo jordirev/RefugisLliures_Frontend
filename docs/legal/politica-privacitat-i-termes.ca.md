@@ -8,7 +8,7 @@ Versió 1.0 · Última actualització: [data de publicació]
 
 ## 1. Responsable del tractament
 
-El responsable de les teves dades és **Jordi Reverter**, persona física, amb NIF [...], domicili a [adreça completa] i correu de contacte **[privacitat@domini]** (el «Responsable»). No s'ha designat cap delegat de protecció de dades (DPO) perquè no és obligatori per a aquest tractament; per a qualsevol qüestió sobre privacitat, escriu al correu anterior.
+El responsable de les teves dades és **Jordi Reverter**, persona física, amb correu de contacte **refugislliuresapp@gmail.com** (el «Responsable»). No s'ha designat cap delegat de protecció de dades (DPO) perquè no és obligatori per a aquest tractament; per a qualsevol qüestió sobre privacitat, escriu al correu anterior.
 
 Aquesta política s'aplica als usuaris de l'app **Refugis Lliures** (l'«App») a Espanya, França i la resta de la UE.
 
@@ -69,7 +69,7 @@ No venem les teves dades. Només les comuniquem a:
 - **Autoritats judicials, policials o administratives**, quan la llei ho exigeixi o per comunicar contingut il·legal greu.
 - **Altres usuaris**, que veuen el contingut que publiques i el teu nom d'usuari i avatar.
 
-**Transferències fora de l'Espai Econòmic Europeu.** Alguns proveïdors són dels Estats Units. Les transferències es fan a l'empara del Marc de Privacitat de Dades UE-EUA, per a les empreses adherides [verificar-ne la vigència i l'adhesió], o de les clàusules contractuals tipus de la Comissió Europea. Pots demanar-ne informació a [privacitat@domini].
+**Transferències fora de l'Espai Econòmic Europeu.** Alguns proveïdors són dels Estats Units. Les transferències es fan a l'empara del Marc de Privacitat de Dades UE-EUA, per a les empreses adherides [verificar-ne la vigència i l'adhesió], o de les clàusules contractuals tipus de la Comissió Europea. Pots demanar-ne informació a refugislliuresapp@gmail.com.
 
 ## 6. Quant de temps guardem les dades
 
@@ -91,7 +91,7 @@ No venem les teves dades. Només les comuniquem a:
 
 Pots exercir en qualsevol moment els drets d'accés, rectificació, supressió, limitació del tractament, portabilitat i oposició, i retirar un consentiment que hagis donat. A França, també pots deixar instruccions sobre les teves dades després de la mort; a Espanya, pots designar-ne un hereu digital.
 
-Per exercir-los, escriu a **[privacitat@domini]**. També pots baixar-te una còpia de les teves dades, en format JSON, des de **Perfil > Configuració > Baixar les meves dades**, esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
+Per exercir-los, escriu a **refugislliuresapp@gmail.com**. També pots baixar-te una còpia de les teves dades, en format JSON, des de **Perfil > Configuració > Baixar les meves dades**, esborrar el teu compte des de **Perfil > Configuració > Eliminar compte** i esborrar les teves fotos des del visor de fotos. Et respondrem en un mes, ampliable a tres si la sol·licitud és complexa, i podem demanar-te que acreditis la teva identitat.
 
 Si consideres que no hem tractat bé les teves dades, pots reclamar davant l'**Agencia Española de Protección de Datos** (aepd.es), la **CNIL** (cnil.fr) o l'autoritat del país de la UE on resideixis.
 
@@ -107,9 +107,9 @@ Si consideres que no hem tractat bé les teves dades, pots reclamar davant l'**A
 
 **Refugis Lliures** és una aplicació gratuïta per consultar refugis de muntanya lliures (no guardats), i per compartir-ne informació: fotografies, vídeos, experiències, dubtes, previsions d'ocupació, reformes i propostes de millora de les fitxes. Aquests termes regulen l'ús que en fas.
 
-**Titular (avís legal, art. 10 LSSI i art. 6 LCEN):** Jordi Reverter, persona física, NIF [...], domicili a [adreça], correu [contacte@domini]. Director de la publicació (França): Jordi Reverter. Allotjadors: Render Services, Inc. [adreça i telèfon] (servidor de l'API); Cloudflare, Inc. [adreça i telèfon] (fitxers multimèdia); Google (Firebase) [adreça].
+**Titular (avís legal, art. 10 LSSI i art. 6 LCEN):** Jordi Reverter, persona física. Correu refugislliuresapp@gmail.com. Director de la publicació (França): Jordi Reverter. Allotjadors: Render Services, Inc. [adreça i telèfon] (servidor de l'API); Cloudflare, Inc. [adreça i telèfon] (fitxers multimèdia); Google (Firebase) [adreça].
 
-**Punt de contacte únic (art. 11 i 12 DSA)** per a autoritats i usuaris: **[contacte@domini]**, en català, castellà, francès o anglès.
+**Punt de contacte únic (art. 11 i 12 DSA)** per a autoritats i usuaris: **refugislliuresapp@gmail.com**, en català, castellà, francès o anglès.
 
 En registrar-te o fer servir l'App acceptes aquests termes. La Política de privacitat t'explica com tractem les teves dades. Si no hi estàs d'acord, no facis servir l'App.
 
@@ -163,13 +163,13 @@ A l'App **només es poden pujar fotografies (JPEG, PNG, WebP, HEIC) i vídeos (M
 
 **Com denunciar (art. 16 DSA).** A cada foto o vídeo hi ha un menú **⋮** a la cantonada superior dreta. Tria **«Denunciar»**, escull el motiu (abús de menors, contingut sexual, violència, terrorisme, odi, assetjament, maltractament animal, autolesions, activitats il·legals, «hi surto jo», dades personals, drets d'autor, frau o spam, contingut enganyós o un altre) i, si vols, explica-ho. No pots denunciar el teu propi contingut; si és teu, el pots esborrar des del mateix menú.
 
-També pots denunciar per correu a **[denuncies@domini]** sense tenir compte. Inclou: (1) qui ets i com contactar-te; (2) la foto o el refugi exacte; (3) per què creus que és il·legal o vulnera els teus drets; (4) una declaració que ho fas de bona fe i que la informació és exacta.
+També pots denunciar per correu a **refugislliuresapp@gmail.com** sense tenir compte. Inclou: (1) qui ets i com contactar-te; (2) la foto o el refugi exacte; (3) per què creus que és il·legal o vulnera els teus drets; (4) una declaració que ho fas de bona fe i que la informació és exacta.
 
 **Què fem.** Registrem cada denúncia i l'estudiem amb diligència (objectiu: 24–48 hores). El contingut que afecta menors, el contingut sexual no consentit, el terrorista i les denúncies de persones que hi surten **s'oculten immediatament** mentre es revisen. Un contingut que rep denúncies de diversos usuaris també s'oculta preventivament. El contingut manifestament il·legal es retira. No responem del contingut dels usuaris mentre no en tinguem coneixement efectiu, i quan el tenim actuem amb diligència (art. 16 LSSI, art. 6 DSA i art. 6 LCEN).
 
 **Declaració de motius (art. 17 DSA).** Si retirem o restringim un contingut teu, t'ho comuniquem dins l'App (Perfil) amb la decisió, el motiu, la norma aplicada i si s'ha fet servir algun mitjà automatitzat.
 
-**Recursos (art. 20 i 21 DSA).** Pots reclamar contra una decisió a **[contacte@domini]** en un termini de 6 mesos. Rebràs una resposta motivada amb revisió humana. També pots acudir a un organisme de resolució extrajudicial certificat o als tribunals.
+**Recursos (art. 20 i 21 DSA).** Pots reclamar contra una decisió a **refugislliuresapp@gmail.com** en un termini de 6 mesos. Rebràs una resposta motivada amb revisió humana. També pots acudir a un organisme de resolució extrajudicial certificat o als tribunals.
 
 **Reincidents i abús.** Segons la gravetat: retirada del contingut i advertència, suspensió temporal i **bloqueig del compte després de 3 infraccions confirmades**. Si hi ha contingut sexual que implica menors, el bloqueig és immediat. També podem suspendre temporalment la tramitació de denúncies de qui en presenti de manera reiterada sense fonament (art. 23 DSA).
 
@@ -186,7 +186,7 @@ També pots denunciar per correu a **[denuncies@domini]** sense tenir compte. In
 
 - Si ets consumidor, aquests termes no et priven dels drets que et reconeixen el Text refós de la Llei general per a la defensa dels consumidors i usuaris, el Codi de consum de Catalunya o el Code de la consommation (França).
 - L'App és gratuïta.
-- **Reclamacions**: escriu a [contacte@domini] i et respondrem en un termini de [30] dies.
+- **Reclamacions**: escriu a refugislliuresapp@gmail.com i et respondrem en un termini de [30] dies.
 - **Mediació**: si no hi ha acord, pots recórrer a [mediador de consum: nom i web] (a França és obligatori oferir-ne un).
 
 ## 8. Canvis, baixa, llei aplicable i jurisdicció
@@ -204,7 +204,7 @@ També pots denunciar per correu a **[denuncies@domini]** sense tenir compte. In
 
 # Llista de comprovació abans de publicar (intern, no publicar)
 
-- [ ] Omplir NIF, adreça, correus (privacitat, denúncies, contacte), ciutat i dates.
+- [ ] Omplir ciutat i dates. El NIF i l'adreça no hi són expressament: [compliment-rgpd.ca.md](compliment-rgpd.ca.md#identificació-del-titular).
 - [ ] Verificar les regions i les adreces de Firebase, Cloudflare R2, Render i Upstash, i l'adhesió al DPF; signar o acceptar els DPA (art. 28).
 - [x] Registre d'activitats de tractament (art. 30) i valoració d'una DPIA: [compliment-rgpd.ca.md](compliment-rgpd.ca.md).
 - [ ] Traduir al francès (obligatori per a França) i al castellà.

@@ -21,6 +21,11 @@ Responsable: Jordi Reverter. Sense DPO: no és obligatori per a aquest tractamen
 
 Mesures de seguretat (art. 32): TLS, RLS per usuari a la base de dades, fotos privades amb enllaços d'una hora, eliminació de les metadades de les fotos, sessió xifrada al telèfon, límit de peticions, App Check, registre d'accions i registres sense IP ni UID sencers.
 
+## Identificació del titular
+- **RGPD, art. 13**: sempre s'ha de dir qui és el responsable i com contactar-hi. L'app en publica el nom i `refugislliuresapp@gmail.com`. No demana el NIF.
+- **LSSI, art. 10**: demana nom, domicili, correu i NIF, però només als serveis que són una activitat econòmica per a qui els presta (annex, lletra a). Una app gratuïta, sense anuncis, compres, subscripcions ni patrocinis no ho sembla **[INFERÈNCIA]**.
+- Si algun dia s'hi guanyen diners, caldrà publicar el domicili i el NIF, i Google Play també ensenyarà l'adreça.
+
 ## Drets (art. 12 a 22)
 | Dret | Com |
 |---|---|
@@ -44,7 +49,8 @@ No sembla obligatòria **[INFERÈNCIA]**: no hi ha categories especials, perfils
 
 ## Pendent: només ho pot fer el responsable
 - [ ] **Engegar les purgues diàries** del backend (TECH_DEBT R18 i U3). Ara estan parades i els terminis d'aquesta taula no es compleixen sols.
-- [ ] Acceptar o signar els contractes d'encarregat del tractament (art. 28) amb Google, Neon, Render, Cloudflare i Upstash, i guardar-ne una còpia. Comprovar la regió de cadascun i si són al Marc de Privacitat de Dades UE-EUA **[NO VERIFICAT]**.
-- [ ] Posar a l'app el NIF, l'adreça i un correu de contacte (art. 10 LSSI), i publicar la política en una web, que Google Play també demana.
+- [ ] Guardar una còpia dels contractes d'encarregat del tractament (art. 28) de Google, Neon (Databricks), Render, Cloudflare i Upstash. Ja són dins de les condicions estàndard de cada servei i no s'han de signar; a Google Cloud, mirar si «IAM i administració → Privacitat» demana acceptar-lo. Comprovar la regió de cadascun i si són al Marc de Privacitat de Dades UE-EUA **[NO VERIFICAT]**.
+- [ ] Publicar la política de privacitat en una web, que Google Play també demana.
+- [ ] Confirmar amb l'advocat que l'app no és una activitat econòmica (vegeu «Identificació del titular»).
 - [ ] Decidir quant es guarden les proves de `moderation-hold/` (TECH_DEBT R28 del backend): els fitxers no caduquen mai.
 - [ ] Revisió d'un advocat, sobretot dels terminis i de l'evidència d'abús de menors.

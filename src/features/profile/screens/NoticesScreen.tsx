@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Body, Button, Card, Column, EmptyState, Header, Icon, Row, Screen, Skeleton, Text, radius, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
-import { APPEALS_EMAIL } from '../../../config/legal';
+import { SUPPORT_EMAIL } from '../../../config/legal';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { ModerationNotice } from '../../../models';
 import { formatDay } from '../../../utils/dates';
@@ -22,7 +22,7 @@ function NoticeCard({ notice }: { notice: ModerationNotice }) {
   const details = [refuge?.name, notice.created_at ? formatDay(notice.created_at, i18n.language) : null].filter(Boolean).join(', ');
   const appeal = () => {
     const subject = encodeURIComponent(t('notice.disagreeSubject', { id: notice.id }));
-    Linking.openURL(`mailto:${APPEALS_EMAIL}?subject=${subject}`).catch(() => show(t('helpPage.mailFailed', { email: APPEALS_EMAIL }), undefined, 'warning'));
+    Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}`).catch(() => show(t('helpPage.mailFailed', { email: SUPPORT_EMAIL }), undefined, 'warning'));
   };
   return (
     <Card padded>
