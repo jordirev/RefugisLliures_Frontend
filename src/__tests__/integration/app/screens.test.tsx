@@ -46,6 +46,7 @@ const CASES: Case[] = [
   ['canviar el correu', Profile.ChangeEmailScreen, undefined, 'change-email'],
   ['canviar la contrasenya', Profile.ChangePasswordScreen, undefined, 'change-password'],
   ['abans d\'eliminar el compte', Profile.DeleteAccountScreen, undefined, 'delete-before'],
+  ['les meves dades', Profile.MyDataScreen, undefined, 'my-data-screen'],
   ['ajuda', Profile.HelpScreen, undefined, 'help-screen'],
   ['sobre l\'app', Profile.AboutScreen, undefined, 'about-screen'],
   ['les meves propostes', Proposals.MyProposalsScreen, undefined, 'my-proposals'],

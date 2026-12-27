@@ -1,4 +1,5 @@
 import type {
+  DataExport,
   Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice, NotificationKind, NotificationSettings,
   RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
 } from '../models';
@@ -40,7 +41,7 @@ export interface UserRepository {
   update(uid: string, data: UserUpdateData): Promise<User | null>;
   confirmAge(uid: string, birthDate: string): Promise<User | null>;
   deleteAvatar(uid: string): Promise<boolean>;
-  exportData(uid: string): Promise<object>;
+  exportData(uid: string): Promise<DataExport>;
   listFavourites(uid: string): Promise<Location[] | null>;
   addFavourite(uid: string, refugeId: string): Promise<Location | null>;
   removeFavourite(uid: string, refugeId: string): Promise<boolean>;

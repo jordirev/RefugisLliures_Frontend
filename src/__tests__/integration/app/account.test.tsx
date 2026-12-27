@@ -4,10 +4,11 @@ import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/acti
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { printToFileAsync } from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import NetInfo from '@react-native-community/netinfo';
 import { AgeGateScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../../features/entry';
-import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
+import { ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, MyDataScreen, NoticesScreen, ProfilePhotoScreen, ProfileScreen, SettingsScreen } from '../../../features/profile';
 import { PROTECTED_ACCOUNT_UIDS } from '../../../config/protectedAccounts';
 import { serverStatus } from '../../../services/serverStatus';
 import { applyAccountLanguage, changeLanguage } from '../../../i18n';
@@ -129,21 +130,26 @@ describe('Editar el perfil', () => {
 describe('Configuració, idioma i ajuda', () => {
   it('cada fila porta a la seva pantalla', async () => {
     await renderScreen(SettingsScreen);
-    for (const [row, target] of [['open-edit-profile', 'EditProfile'], ['open-email', 'ChangeEmail'], ['open-password', 'ChangePassword'], ['open-language', 'Language'], ['open-manage-proposals', 'ManageProposals'], ['open-reports', 'Reports'], ['open-help', 'Help'], ['open-about', 'About'], ['open-terms', 'Terms'], ['open-delete-account', 'DeleteAccount']]) {
+    for (const [row, target] of [['open-edit-profile', 'EditProfile'], ['open-email', 'ChangeEmail'], ['open-password', 'ChangePassword'], ['open-language', 'Language'], ['open-manage-proposals', 'ManageProposals'], ['open-reports', 'Reports'], ['open-help', 'Help'], ['open-about', 'About'], ['open-terms', 'Terms'], ['open-my-data', 'MyData'], ['open-delete-account', 'DeleteAccount']]) {
       await press(row);
       expect(mockNavigation.navigate).toHaveBeenLastCalledWith(target);
     }
   });
 
-  it('es pot baixar una còpia de les dades, i si falla ho diu', async () => {
+  it('les dades es baixen en PDF o en el fitxer de dades, i si falla ho diu', async () => {
     const copy = jest.spyOn(userRepository, 'exportData').mockRejectedValueOnce(new Error('x'));
-    await renderScreen(SettingsScreen);
-    await press('download-data');
+    const print = jest.mocked(printToFileAsync);
+    await renderScreen(MyDataScreen);
+    await press('download-pdf');
     expect(await seeText(t('prefs.downloadDataFailed'))).toBeTruthy();
-    await press('download-data');
+    expect(print).not.toHaveBeenCalled();
+    await press('download-pdf');
     expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
     expect(copy).toHaveBeenLastCalledWith('marta');
-    expect(Sharing.shareAsync).toHaveBeenCalledWith(expect.stringMatching(/refugis-lliures-\d{4}-\d\d-\d\d\.json$/), { mimeType: 'application/json' });
+    expect(print.mock.calls[0][0]!.html).toContain('marta@exemple.com');
+    expect(Sharing.shareAsync).toHaveBeenLastCalledWith(expect.stringMatching(/refugis-lliures-\d{4}-\d\d-\d\d\.pdf$/), { mimeType: 'application/pdf' });
+    await press('download-json');
+    await waitFor(() => expect(Sharing.shareAsync).toHaveBeenLastCalledWith(expect.stringMatching(/\.json$/), { mimeType: 'application/json' }), WAIT);
   });
 
   it('un compte protegit no veu el botó d\'eliminar-lo', async () => {

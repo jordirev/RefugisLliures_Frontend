@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-import { File } from 'expo-file-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from '../../../design-system';
 import { queryKeys } from '../../../config/queryClient';
@@ -10,19 +8,13 @@ import { doubtRepository, experienceRepository, mediaRepository, userRepository 
 import { toISODate } from '../../../utils/dates';
 import { tilesAround } from '../../shared/mapTiles';
 import { coverOf, fullSource, isVideo } from '../../shared/refugeView';
-import { fileNameOf, saveFile } from '../../shared/saveFile';
+import { embedDrawing, embedFonts, embedPhoto } from '../../shared/pdf/embed';
+import { savePdf } from '../../shared/pdf/savePdf';
 import { useHiddenIds } from '../../shared/useUndoableRemoval';
 import { photoDate } from '../photoGroups';
-import { MAP, PAGE, refugeSheetHtml } from './refugeSheetHtml';
-import { embedDrawing, embedFont, embedPhoto } from './sheetImages';
+import { MAP, refugeSheetHtml } from './refugeSheetHtml';
 
 const MAX_PHOTOS = 9;
-const FONTS = {
-  400: require('@expo-google-fonts/hanken-grotesk/400Regular/HankenGrotesk_400Regular.ttf'),
-  500: require('@expo-google-fonts/hanken-grotesk/500Medium/HankenGrotesk_500Medium.ttf'),
-  600: require('@expo-google-fonts/hanken-grotesk/600SemiBold/HankenGrotesk_600SemiBold.ttf'),
-  700: require('@expo-google-fonts/hanken-grotesk/700Bold/HankenGrotesk_700Bold.ttf'),
-} as const;
 const LOGO = require('../../../assets/images/logo-white.png');
 
 export function useRefugePdf(refuge: Location) {
@@ -47,7 +39,7 @@ export function useRefugePdf(refuge: Location) {
       embedDrawing(LOGO, 600),
       Promise.all(newest.map(async (item) => ({ media: item, src: await embedPhoto(fullSource(item), 700) }))),
       Promise.all(tilesAround(refuge.coord.lat, refuge.coord.long, MAP.width, MAP.height).map(async ({ url, left, top }) => ({ left, top, src: await embedPhoto({ uri: url }, 256) }))),
-      Promise.all(([400, 500, 600, 700] as const).map(async (weight) => [weight, await embedFont(FONTS[weight])] as const)),
+      embedFonts(),
       ...[...authors].map(async (uid) => {
         const user = await client.fetchQuery({ queryKey: queryKeys.user(uid), queryFn: () => userRepository.getById(uid) }).catch(() => null);
         if (user?.username) names[uid] = user.username;
@@ -58,19 +50,10 @@ export function useRefugePdf(refuge: Location) {
       photos: photos.filter(({ src }) => src),
       photoCount: all.length,
       images: { cover, logo, tiles: tiles.every(({ src }) => src) ? tiles : [] },
-      fonts: Object.fromEntries(fonts) as Record<keyof typeof FONTS, string>,
+      fonts,
       today: toISODate(new Date()),
     }, t, i18n.language);
-    if (Platform.OS === 'web') return saveFile(fileNameOf(refuge.name, 'html'), 'text/html', html);
-    // Es carrega aquí i no a dalt: una app compilada abans d'afegir-hi `expo-print` petaria en obrir-se
-    const { printToFileAsync } = require('expo-print') as typeof import('expo-print');
-    const { uri } = await printToFileAsync({ html, ...PAGE });
-    const file = new File(uri);
-    try {
-      return await saveFile(fileNameOf(refuge.name, 'pdf'), 'application/pdf', await file.bytes());
-    } finally {
-      file.delete();
-    }
+    return savePdf(refuge.name, html);
   };
   const { mutate, isPending } = useMutation({
     mutationFn: make,
