@@ -899,7 +899,13 @@
     "organising": "Organising",
     "sectionJoined": "I’m going",
     "sectionOrganising": "Ones I organise",
-    "mineNote": "When a repair ends, it leaves this list and counts on your profile.",
+    "mineNote": "When a repair ends, it moves to completed and counts on your profile.",
+    "finished": "Completed repairs",
+    "finishedCount_one": "{{count}} repair",
+    "finishedCount_other": "{{count}} repairs",
+    "done": "Completed",
+    "whatDone": "What was done",
+    "whoDone": "Who went",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "people_one": "{{count}} person",
@@ -1231,6 +1237,25 @@
       "rejected": "Rejected on {{date}}."
     },
     "rejectedWhy": "Why it was rejected",
+    "refugeDeleted": "The hut is no longer in the app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancel the suggestion",
+        "text": "It’ll be deleted and won’t be reviewed. This can’t be undone.",
+        "done": "Suggestion cancelled"
+      },
+      "approved": {
+        "action": "Delete the suggestion",
+        "text": "You won’t see it any more, but the change stays in the app. This can’t be undone.",
+        "done": "Suggestion deleted"
+      },
+      "rejected": {
+        "action": "Delete the suggestion",
+        "text": "You won’t see it any more. This can’t be undone.",
+        "done": "Suggestion deleted"
+      }
+    },
+    "withdrawn": "It’s gone: the person who made it cancelled it",
     "openRefuge": "View the current page",
     "approvedBefore_zero": "No approved suggestions",
     "approvedBefore_one": "{{count}} approved suggestion",

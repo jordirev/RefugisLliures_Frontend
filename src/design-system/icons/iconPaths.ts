@@ -71,6 +71,7 @@ export const iconPaths = {
   brokenWall: [["path", {"d": "M3 19.5V6h5.5l1.5 3-1.5 3 3 2.5-1 5zM3 10.5h5.5M3 15h8M6 6v4.5M14.5 19.5l-1-3.5 2-1.5H21v5zM17.5 14.5v5"}]],
   clock: [["circle", {"cx": 12, "cy": 12, "r": 8.5}], ["path", {"d": "M12 7v5l3.5 2"}]],
   phone: [["path", {"d": "M6.5 4h3L11 8 9 9.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z"}]],
+  pdf: [["path", {"d": "M5 10.5V4a1.5 1.5 0 0 1 1.5-1.5H14l5 5v3M14 2.5v5h5"}], ["path", {"d": "M2.8 21.5V14h2.1a2.3 2.3 0 0 1 0 4.6H2.8M9.8 14v7.5h1.4a3 3 0 0 0 3-3V17a3 3 0 0 0-3-3zM17.6 21.5V14h3.9M17.6 17.8h3.2"}]],
 } as const;
 
 export type IconName = keyof typeof iconPaths;

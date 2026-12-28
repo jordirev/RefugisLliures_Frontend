@@ -1,6 +1,6 @@
 import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { gone, hasIcon, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { printToFileAsync } from 'expo-print';
@@ -345,6 +345,8 @@ describe('Informació del refugi', () => {
     const print = jest.mocked(printToFileAsync);
     await open();
     await press('refuge-more');
+    expect(screen.getByRole('button', { name: `${t('pdf.save')}, ${t('pdf.saveText')}` })).toBe(screen.getByTestId('save-pdf'));
+    expect(hasIcon('save-pdf', 'pdf')).toBe(true);
     await press('save-pdf');
     expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
     const { html, width, height } = print.mock.calls[0][0]!;

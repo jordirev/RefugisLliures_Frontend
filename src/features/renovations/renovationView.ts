@@ -1,6 +1,6 @@
 import type { Renovation } from '../../models';
 import { siteOf } from '../../utils/links';
-import { capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
+import { capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday, toISODate } from '../../utils/dates';
 import { linesOf } from '../../utils/lines';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -8,6 +8,8 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => daysBetween(item.ini_date, item.fin_date) + 1;
 export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...(item.participants_uids ?? [])])].filter(Boolean);
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
+
+export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < toISODate(new Date());
 
 const sameMonth = (from: string, to: string) => from.slice(0, 7) === to.slice(0, 7);
 

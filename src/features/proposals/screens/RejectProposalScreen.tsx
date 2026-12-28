@@ -9,7 +9,7 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { useAuthor } from '../../shared/useAuthor';
 import { useLastSeen } from '../../shared/useLastSeen';
 import { MissingProposal } from '../components/MissingProposal';
-import { nameOf } from '../proposalView';
+import { REVIEW_ERRORS, nameOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
 const REASONS = ['unverified', 'exists', 'wrong', 'other'] as const;
@@ -45,7 +45,7 @@ export function RejectProposalScreen() {
         <SubmitError />
       </Body>
       <Footer vertical>
-        <SubmitButton testID="reject-submit" kind="dangerSoft" label={t('propose.rejectSubmit')} validate={validate} action={submit} errorText={(failure) => (failure?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : submitErrorText(failure, t))} onDone={() => { show(t('propose.rejected')); navigation.popTo('ManageProposals'); }} />
+        <SubmitButton testID="reject-submit" kind="dangerSoft" label={t('propose.rejectSubmit')} validate={validate} action={submit} errorText={(failure) => submitErrorText(failure, t, REVIEW_ERRORS)} onDone={() => { show(t('propose.rejected')); navigation.popTo('ManageProposals'); }} />
       </Footer>
     </Screen>
   );

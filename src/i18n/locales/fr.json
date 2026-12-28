@@ -899,7 +899,13 @@
     "organising": "Tu organises",
     "sectionJoined": "J’y vais",
     "sectionOrganising": "Ceux que j’organise",
-    "mineNote": "Quand des travaux se terminent, ils quittent cette liste et comptent dans ton profil.",
+    "mineNote": "Quand des travaux se terminent, ils passent dans les terminés et comptent dans ton profil.",
+    "finished": "Travaux déjà terminés",
+    "finishedCount_one": "{{count}} chantier",
+    "finishedCount_other": "{{count}} chantiers",
+    "done": "Terminés",
+    "whatDone": "Ce qui a été fait",
+    "whoDone": "Qui y est allé",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
     "people_one": "{{count}} personne",
@@ -1231,6 +1237,25 @@
       "rejected": "Refusée le {{date}}."
     },
     "rejectedWhy": "Pourquoi elle a été refusée",
+    "refugeDeleted": "Le refuge n’est plus dans l’app.",
+    "withdraw": {
+      "pending": {
+        "action": "Annuler la proposition",
+        "text": "Elle sera supprimée et ne sera pas examinée. C’est irréversible.",
+        "done": "Proposition annulée"
+      },
+      "approved": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus, mais le changement reste dans l’app. C’est irréversible.",
+        "done": "Proposition supprimée"
+      },
+      "rejected": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus. C’est irréversible.",
+        "done": "Proposition supprimée"
+      }
+    },
+    "withdrawn": "Elle n’existe plus : son auteur l’a annulée",
     "openRefuge": "Voir la fiche actuelle",
     "approvedBefore_zero": "Aucune proposition approuvée",
     "approvedBefore_one": "{{count}} proposition approuvée",

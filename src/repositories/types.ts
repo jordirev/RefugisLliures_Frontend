@@ -84,6 +84,7 @@ export interface VisitRepository {
 
 export interface RenovationRepository {
   list(): Promise<Renovation[]>;
+  listFinished(): Promise<Renovation[]>;
   getById(id: string): Promise<Renovation | null>;
   create(input: CreateRenovationRequest): Promise<Renovation>;
   update(id: string, input: UpdateRenovationRequest): Promise<Renovation>;
@@ -97,6 +98,8 @@ export interface ProposalRepository {
   listMine(): Promise<RefugeProposal[]>;
   approve(id: string): Promise<unknown>;
   reject(id: string, reason?: string): Promise<unknown>;
+  cancel(id: string): Promise<void>;
+  remove(id: string): Promise<void>;
   proposeCreate(payload: Location, comment?: string): Promise<RefugeProposal>;
   proposeUpdate(refugeId: string, payload: Partial<Location>, comment?: string): Promise<RefugeProposal>;
   proposeDelete(refugeId: string, comment?: string): Promise<RefugeProposal>;
