@@ -69,6 +69,7 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 - `AvatarStack`: cares solapades, amb un número si no hi caben totes.
 - `colors.veil`: fons que deixa veure la pantalla de sota. `colors.scrim` és per a text sobre una foto.
 - Les marques d'estat, les icones i les dels tipus són camins (`icons/`) que també fa servir el PDF.
+- La icona `pdf` (full amb la cantonada doblegada i les lletres) és per a tot el que baixa un PDF fet per l'app; `download`, per als altres fitxers.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
 
 ## Files que s'ordenen soles
