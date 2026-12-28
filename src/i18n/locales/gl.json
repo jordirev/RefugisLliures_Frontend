@@ -1261,11 +1261,6 @@
         "text": "Borrarase e non se revisará. Non se pode desfacer.",
         "done": "Proposta cancelada"
       },
-      "approved": {
-        "action": "Eliminar a proposta",
-        "text": "Deixarás de vela, pero o cambio queda na app. Non se pode desfacer.",
-        "done": "Proposta eliminada"
-      },
       "rejected": {
         "action": "Eliminar a proposta",
         "text": "Deixarás de vela. Non se pode desfacer.",

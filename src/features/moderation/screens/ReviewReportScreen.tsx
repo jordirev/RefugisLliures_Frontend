@@ -20,7 +20,7 @@ export function ReviewReportScreen() {
   const admin = useAdminState();
   const isAdmin = admin === true;
   const { data: reports, isLoading } = useMediaReports('pending', isAdmin);
-  const report = useLastSeen(isAdmin ? reports?.find((item) => item.id === params.id) : undefined);
+  const report = useLastSeen(isAdmin ? reports?.find((item) => item.id === params.id) : undefined, params.id);
   const { refuge } = useKnownRefuge(report?.refuge_id ?? undefined, { summary: true });
   const { name } = useAuthor(report?.media_creator_uid);
   const { mutateAsync: resolve } = useResolveMediaReport();

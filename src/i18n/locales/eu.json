@@ -1261,11 +1261,6 @@
         "text": "Ezabatu egingo da eta ez da berrikusiko. Ezin da desegin.",
         "done": "Proposamena bertan behera geratu da"
       },
-      "approved": {
-        "action": "Ezabatu proposamena",
-        "text": "Ez duzu gehiago ikusiko, baina aldaketa aplikazioan geratuko da. Ezin da desegin.",
-        "done": "Proposamena ezabatu da"
-      },
       "rejected": {
         "action": "Ezabatu proposamena",
         "text": "Ez duzu gehiago ikusiko. Ezin da desegin.",
