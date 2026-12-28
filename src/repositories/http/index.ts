@@ -68,6 +68,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     listVisitedWithDates: async (uid) =>
       (await orFail(UsersService.getVisitedRefuges(uid))).map(({ visited_on, ...refuge }) => ({ refuge, visited_on: visited_on ?? null })),
     addVisited: (uid, refugeId, visitedOn) => orFail(UsersService.addVisitedRefuge(uid, refugeId, visitedOn)),
+    removeVisited: (uid, refugeId) => orFail(UsersService.removeVisitedRefuge(uid, refugeId)),
   },
 
   refuges: {

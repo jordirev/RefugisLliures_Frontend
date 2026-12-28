@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { userRepository } from '../repositories';
 import { queryKeys } from '../config/queryClient';
 import type { UserUpdateData } from '../services/UsersService';
-import { Location } from '../models';
+import { Location, type VisitedRefuge } from '../models';
 
 export function useUser(uid: string | undefined) {
   return useQuery({
@@ -63,9 +63,11 @@ export function useRemoveFavouriteRefuge() {
   });
 }
 
+const visitedKey = (uid: string) => [...queryKeys.visitedRefuges(uid), 'dates'];
+
 export function useVisitedRefugesWithDates(uid: string | undefined, wanted = true) {
   return useQuery({
-    queryKey: [...queryKeys.visitedRefuges(uid ?? 'undefined'), 'dates'],
+    queryKey: visitedKey(uid ?? 'undefined'),
     queryFn: () => userRepository.listVisitedWithDates(uid!),
     enabled: !!uid && wanted,
     staleTime: 9 * 60 * 1000,
@@ -77,6 +79,16 @@ export function useAddVisitedRefuge() {
   return useMutation({
     mutationFn: ({ uid, refugeId, visitedOn }: { uid: string; refugeId: string; visitedOn?: string }) =>
       userRepository.addVisited(uid, refugeId, visitedOn),
+  });
+}
+
+export function useRemoveVisitedRefuge() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ uid, refugeId }: { uid: string; refugeId: string }) => userRepository.removeVisited(uid, refugeId),
+    onSuccess: (_removed, { uid, refugeId }) => {
+      queryClient.setQueryData<VisitedRefuge[]>(visitedKey(uid), (list) => list?.filter(({ refuge }) => refuge.id !== refugeId));
+    },
   });
 }
 

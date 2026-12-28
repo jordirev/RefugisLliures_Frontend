@@ -267,6 +267,14 @@ describe('UsersService', () => {
     });
   });
 
+  describe('removeVisitedRefuge', () => {
+    it.each([[204, true], [404, false]])('amb un %s torna %s', async (status, expected) => {
+      mockedApiDelete.mockResolvedValue({ ok: status === 204, status, json: async () => ({ error: 'Not found' }) } as Response);
+      expect(await UsersService.removeVisitedRefuge('user-123', 'refuge-1')).toBe(expected);
+      expect(mockedApiDelete).toHaveBeenCalledWith(`${API_BASE_URL}/users/user-123/visited-refuges/refuge-1/`);
+    });
+  });
+
   describe('getVisitedRefuges', () => {
     it('should fetch visited refuges', async () => {
       mockedApiGet.mockResolvedValue({

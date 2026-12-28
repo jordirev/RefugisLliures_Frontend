@@ -62,6 +62,7 @@ Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/use
 - Els camps fan el mateix: mentre s'hi escriu (`Field`) o en obrir-ne les opcions (`SelectField`, `DisclosureField`), el `Body` els ensenya sencers, entre la capçalera i el peu i per sobre del teclat. El que ajuda a omplir un camp i s'ha de veure alhora, com `PasswordRules`, va a `below`.
 - `Calendar`: els dies triats són rodons i, entre el primer i l'últim, hi ha una sola franja clara per setmana.
 - `RefugeCard`: amb `arrow` (`withArrow` a `RefugeListItem`), la fletxa és part del botó i tota la targeta obre el refugi. `right` és per a un altre botó.
+- `RefugeListItem` (`features/shared`) és la targeta de refugi de **totes** les llistes, també la de la cerca: no en facis cap de pròpia. `withHeart` hi posa el cor i `onUnmark`, el botó rodó de visitat (`VisitedButton`), al mateix lloc. La targeta del mapa (`SelectionCard`) és una altra peça: porta el perill d'allaus i el botó per obrir la fitxa.
 - `Photo` ensenya primer la miniatura i hi posa la completa a sobre quan cal (dues imatges: canviar la font d'una de sola parpelleja a Android); `onLoading` diu si encara se'n baixa alguna.
 - Els avisos de baix entren i surten lliscant (`duration.snack`, `duration.snackOut`).
 - Pestanyes i cerca canvien a l'instant: es toquen contínuament. El que es mou és la peça que marca l'opció (`SlidingPiece`): la vora de davant surt primer i la del darrere l'atrapa. Només fa servir `transform` amb l'`Animated` natiu de React Native, perquè no s'aturi mentre es pinta la pantalla nova.

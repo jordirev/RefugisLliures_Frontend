@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { HeartButton, RefugeCard } from '../../design-system';
+import { HeartButton, RefugeCard, VisitedButton } from '../../design-system';
 import type { Location } from '../../models';
 import { useTranslation } from '../../hooks/useTranslation';
 import { formatAltitude } from '../../utils/numbers';
@@ -17,16 +17,22 @@ interface RefugeListItemProps {
   right?: React.ReactNode;
   withArrow?: boolean;
   onRemoved?: (refuge: Location) => void;
+  onUnmark?: (refuge: Location) => void;
 }
 
-const HEART = { marginLeft: -12, marginRight: 8 };
+const MARK = { marginLeft: -12, marginRight: 8 };
 
 function Heart({ refuge, onRemoved }: { refuge: Location; onRemoved?: (refuge: Location) => void }) {
   const { saved, toggle } = useSavedRefuge(refuge.id);
-  return <HeartButton testID={`save-${refuge.id}`} saved={saved} onToggle={() => { toggle(); if (saved) onRemoved?.(refuge); }} style={HEART} />;
+  return <HeartButton testID={`save-${refuge.id}`} saved={saved} onToggle={() => { toggle(); if (saved) onRemoved?.(refuge); }} style={MARK} />;
 }
 
-export const RefugeListItem = memo(function RefugeListItem({ refuge, place, extra, extraTone, onPress, withHeart, withArrow, right, onRemoved }: RefugeListItemProps) {
+function Visited({ refuge, onUnmark }: { refuge: Location; onUnmark: (refuge: Location) => void }) {
+  const { t } = useTranslation();
+  return <VisitedButton testID={`unvisit-${refuge.id}`} label={t('saved.unvisit', { name: refuge.name })} onPress={() => onUnmark(refuge)} style={MARK} />;
+}
+
+export const RefugeListItem = memo(function RefugeListItem({ refuge, place, extra, extraTone, onPress, withHeart, withArrow, right, onRemoved, onUnmark }: RefugeListItemProps) {
   const { i18n } = useTranslation();
   const cover = useCover(refuge);
   return (
@@ -43,7 +49,7 @@ export const RefugeListItem = memo(function RefugeListItem({ refuge, place, extr
       extraTone={extraTone}
       onPress={onPress}
       arrow={withArrow}
-      right={right ?? (withHeart ? <Heart refuge={refuge} onRemoved={onRemoved} /> : undefined)}
+      right={right ?? (withHeart ? <Heart refuge={refuge} onRemoved={onRemoved} /> : onUnmark ? <Visited refuge={refuge} onUnmark={onUnmark} /> : undefined)}
     />
   );
 });

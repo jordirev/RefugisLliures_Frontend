@@ -1,31 +1,13 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Altitude, Body, Column, IconButton, ListGroup, ListRow, Press, Row, Screen, Text, Photo, layout, radius, spacing, typography, useGoBack, useScreenInsets, themed, useColors, useThemed } from '../../../design-system';
+import { Body, Column, IconButton, ListGroup, ListRow, Row, Screen, Text, layout, radius, spacing, typography, useGoBack, useScreenInsets, themed, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location } from '../../../models';
-import { formatAltitude } from '../../../utils/numbers';
-import { kindOf } from '../../shared/refugeView';
-import { useCover } from '../../shared/useCover';
+import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useExplorer } from '../ExplorerContext';
 import { NO_FILTERS } from '../filters';
 import { searchRefuges } from '../search';
-
-function RefugeRow({ refuge, onPress }: { refuge: Location; onPress: () => void }) {
-  const styles = useThemed(sheet);
-  const { t, i18n } = useTranslation();
-  const cover = useCover(refuge);
-  return (
-    <Press testID={`result-${refuge.id}`} feedback="fade" accessibilityLabel={refuge.name} onPress={onPress} style={styles.row}>
-      <Photo source={cover} style={styles.image} />
-      <Column flex={1} gap={1}>
-        <Text weight="semibold">{refuge.name}</Text>
-        <Text variant="small" tone="soft">{t(`kinds.${kindOf(refuge.type)}`)}</Text>
-      </Column>
-      {typeof refuge.altitude === 'number' ? <Altitude text={formatAltitude(refuge.altitude, i18n.language)} /> : null}
-    </Press>
-  );
-}
 
 export function SearchScreen() {
   const colors = useColors();
@@ -40,9 +22,10 @@ export function SearchScreen() {
   const { places, refuges } = useMemo(() => searchRefuges(all, deferred), [all, deferred]);
   const typed = deferred.trim().length >= 2;
 
-  const openRefuge = (refuge: Location) => {
-    addRecent(refuge.name);
-    navigation.navigate('Refuge', { id: refuge.id });
+  const openRefuge = (id: string) => {
+    const refuge = refuges.find((item) => item.id === id);
+    if (refuge) addRecent(refuge.name);
+    navigation.navigate('Refuge', { id });
   };
   const openPlace = (name: string, items: readonly Location[]) => {
     addRecent(name);
@@ -69,9 +52,10 @@ export function SearchScreen() {
           </ListGroup>
         ) : null}
         {refuges.length ? (
-          <ListGroup title={t('explore.search.refuges')}>
-            {refuges.map((refuge) => <RefugeRow key={refuge.id} refuge={refuge} onPress={() => openRefuge(refuge)} />)}
-          </ListGroup>
+          <Column gap={spacing.s8}>
+            <Text variant="card">{t('explore.search.refuges')}</Text>
+            {refuges.map((refuge) => <RefugeListItem key={refuge.id} refuge={refuge} onPress={openRefuge} withHeart />)}
+          </Column>
         ) : null}
         {typed && !places.length && !refuges.length ? (
           <Column gap={spacing.s6}>
@@ -100,8 +84,6 @@ const sheet = themed((colors) => StyleSheet.create({
   box: { flex: 1, minWidth: 0, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingLeft: 16, paddingRight: 2, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.surface },
   input: { ...typography.body, lineHeight: undefined, flex: 1, minWidth: 0, height: 48, padding: 0, color: colors.text, outlineStyle: 'none' } as any,
   body: { paddingTop: spacing.s10, paddingBottom: spacing.s24 },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingVertical: spacing.s8, paddingLeft: spacing.s10, paddingRight: spacing.s16 },
   recent: { paddingRight: spacing.s6 },
   recentName: { flex: 1, minWidth: 0 },
-  image: { width: 48, height: 48, borderRadius: radius.thumb, backgroundColor: colors.surfaceAccent },
 }));
