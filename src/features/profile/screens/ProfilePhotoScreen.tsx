@@ -1,7 +1,8 @@
 import React, { useId, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { Avatar, IconButton, LightStatusBar, Menu, Note, Press, Screen, SubmitError, duration, easeOut, spacing, themed, useGoBack, useSendOrWarn, useSnackbar, useSubmitOwner, useThemed, type MenuItem } from '../../../design-system';
+import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
+import { Avatar, IconButton, LightStatusBar, Menu, Note, Press, Screen, SubmitError, canBlur, duration, easeOut, spacing, themed, useGoBack, useSendOrWarn, useSnackbar, useSubmitOwner, useThemed, type MenuItem } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getFailureReasonKey, getUploadErrorKey, UPLOAD_TIMEOUT_MS, useMediaUpload } from '../../../hooks/useMediaUpload';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -58,7 +59,7 @@ function EditablePhoto() {
 
   return (
     <>
-      <Press testID="photo-close" feedback="none" accessibilityLabel={t('photo.viewer.close')} onPress={menuOpen ? toggle : goBack} style={styles.veil} />
+      <Press testID="photo-close" feedback="none" accessibilityLabel={t('photo.viewer.close')} onPress={menuOpen ? toggle : goBack} style={[styles.cover, canBlur() ? null : styles.veil]} />
       <View pointerEvents="box-none" style={[styles.area, { paddingTop: top }]}>
         <Animated.View style={reduced ? null : motion.grow}>
           <Press testID="photo-large" feedback="none" accessibilityRole="image" accessibilityLabel={t('profilePage.photoOf', { name })} onPress={toggle} disabled={isPreparing}>
@@ -76,9 +77,10 @@ function EditablePhoto() {
 
 export function ProfilePhotoScreen() {
   const styles = useThemed(sheet);
+  const overProfile = useAppNavigation().getState().routes.at(-2)?.name === 'Tabs';
   return (
     <Screen testID="profile-photo" style={styles.screen}>
-      <LightStatusBar />
+      {overProfile || !canBlur() ? <LightStatusBar /> : null}
       <EditablePhoto />
     </Screen>
   );
@@ -87,7 +89,8 @@ export function ProfilePhotoScreen() {
 const motion = { grow: { animationName: { from: { opacity: 0, transform: [{ scale: 0.6 }] } }, animationDuration: duration.card, animationTimingFunction: easeOut } } as any;
 const sheet = themed((colors) => StyleSheet.create({
   screen: { backgroundColor: 'transparent' },
-  veil: { ...StyleSheet.absoluteFill, backgroundColor: colors.veil },
+  cover: StyleSheet.absoluteFill,
+  veil: { backgroundColor: colors.veil },
   area: { flex: 1, alignItems: 'center' },
   edit: { position: 'absolute', right: spacing.s16, bottom: spacing.s8 },
   below: { alignItems: 'center', paddingTop: spacing.s16, paddingHorizontal: spacing.s24, width: '100%', maxWidth: 400 },

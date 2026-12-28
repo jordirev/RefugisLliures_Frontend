@@ -1,7 +1,7 @@
 # Flux 3 — Perfil, avatar, configuració, idioma i esborrat de compte
 
 ## Interfície actual (desembre 2026)
-- **Pantalles** (`src/features/profile`): `ProfileScreen`, `ProfilePhotoScreen` (la foto rodona i gran sobre un vel que deixa veure la pantalla de sota; s'hi arriba des del perfil i des d'«Editar el perfil»), `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
+- **Pantalles** (`src/features/profile`): `ProfileScreen`, `ProfilePhotoScreen` (la foto rodona i gran amb la pantalla de sota difuminada, o enfosquida abans d'Android 12, que no sap difuminar; s'hi arriba des del perfil i des d'«Editar el perfil»), `SettingsScreen`, `EditProfileScreen`, `LanguageScreen`, `NoticesScreen`, `ChangeEmailScreen`, `ChangePasswordScreen`, `DeleteAccountScreen`, `HelpScreen`, `AboutScreen`.
 - «Avisos de moderació» només surt al perfil si n'hi ha algun, vist o no.
 - **Hooks**: `useProfileSummary`, `useNotices`.
 - «**Per enviar**» (`UnsentScreen`) només surt si hi ha alguna cosa pendent a la [bústia de sortida](../ARCHITECTURE.md#sense-connexió). Si alguna ha fallat, la pestanya porta el punt vermell.

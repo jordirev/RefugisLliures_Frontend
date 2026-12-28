@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
-import { FloatingSpaceContext, Logo, SnackbarHost, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
+import { BlurredBehind, FloatingSpaceContext, Logo, SnackbarHost, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
@@ -72,7 +72,11 @@ export function RootNavigator() {
   return (
     <NavigationContainer ref={navigation} linking={linking} theme={theme} onReady={track} onStateChange={track} documentTitle={{ formatter: () => 'Refugis Lliures' }}>
       <FloatingSpaceContext.Provider value={onTabs ? floating : 0}>
-        <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, contentStyle: styles.content }}>
+        <Stack.Navigator
+          id={undefined}
+          screenOptions={{ headerShown: false, contentStyle: styles.content }}
+          screenLayout={({ children, route }) => <BlurredBehind active={screen === 'ProfilePhoto' && route.name !== 'ProfilePhoto'}>{children}</BlurredBehind>}
+        >
           {stage === 'entry' ? (
             <Stack.Group navigationKey="entry">
               <Stack.Screen name="Login" component={LoginScreen} />
