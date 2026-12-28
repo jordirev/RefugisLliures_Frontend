@@ -17,6 +17,7 @@ import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
 import { UploadCard } from '../../features/shared/UploadCard';
 import { useUploadCard } from '../../features/shared/useUploadCard';
+import { keyUnderPhoto } from './keyUnderPhoto';
 import { linking } from './linking';
 import { TabsNavigator } from './TabsNavigator';
 import type { RootStackParamList } from './types';
@@ -62,7 +63,12 @@ export function RootNavigator() {
   const [screen, setScreen] = useState<keyof RootStackParamList | undefined>('Tabs');
   const upload = useUploadCard();
   const { bottom, tabBarBottom } = useScreenInsets();
-  const track = () => setScreen(navigation.getRootState()?.routes.at(-1)?.name as keyof RootStackParamList | undefined);
+  const [underPhoto, setUnderPhoto] = useState<string>();
+  const track = () => {
+    const routes = navigation.getRootState()?.routes ?? [];
+    setScreen(routes.at(-1)?.name as keyof RootStackParamList | undefined);
+    setUnderPhoto(keyUnderPhoto(routes));
+  };
   const onTabs = screen === 'Tabs';
   const above = onTabs ? tabBarBottom + layout.tabBarHeight + spacing.s12 : bottom + layout.buttonHeight + spacing.s12;
   const shown = stage === 'app' && WITH_UPLOADS.includes(screen) ? upload : null;
@@ -75,7 +81,7 @@ export function RootNavigator() {
         <Stack.Navigator
           id={undefined}
           screenOptions={{ headerShown: false, contentStyle: styles.content }}
-          screenLayout={({ children, route }) => <BlurredBehind active={screen === 'ProfilePhoto' && route.name !== 'ProfilePhoto'}>{children}</BlurredBehind>}
+          screenLayout={({ children, route }) => <BlurredBehind active={route.key === underPhoto}>{children}</BlurredBehind>}
         >
           {stage === 'entry' ? (
             <Stack.Group navigationKey="entry">

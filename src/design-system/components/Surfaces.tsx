@@ -28,6 +28,17 @@ export function BottomFade({ height = 210 }: { height?: number }) {
   return <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), colors.background]} locations={[0, 0.58]} style={[styles.fade, { height }]} />;
 }
 
+export function PhotoCaption({ children }: { children: React.ReactNode }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  return (
+    <View>
+      <LinearGradient pointerEvents="none" colors={[colors.photoShadeClear, colors.photoShade]} style={styles.captionFade} />
+      <LinearGradient colors={[colors.photoShade, colors.photoShadeDeep]} style={styles.caption}>{children}</LinearGradient>
+    </View>
+  );
+}
+
 export function Hero({ height, fill, children, top }: { height: number; fill?: boolean; children: React.ReactNode; top?: React.ReactNode }) {
   const styles = useThemed(sheet);
   return (
@@ -122,6 +133,8 @@ const motion = {
 const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  captionFade: { height: 64 },
+  caption: { gap: 3, paddingHorizontal: spacing.s16, paddingBottom: spacing.s16 },
   hero: { backgroundColor: colors.brandDark, borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, overflow: 'hidden', justifyContent: 'flex-end' },
   fill: { flexGrow: 1 },
   heroContent: { paddingHorizontal: spacing.s24, paddingBottom: spacing.s28, paddingTop: 56, width: '100%', maxWidth: 600, alignSelf: 'center' },

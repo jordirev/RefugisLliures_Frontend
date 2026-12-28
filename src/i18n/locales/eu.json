@@ -751,7 +751,23 @@
       "moderate": "Moderatu argazkia",
       "delete": "Ezabatu argazkia",
       "deleted": "Argazkia ezabatu da",
-      "gone": "Argazki hau ez dago jada"
+      "gone": "Argazki hau ez dago jada",
+      "video": {
+        "more": "Bideoaren aukera gehiago",
+        "report": "Salatu bideoa",
+        "moderate": "Moderatu bideoa",
+        "delete": "Ezabatu bideoa",
+        "deleted": "Bideoa ezabatu da"
+      }
+    },
+    "player": {
+      "play": "Erreproduzitu",
+      "pause": "Pausatu",
+      "back": "10 segundo atzera",
+      "forward": "10 segundo aurrera",
+      "time": "{{time}} / {{total}}",
+      "controls": "Erakutsi edo ezkutatu kontrolak",
+      "failed": "Ezin izan da bideoa erreproduzitu"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Salatu argazkia",
+      "video": "Salatu bideoa",
       "experience": "Salatu esperientzia",
       "doubt": "Salatu galdera",
       "answer": "Salatu erantzuna"

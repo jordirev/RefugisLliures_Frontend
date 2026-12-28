@@ -39,6 +39,7 @@ export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_VIDEO_DURATION_SECONDS = 60;
 export const IMAGE_MAX_LONG_EDGE = 2048;
+export const VIDEO_MAX_LONG_EDGE = 1280;
 export const AVATAR_MAX_LONG_EDGE = 1024;
 export const IMAGE_WEBP_QUALITY = 0.8;
 
@@ -74,6 +75,7 @@ export interface PreparedMediaFile {
   height?: number;
   takenAt?: string;
   uploadId?: string;
+  poster?: string;
 }
 
 export interface MediaValidationResult {
@@ -271,7 +273,7 @@ export class MediaUploadService {
     let contentType = originalContentType;
     if (compressor?.Video?.compress) {
       try {
-        uri = await compressor.Video.compress(asset.uri, { compressionMethod: 'auto' });
+        uri = await compressor.Video.compress(asset.uri, { compressionMethod: 'auto', maxSize: VIDEO_MAX_LONG_EDGE });
         contentType = 'video/mp4';
       } catch (error) {
         console.warn('[MediaUploadService] No s\'ha pogut comprimir el vídeo', error);
@@ -284,7 +286,17 @@ export class MediaUploadService {
       throw new MediaUploadError('El vídeo és massa gran fins i tot després de comprimir-lo', 'too_large');
     }
 
-    return { uri, contentType, size, mediaType: 'video', width: asset.width || undefined, height: asset.height || undefined };
+    const poster = await MediaUploadService.posterOf(uri);
+    return { uri, contentType, size, mediaType: 'video', width: asset.width || undefined, height: asset.height || undefined, ...(poster ? { poster } : null) };
+  }
+
+  private static async posterOf(uri: string): Promise<string | undefined> {
+    try {
+      return (await loadCompressor()?.createVideoThumbnail?.(uri))?.path;
+    } catch (error) {
+      console.warn('[MediaUploadService] No s\'ha pogut treure la portada del vídeo', error);
+      return undefined;
+    }
   }
 
   static async prepareAsset(

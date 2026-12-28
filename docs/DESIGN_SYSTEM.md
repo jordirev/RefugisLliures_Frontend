@@ -70,7 +70,7 @@ Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/use
 - `LetterScroller`: barra a la dreta d'una llista llarga. S'arrossega amunt i avall, la lletra on s'és va al costat del dit i el mòbil vibra a cada lletra.
 - `ProgressBar`: barra d'un progrés de 0 a 1. Es mou amb `transform`.
 - `AvatarStack`: cares solapades, amb un número si no hi caben totes.
-- `colors.veil`: fons que deixa veure la pantalla de sota. `BlurredBehind`, a `RootNavigator`, la difumina en lloc d'enfosquir-la; abans d'Android 12 (`canBlur`) cal el vel. `colors.scrim` és per a text sobre una foto.
+- `colors.veil`: fons que deixa veure la pantalla de sota. `BlurredBehind`, a `RootNavigator`, la difumina en lloc d'enfosquir-la; abans d'Android 12 (`canBlur`) cal el vel. `colors.scrim` és per a text sobre una foto. Per a unes quantes línies al peu d'una foto, `PhotoCaption`: l'ombra creix amb el text i en garanteix el contrast fins i tot sobre una foto blanca.
 - Les marques d'estat, les icones i les dels tipus són camins (`icons/`) que també fa servir el PDF.
 - La icona `pdf` (full amb la cantonada doblegada i les lletres) és per a tot el que baixa un PDF fet per l'app; `download`, per als altres fitxers.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
