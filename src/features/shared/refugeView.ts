@@ -48,8 +48,11 @@ const VIDEO_EXTENSIONS = /\.(mp4|mov|avi|webm|m4v)$/;
 export const isVideo = (media: Pick<ImageMetadata, 'url' | 'media_type'>) =>
   media.media_type ? media.media_type === 'video' : VIDEO_EXTENSIONS.test((media.url ?? '').toLowerCase().split('?')[0]);
 
-export function coverOf(refuge: Pick<Location, 'images_metadata' | 'type'>, hidden?: ReadonlySet<string>): PhotoSource | number {
-  const media = refuge.images_metadata?.find((item) => !hidden?.has(item.key) && (!isVideo(item) || item.thumb_url));
+export const isHidden = (media: Pick<ImageMetadata, 'key' | 'experience_id'>, hidden: ReadonlySet<string>) =>
+  hidden.has(media.key) || (!!media.experience_id && hidden.has(media.experience_id));
+
+export function coverOf(refuge: Pick<Location, 'images_metadata' | 'type'>, hidden: ReadonlySet<string> = new Set()): PhotoSource | number {
+  const media = refuge.images_metadata?.find((item) => !isHidden(item, hidden) && (!isVideo(item) || item.thumb_url));
   return media ? mediaSource(media) : kindImage(kindOf(refuge.type));
 }
 
