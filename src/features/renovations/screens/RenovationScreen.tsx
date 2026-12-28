@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
+import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useRevealOnOpen, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { ErrorState } from '../../shared/ErrorState';
@@ -23,10 +23,28 @@ function Materials({ items }: { items: readonly string[] }) {
       <Text variant="section">{t('reform.bring')}</Text>
       <Card>
         <Rows inset={41}>
-          {items.map((item, index) => <Row key={index} gap={spacing.s14} style={styles.material}><View style={styles.bullet} /><Text style={styles.flex}>{item}</Text></Row>)}
+          {items.map((item, index) => <Row key={index} gap={spacing.s14} style={styles.material}><View style={styles.bullet} /><Text style={styles.item}>{item}</Text></Row>)}
         </Rows>
       </Card>
     </Column>
+  );
+}
+
+interface CancelProps { joined: number; action: () => Promise<unknown>; errorText: (error: unknown) => string; onDone: () => void }
+
+function CancelRenovation({ joined, action, errorText, onDone }: CancelProps) {
+  const { t } = useTranslation();
+  const [confirming, setConfirming] = useState(false);
+  const warning = useRevealOnOpen(confirming);
+  return (
+    <View ref={warning} collapsable={false}>
+      {confirming ? (
+        <Column gap={spacing.s8}>
+          <SubmitButton testID="cancel-confirm" kind="danger" label={t('reform.cancelConfirm')} action={action} errorText={errorText} onDone={onDone} />
+          <Text variant="small" tone="soft" align="center">{t('reform.cancelText', { count: joined })}</Text>
+        </Column>
+      ) : <Button testID="cancel-renovation" kind="dangerSoft" label={t('reform.cancel')} onPress={() => setConfirming(true)} />}
+    </View>
   );
 }
 
@@ -37,7 +55,6 @@ export function RenovationScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Renovation'>>();
   const { show } = useSnackbar();
   const { renovation, refuge, people, role, uid, isError, retry, join, leave, cancel, removePerson } = useRenovationDetail(params.id);
-  const [confirming, setConfirming] = useState(false);
 
   if (isError) return <Screen><Header title={t('reform.detail')} /><ErrorState title={t('state.errorRenovations')} onRetry={retry} /></Screen>;
   if (!renovation) return <Screen><Header title={t('reform.detail')} /><Body><Skeleton width="100%" height={80} rounded={14} /><Skeleton width="100%" height={92} rounded={20} /><Skeleton width="100%" height={160} rounded={20} /></Body></Screen>;
@@ -71,12 +88,7 @@ export function RenovationScreen() {
           {place}
           {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} onRemove={(person, name) => removePerson(person, t('reform.kicked', { name }))} />
-          {confirming ? (
-            <Column gap={spacing.s8}>
-              <SubmitButton testID="cancel-confirm" kind="danger" label={t('reform.cancelConfirm')} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
-              <Text variant="small" tone="soft" align="center">{t('reform.cancelText', { count: people.length - 1 })}</Text>
-            </Column>
-          ) : <Button testID="cancel-renovation" kind="dangerSoft" label={t('reform.cancel')} onPress={() => setConfirming(true)} />}
+          <CancelRenovation joined={people.length - 1} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
           <SubmitError />
         </Body>
       </Screen>
@@ -121,7 +133,7 @@ export function RenovationScreen() {
 }
 
 const sheet = themed((colors) => StyleSheet.create({
-  flex: { flex: 1 },
+  item: { flex: 1, minWidth: 0 },
   paragraph: { lineHeight: 24 },
   material: { minHeight: 50, paddingVertical: spacing.s10, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   bullet: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
