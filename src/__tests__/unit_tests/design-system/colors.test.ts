@@ -19,6 +19,16 @@ const pairs = (c: Colors): [string, string, string][] => [
   ...c.avatar.map((ground, at): [string, string, string] => [`avatar ${at}`, c.brandText, ground]),
 ];
 
+const overWhite = (rgba: string) => {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number);
+  return `#${[r, g, b].map((v) => Math.round(v * a + 255 * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
+};
+
+it.each<Scheme>(['light', 'dark'])('%s: el text es llegeix fins i tot sobre una foto blanca', (scheme) => {
+  const { photoShade, photoShadeDeep, textOnBrand } = themes[scheme];
+  for (const shade of [photoShade, photoShadeDeep]) expect(contrast(textOnBrand, overWhite(shade))).toBeGreaterThanOrEqual(4.5);
+});
+
 it.each<Scheme>(['light', 'dark'])('%s: tot el text té prou contrast', (scheme) => {
   const weak = pairs(themes[scheme]).map(([name, a, b]) => [name, +contrast(a, b).toFixed(2)] as const).filter(([, value]) => value < 4.5);
   expect(weak).toEqual([]);

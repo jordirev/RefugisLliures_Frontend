@@ -25,7 +25,7 @@
 | Llista (tab) | `src/screens/RenovationsScreen.tsx` |
 | Crear / editar | `src/screens/CreateRenovationScreen.tsx`, `src/screens/EditRenovationScreen.tsx`, `src/components/RenovationForm.tsx` |
 | Detall | `src/screens/RenovationDetailScreen.tsx` (ruta registrada com **`RefromDetail`**, `src/components/AppNavigator.tsx:211`) |
-| Targeta | `src/components/RenovationCard.tsx` |
+| Targeta | `src/features/renovations/components/RenovationCard.tsx`: portada del refugi de fons (`useCover`: foto o dibuix del tipus) i les dades a sobre, amb `PhotoCaption`; el dibuix puja una mica perquè el text no el tapi **[FET]** |
 | Hooks | `src/hooks/useRenovationsQuery.ts` |
 | Servei | `src/services/RenovationService.ts` |
 | DTO / mapper / model | `src/services/dto/RenovationDTO.ts`, `src/services/mappers/RenovationMapper.ts`, `src/models/index.ts:93` |
