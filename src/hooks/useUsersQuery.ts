@@ -74,9 +74,12 @@ export function useVisitedRefugesWithDates(uid: string | undefined, wanted = tru
 }
 
 export function useAddVisitedRefuge() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({ uid, refugeId, visitedOn }: { uid: string; refugeId: string; visitedOn?: string }) =>
       userRepository.addVisited(uid, refugeId, visitedOn),
+    onSuccess: (_added, { uid }) => void queryClient.invalidateQueries({ queryKey: queryKeys.visitedRefuges(uid) }),
   });
 }
 

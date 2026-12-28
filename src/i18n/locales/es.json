@@ -1000,6 +1000,16 @@
     "lastRefuges": "Últimos refugios",
     "seeAll": "Verlos todos"
   },
+  "firstSteps": {
+    "title": "Empieza por aquí",
+    "done": "Hecho",
+    "save": "Elige tus favoritos",
+    "saveText": "Toca el corazón de los refugios a los que quieras ir y los tendrás en Guardados.",
+    "photo": "Sube una foto de un refugio",
+    "photoText": "Si tienes alguna, busca el refugio y añádela.",
+    "tell": "Cuenta una noche en un refugio",
+    "tellText": "Busca el refugio y comparte tu experiencia."
+  },
   "notice": {
     "blocked": "Tu cuenta está bloqueada",
     "other": "Aviso de moderación",
