@@ -1080,11 +1080,16 @@
     "photo": "Canviar o treure la foto de perfil",
     "photoHint": "Toca la foto per canviar-la",
     "choose": "Triar una altra foto",
+    "chooseFirst": "Triar una foto",
     "removePhoto": "Treure la foto",
+    "photoSaved": "Foto canviada",
+    "photoRemoved": "Foto treta",
     "name": "Nom d’usuari",
     "nameHint": "El veuen els altres muntanyencs.",
     "save": "Desar",
     "saved": "Perfil desat",
+    "unsaved": "Si surts ara, no es desaran els canvis.",
+    "leave": "Sortir sense desar",
     "languageNote": "L’app canvia a l’instant."
   },
   "changeMail": {

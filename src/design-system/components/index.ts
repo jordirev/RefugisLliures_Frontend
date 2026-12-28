@@ -1,3 +1,4 @@
+export * from './BlurredBehind';
 export * from './Button';
 export * from './IconButton';
 export * from './Card';

@@ -1080,11 +1080,16 @@
     "photo": "Change or remove the profile photo",
     "photoHint": "Tap the photo to change it",
     "choose": "Choose another photo",
+    "chooseFirst": "Choose a photo",
     "removePhoto": "Remove the photo",
+    "photoSaved": "Photo changed",
+    "photoRemoved": "Photo removed",
     "name": "Username",
     "nameHint": "Other hikers can see it.",
     "save": "Save",
     "saved": "Profile saved",
+    "unsaved": "If you leave now, your changes won’t be saved.",
+    "leave": "Leave without saving",
     "languageNote": "The app changes right away."
   },
   "changeMail": {

@@ -1,4 +1,4 @@
-import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { mockControl, mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { hasIcon, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
@@ -89,41 +89,70 @@ describe('Un idioma que el servidor encara no coneix', () => {
 });
 
 describe('Editar el perfil', () => {
-  it('canvia el nom i la foto alhora, només en desar', async () => {
-    const upload = jest.spyOn(mediaRepository, 'upload');
+  const back = async (action = { type: 'GO_BACK' }) => {
+    const [, onBack] = mockPreventRemove.mock.calls.filter(([active]) => active).at(-1)!;
+    await act(async () => { onBack({ data: { action } }); });
+  };
+  const guarded = () => mockPreventRemove.mock.calls.slice(-2).some(([active]) => active);
+
+  it('desa el nom nou, i cap de buit', async () => {
     const update = jest.spyOn(userRepository, 'update');
     await renderScreen(EditProfileScreen);
     await type('edit-username', '');
     await press('save-profile');
     expect(update).not.toHaveBeenCalled();
     await type('edit-username', 'Marta S.');
-    await press('avatar-button');
-    if (screen.queryByTestId('avatar-choose')) await press('avatar-choose');
-    expect(await seeText(t('experience.form.rights'))).toBeTruthy();
-    expect(upload).not.toHaveBeenCalled();
     await press('save-profile');
     await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled(), WAIT);
-    expect(upload.mock.calls[0][0]).toMatchObject({ target: 'avatar', files: [expect.any(Object)] });
     expect(update).toHaveBeenCalledWith('marta', { username: 'Marta S.' });
   });
 
-  it('treu la foto que hi ha', async () => {
-    const remove = jest.spyOn(userRepository, 'deleteAvatar');
+  it('tocar la foto l\'amplia, sense desplegar res', async () => {
     await renderScreen(EditProfileScreen);
     await press('avatar-button');
-    await press('avatar-remove');
-    await press('save-profile');
-    await waitFor(() => expect(remove).toHaveBeenCalledWith('marta'), WAIT);
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ProfilePhoto');
+    expect(screen.queryByTestId('avatar-choose')).toBeNull();
   });
 
-  it('explica per què no es pot fer servir una foto', async () => {
+  it('sense canvis es pot tirar enrere, i un espai de més no és cap canvi', async () => {
     await renderScreen(EditProfileScreen);
-    jest.spyOn(mediaRepository, 'prepare').mockRejectedValue(failure('invalid_type'));
-    await press('avatar-button');
-    expect(await seeText(t('media.errors.invalidType'))).toBeTruthy();
-    jest.spyOn(mediaRepository, 'pick').mockResolvedValue(null);
-    await press('avatar-button');
-    expect(screen.queryByText(t('media.errors.invalidType'))).toBeNull();
+    const name = (await screen.findByTestId('edit-username', {}, WAIT)).props.value;
+    expect(guarded()).toBe(false);
+    await type('edit-username', `${name} `);
+    expect(guarded()).toBe(false);
+  });
+
+  it('amb canvis, tirar enrere s\'atura i avisa; només se surt dient-ho', async () => {
+    await renderScreen(EditProfileScreen);
+    await type('edit-username', 'Marta Nova');
+    expect(screen.queryByTestId('leave-unsaved')).toBeNull();
+    await back();
+    expect(await seeText(t('editProfilePage.unsaved'))).toBeTruthy();
+    await back({ type: 'POP_TO' });
+    expect(mockNavigation.dispatch).not.toHaveBeenCalled();
+    await press('leave-unsaved');
+    expect(mockNavigation.dispatch).toHaveBeenCalledWith({ type: 'POP_TO' });
+  });
+
+  it('l\'avís marxa en continuar escrivint', async () => {
+    await renderScreen(EditProfileScreen);
+    await type('edit-username', 'Marta Nova');
+    await back();
+    await type('edit-username', 'Marta So');
+    expect(screen.queryByTestId('leave-unsaved')).toBeNull();
+    expect(guarded()).toBe(true);
+  });
+
+  it('en desar no surt cap avís, encara que la sortida arribi abans que el nom nou', async () => {
+    await renderScreen(EditProfileScreen);
+    await type('edit-username', 'Marta Roca');
+    mockNavigation.goBack.mockImplementationOnce(() => {
+      const [, onBack] = mockPreventRemove.mock.calls.filter(([active, callback]) => active && callback.length).at(-1)!;
+      onBack({ data: { action: { type: 'GO_BACK' } } });
+    });
+    await press('save-profile');
+    await waitFor(() => expect(mockNavigation.dispatch).toHaveBeenCalledWith({ type: 'GO_BACK' }), WAIT);
+    expect(screen.queryByTestId('leave-unsaved')).toBeNull();
   });
 });
 
@@ -201,18 +230,6 @@ describe('Configuració, idioma i ajuda', () => {
     const initials = within(photo).queryByText(/^[A-Z]{1,2}$/);
     if (avatar) expect(initials).toBeNull();
     else expect(initials).toBeTruthy();
-  });
-
-  it('la foto ampliada es tanca tocant fora, i s\'edita amb la càmera o mantenint-la premuda', async () => {
-    await renderScreen(ProfilePhotoScreen);
-    await press('photo-large');
-    expect(mockNavigation.goBack).not.toHaveBeenCalled();
-    await press('photo-edit');
-    expect(mockNavigation.replace).toHaveBeenCalledWith('EditProfile', { photo: true });
-    await fireEvent(screen.getByTestId('photo-large'), 'longPress');
-    expect(mockNavigation.replace).toHaveBeenCalledTimes(2);
-    await press('photo-close');
-    expect(mockNavigation.goBack).toHaveBeenCalled();
   });
 
   it('un compte de Google també veu el correu i la contrasenya, i se\'n pot crear una', async () => {
