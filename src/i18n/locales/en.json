@@ -751,7 +751,23 @@
       "moderate": "Moderate the photo",
       "delete": "Delete the photo",
       "deleted": "Photo deleted",
-      "gone": "This photo is no longer here"
+      "gone": "This photo is no longer here",
+      "video": {
+        "more": "More video options",
+        "report": "Report the video",
+        "moderate": "Moderate the video",
+        "delete": "Delete the video",
+        "deleted": "Video deleted"
+      }
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "back": "Back 10 seconds",
+      "forward": "Forward 10 seconds",
+      "time": "{{time}} of {{total}}",
+      "controls": "Show or hide the controls",
+      "failed": "The video couldn’t be played"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Report the photo",
+      "video": "Report the video",
       "experience": "Report the experience",
       "doubt": "Report the question",
       "answer": "Report the reply"
@@ -882,7 +899,13 @@
     "organising": "Organising",
     "sectionJoined": "I’m going",
     "sectionOrganising": "Ones I organise",
-    "mineNote": "When a repair ends, it leaves this list and counts on your profile.",
+    "mineNote": "When a repair ends, it moves to completed and counts on your profile.",
+    "finished": "Completed repairs",
+    "finishedCount_one": "{{count}} repair",
+    "finishedCount_other": "{{count}} repairs",
+    "done": "Completed",
+    "whatDone": "What was done",
+    "whoDone": "Who went",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "people_one": "{{count}} person",
@@ -913,10 +936,10 @@
     "left": "You’re no longer signed up",
     "edit": "Edit the repair",
     "kick": "Remove",
+    "tapToConfirm": "Tap to confirm",
     "kickLabel": "Remove {{name}} from the repair",
     "kicked": "You removed {{name}}",
     "cancel": "Cancel the repair",
-    "cancelConfirm": "Yes, cancel it for everyone",
     "cancelText_zero": "This can’t be undone.",
     "cancelText_one": "The person signed up will no longer see it. This can’t be undone.",
     "cancelText_other": "The {{count}} people signed up will no longer see it. This can’t be undone.",
@@ -982,10 +1005,10 @@
     "done": "Done",
     "save": "Pick your favourites",
     "saveText": "Tap the heart on the huts you’d like to visit and find them in Saved.",
+    "photo": "Share a photo of a hut",
+    "photoText": "If you have one, search for the hut and add it.",
     "tell": "Tell us about a night in a hut",
-    "tellText": "Search for where you slept and say how you found it.",
-    "reform": "Lend a hand",
-    "reformText": "Join a repair or organise one."
+    "tellText": "Search for the hut and share your experience."
   },
   "notice": {
     "blocked": "Your account is blocked",
@@ -1067,11 +1090,16 @@
     "photo": "Change or remove the profile photo",
     "photoHint": "Tap the photo to change it",
     "choose": "Choose another photo",
+    "chooseFirst": "Choose a photo",
     "removePhoto": "Remove the photo",
+    "photoSaved": "Photo changed",
+    "photoRemoved": "Photo removed",
     "name": "Username",
     "nameHint": "Other hikers can see it.",
     "save": "Save",
     "saved": "Profile saved",
+    "unsaved": "If you leave now, your changes won’t be saved.",
+    "leave": "Leave without saving",
     "languageNote": "The app changes right away."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Rejected on {{date}}."
     },
     "rejectedWhy": "Why it was rejected",
+    "refugeDeleted": "The hut is no longer in the app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancel the suggestion",
+        "text": "It’ll be deleted and won’t be reviewed. This can’t be undone.",
+        "done": "Suggestion cancelled"
+      },
+      "approved": {
+        "action": "Delete the suggestion",
+        "text": "You won’t see it any more, but the change stays in the app. This can’t be undone.",
+        "done": "Suggestion deleted"
+      },
+      "rejected": {
+        "action": "Delete the suggestion",
+        "text": "You won’t see it any more. This can’t be undone.",
+        "done": "Suggestion deleted"
+      }
+    },
+    "withdrawn": "It’s gone: the person who made it cancelled it",
     "openRefuge": "View the current page",
     "approvedBefore_zero": "No approved suggestions",
     "approvedBefore_one": "{{count}} approved suggestion",
@@ -1451,7 +1498,11 @@
     "uploading": "Uploading",
     "uploadingText": "This may take a while. Keep the app open.",
     "files_one": "{{count}} file",
-    "files_other": "{{count}} files"
+    "files_other": "{{count}} files",
+    "progress": "Uploading {{current}} of {{total}}",
+    "allSent": "Everything uploaded",
+    "queueTitle": "In the queue",
+    "fileProgress": "File {{current}} of {{total}}"
   },
   "notifications": {
     "title": "Notifications",

@@ -751,7 +751,23 @@
       "moderate": "Moderar la foto",
       "delete": "Eliminar la foto",
       "deleted": "Foto eliminada",
-      "gone": "Aquesta foto ja no hi és"
+      "gone": "Aquesta foto ja no hi és",
+      "video": {
+        "more": "Més opcions del vídeo",
+        "report": "Denunciar el vídeo",
+        "moderate": "Moderar el vídeo",
+        "delete": "Eliminar el vídeo",
+        "deleted": "Vídeo eliminat"
+      }
+    },
+    "player": {
+      "play": "Reproduir",
+      "pause": "Pausar",
+      "back": "10 segons enrere",
+      "forward": "10 segons endavant",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar o amagar els controls",
+      "failed": "No s’ha pogut reproduir el vídeo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denunciar la foto",
+      "video": "Denunciar el vídeo",
       "experience": "Denunciar l’experiència",
       "doubt": "Denunciar el dubte",
       "answer": "Denunciar la resposta"
@@ -882,7 +899,13 @@
     "organising": "Organitzes",
     "sectionJoined": "Hi vaig",
     "sectionOrganising": "Les que organitzo",
-    "mineNote": "Quan una reforma acaba, desapareix d’aquí i suma al teu perfil.",
+    "mineNote": "Quan una reforma acaba, passa a completades i suma al teu perfil.",
+    "finished": "Reformes ja completades",
+    "finishedCount_one": "{{count}} reforma",
+    "finishedCount_other": "{{count}} reformes",
+    "done": "Completada",
+    "whatDone": "Què es va fer",
+    "whoDone": "Qui hi va anar",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dies",
     "people_one": "{{count}} persona",
@@ -913,10 +936,10 @@
     "left": "Ja no hi estàs apuntat",
     "edit": "Editar la reforma",
     "kick": "Treure",
+    "tapToConfirm": "Toca per confirmar",
     "kickLabel": "Treure {{name}} de la reforma",
     "kicked": "Has tret {{name}}",
     "cancel": "Cancel·lar la reforma",
-    "cancelConfirm": "Sí, cancel·lar-la per a tothom",
     "cancelText_zero": "No es pot desfer.",
     "cancelText_one": "La persona apuntada la deixarà de veure. No es pot desfer.",
     "cancelText_other": "Les {{count}} persones apuntades la deixaran de veure. No es pot desfer.",
@@ -982,10 +1005,10 @@
     "done": "Fet",
     "save": "Tria els teus preferits",
     "saveText": "Toca el cor dels refugis on vulguis anar i els tindràs a Desats.",
+    "photo": "Penja una foto d’un refugi",
+    "photoText": "Si en tens alguna, busca el refugi i afegeix-la.",
     "tell": "Explica una nit en un refugi",
-    "tellText": "Busca on has dormit i digues com l’has trobat.",
-    "reform": "Dona un cop de mà",
-    "reformText": "Apunta’t a una reforma o crea’n una."
+    "tellText": "Busca el refugi i comparteix la teva experiència."
   },
   "notice": {
     "blocked": "El teu compte està bloquejat",
@@ -1067,11 +1090,16 @@
     "photo": "Canviar o treure la foto de perfil",
     "photoHint": "Toca la foto per canviar-la",
     "choose": "Triar una altra foto",
+    "chooseFirst": "Triar una foto",
     "removePhoto": "Treure la foto",
+    "photoSaved": "Foto canviada",
+    "photoRemoved": "Foto treta",
     "name": "Nom d’usuari",
     "nameHint": "El veuen els altres muntanyencs.",
     "save": "Desar",
     "saved": "Perfil desat",
+    "unsaved": "Si surts ara, no es desaran els canvis.",
+    "leave": "Sortir sense desar",
     "languageNote": "L’app canvia a l’instant."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Rebutjada el {{date}}."
     },
     "rejectedWhy": "Per què s’ha rebutjat",
+    "refugeDeleted": "El refugi ja no és a l’app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancel·lar la proposta",
+        "text": "S’esborrarà i no es revisarà. No es pot desfer.",
+        "done": "Proposta cancel·lada"
+      },
+      "approved": {
+        "action": "Eliminar la proposta",
+        "text": "Deixaràs de veure-la, però el canvi es queda a l’app. No es pot desfer.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar la proposta",
+        "text": "Deixaràs de veure-la. No es pot desfer.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Ja no hi és: qui la va fer l’ha cancel·lat",
     "openRefuge": "Veure la fitxa actual",
     "approvedBefore_zero": "Cap proposta aprovada",
     "approvedBefore_one": "{{count}} proposta aprovada",
@@ -1451,7 +1498,11 @@
     "uploading": "S’està pujant",
     "uploadingText": "Pot trigar una estona. Deixa l’app oberta.",
     "files_one": "{{count}} fitxer",
-    "files_other": "{{count}} fitxers"
+    "files_other": "{{count}} fitxers",
+    "progress": "Pujant {{current}} de {{total}}",
+    "allSent": "Tot pujat",
+    "queueTitle": "A la cua",
+    "fileProgress": "Fitxer {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacions",

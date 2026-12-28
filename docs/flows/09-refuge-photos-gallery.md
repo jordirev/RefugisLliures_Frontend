@@ -10,6 +10,7 @@
 - **Fotos importades**: si `external_source_url` és d'una web de la llista de `components/SourceTag.tsx`, la foto porta una etiqueta amb el nom de la web, que obre la pàgina del refugi. Al visor substitueix l'autor.
 - **Denúncies** (`src/features/moderation`): una sola llista de fotos i textos (`useReportQueue`), que es revisen a `ReviewReportScreen` i `ReviewTextScreen` amb el mateix formulari (`DecisionForm`). Les de textos van per `TextModerationService`: `POST /text-reports/`, `GET` i `PATCH /admin/text-reports/`. Els errors es distingeixen pel codi (`own_content`, `already_reported`, `already_resolved`, `media_review_pending`). Totes les denúncies d'un mateix text es resolen de cop: `ReviewTextScreen` n'ensenya totes les versions i tots els motius. Les fotos i els vídeos denunciats es veuen sencers. Retirar un text l'esborra amb tot el que en penja, i la pantalla ho avisa.
 - **Ordre**: es manté premuda una foto i s'arrossega (`MediaTiles`); amb lector de pantalla hi ha «Moure-la abans» i «Moure-la després». El servidor ensenya primer l'última que desa: `uploadFiles` les confirma a l'inrevés perquè la primera triada surti la primera.
+- **Eliminar una foto** no pregunta: desapareix a l'instant de l'experiència, de la galeria, del visor i de la portada, i torna amb «Desfer» durant 5 s (`useUndoableRemoval`). Quan caduca s'esborra al servidor i `dropMedia` (`hooks/mediaInvalidation.ts`) la treu de totes les còpies de la cache, perquè no reaparegui mentre es tornen a demanar. Si falla, torna a sortir i s'avisa. Eliminar una experiència fa el mateix amb totes les seves fotos (`isHidden`, `features/shared/refugeView.ts`).
 - **Condicions** per publicar: plegades dins d'un desplegable, sobre el botó.
 - Triar fotos no demana cap permís: es fa amb el selector del sistema.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
@@ -36,7 +37,7 @@
 - Picker (`expo-image-picker`): `mediaTypes: ['images','videos']` (avatar: `['images']`), màx. 10, `videoMaxDuration: 60`, `quality: 1`.
 - `MediaUploadService.validateAsset`: MIME **i** extensió han de ser a la llista (`jpeg/jpg/png/webp/heic/heif`, `mp4/mov(quicktime)/webm`) i ser de la mateixa categoria; si no hi ha cap dels dos, es rebutja. Els rebutjats es resumeixen en un avís (`media.errors.rejectedTitle`) i **no s'envien mai**.
 - Imatges: `expo-image-manipulator` → costat llarg ≤ 2048 px, WebP q 0.8 (`image/webp`); > 15 MB → `too_large`.
-- Vídeos: `react-native-compressor` (`Video.compress`, H.264/MP4) si el mòdul natiu hi és; > 60 s → `too_long` (sense comprimir); > 50 MB després de comprimir → `too_large`. Sense mòdul natiu (Expo Go/web) es puja l'original si compleix els límits. Si la compressió d'una foto o d'un vídeo falla, no es puja (`compression_failed`): l'original pot dur la ubicació a dins.
+- Vídeos: `react-native-compressor` (`Video.compress`, H.264/MP4) amb `maxSize: VIDEO_MAX_LONG_EDGE` (1280 px de costat llarg; sense passar-l'hi, la llibreria el redueix a 640 px) si el mòdul natiu hi és. A 1280 px la llibreria posa entre 1,2 i 2 Mbps: uns 15 MB per minut com a màxim. El servidor no torna a comprimir (`-c copy`) **[FET]**; > 60 s → `too_long` (sense comprimir); > 50 MB després de comprimir → `too_large`. Sense mòdul natiu (Expo Go/web) es puja l'original si compleix els límits. Si la compressió d'una foto o d'un vídeo falla, no es puja (`compression_failed`): l'original pot dur la ubicació a dins.
 
 ## Diagrama — pujar
 
@@ -99,6 +100,8 @@ sequenceDiagram
 ## Visualització
 - `MediaImage` (expo-image): `cacheKey` = clau R2 (`key` o `key#thumb`), així la cache a disc sobreviu al canvi de URL prefirmada; `placeholder` = `blurhash`; `cachePolicy="disk"`.
 - Galeria/carrusel: `thumb_url`; visor: `url` completa (`contentFit="contain"`); vídeos nous: pòster (`thumb_url`) amb icona ▶; vídeos antics sense pòster: primer fotograma amb `expo-video`.
+- **Reproductor** (`src/features/shared/VideoPlayer.tsx`, també a la revisió de denúncies): `expo-video` sense els controls del sistema. Només hi ha pausa, 10 s enrere, 10 s endavant i «temps / total». Mentre es reprodueix els controls s'amaguen als 3 s, i un toc els torna **[FET]**.
+- **Portada en triar un vídeo**: `MediaUploadService` la treu del vídeo comprimit (`createVideoThumbnail`) i la posa a `PreparedMediaFile.poster`; `MediaTiles` l'ensenya. És un fitxer de `cache/thumbnails`, que `clearPicked` esborra: a la cua sense connexió pot no ser-hi. Si no se'n pot treure cap, el vídeo es puja igual **[FET]**.
 - Items antics (sense `thumb_url`, `blurhash`, `media_type`): fallback a `url` i detecció de vídeo per extensió **[FET]**.
 
 ## Gotchas i bugs

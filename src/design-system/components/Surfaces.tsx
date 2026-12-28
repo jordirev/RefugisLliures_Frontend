@@ -28,6 +28,17 @@ export function BottomFade({ height = 210 }: { height?: number }) {
   return <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), colors.background]} locations={[0, 0.58]} style={[styles.fade, { height }]} />;
 }
 
+export function PhotoCaption({ children }: { children: React.ReactNode }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  return (
+    <View>
+      <LinearGradient pointerEvents="none" colors={[colors.photoShadeClear, colors.photoShade]} style={styles.captionFade} />
+      <LinearGradient colors={[colors.photoShade, colors.photoShadeDeep]} style={styles.caption}>{children}</LinearGradient>
+    </View>
+  );
+}
+
 export function Hero({ height, fill, children, top }: { height: number; fill?: boolean; children: React.ReactNode; top?: React.ReactNode }) {
   const styles = useThemed(sheet);
   return (
@@ -83,12 +94,12 @@ export function FeatureGrid({ items }: { items: readonly { icon: IconName; label
 
 export interface MenuItem { icon: IconName; label: string; onPress: () => void; tone?: 'default' | 'danger'; testID?: string }
 
-export function Menu({ items }: { items: readonly MenuItem[] }) {
+export function Menu({ items, opensDown }: { items: readonly MenuItem[]; opensDown?: boolean }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return (
-    <Animated.View style={[styles.menu, reduced ? null : motion.menuIn]} accessibilityRole="menu">
+    <Animated.View style={[styles.menu, opensDown ? styles.fromTop : null, reduced ? null : motion.menuIn]} accessibilityRole="menu">
       {items.map((item, index) => (
         <Press key={item.label} testID={item.testID} feedback="fade" accessibilityRole="menuitem" accessibilityLabel={item.label} onPress={item.onPress} style={[styles.menuItem, index > 0 ? styles.lineTop : null]}>
           <Text weight="medium" tone={item.tone === 'danger' ? 'danger' : 'default'} style={styles.flex}>{item.label}</Text>
@@ -122,6 +133,8 @@ const motion = {
 const sheet = themed((colors) => StyleSheet.create({
   flex: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  captionFade: { height: 64 },
+  caption: { gap: 3, paddingHorizontal: spacing.s16, paddingBottom: spacing.s16 },
   hero: { backgroundColor: colors.brandDark, borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, overflow: 'hidden', justifyContent: 'flex-end' },
   fill: { flexGrow: 1 },
   heroContent: { paddingHorizontal: spacing.s24, paddingBottom: spacing.s28, paddingTop: 56, width: '100%', maxWidth: 600, alignSelf: 'center' },
@@ -132,6 +145,7 @@ const sheet = themed((colors) => StyleSheet.create({
   lineTop: { borderTopWidth: 1, borderTopColor: colors.line },
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
   menu: { width: 232, borderRadius: radius.card, backgroundColor: colors.surface, boxShadow: shadows.high, overflow: 'hidden', transformOrigin: 'bottom right' },
+  fromTop: { transformOrigin: 'top right' },
   menuItem: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingHorizontal: 18 },
   emptyImage: { borderRadius: radius.sheet, overflow: 'hidden', alignItems: 'center', backgroundColor: themes.light.kind.orri.ground },
   emptyPicture: { width: 300 },

@@ -751,7 +751,23 @@
       "moderate": "Modérer la photo",
       "delete": "Supprimer la photo",
       "deleted": "Photo supprimée",
-      "gone": "Cette photo n’est plus là"
+      "gone": "Cette photo n’est plus là",
+      "video": {
+        "more": "Plus d’options pour la vidéo",
+        "report": "Signaler la vidéo",
+        "moderate": "Modérer la vidéo",
+        "delete": "Supprimer la vidéo",
+        "deleted": "Vidéo supprimée"
+      }
+    },
+    "player": {
+      "play": "Lire",
+      "pause": "Mettre en pause",
+      "back": "Reculer de 10 secondes",
+      "forward": "Avancer de 10 secondes",
+      "time": "{{time}} sur {{total}}",
+      "controls": "Afficher ou masquer les commandes",
+      "failed": "La vidéo n’a pas pu être lue"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Signaler la photo",
+      "video": "Signaler la vidéo",
       "experience": "Signaler l’expérience",
       "doubt": "Signaler la question",
       "answer": "Signaler la réponse"
@@ -882,7 +899,13 @@
     "organising": "Tu organises",
     "sectionJoined": "J’y vais",
     "sectionOrganising": "Ceux que j’organise",
-    "mineNote": "Quand des travaux se terminent, ils quittent cette liste et comptent dans ton profil.",
+    "mineNote": "Quand des travaux se terminent, ils passent dans les terminés et comptent dans ton profil.",
+    "finished": "Travaux déjà terminés",
+    "finishedCount_one": "{{count}} chantier",
+    "finishedCount_other": "{{count}} chantiers",
+    "done": "Terminés",
+    "whatDone": "Ce qui a été fait",
+    "whoDone": "Qui y est allé",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
     "people_one": "{{count}} personne",
@@ -913,10 +936,10 @@
     "left": "Tu n’es plus inscrit",
     "edit": "Modifier les travaux",
     "kick": "Retirer",
+    "tapToConfirm": "Touche pour confirmer",
     "kickLabel": "Retirer {{name}} des travaux",
     "kicked": "Tu as retiré {{name}}",
     "cancel": "Annuler les travaux",
-    "cancelConfirm": "Oui, annuler pour tous",
     "cancelText_zero": "C’est irréversible.",
     "cancelText_one": "La personne inscrite ne la verra plus. C’est irréversible.",
     "cancelText_other": "Les {{count}} personnes inscrites ne la verront plus. C’est irréversible.",
@@ -982,10 +1005,10 @@
     "done": "Fait",
     "save": "Choisis tes préférés",
     "saveText": "Touche le cœur des refuges où tu veux aller et retrouve-les dans Enregistrés.",
+    "photo": "Publie une photo d’un refuge",
+    "photoText": "Si tu en as une, cherche le refuge et ajoute-la.",
     "tell": "Raconte une nuit en refuge",
-    "tellText": "Cherche où tu as dormi et dis comment tu l’as trouvé.",
-    "reform": "Donne un coup de main",
-    "reformText": "Inscris-toi à des travaux ou organise-en."
+    "tellText": "Cherche le refuge et partage ton expérience."
   },
   "notice": {
     "blocked": "Ton compte est bloqué",
@@ -1067,11 +1090,16 @@
     "photo": "Changer ou retirer la photo de profil",
     "photoHint": "Touche la photo pour la changer",
     "choose": "Choisir une autre photo",
+    "chooseFirst": "Choisir une photo",
     "removePhoto": "Retirer la photo",
+    "photoSaved": "Photo changée",
+    "photoRemoved": "Photo retirée",
     "name": "Nom d’utilisateur",
     "nameHint": "Les autres randonneurs le voient.",
     "save": "Enregistrer",
     "saved": "Profil enregistré",
+    "unsaved": "Si tu sors maintenant, les modifications ne seront pas enregistrées.",
+    "leave": "Sortir sans enregistrer",
     "languageNote": "L’app change instantanément."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Refusée le {{date}}."
     },
     "rejectedWhy": "Pourquoi elle a été refusée",
+    "refugeDeleted": "Le refuge n’est plus dans l’app.",
+    "withdraw": {
+      "pending": {
+        "action": "Annuler la proposition",
+        "text": "Elle sera supprimée et ne sera pas examinée. C’est irréversible.",
+        "done": "Proposition annulée"
+      },
+      "approved": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus, mais le changement reste dans l’app. C’est irréversible.",
+        "done": "Proposition supprimée"
+      },
+      "rejected": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus. C’est irréversible.",
+        "done": "Proposition supprimée"
+      }
+    },
+    "withdrawn": "Elle n’existe plus : son auteur l’a annulée",
     "openRefuge": "Voir la fiche actuelle",
     "approvedBefore_zero": "Aucune proposition approuvée",
     "approvedBefore_one": "{{count}} proposition approuvée",
@@ -1451,7 +1498,11 @@
     "uploading": "Envoi en cours",
     "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
     "files_one": "{{count}} fichier",
-    "files_other": "{{count}} fichiers"
+    "files_other": "{{count}} fichiers",
+    "progress": "Envoi {{current}} sur {{total}}",
+    "allSent": "Tout est envoyé",
+    "queueTitle": "En file d’attente",
+    "fileProgress": "Fichier {{current}} sur {{total}}"
   },
   "notifications": {
     "title": "Notifications",

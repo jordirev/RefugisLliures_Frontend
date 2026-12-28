@@ -98,6 +98,9 @@ Tot el que s'escriu passa per `sendOrQueue(job, enviar)` (`src/features/shared/`
 - **El que no es pot desar**: `SubmitButton` ho diu amb un avís (`state.errorOffline`, o `state.errorText` si és el servidor) si l'enviament no hi pot arribar, i deixa la pantalla com estava.
 - **Un refugi sense còpia pròpia**: si és en una zona de la qual només hi ha el mapa, la fitxa ensenya el que hi venia (tipus, altitud, places, estat i coordenades) i ho diu (`downloads.noteMap`). El seu mapa petit (`StaticMap`) agafa les peces de la zona desada quan no les pot baixar.
 - **On es veu**: `UnsentCards`, al refugi, a «Les meves propostes» i a Perfil › «Per enviar», amb botons per tornar-ho a provar i descartar.
+- **Progrés**: mentre `flush` envia, `uploading()` (`useUploading`) diu què s'està pujant, per quina cosa va i el percentatge. Cada foto compta com una cosa. És només a la memòria: no canvia el que hi ha desat. Un fitxer es queda al 95 % fins que el servidor confirma que l'ha publicat.
+- **Targeta flotant** (`UploadCard`, posada per `RootNavigator`): surt a les pestanyes, a la fitxa del refugi i a «Les meves propostes» mentre s'envia la cua, i 3 segons més si s'ha pujat tot. No surt als formularis, a l'emergència ni sense connexió. El que ocupa va per `FloatingSpaceContext` (`useScreenInsets().floating`), perquè el mapa i les llistes de les pestanyes li deixin lloc. Tocar-la obre «Per enviar».
+- **«Per enviar»** (`UnsentScreen`): el que es puja ara, el que és a la cua en l'ordre en què sortirà i el que ha fallat. Tocar un element porta a la pantalla on surt (`placeOfUnsent`, a `unsentJobs.ts`); un tipus nou de feina també s'hi ha d'afegir.
 - **De qui és**: del compte que ho va escriure. Sense sessió, de l'últim que havia entrat; si no n'hi havia entrat cap, del primer que entri. En eliminar el compte, s'esborra.
 
 ## 6. Autenticació i autorització (resum)

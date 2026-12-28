@@ -16,6 +16,7 @@ const release = (files: readonly PreparedMediaFile[]) => files.forEach(({ uri })
 
 // El selector hi copia l'original, amb la ubicació a dins si en té, i ni ell ni el compressor no esborren res
 const PICKER_FOLDER = 'ImagePicker';
+const POSTER_FOLDER = 'thumbnails';
 const quietly = (clean: () => void) => {
   if (Platform.OS === 'web') return;
   try { clean(); } catch (error) { console.warn('No s\'han pogut esborrar les còpies temporals', error); }
@@ -79,7 +80,7 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
   },
   clearPicked() {
     quietly(() => {
-      [PICKER_FOLDER, 'ImageManipulator'].forEach((name) => erase(new Directory(Paths.cache, name)));
+      [PICKER_FOLDER, 'ImageManipulator', POSTER_FOLDER].forEach((name) => erase(new Directory(Paths.cache, name)));
       // El compressor deixa els vídeos solts a l'arrel de la memòria cau
       Paths.cache.list().forEach((entry) => {
         if (entry instanceof File && getExtension(entry.uri) === 'mp4') erase(entry);

@@ -751,7 +751,23 @@
       "moderate": "Moderar a foto",
       "delete": "Eliminar a foto",
       "deleted": "Foto eliminada",
-      "gone": "Esta foto xa non está"
+      "gone": "Esta foto xa non está",
+      "video": {
+        "more": "Máis opcións do vídeo",
+        "report": "Denunciar o vídeo",
+        "moderate": "Moderar o vídeo",
+        "delete": "Eliminar o vídeo",
+        "deleted": "Vídeo eliminado"
+      }
+    },
+    "player": {
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "back": "10 segundos atrás",
+      "forward": "10 segundos adiante",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar ou agochar os controis",
+      "failed": "Non se puido reproducir o vídeo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denunciar a foto",
+      "video": "Denunciar o vídeo",
       "experience": "Denunciar a experiencia",
       "doubt": "Denunciar a dúbida",
       "answer": "Denunciar a resposta"
@@ -882,7 +899,13 @@
     "organising": "Organizas",
     "sectionJoined": "Vou",
     "sectionOrganising": "As que organizo",
-    "mineNote": "Cando unha reforma remata, desaparece de aquí e suma no teu perfil.",
+    "mineNote": "Cando unha reforma remata, pasa a completadas e suma no teu perfil.",
+    "finished": "Reformas xa completadas",
+    "finishedCount_one": "{{count}} reforma",
+    "finishedCount_other": "{{count}} reformas",
+    "done": "Completada",
+    "whatDone": "Que se fixo",
+    "whoDone": "Quen foi",
     "days_one": "{{count}} día",
     "days_other": "{{count}} días",
     "people_one": "{{count}} persoa",
@@ -913,10 +936,10 @@
     "left": "Xa non estás na lista",
     "edit": "Editar a reforma",
     "kick": "Quitar",
+    "tapToConfirm": "Toca para confirmar",
     "kickLabel": "Quitar a {{name}} da reforma",
     "kicked": "Quitaches a {{name}}",
     "cancel": "Cancelar a reforma",
-    "cancelConfirm": "Si, cancelala para todos",
     "cancelText_zero": "Non se pode desfacer.",
     "cancelText_one": "A persoa apuntada deixará de vela. Non se pode desfacer.",
     "cancelText_other": "As {{count}} persoas apuntadas deixarán de vela. Non se pode desfacer.",
@@ -982,10 +1005,10 @@
     "done": "Feito",
     "save": "Escolle os teus favoritos",
     "saveText": "Toca o corazón dos refuxios aos que queiras ir e teralos en Gardados.",
+    "photo": "Sube unha foto dun refuxio",
+    "photoText": "Se tes algunha, busca o refuxio e engádea.",
     "tell": "Conta unha noite nun refuxio",
-    "tellText": "Busca onde durmiches e di como o atopaches.",
-    "reform": "Bota unha man",
-    "reformText": "Apúntate a unha reforma ou organiza unha."
+    "tellText": "Busca o refuxio e comparte a túa experiencia."
   },
   "notice": {
     "blocked": "A túa conta está bloqueada",
@@ -1067,11 +1090,16 @@
     "photo": "Cambiar ou quitar a foto de perfil",
     "photoHint": "Toca a foto para cambiala",
     "choose": "Escoller outra foto",
+    "chooseFirst": "Escoller unha foto",
     "removePhoto": "Quitar a foto",
+    "photoSaved": "Foto cambiada",
+    "photoRemoved": "Foto quitada",
     "name": "Nome de usuario",
     "nameHint": "Veno os demais montañeiros.",
     "save": "Gardar",
     "saved": "Perfil gardado",
+    "unsaved": "Se saes agora, non se gardarán os cambios.",
+    "leave": "Saír sen gardar",
     "languageNote": "A app cambia ao instante."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Rexeitada o {{date}}."
     },
     "rejectedWhy": "Por que se rexeitou",
+    "refugeDeleted": "O refuxio xa non está na app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancelar a proposta",
+        "text": "Borrarase e non se revisará. Non se pode desfacer.",
+        "done": "Proposta cancelada"
+      },
+      "approved": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de vela, pero o cambio queda na app. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de vela. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Xa non está: quen a fixo cancelouna",
     "openRefuge": "Ver a ficha actual",
     "approvedBefore_zero": "Ningunha proposta aprobada",
     "approvedBefore_one": "{{count}} proposta aprobada",
@@ -1451,7 +1498,11 @@
     "uploading": "Estase subindo",
     "uploadingText": "Pode tardar un anaco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
-    "files_other": "{{count}} ficheiros"
+    "files_other": "{{count}} ficheiros",
+    "progress": "Subindo {{current}} de {{total}}",
+    "allSent": "Todo subido",
+    "queueTitle": "Na cola",
+    "fileProgress": "Ficheiro {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacións",

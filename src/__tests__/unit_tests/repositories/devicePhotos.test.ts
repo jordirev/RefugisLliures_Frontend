@@ -88,7 +88,7 @@ describe('Còpies del que es tria a la galeria', () => {
 
   it('la neteja treu fotos i vídeos temporals, i deixa el que espera connexió i la resta de la memòria cau', () => {
     const others = ['documents/per-enviar/1.webp', 'documents/per-enviar/2.mp4', 'cache/image_cache/avatar.jpg', 'cache/ExpoVideoCache/a.mp4', 'cache/font.ttf'];
-    [...others, 'cache/ImagePicker/2.mp4', 'cache/ImageManipulator/2.webp', 'cache/0a1b.mp4'].forEach((uri) => mockDisk.add(uri));
+    [...others, 'cache/ImagePicker/2.mp4', 'cache/ImageManipulator/2.webp', 'cache/thumbnails/portada.jpeg', 'cache/0a1b.mp4'].forEach((uri) => mockDisk.add(uri));
     mockDisk.delete(original.uri);
     devicePhotos.clearPicked();
     expect([...mockDisk]).toEqual(others);

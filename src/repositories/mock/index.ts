@@ -38,7 +38,6 @@ if (startsWith('sessio=edat')) Object.assign(db.users.find((user) => user.uid ==
 if (startsWith('dades=buit')) {
   Object.assign(db.users.find((user) => user.uid === seed.ME)!, { favourite_refuges: [], visited_refuges: [], uploaded_photos_keys: [], num_shared_experiences: 0, num_renovated_refuges: 0 });
   db.proposals = db.proposals.filter((item) => item.creator_uid !== seed.ME);
-  db.renovations = db.renovations.filter((item) => item.creator_uid !== seed.ME).map((item) => ({ ...item, participants_uids: item.participants_uids?.filter((uid) => uid !== seed.ME) }));
   db.notices = [];
 }
 
@@ -48,6 +47,7 @@ function required<T>(item: T | undefined, what: string): T {
 }
 const userOf = (uid: string) => required(db.users.find((user) => user.uid === uid), 'Usuari');
 const refugeOf = (id: string) => required(db.refuges.find((refuge) => refuge.id === id), 'Refugi');
+const isOver = (item: { fin_date: string }) => item.fin_date < toISODate(new Date());
 const renovationOf = (id: string) => required(db.renovations.find((item) => item.id === id), 'Reforma');
 const textOf = (kind: TextReportKind, id: string) => {
   if (kind === 'experience') {
@@ -206,7 +206,11 @@ const remote: Omit<Repositories, 'downloads'> = {
         return { experience };
       }),
     update: (id, input) => respond(() => ({ experience: Object.assign(required(db.experiences.find((item) => item.id === id), 'Experiència'), input, { modified_at: now() }) })),
-    remove: (id) => respond(() => void (db.experiences = db.experiences.filter((item) => item.id !== id))),
+    remove: (id) =>
+      respond(() => {
+        db.experiences = db.experiences.filter((item) => item.id !== id);
+        db.refuges.forEach((refuge) => { refuge.images_metadata = refuge.images_metadata?.filter((item) => item.experience_id !== id); });
+      }),
   },
 
   doubts: {
@@ -253,7 +257,10 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   renovations: {
-    list: () => respond(() => db.renovations),
+    list: () => respond(() => db.renovations.filter((item) => !isOver(item))),
+    listFinished: () => respond(() => db.renovations
+      .filter((item) => isOver(item) && (item.creator_uid === seed.ME || item.participants_uids?.includes(seed.ME)))
+      .sort((a, b) => b.fin_date.localeCompare(a.fin_date))),
     getById: (id) => respond(() => db.renovations.find((item) => item.id === id) ?? null),
     create: (input) =>
       respond(() => {
@@ -282,6 +289,13 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
+    cancel: (id) => respond(() => {
+      if (db.proposals.some((item) => item.id === id && item.status !== 'pending')) throw new ApiError('Ja revisada', 'already_reviewed', 409);
+      db.proposals = db.proposals.filter((item) => item.id !== id);
+    }),
+    remove: (id) => respond(() => {
+      db.proposals = db.proposals.map((item) => (item.id === id ? { ...item, creator_uid: 'unknown', comment: null } : item));
+    }),
     proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => createProposal('delete', refugeId, null, comment),
@@ -294,6 +308,7 @@ const remote: Omit<Repositories, 'downloads'> = {
         const refuge = refugeOf(refugeId);
         if (refuge.images_metadata?.find((item) => item.key === key)?.creator_uid === seed.ME) userOf(seed.ME).uploaded_photos_keys?.pop();
         refuge.images_metadata = (refuge.images_metadata ?? []).filter((item) => item.key !== key);
+        db.experiences.forEach((experience) => { experience.images_metadata = experience.images_metadata?.filter((item) => item.key !== key); });
         return true;
       }),
     pick: async ({ limit }) => [
@@ -304,9 +319,9 @@ const remote: Omit<Repositories, 'downloads'> = {
       if ((asset.duration ?? 0) > 60_000) throw new ApiError('Massa llarg', 'too_long', 0);
       return { uri: asset.uri, contentType: 'image/jpeg', size: 1000, mediaType: 'image' };
     },
-    upload: ({ target, refugeId, experienceId, files, onProgress }) =>
-      respond(() => {
-        onProgress?.(1);
+    upload: async ({ target, refugeId, experienceId, files, onProgress }) => {
+      for (const sent of [0.25, 0.5, 0.75, 1]) await respond(() => onProgress?.(sent));
+      return respond(() => {
         const uploaded = files.map((file): ImageMetadata => ({ key: nextId('mock/photo'), url: file.uri, uploaded_at: now(), creator_uid: seed.ME, experience_id: experienceId ?? null, media_type: file.mediaType }));
         if (target !== 'avatar') userOf(seed.ME).uploaded_photos_keys?.push(...uploaded.map(({ key }) => key));
         if (target === 'avatar') userOf(seed.ME).avatar_metadata = uploaded[0];
@@ -314,7 +329,8 @@ const remote: Omit<Repositories, 'downloads'> = {
         const experience = db.experiences.find((item) => item.id === experienceId);
         if (experience) experience.images_metadata = [...uploaded, ...(experience.images_metadata ?? [])];
         return { uploaded, failed: [] };
-      }),
+      });
+    },
     keep: async (files) => [...files],
     locate: (file) => file,
     release: () => undefined,

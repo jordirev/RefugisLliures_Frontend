@@ -1,6 +1,6 @@
 import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { gone, hasIcon, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { printToFileAsync } from 'expo-print';
@@ -8,6 +8,7 @@ import { Linking } from 'react-native';
 import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import { doubtRepository, experienceRepository, locationRepository, mediaRepository, offlineMapRepository, visitRepository } from '../../../repositories';
+import { addDays } from '../../../utils/dates';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
@@ -85,7 +86,7 @@ describe('Experiències', () => {
   });
 
   it('eliminar-la es pot desfer; si no es desfà, s\'esborra al servidor', async () => {
-    const remove = jest.spyOn(experienceRepository, 'remove');
+    const remove = jest.spyOn(experienceRepository, 'remove').mockResolvedValue(undefined);
     await open('experiences');
     await press('more-marta');
     await screen.findByTestId('delete-e1', {}, WAIT);
@@ -191,7 +192,42 @@ describe('Fotos', () => {
   });
 });
 
+describe('Un vídeo es diu vídeo', () => {
+  const clip = (creator_uid: string) => ({ key: 'v1', url: 'https://x/v.mp4', uploaded_at: '2026-12-01', creator_uid, media_type: 'video' as const });
+  const openVideo = async (creator: string) => {
+    jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([clip(creator)]);
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: 'v1' });
+    await act(async () => { fireEvent.press(await screen.findByLabelText(t('photo.viewer.video.more'), {}, WAIT)); });
+  };
+
+  it('el meu s\'elimina com a vídeo, i l\'avís també ho diu', async () => {
+    await openVideo('marta');
+    expect(screen.getByText(t('photo.viewer.video.delete'))).toBeTruthy();
+    expect(screen.queryByText(t('photo.viewer.delete'))).toBeNull();
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('photo-delete')); });
+    expect(screen.getByText(t('photo.viewer.video.deleted'))).toBeTruthy();
+    await wait(UNDO_MS + 100);
+  });
+
+  it('el d\'un altre es denuncia com a vídeo', async () => {
+    await openVideo('pau');
+    expect(screen.getByText(t('photo.viewer.video.report'))).toBeTruthy();
+    expect(screen.queryByText(t('photo.viewer.report'))).toBeNull();
+  });
+});
+
 describe('Pujar fotos', () => {
+  it('un vídeo triat ensenya la portada amb la marca de reproduir; sense portada, només la marca', async () => {
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue([{ uri: 'a.mp4' }, { uri: 'b.mp4' }]);
+    jest.spyOn(mediaRepository, 'prepare').mockImplementation(async ({ uri }) => ({ uri, contentType: 'video/mp4', size: 1, mediaType: 'video', poster: uri === 'a.mp4' ? 'file:///a.jpeg' : undefined }));
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    expect((await screen.findByTestId('poster-0', {}, WAIT)).props.source).toEqual({ uri: 'file:///a.jpeg' });
+    expect(screen.queryByTestId('poster-1')).toBeNull();
+    expect(screen.getByTestId('media-1')).toBeTruthy();
+  });
+
   it('avisa del vídeo massa llarg, en deixa treure i publica la resta', async () => {
     const upload = jest.spyOn(mediaRepository, 'upload');
     // Jest resol totes les imatges a la mateixa adreça; al telèfon cada fitxer té la seva
@@ -309,6 +345,8 @@ describe('Informació del refugi', () => {
     const print = jest.mocked(printToFileAsync);
     await open();
     await press('refuge-more');
+    expect(screen.getByRole('button', { name: `${t('pdf.save')}, ${t('pdf.saveText')}` })).toBe(screen.getByTestId('save-pdf'));
+    expect(hasIcon('save-pdf', 'pdf')).toBe(true);
     await press('save-pdf');
     expect(await seeText(t('refugePage.fileSaved'))).toBeTruthy();
     const { html, width, height } = print.mock.calls[0][0]!;
@@ -416,17 +454,40 @@ describe('Emergència', () => {
 });
 
 describe('Apuntar-se una nit', () => {
+  it('comença per una persona, que és el mínim, i ho diu en singular', async () => {
+    const create = jest.spyOn(visitRepository, 'create');
+    const freeNight = addDays(getTodayMadridDateString(), 70);
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: freeNight });
+    await ready('visit-join');
+    expect(screen.getByTestId('stepper-value')).toHaveTextContent('1');
+    expect(screen.getByTestId('stepper-minus')).toBeDisabled();
+    expect(screen.getByTestId('visit-join')).toHaveTextContent(t('visits.join', { count: 1 }));
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    expect(create).toHaveBeenCalledWith('armena', freeNight, 1);
+    expect(screen.getByTestId('visit-done')).toHaveTextContent(/1 persona apuntada/);
+    await press('visit-leave');
+    await gone('visit-done');
+  });
+
   it('s\'hi apunta, canvia quants són i se\'n desdiu', async () => {
+    const update = jest.spyOn(visitRepository, 'update');
     const remove = jest.spyOn(visitRepository, 'remove');
     const today = getTodayMadridDateString();
     await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
     await ready('visit-join');
-    await press('visit-join');
-    await press('visit-change');
-    await act(async () => { fireEvent.press(screen.getByLabelText(t('visits.more'))); });
-    expect(screen.getByTestId('stepper-value')).toHaveTextContent('3');
+    await press('stepper-plus');
+    await press('stepper-plus');
     await press('visit-join');
     await screen.findByTestId('visit-done', {}, WAIT);
+    await screen.unmount();
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await press('visit-change');
+    expect(screen.getByTestId('stepper-value')).toHaveTextContent('3');
+    await press('stepper-plus');
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    expect(update).toHaveBeenCalledWith('armena', today, 4);
     await press('visit-leave');
     await waitFor(() => expect(remove).toHaveBeenCalledWith('armena', today), WAIT);
     await gone('visit-done');

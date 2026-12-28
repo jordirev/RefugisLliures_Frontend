@@ -751,7 +751,23 @@
       "moderate": "Moderar era foto",
       "delete": "Eliminar era foto",
       "deleted": "Foto eliminada",
-      "gone": "Aguesta foto ja non i ei"
+      "gone": "Aguesta foto ja non i ei",
+      "video": {
+        "more": "Mès opcions deth vidèo",
+        "report": "Denonciar eth vidèo",
+        "moderate": "Moderar eth vidèo",
+        "delete": "Eliminar eth vidèo",
+        "deleted": "Vidèo eliminat"
+      }
+    },
+    "player": {
+      "play": "Reproduir",
+      "pause": "Pausar",
+      "back": "10 segondes entà darrèr",
+      "forward": "10 segondes entà deuant",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar o amagar es contraròtles",
+      "failed": "Non s’a pogut reproduir eth vidèo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denonciar era foto",
+      "video": "Denonciar eth vidèo",
       "experience": "Denonciar era experiéncia",
       "doubt": "Denonciar eth dobte",
       "answer": "Denonciar era responsa"
@@ -882,7 +899,13 @@
     "organising": "Organizes",
     "sectionJoined": "I vau",
     "sectionOrganising": "Es qu’organizi",
-    "mineNote": "Quan ua reforma s’acabe, desapareish d’ací e se compde en tòn perfil.",
+    "mineNote": "Quan ua reforma s’acabe, passe a completades e se compde en tòn perfil.",
+    "finished": "Reformes ja completades",
+    "finishedCount_one": "{{count}} reforma",
+    "finishedCount_other": "{{count}} reformes",
+    "done": "Completada",
+    "whatDone": "Qué se hec",
+    "whoDone": "Qui i anèc",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dies",
     "people_one": "{{count}} persona",
@@ -913,10 +936,10 @@
     "left": "Ja non i ès apuntat",
     "edit": "Editar era reforma",
     "kick": "Trèir",
+    "tapToConfirm": "Tòca entà confirmar",
     "kickLabel": "Trèir a {{name}} dera reforma",
     "kicked": "As trèt a {{name}}",
     "cancel": "Anullar era reforma",
-    "cancelConfirm": "Òc, anullar-la entà toti",
     "cancelText_zero": "Non se pòt des·hèr.",
     "cancelText_one": "Era persona apuntada la deisharà de veir. Non se pòt des·hèr.",
     "cancelText_other": "Es {{count}} persones apuntades la deisharàn de veir. Non se pòt des·hèr.",
@@ -982,10 +1005,10 @@
     "done": "Hèt",
     "save": "Tria es tòns preferits",
     "saveText": "Tòca eth còr des refugis a on volgues anar e les auràs en Sauvadi.",
+    "photo": "Puja ua foto d’un refugi",
+    "photoText": "Se n’as quauqua, cèrca eth refugi e ahig-la.",
     "tell": "Explica ua net en un refugi",
-    "tellText": "Cèrca a on as dormit e ditz com l’as trobat.",
-    "reform": "Da un còp de man",
-    "reformText": "Apunta-te a ua reforma o organiza-ne ua."
+    "tellText": "Cèrca eth refugi e compartís era tua experiéncia."
   },
   "notice": {
     "blocked": "Eth tòn compde ei bloquejat",
@@ -1067,11 +1090,16 @@
     "photo": "Cambiar o trèir era foto de perfil",
     "photoHint": "Tòca era foto entà cambiar-la",
     "choose": "Escuélher ua auta foto",
+    "chooseFirst": "Escuélher ua foto",
     "removePhoto": "Trèir era foto",
+    "photoSaved": "Foto cambiada",
+    "photoRemoved": "Foto treta",
     "name": "Nòm d’usatgèr",
     "nameHint": "Lo ven es auti excursionistes.",
     "save": "Sauvar",
     "saved": "Perfil sauvat",
+    "unsaved": "Se ges ara, es cambis non se sauvaràn.",
+    "leave": "Gésser sense sauvar",
     "languageNote": "Era app càmbie ar instant."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Refusada eth {{date}}."
     },
     "rejectedWhy": "Per qué s’a refusat",
+    "refugeDeleted": "Eth refugi ja non ei ena app.",
+    "withdraw": {
+      "pending": {
+        "action": "Anullar era prepausa",
+        "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
+        "done": "Prepausa anullada"
+      },
+      "approved": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      }
+    },
+    "withdrawn": "Ja non i ei: qui la hec l’a anullat",
     "openRefuge": "Veir era ficha actuau",
     "approvedBefore_zero": "Cap prepausa aprovada",
     "approvedBefore_one": "{{count}} prepausa aprovada",
@@ -1451,7 +1498,11 @@
     "uploading": "Pujant",
     "uploadingText": "Pòt tardar ua estona. Dèisha era app dubèrta.",
     "files_one": "{{count}} fichèr",
-    "files_other": "{{count}} fichèrs"
+    "files_other": "{{count}} fichèrs",
+    "progress": "Pujant {{current}} de {{total}}",
+    "allSent": "Tot pujat",
+    "queueTitle": "Ena coa",
+    "fileProgress": "Fichèr {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacions",

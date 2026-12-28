@@ -21,6 +21,7 @@ export const iconPaths = {
   calendar: [["rect", {"x": 4, "y": 5.5, "width": 16, "height": 15, "rx": 2}], ["path", {"d": "M4 10h16M8 3v4M16 3v4"}]],
   pin: [["path", {"d": "M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"}], ["circle", {"cx": 12, "cy": 10, "r": 2.3}]],
   copy: [["rect", {"x": 9, "y": 9, "width": 11, "height": 11, "rx": 2}], ["path", {"d": "M5 15H4V4h11v1"}]],
+  upload: [["path", {"d": "M12 15.5V4M7.5 8.5 12 4l4.5 4.5M5 20h14"}]],
   download: [["path", {"d": "M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"}]],
   external: [["path", {"d": "M9 5H5v14h14v-4M13 5h6v6M19 5l-8.5 8.5"}]],
   camera: [["path", {"d": "M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"}], ["circle", {"cx": 12, "cy": 13, "r": 3.5}]],
@@ -50,6 +51,9 @@ export const iconPaths = {
   chat: [["path", {"d": "M4 5h16v11H10l-4 4v-4H4z"}]],
   more: [["path", {"d": "M5.5 12h0.01M12 12h0.01M18.5 12h0.01"}]],
   play: [["path", {"d": "M8 5v14l11-7z"}]],
+  pause: [["rect", {"x": 7, "y": 5.5, "width": 3.2, "height": 13, "rx": 1}], ["rect", {"x": 13.8, "y": 5.5, "width": 3.2, "height": 13, "rx": 1}]],
+  back10: [["path", {"d": "M12 5a8 8 0 1 1-8 8M14.5 2l-3 3 3 3M8.9 11.2l1.5-1v6"}], ["rect", {"x": 12.6, "y": 10.2, "width": 3.4, "height": 6, "rx": 1.7}]],
+  forward10: [["path", {"d": "M12 5a8 8 0 1 0 8 8M9.5 2l3 3-3 3M8.4 11.2l1.5-1v6"}], ["rect", {"x": 12.1, "y": 10.2, "width": 3.4, "height": 6, "rx": 1.7}]],
   shield: [["path", {"d": "M12 3 5 6v5.5c0 4.5 3 7.5 7 9.5 4-2 7-5 7-9.5V6l-7-3z"}]],
   refresh: [["path", {"d": "M20 5v5h-5M4 19v-5h5M19.4 10A8 8 0 0 0 5.6 7.6L4.5 9M4.6 14a8 8 0 0 0 13.8 2.4l1.1-1.4"}]],
   undo: [["path", {"d": "M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"}]],
@@ -68,6 +72,7 @@ export const iconPaths = {
   brokenWall: [["path", {"d": "M3 19.5V6h5.5l1.5 3-1.5 3 3 2.5-1 5zM3 10.5h5.5M3 15h8M6 6v4.5M14.5 19.5l-1-3.5 2-1.5H21v5zM17.5 14.5v5"}]],
   clock: [["circle", {"cx": 12, "cy": 12, "r": 8.5}], ["path", {"d": "M12 7v5l3.5 2"}]],
   phone: [["path", {"d": "M6.5 4h3L11 8 9 9.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z"}]],
+  pdf: [["path", {"d": "M5 10.5V4a1.5 1.5 0 0 1 1.5-1.5H14l5 5v3M14 2.5v5h5"}], ["path", {"d": "M2.8 21.5V14h2.1a2.3 2.3 0 0 1 0 4.6H2.8M9.8 14v7.5h1.4a3 3 0 0 0 3-3V17a3 3 0 0 0-3-3zM17.6 21.5V14h3.9M17.6 17.8h3.2"}]],
 } as const;
 
 export type IconName = keyof typeof iconPaths;

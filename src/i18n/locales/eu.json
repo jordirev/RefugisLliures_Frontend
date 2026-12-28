@@ -751,7 +751,23 @@
       "moderate": "Moderatu argazkia",
       "delete": "Ezabatu argazkia",
       "deleted": "Argazkia ezabatu da",
-      "gone": "Argazki hau ez dago jada"
+      "gone": "Argazki hau ez dago jada",
+      "video": {
+        "more": "Bideoaren aukera gehiago",
+        "report": "Salatu bideoa",
+        "moderate": "Moderatu bideoa",
+        "delete": "Ezabatu bideoa",
+        "deleted": "Bideoa ezabatu da"
+      }
+    },
+    "player": {
+      "play": "Erreproduzitu",
+      "pause": "Pausatu",
+      "back": "10 segundo atzera",
+      "forward": "10 segundo aurrera",
+      "time": "{{time}} / {{total}}",
+      "controls": "Erakutsi edo ezkutatu kontrolak",
+      "failed": "Ezin izan da bideoa erreproduzitu"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Salatu argazkia",
+      "video": "Salatu bideoa",
       "experience": "Salatu esperientzia",
       "doubt": "Salatu galdera",
       "answer": "Salatu erantzuna"
@@ -882,7 +899,13 @@
     "organising": "Antolatzen duzu",
     "sectionJoined": "Joango naiz",
     "sectionOrganising": "Nik antolatutakoak",
-    "mineNote": "Auzolan bat amaitzean, hemendik desagertzen da eta zure profilean gehitzen da.",
+    "mineNote": "Auzolan bat amaitzean, amaituetara pasatzen da eta zure profilean gehitzen da.",
+    "finished": "Amaitutako auzolanak",
+    "finishedCount_one": "Auzolan {{count}}",
+    "finishedCount_other": "{{count}} auzolan",
+    "done": "Amaituta",
+    "whatDone": "Zer egin zen",
+    "whoDone": "Nor joan zen",
     "days_one": "Egun {{count}}",
     "days_other": "{{count}} egun",
     "people_one": "Pertsona {{count}}",
@@ -913,10 +936,10 @@
     "left": "Ez zaude jada apuntatuta",
     "edit": "Editatu auzolana",
     "kick": "Kendu",
+    "tapToConfirm": "Sakatu berresteko",
     "kickLabel": "Kendu auzolanetik: {{name}}",
     "kicked": "Kendu duzu: {{name}}",
     "cancel": "Bertan behera utzi auzolana",
-    "cancelConfirm": "Bai, utzi bertan behera guztiontzat",
     "cancelText_zero": "Ezin da desegin.",
     "cancelText_one": "Apuntatutako pertsonak ez du gehiago ikusiko. Ezin da desegin.",
     "cancelText_other": "Apuntatutako {{count}} pertsonek ez dute gehiago ikusiko. Ezin da desegin.",
@@ -982,10 +1005,10 @@
     "done": "Eginda",
     "save": "Aukeratu zure gogokoak",
     "saveText": "Sakatu joan nahi duzun aterpeen bihotza, eta Gordeta atalean izango dituzu.",
+    "photo": "Igo aterpe baten argazkia",
+    "photoText": "Baten bat baduzu, bilatu aterpea eta gehitu.",
     "tell": "Kontatu aterpe bateko gau bat",
-    "tellText": "Bilatu non egin duzun lo eta esan nola aurkitu duzun.",
-    "reform": "Lagundu",
-    "reformText": "Eman izena auzolan batean edo antolatu bat."
+    "tellText": "Bilatu aterpea eta partekatu zure esperientzia."
   },
   "notice": {
     "blocked": "Zure kontua blokeatuta dago",
@@ -1067,11 +1090,16 @@
     "photo": "Aldatu edo kendu profileko argazkia",
     "photoHint": "Sakatu argazkia aldatzeko",
     "choose": "Aukeratu beste argazki bat",
+    "chooseFirst": "Aukeratu argazki bat",
     "removePhoto": "Kendu argazkia",
+    "photoSaved": "Argazkia aldatu da",
+    "photoRemoved": "Argazkia kendu da",
     "name": "Erabiltzaile-izena",
     "nameHint": "Beste mendizaleek ikusten dute.",
     "save": "Gorde",
     "saved": "Profila gorde da",
+    "unsaved": "Orain irteten bazara, aldaketak ez dira gordeko.",
+    "leave": "Irten gorde gabe",
     "languageNote": "Aplikazioa berehala aldatzen da."
   },
   "changeMail": {
@@ -1224,6 +1252,25 @@
       "rejected": "Baztertze-eguna: {{date}}."
     },
     "rejectedWhy": "Zergatik baztertu den",
+    "refugeDeleted": "Aterpea ez dago jada aplikazioan.",
+    "withdraw": {
+      "pending": {
+        "action": "Bertan behera utzi proposamena",
+        "text": "Ezabatu egingo da eta ez da berrikusiko. Ezin da desegin.",
+        "done": "Proposamena bertan behera geratu da"
+      },
+      "approved": {
+        "action": "Ezabatu proposamena",
+        "text": "Ez duzu gehiago ikusiko, baina aldaketa aplikazioan geratuko da. Ezin da desegin.",
+        "done": "Proposamena ezabatu da"
+      },
+      "rejected": {
+        "action": "Ezabatu proposamena",
+        "text": "Ez duzu gehiago ikusiko. Ezin da desegin.",
+        "done": "Proposamena ezabatu da"
+      }
+    },
+    "withdrawn": "Jada ez dago: egin zuenak bertan behera utzi du",
     "openRefuge": "Ikusi oraingo fitxa",
     "approvedBefore_zero": "Onartutako proposamenik ez",
     "approvedBefore_one": "Onartutako proposamen {{count}}",
@@ -1451,7 +1498,11 @@
     "uploading": "Igotzen",
     "uploadingText": "Pixka bat iraun dezake. Utzi aplikazioa irekita.",
     "files_one": "Fitxategi {{count}}",
-    "files_other": "{{count}} fitxategi"
+    "files_other": "{{count}} fitxategi",
+    "progress": "Igotzen: {{current}}/{{total}}",
+    "allSent": "Dena igota",
+    "queueTitle": "Ilaran",
+    "fileProgress": "Fitxategia: {{current}}/{{total}}"
   },
   "notifications": {
     "title": "Jakinarazpenak",

@@ -12,19 +12,21 @@ import type { OutboxJob } from '../../shared/outbox';
 import { usePatience } from '../../shared/usePatience';
 import { useUnsent } from '../../shared/useUnsent';
 import { FirstSteps } from '../components/FirstSteps';
+import { useMyPhoto } from '../useMyPhoto';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
 
 const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
-const CONTRIBUTIONS: readonly OutboxJob['kind'][] = ['experience', 'media', 'visited', 'correction', 'refuge'];
+const CONTRIBUTIONS: readonly OutboxJob['kind'][] = ['experience', 'visited', 'correction', 'refuge'];
 
 export function ProfileScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
-  const { uid, user, stats, proposals, lastRefuges, isNew, hasReform } = useProfileSummary();
+  const { uid, user, stats, proposals, lastRefuges, isNew } = useProfileSummary();
   const { refreshUserData } = useAuth();
+  const { photo } = useMyPhoto();
   const waiting = !!uid && !user;
   const { failed: noProfile, again } = usePatience(waiting, () => void refreshUserData());
   const { notices, unseen, isKnown } = useNotices();
@@ -42,8 +44,8 @@ export function ProfileScreen() {
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>
-            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')} onLongPress={() => navigation.navigate('EditProfile', { photo: true })}>
-              <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')}>
+              <Avatar name={user?.username} uri={photo?.url} cacheKey={photo?.key} size={72} />
             </Press>
             <Column flex={1} gap={spacing.s2}>
               <Text variant="title" tone="onBrand" testID="profile-name">{user?.username ?? ''}</Text>
@@ -72,7 +74,7 @@ export function ProfileScreen() {
               {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>
           </Card> : null}
-          {isStarting ? <FirstSteps hasSaved={stats.saved > 0} hasReform={hasReform} /> : null}
+          {isStarting ? <FirstSteps hasSaved={stats.saved > 0} hasPhoto={stats.photos > 0} /> : null}
           {lastRefuges.length ? (
             <Column gap={spacing.s10} style={styles.last}>
               <SectionHeader title={t('profilePage.lastRefuges')} action={t('profilePage.seeAll')} onAction={() => navigation.navigate('Tabs', { screen: 'Saved', params: { list: 'visited' } })} />

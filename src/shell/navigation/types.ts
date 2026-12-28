@@ -35,7 +35,7 @@ export type RootStackParamList = {
   Notices: undefined;
   Unsent: undefined;
   Settings: undefined;
-  EditProfile: { photo?: boolean } | undefined;
+  EditProfile: undefined;
   ProfilePhoto: undefined;
   Language: undefined;
   Appearance: undefined;

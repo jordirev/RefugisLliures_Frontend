@@ -4,16 +4,15 @@ import { isolateTests, press, WAIT } from '../../testHelpers/actions';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProfileScreen } from '../../../features/profile';
-import { enqueue } from '../../../features/shared/outbox';
+import { enqueue, type OutboxJob } from '../../../features/shared/outbox';
 import type { User } from '../../../models';
-import { moderationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
+import { moderationRepository, proposalRepository, userRepository } from '../../../repositories';
 import * as seed from '../../../repositories/mock/seed';
 
 isolateTests();
 
 const me = seed.users.find((user) => user.uid === seed.ME)!;
 const emptyUser: User = { ...me, favourite_refuges: [], visited_refuges: [], uploaded_photos_keys: [], num_shared_experiences: 0, num_renovated_refuges: 0 };
-const reform = { ...seed.renovations[0], creator_uid: 'pau', participants_uids: [] as string[] };
 const failure = () => Promise.reject(new Error('x'));
 const never = () => new Promise<never>(() => undefined);
 
@@ -21,7 +20,6 @@ const newProfile = (changes: Partial<User> = {}) => ({
   user: jest.spyOn(userRepository, 'getById').mockResolvedValue({ ...emptyUser, ...changes }),
   visited: jest.spyOn(userRepository, 'listVisitedWithDates').mockResolvedValue([]),
   proposals: jest.spyOn(proposalRepository, 'listMine').mockResolvedValue([]),
-  renovations: jest.spyOn(renovationRepository, 'list').mockResolvedValue([reform]),
   notices: jest.spyOn(moderationRepository, 'listNotices').mockResolvedValue([]),
 });
 
@@ -43,8 +41,8 @@ describe('Un perfil nou', () => {
     expect(screen.getByText(t('firstSteps.title'))).toBeTruthy();
     for (const [step, ...target] of [
       ['first-step-save', 'Tabs', { screen: 'Map' }],
+      ['first-step-photo', 'Search'],
       ['first-step-tell', 'Search'],
-      ['first-step-reform', 'Tabs', { screen: 'Renovations', params: { list: 'all' } }],
     ] as const) {
       await press(step);
       expect(mockNavigation.navigate).toHaveBeenLastCalledWith(...target);
@@ -57,23 +55,25 @@ describe('Un perfil nou', () => {
     await renderScreen(ProfileScreen);
     await start();
     expect(label('first-step-save')).toContain(t('firstSteps.done'));
-    expect(label('first-step-reform')).not.toContain(t('firstSteps.done'));
+    expect(label('first-step-photo')).not.toContain(t('firstSteps.done'));
     await press('first-step-save');
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('Tabs', { screen: 'Saved', params: { list: 'favourites' } });
   });
 
-  it.each([['s\'hi ha apuntat', { participants_uids: [seed.ME] }], ['l\'organitza', { creator_uid: seed.ME }]])('amb una reforma pendent on %s, el pas queda fet i porta a les seves', async (_name, mine) => {
-    newProfile().renovations.mockResolvedValue([{ ...reform, ...mine }]);
+  it('amb una foto penjada, el pas queda fet i encara falta explicar una nit', async () => {
+    newProfile({ uploaded_photos_keys: ['k'] });
     await renderScreen(ProfileScreen);
     await start();
-    expect(label('first-step-reform')).toContain(t('firstSteps.done'));
-    await press('first-step-reform');
-    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
+    expect(label('first-step-photo')).toContain(t('firstSteps.done'));
+    expect(label('first-step-tell')).not.toContain(t('firstSteps.done'));
   });
 
-  it('un preferit que espera connexió no amaga els passos', async () => {
+  it.each<[string, OutboxJob]>([
+    ['un preferit', { kind: 'favourite', refugeId: 'armena', on: true }],
+    ['una foto', { kind: 'media', refugeId: 'armena', files: [] }],
+  ])('%s que espera connexió no amaga els passos', async (_name, job) => {
     newProfile();
-    await enqueue({ kind: 'favourite', refugeId: 'armena', on: true });
+    await enqueue(job);
     await renderScreen(ProfileScreen);
     expect(await screen.findByTestId('open-unsent', {}, WAIT)).toBeTruthy();
     expect(await start()).toBeTruthy();
@@ -84,7 +84,6 @@ describe('Els primers passos no surten', () => {
   it.each<[string, Partial<User>]>([
     ['un refugi visitat', { visited_refuges: ['armena'] }],
     ['una experiència', { num_shared_experiences: 1 }],
-    ['una foto', { uploaded_photos_keys: ['k'] }],
     ['una reforma feta', { num_renovated_refuges: 1 }],
   ])('amb %s', async (_name, changes) => {
     const { visited } = newProfile(changes);
@@ -119,7 +118,7 @@ describe('Els primers passos no surten', () => {
     expect(screen.queryByTestId('first-steps')).toBeNull();
   });
 
-  it.each([['visited'], ['proposals'], ['renovations'], ['notices']] as const)('mentre es carrega o si falla: %s', async (part) => {
+  it.each([['visited'], ['proposals'], ['notices']] as const)('mentre es carrega o si falla: %s', async (part) => {
     for (const answer of [never, failure]) {
       const spies = newProfile();
       (spies[part] as jest.SpyInstance).mockImplementation(answer);

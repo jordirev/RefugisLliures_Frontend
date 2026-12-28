@@ -19,6 +19,10 @@ export function useRenovations() {
   });
 }
 
+export function useFinishedRenovations() {
+  return useQuery({ queryKey: queryKeys.finishedRenovations(), queryFn: () => renovationRepository.listFinished() });
+}
+
 export function useRenovation(id: string | undefined) {
   return useQuery({
     queryKey: id ? queryKeys.renovation(id) : ['renovations', 'detail', 'undefined'],
@@ -105,6 +109,10 @@ export function useLeaveRenovation() {
     mutationFn: async ({ renovationId, participantUid }: { renovationId: string; participantUid: string }) => {
       return await renovationRepository.removeParticipant(renovationId, participantUid);
     },
-    onSuccess: (data) => invalidateRenovation(queryClient, data),
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKeys.renovation(data.id), data);
+      queryClient.setQueryData<Renovation[]>(queryKeys.renovationsList(), (list) => list?.map((item) => (item.id === data.id ? data : item)));
+      invalidateRenovation(queryClient, data);
+    },
   });
 }

@@ -14,6 +14,8 @@ export interface Change {
   toggle?: 'added' | 'removed';
 }
 
+export const REVIEW_ERRORS = { already_reviewed: 'propose.alreadyReviewed', proposal_not_found: 'propose.withdrawn' };
+
 export const statusOf = (proposal: RefugeProposal): ProposalStatusTone => proposal.status;
 
 const FIELDS: readonly { key: keyof Location; icon: IconName; long?: boolean }[] = [
@@ -88,5 +90,10 @@ export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate
   if (texts.length < 2) return texts[0] ?? '';
   return t('propose.and', { first: texts.slice(0, -1).join(', '), last: texts.at(-1) });
 }
+
+const REFUGE_DELETED = 'refuge has been deleted';
+
+export const rejectionOf = ({ status, rejection_reason: reason }: RefugeProposal, t: Translate): string | null =>
+  (status === 'rejected' && reason ? (reason === REFUGE_DELETED ? t('propose.refugeDeleted') : reason) : null);
 
 export const nameOf = (proposal: RefugeProposal): string => proposal.refuge_snapshot?.name ?? proposal.payload?.name ?? '';

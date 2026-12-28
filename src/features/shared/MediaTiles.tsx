@@ -79,7 +79,12 @@ function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
           accessibilityActions={[...(index > 0 ? [{ name: 'before', label: t('photo.moveBefore') }] : []), ...(index < count - 1 ? [{ name: 'after', label: t('photo.moveAfter') }] : [])]}
           onAccessibilityAction={({ nativeEvent }) => onMove(uri, index + (nativeEvent.actionName === 'before' ? -1 : 1))}
         >
-          {file.mediaType === 'video' ? <View style={[styles.image, styles.video]}><Icon name="play" size={28} color={colors.textOnBrand} fill={colors.textOnBrand} /></View> : <Image source={{ uri }} style={styles.image} contentFit="cover" />}
+          {file.mediaType === 'video' ? (
+            <View style={[styles.image, styles.video]}>
+              {file.poster ? <Image testID={`poster-${index}`} source={{ uri: file.poster }} style={styles.poster} contentFit="cover" /> : null}
+              <View style={styles.play}><Icon name="play" size={18} color={colors.textOnBrand} fill={colors.textOnBrand} /></View>
+            </View>
+          ) : <Image source={{ uri }} style={styles.image} contentFit="cover" />}
         </View>
         <Press accessibilityLabel={t('photo.remove')} onPress={() => onRemove(uri)} style={styles.remove}>
           <View style={styles.removeMark}><Icon name="close" size={15} color={colors.textOnBrand} strokeWidth={2.6} /></View>
@@ -119,7 +124,9 @@ const sheet = themed((colors) => StyleSheet.create({
   placed: { position: 'absolute', left: 0, top: 0 },
   held: { borderRadius: radius.note, boxShadow: shadows.high },
   image: { width: SIZE, height: SIZE, borderRadius: radius.note, backgroundColor: colors.surfaceAccent },
-  video: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandDark },
+  video: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.brandDark },
+  poster: { ...StyleSheet.absoluteFill },
+  play: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },
   remove: { position: 'absolute', right: 0, top: 0, width: layout.touch, height: layout.touch, alignItems: 'center', justifyContent: 'center' },
   removeMark: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },
   add: { alignItems: 'center', justifyContent: 'center', gap: spacing.s6, borderRadius: radius.note, backgroundColor: colors.surfaceAccent },

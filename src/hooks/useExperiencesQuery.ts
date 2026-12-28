@@ -6,7 +6,7 @@ import type {
 import { experienceRepository } from '../repositories';
 import { Experience } from '../models';
 import { queryKeys } from '../config/queryClient';
-import { invalidateMediaQueries } from './mediaInvalidation';
+import { dropMedia, invalidateMediaQueries } from './mediaInvalidation';
 
 export function useExperiences(refugeId: string | undefined) {
   return useQuery({
@@ -104,6 +104,7 @@ export function useDeleteExperience() {
         return oldData.filter(exp => exp.id !== experienceId);
       });
 
+      dropMedia(queryClient, refugeId, (media) => media.experience_id === experienceId);
       invalidateMediaQueries(queryClient, { refugeId, keepExperiences: true });
     },
   });

@@ -5,7 +5,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Card, Column, Icon, Press, SectionHeader, Text, radius, spacing, themed, useColors, useThemed, type IconName } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 
-interface Step { id: 'save' | 'tell' | 'reform'; icon: IconName; done: boolean; open: () => void }
+interface Step { id: 'save' | 'photo' | 'tell'; icon: IconName; done: boolean; open: () => void }
 
 function Trail({ done }: { done: boolean }) {
   const styles = useThemed(sheet);
@@ -19,15 +19,15 @@ function Trail({ done }: { done: boolean }) {
   );
 }
 
-export function FirstSteps({ hasSaved, hasReform }: { hasSaved: boolean; hasReform: boolean }) {
+export function FirstSteps({ hasSaved, hasPhoto }: { hasSaved: boolean; hasPhoto: boolean }) {
   const styles = useThemed(sheet);
   const colors = useColors();
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const steps: readonly Step[] = [
     { id: 'save', icon: 'heart', done: hasSaved, open: () => navigation.navigate('Tabs', hasSaved ? { screen: 'Saved', params: { list: 'favourites' } } : { screen: 'Map' }) },
+    { id: 'photo', icon: 'camera', done: hasPhoto, open: () => navigation.navigate('Search') },
     { id: 'tell', icon: 'chat', done: false, open: () => navigation.navigate('Search') },
-    { id: 'reform', icon: 'tools', done: hasReform, open: () => navigation.navigate('Tabs', { screen: 'Renovations', params: { list: hasReform ? 'mine' : 'all' } }) },
   ];
   const next = steps.find((step) => !step.done);
   return (
