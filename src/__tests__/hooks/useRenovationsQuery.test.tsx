@@ -376,6 +376,21 @@ describe('useLeaveRenovation', () => {
     queryClient.clear();
   });
 
+  it('deixa la resposta a la llista i a la fitxa sense esperar la nova consulta', async () => {
+    const before = { id: 'renovation-1', participants_uids: ['user-456'], group_link: 'https://t.me/+x' };
+    const other = { id: 'renovation-2' };
+    queryClient.setQueryData(['renovations', 'list'], [before, other]);
+    queryClient.setQueryData(['renovations', 'detail', 'renovation-1'], before);
+    mockedService.removeParticipant.mockResolvedValue({ ...mockRenovationDTO, id: 'renovation-1', group_link: undefined } as any);
+    const { result } = await renderHook(() => useLeaveRenovation(), { wrapper: createWrapper(queryClient) });
+    await act(async () => { await result.current.mutateAsync({ renovationId: 'renovation-1', participantUid: 'user-456' }); });
+    const [first, second] = queryClient.getQueryData<any[]>(['renovations', 'list'])!;
+    expect(first.group_link).toBeUndefined();
+    expect(first.description).toBe(mockRenovationDTO.description);
+    expect(second).toEqual(other);
+    expect(queryClient.getQueryData<any>(['renovations', 'detail', 'renovation-1']).group_link).toBeUndefined();
+  });
+
   it('should leave a renovation', async () => {
     const updatedDTO = { ...mockRenovationDTO, participants: [] };
     mockedService.removeParticipant.mockResolvedValue(updatedDTO);

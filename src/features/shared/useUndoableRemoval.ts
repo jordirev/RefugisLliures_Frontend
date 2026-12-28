@@ -19,10 +19,13 @@ const subscribe = (listener: () => void) => {
 
 export const useHiddenIds = () => useSyncExternalStore(subscribe, () => hidden, () => hidden);
 
-const restore = (id: string) => {
-  clearTimeout(timers.get(id));
+const restore = (id: string): boolean => {
+  const timer = timers.get(id);
+  if (!timer) return false;
+  clearTimeout(timer);
   timers.delete(id);
   change((next) => next.delete(id));
+  return true;
 };
 
 export function useUndoableRemoval() {
@@ -30,6 +33,7 @@ export function useUndoableRemoval() {
   const { show } = useSnackbar();
   const ids = useHiddenIds();
   const remove = useCallback((id: string, text: string, action: () => Promise<unknown>) => {
+    if (hidden.has(id)) return;
     change((next) => next.add(id));
     timers.set(id, setTimeout(() => {
       timers.delete(id);

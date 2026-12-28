@@ -100,8 +100,7 @@ export function RenovationScreen() {
           {place}
           {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} />
-          <SubmitError />
-          <SubmitButton testID="leave-renovation" kind="dangerSoft" label={t('reform.leave')} action={leave} errorText={errorText} onDone={() => { show(t('reform.left')); navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'all' } }); }} />
+          <Button testID="leave-renovation" kind="dangerSoft" label={t('reform.leave')} onPress={() => { leave(); navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'all' } }); }} />
         </Body>
       </Screen>
     );
