@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
-import { isWebLink, siteOf } from '../../../utils/links';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { DateBlock } from '../components/DateBlock';
+import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
-import { formatRange, groupAppOf, materialsOf } from '../renovationView';
+import { formatRange, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 function Materials({ items }: { items: readonly string[] }) {
@@ -45,8 +45,6 @@ export function RenovationScreen() {
   const dates = formatRange(renovation.ini_date, renovation.fin_date, i18n.language, t);
   const errorText = (error: any) => submitErrorText(error, t);
   const back = () => navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
-  const group = isWebLink(renovation.group_link) ? renovation.group_link : null;
-  const app = group ? groupAppOf(group) : null;
   const when = (subtitle: string) => (
     <Row gap={spacing.s14}>
       <DateBlock renovation={renovation} />
@@ -66,7 +64,10 @@ export function RenovationScreen() {
       <Screen testID="renovation-organiser">
         <Header title={t('reform.mineDetail')} right={<IconButton testID="edit-renovation" icon="edit" look="raised" label={t('reform.edit')} onPress={() => navigation.navigate('RenovationForm', { id: renovation.id })} />} />
         <Body gap={26} padding={styles.organiserBody}>
-          {when(t('reform.peopleWithYou', { count: people.length }))}
+          <Column gap={spacing.s14}>
+            {when(t('reform.peopleWithYou', { count: people.length }))}
+            <GroupButton link={renovation.group_link} />
+          </Column>
           {place}
           {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} onRemove={(person, name) => removePerson(person, t('reform.kicked', { name }))} />
@@ -93,12 +94,7 @@ export function RenovationScreen() {
                 <CheckBadge />
                 <Column flex={1} gap={1}><Text variant="card">{t('reform.joinedTitle')}</Text><Text variant="small" tone="soft">{dates}</Text></Column>
               </Row>
-              {group ? (
-                <Column gap={spacing.s6}>
-                  <Button testID="open-group" icon="chat" label={app ? t('reform.openGroup', { app }) : t('reform.openGroupPlain')} onPress={() => Linking.openURL(group).catch(() => show(t('refugePage.linkFailed'), undefined, 'warning'))} />
-                  <Text variant="small" tone="soft" align="center">{t('refugePage.opensAt', { site: siteOf(group) })}</Text>
-                </Column>
-              ) : null}
+              <GroupButton link={renovation.group_link} />
             </Column>
           </Card>
           {place}

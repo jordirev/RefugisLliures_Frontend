@@ -386,11 +386,34 @@ describe('Reformes', () => {
       expect(screen.getByTestId('cancel-renovation')).toBeTruthy();
     });
 
+    it.each([
+      ['https://chat.whatsapp.com/SauzetSauzetSauzetSau', t('reform.openGroup', { app: 'WhatsApp' })],
+      ['https://t.me/+sauzet', t('reform.openGroup', { app: 'Telegram' })],
+      ['https://exemple.cat/grup', t('reform.openGroupPlain')],
+    ])('hi té el botó del grup: %s', async (group_link, label) => {
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      await showMine({ group_link });
+      expect(await seeText(label)).toBeTruthy();
+      await press('open-group');
+      expect(openURL).toHaveBeenCalledWith(group_link);
+    });
+
+    it.each([undefined, '', 'javascript:alert(1)'])('sense un enllaç bo (%s) no hi ha botó del grup', async (group_link) => {
+      await showMine({ group_link });
+      expect(screen.queryByTestId('open-group')).toBeNull();
+    });
+
     it.each([null, '', ' \n '])('sense res per portar (%j) no en surt l\'apartat', async (materials_needed) => {
       await showMine({ materials_needed });
       expect(await seeText(t('reform.what'))).toBeTruthy();
       expect(screen.queryByText(t('reform.bring'))).toBeNull();
     });
+  });
+
+  it('qui no s\'hi ha apuntat no veu el botó del grup', async () => {
+    await renderScreen(RenovationScreen, { id: 'r1' });
+    await screen.findByTestId('renovation-visitor', {}, WAIT);
+    expect(screen.queryByTestId('open-group')).toBeNull();
   });
 
   it('de la gent se\'n veuen les cares: fins a cinc, totes; si en són més, quatre i quants en falten', async () => {
