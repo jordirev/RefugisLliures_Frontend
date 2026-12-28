@@ -18,7 +18,7 @@ import { ErrorState } from '../shared/ErrorState';
 import { UpperThird } from '../shared/UpperThird';
 import { RefugeListItem } from '../shared/RefugeListItem';
 import { kindOf } from '../shared/refugeView';
-import { useRestoreSaved } from '../shared/useSavedRefuge';
+import { useRestoreSaved, useUnmarkVisited } from '../shared/useSavedRefuge';
 import { useSavedLists, type SavedList } from './useSavedLists';
 
 const LISTS: readonly SavedList[] = downloadRepository.isAvailable ? ['favourites', 'visited', 'downloaded'] : ['favourites', 'visited'];
@@ -127,6 +127,7 @@ export function SavedScreen() {
   const open = React.useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const openMap = () => navigation.navigate('Tabs', { screen: 'Map' });
   const restore = useRestoreSaved();
+  const unmark = useUnmarkVisited();
   const choose = (next: SavedList) => navigation.navigate('Tabs', { screen: 'Saved', params: { list: next } });
 
   const content = (kind: SavedList) => {
@@ -167,7 +168,9 @@ export function SavedScreen() {
         {visited.years.map(({ year, items }) => (
           <Column key={year ?? 'none'} gap={spacing.s8}>
             {year || visited.years.length > 1 ? <Text variant="card" style={styles.year}>{year ?? t('saved.undated')}</Text> : null}
-            {items.map(({ refuge, visited_on: date }) => <RefugeListItem key={refuge.id} refuge={refuge} extra={date ? formatDay(date, i18n.language) : undefined} onPress={open} />)}
+            {items.map(({ refuge, visited_on: date }) => (
+              <Animated.View key={refuge.id} exiting={leave} layout={settle}><RefugeListItem refuge={refuge} extra={date ? formatDay(date, i18n.language) : undefined} onPress={open} onUnmark={unmark} /></Animated.View>
+            ))}
           </Column>
         ))}
       </>

@@ -6,7 +6,7 @@ import { serverStatus } from '../../../services/serverStatus';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, proposalRepository, sessionRepository, userRepository, visitRepository } from '../../../repositories';
 
-jest.mock('../../../repositories', () => ({ NO_NETWORK_CODE: 'network', doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: { create: jest.fn() }, mediaRepository: { upload: jest.fn(), keep: jest.fn(async (files) => files.map((file: any) => ({ ...file, uri: file.uri.replace('cache', 'desat') }))), locate: jest.fn((file) => file), release: jest.fn(), sweep: jest.fn() }, proposalRepository: { proposeCreate: jest.fn() }, visitRepository: { create: jest.fn().mockResolvedValue({}), update: jest.fn().mockResolvedValue({}) }, userRepository: { addVisited: jest.fn().mockResolvedValue({}), addFavourite: jest.fn().mockResolvedValue({}), removeFavourite: jest.fn().mockResolvedValue(true) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
+jest.mock('../../../repositories', () => ({ NO_NETWORK_CODE: 'network', doubtRepository: { create: jest.fn(), answer: jest.fn() }, experienceRepository: { create: jest.fn() }, mediaRepository: { upload: jest.fn(), keep: jest.fn(async (files) => files.map((file: any) => ({ ...file, uri: file.uri.replace('cache', 'desat') }))), locate: jest.fn((file) => file), release: jest.fn(), sweep: jest.fn() }, proposalRepository: { proposeCreate: jest.fn() }, visitRepository: { create: jest.fn().mockResolvedValue({}), update: jest.fn().mockResolvedValue({}) }, userRepository: { addVisited: jest.fn().mockResolvedValue({}), removeVisited: jest.fn().mockResolvedValue(true), addFavourite: jest.fn().mockResolvedValue({}), removeFavourite: jest.fn().mockResolvedValue(true) }, sessionRepository: { currentUser: jest.fn(), onChange: jest.fn() } }));
 
 const create = doubtRepository.create as jest.Mock;
 const as = (uid: string | null) => (sessionRepository.currentUser as jest.Mock).mockReturnValue(uid ? { uid } : null);
@@ -31,6 +31,14 @@ describe('Bústia de sortida', () => {
     await enqueue({ kind: 'visited', refugeId: 'a', date: '2026-12-20' });
     expect(await flush(client)).toBe(1);
     expect(userRepository.addVisited).toHaveBeenCalledWith('marta', 'a', '2026-12-20');
+  });
+  it('desmarcar un refugi visitat substitueix la marca que encara esperava', async () => {
+    (userRepository.addVisited as jest.Mock).mockClear();
+    await enqueue({ kind: 'visited', refugeId: 'a', date: '2026-12-20' });
+    await enqueue({ kind: 'visited', refugeId: 'a', date: null });
+    expect(await flush(client)).toBe(1);
+    expect(userRepository.addVisited).not.toHaveBeenCalled();
+    expect(userRepository.removeVisited).toHaveBeenCalledWith('marta', 'a');
   });
   it('dues escriptures alhora no se\'n perd cap', async () => {
     await Promise.all([enqueue(doubt('1')), enqueue(doubt('2')), enqueue(doubt('3'))]);

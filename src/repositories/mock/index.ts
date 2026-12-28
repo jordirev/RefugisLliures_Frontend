@@ -179,6 +179,11 @@ const remote: Omit<Repositories, 'downloads'> = {
     addFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, true), refugeOf(refugeId))),
     removeFavourite: (uid, refugeId) => respond(() => (changeList(uid, 'favourite_refuges', refugeId, false), true)),
     listVisitedWithDates: (uid) => respond(() => pickRefuges(userOf(uid).visited_refuges).map((refuge) => ({ refuge, visited_on: db.visitedOn[refuge.id] ?? null }))),
+    removeVisited: (uid, refugeId) => respond(() => {
+      changeList(uid, 'visited_refuges', refugeId, false);
+      delete db.visitedOn[refugeId];
+      return true;
+    }),
     addVisited: (uid, refugeId, visitedOn) =>
       respond(() => {
         changeList(uid, 'visited_refuges', refugeId, true);

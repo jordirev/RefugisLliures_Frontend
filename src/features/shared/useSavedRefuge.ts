@@ -1,11 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import useFavourite from '../../hooks/useFavourite';
 import { useAuth } from '../../contexts/AuthContext';
-import { useAddFavouriteRefuge, useAddVisitedRefuge } from '../../hooks/useUsersQuery';
+import { useAddFavouriteRefuge, useAddVisitedRefuge, useRemoveVisitedRefuge } from '../../hooks/useUsersQuery';
 import { capabilities } from '../../repositories';
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
+import type { Location } from '../../models';
 import { sendOrQueue } from './sendOrQueue';
+import { useHiddenIds, useUndoableRemoval } from './useUndoableRemoval';
 
 export function useSavedRefuge(refugeId: string) {
   const { t } = useTranslation();
@@ -38,18 +40,43 @@ export function useRestoreSaved() {
   }, [add, setFavouriteRefugeIds, show, t, uid]);
 }
 
+const unmarkId = (refugeId: string) => `visited:${refugeId}`;
+
+export function useVisitedIds(): readonly string[] {
+  const { visitedRefugeIds } = useAuth();
+  const hidden = useHiddenIds();
+  return useMemo(() => visitedRefugeIds.filter((id) => !hidden.has(unmarkId(id))), [hidden, visitedRefugeIds]);
+}
+
+export function useUnmarkVisited() {
+  const { t } = useTranslation();
+  const { firebaseUser, setVisitedRefugeIds } = useAuth();
+  const { mutateAsync } = useRemoveVisitedRefuge();
+  const { remove } = useUndoableRemoval();
+  const uid = firebaseUser?.uid;
+  return useCallback(({ id: refugeId, name }: Pick<Location, 'id' | 'name'>) => {
+    if (!uid) return;
+    remove(unmarkId(refugeId), t('saved.unvisited', { name }), async () => {
+      await sendOrQueue({ kind: 'visited', refugeId, date: null }, () => mutateAsync({ uid, refugeId }));
+      setVisitedRefugeIds((ids) => ids.filter((id) => id !== refugeId));
+    });
+  }, [mutateAsync, remove, setVisitedRefugeIds, t, uid]);
+}
+
 export function useVisitedRefuge(refugeId: string) {
   const { t } = useTranslation();
   const { show } = useSnackbar();
-  const { firebaseUser, visitedRefugeIds, setVisitedRefugeIds } = useAuth();
-  const isVisited = visitedRefugeIds.includes(refugeId);
+  const { firebaseUser, setVisitedRefugeIds } = useAuth();
+  const isVisited = useVisitedIds().includes(refugeId);
+  const { restore } = useUndoableRemoval();
   const { mutateAsync: add } = useAddVisitedRefuge();
   const uid = firebaseUser?.uid;
   const mark = useCallback((date: string) => {
     if (isVisited && !capabilities.visitDates) return;
+    restore(unmarkId(refugeId));
     const insert = () => setVisitedRefugeIds((ids) => (ids.includes(refugeId) ? ids : [...ids, refugeId]));
     sendOrQueue({ kind: 'visited', refugeId, date }, async () => { if (uid) await add({ uid, refugeId, visitedOn: date }); })
       .then(insert, () => show(t('ds.submitFailed'), undefined, 'warning'));
-  }, [add, isVisited, refugeId, setVisitedRefugeIds, show, t, uid]);
+  }, [add, isVisited, refugeId, restore, setVisitedRefugeIds, show, t, uid]);
   return { visited: isVisited, mark };
 }
