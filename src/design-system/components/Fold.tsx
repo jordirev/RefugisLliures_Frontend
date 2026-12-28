@@ -44,25 +44,25 @@ export function Accordion({ children }: { children: React.ReactNode }) {
   return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
 }
 
-interface DisclosureRowProps { title: string; subtitle?: string; more?: boolean; lazy?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
+interface DisclosureRowProps { title: string; subtitle?: string; more?: boolean; lazy?: boolean; steady?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
 
-export function DisclosureRow({ title, subtitle, icon, more, lazy, children, testID }: DisclosureRowProps) {
+export function DisclosureRow({ title, subtitle, icon, more, lazy, steady, children, testID }: DisclosureRowProps) {
   const colors = useColors();
   const id = useId();
   const accordion = useContext(AccordionContext);
   const [openAlone, setOpenAlone] = useState(false);
   const open = accordion ? accordion.openId === id : openAlone;
-  const row = useRevealOnOpen(open);
+  const row = useRevealOnOpen(open && !steady);
   const toggle = () => (accordion ? accordion.setOpenId(open ? null : id) : setOpenAlone(!open));
   return (
     <View ref={row} collapsable={false}>
       <Press testID={testID} feedback="fade" onPress={() => { Keyboard.dismiss(); toggle(); }} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} style={styles.row}>
-        {more ? <Caret open={open} color={colors.accentText} /> : icon ? <Icon name={icon} size={22} color={colors.accentText} /> : null}
+        {more ? <Caret open={open && !steady} color={colors.accentText} /> : icon ? <Icon name={icon} size={22} color={colors.accentText} /> : null}
         <Column flex={1} gap={1}>
           <Text weight={more ? 'semibold' : 'medium'} tone={more ? 'accent' : 'default'}>{title}</Text>
           {subtitle ? <Text variant="small" tone="soft">{subtitle}</Text> : null}
         </Column>
-        {more ? null : <Caret open={open} />}
+        {more ? null : <Caret open={open && !steady} />}
       </Press>
       <Fold open={open} lazy={lazy}>{children}</Fold>
     </View>
