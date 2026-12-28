@@ -56,6 +56,7 @@ const CASES: Case[] = [
   ['rebutjar una proposta', Proposals.RejectProposalScreen, { id: 'p4' }, 'reject-screen'],
   ['refugi nou', Proposals.RefugeFormScreen, undefined, 'refuge-form'],
   ['corregir un refugi', Proposals.EditRefugeScreen, { id: 'armena' }, 'edit-refuge'],
+  ['triar al mapa on és un refugi proposat', Proposals.ProposalPointScreen, { id: 'p8', latitude: '42.52041', longitude: '0.36012' }, 'refuge-point'],
   ['triar al mapa on és un refugi', Proposals.RefugePointScreen, { id: 'armena', latitude: '42.52408', longitude: '0.34708' }, 'refuge-point'],
   ['proposar eliminar un refugi', Proposals.DeleteRefugeScreen, { id: 'armena' }, 'delete-refuge'],
   ['denunciar', Moderation.ReportScreen, { target: 'media', id: 'mock/ext', refugeId: 'armena' }, 'report-screen'],

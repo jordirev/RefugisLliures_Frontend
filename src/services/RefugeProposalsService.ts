@@ -1,4 +1,4 @@
-import { RefugeProposal, Location, RefugePlace, RefugeProposalStatus } from '../models';
+import { RefugeProposal, Location, ProposalChanges, RefugeProposalStatus } from '../models';
 import { 
   RefugeProposalConfirmDTO,
   RefugeProposalDTO, 
@@ -32,7 +32,14 @@ function parsePossibleDuplicates(raw: unknown): PossibleDuplicate[] {
     .map((d) => ({ id: String(d.id), name: d.name, distance_m: Number(d.distance_m) || 0 }));
 }
 
+function throwIfDuplicated(status: number, body: any): void {
+  if (status === 409 && extractApiErrorCode(body, [POSSIBLE_DUPLICATES_CODE])) {
+    throw new PossibleDuplicatesError(body.message || body.error, parsePossibleDuplicates(body.possible_duplicates), body);
+  }
+}
+
 const REVIEW_NOT_FOUND = "No s'ha trobat la proposta especificada";
+const ALREADY_CONFIRMED = 'Aquesta proposta ja està confirmada';
 const ALREADY_REVIEWED = 'Aquesta proposta ja ha estat revisada anteriorment';
 
 async function isGone(response: Response): Promise<boolean> {
@@ -72,9 +79,7 @@ export class RefugeProposalsService {
     if (response.status === 403) throw await contentWriteError(response, 'Forbidden');
     if (!response.ok) {
       const body = await readJsonSafe(response);
-      if (response.status === 409 && extractApiErrorCode(body, [POSSIBLE_DUPLICATES_CODE])) {
-        throw new PossibleDuplicatesError(body.message || body.error, parsePossibleDuplicates(body.possible_duplicates), body);
-      }
+      throwIfDuplicated(response.status, body);
       if (response.status === 400 && body?.details) throw new Error(`Dades invàlides: ${detailLines(body.details).join('; ')}`);
       throw await failure(response, {
         fixed: COMMON_FAILURES,
@@ -95,10 +100,15 @@ export class RefugeProposalsService {
     return fetchProposals('my-refuges-proposals', {}, {}, "No s'han pogut carregar les teves propostes");
   }
 
-  static async confirmProposal(proposalId: string, { region, departement, altitude }: RefugePlace): Promise<RefugeProposal> {
-    const body = { region: region ?? null, departement: departement ?? null, altitude: altitude ?? null } as RefugeProposalConfirmDTO;
-    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/confirm/`, body);
-    if (response.status === 403 || response.status === 409) throw await contentWriteError(response, 'Forbidden', [ALREADY_CONFIRMED_CODE]);
+  static async confirmProposal(proposalId: string, { payload, comment }: ProposalChanges): Promise<RefugeProposal> {
+    const data: RefugeProposalConfirmDTO = { payload: mapPartialRefugiToDTO(payload, 'update'), ...(comment === undefined ? null : { comment }) };
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/confirm/`, data);
+    if (response.status === 403) throw await contentWriteError(response, 'Forbidden');
+    if (response.status === 409) {
+      const body = await readJsonSafe(response);
+      throwIfDuplicated(response.status, body);
+      throw new ApiError(body?.message || ALREADY_CONFIRMED, ALREADY_CONFIRMED_CODE, 409, body);
+    }
     if (await isGone(response)) throw new ApiError(REVIEW_NOT_FOUND, PROPOSAL_NOT_FOUND_CODE, 404);
     if (!response.ok) {
       throw await failure(response, {

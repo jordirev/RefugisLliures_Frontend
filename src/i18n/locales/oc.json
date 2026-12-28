@@ -1299,6 +1299,8 @@
     "check": {
       "title": "Repassa a on ei",
       "text": "La heres sense connexion e auem sajat d’aumplir çò que mancaue segons eth punt deth mapa. Ei aproximat: corregís o complèta çò que calgue.",
+      "moved": "As botjat eth punt. Compròva qu’eth municipi, era region e era altitud encara siguen corrèctes.",
+      "rest": "Era rèsta de donades",
       "note": "Quan l’acceptes, la revisarà un administrador e ja non la poderàs cambiar.",
       "accept": "Acceptar e enviar",
       "accepted": "Proposta acceptada",

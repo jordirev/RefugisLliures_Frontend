@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient, type QueryClient, type QueryKey 
 import { proposalRepository, sessionRepository } from '../repositories';
 import { ALREADY_REVIEWED_CODE, PROPOSAL_NOT_FOUND_CODE } from '../repositories/errorCodes';
 import { queryKeys } from '../config/queryClient';
-import { RefugeProposalStatus, Location, RefugePlace, RefugeProposal } from '../models';
+import { RefugeProposalStatus, Location, ProposalChanges, RefugeProposal } from '../models';
 import { offerNotifications } from './usePush';
 
 function statusOf(queryKey: QueryKey): string | undefined {
@@ -122,7 +122,7 @@ export function useConfirmProposal() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ proposalId, place }: { proposalId: string; place: RefugePlace }) => proposalRepository.confirm(proposalId, place),
+    mutationFn: ({ proposalId, changes }: { proposalId: string; changes: ProposalChanges }) => proposalRepository.confirm(proposalId, changes),
     onSuccess: (proposal) => {
       patchLists(queryClient, (list) => list.map((item) => (item.id === proposal.id ? proposal : item)));
     },

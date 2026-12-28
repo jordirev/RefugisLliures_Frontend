@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
@@ -6,7 +6,6 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Avatar, Body, Button, Card, Column, Footer, Header, ListRow, Note, Row, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal } from '../../../models';
-import { ALREADY_CONFIRMED_CODE } from '../../../repositories';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
@@ -15,10 +14,9 @@ import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useLastSeen } from '../../shared/useLastSeen';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
-import { PlaceCheck } from '../components/PlaceCheck';
+import { ProposalCheck } from '../components/ProposalCheck';
 import { WithdrawProposal } from '../components/WithdrawProposal';
 import { REVIEW_ERRORS, changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
-import { altitudeError, placeDraftOf, placeOfDraft, type DraftErrors, type PlaceDraft } from '../refugeDraft';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
@@ -62,27 +60,26 @@ function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) 
   const { proposal: found, approvedBefore, canReview, canConfirm, uid, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
   const proposal = useLastSeen(found ?? undefined, params.id);
   const isReview = !!params.review;
-  const [edited, setEdited] = useState<Partial<PlaceDraft>>({});
-  const [errors, setErrors] = useState<DraftErrors>({});
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
   const isMine = proposal.creator_uid === uid;
-  const place = { ...placeDraftOf(proposal.payload ?? {}), ...edited };
-  const changes = changesOf(proposal, i18n.language, t).filter(({ key }) => !canConfirm || !(key in place));
-  const validate = () => {
-    const altitude = altitudeError(place.altitude, t);
-    setErrors({ altitude });
-    return !altitude;
-  };
+  if (canConfirm) {
+    return (
+      <Screen testID="proposal-screen">
+        <Header title={t(`propose.action.${proposal.action}`)} subtitle={nameOf(proposal)} />
+        <ProposalCheck proposal={proposal} picked={params} status={<StatusCard proposal={proposal} />} confirm={confirm} />
+      </Screen>
+    );
+  }
+  const changes = changesOf(proposal, i18n.language, t);
   const outdated = proposal.status === 'pending' && current ? outdatedFieldsOf(proposal, current, i18n.language, t) : [];
   const isNew = proposal.action === 'create';
   const refugeId = proposal.refuge_id;
   return (
     <Screen testID={isReview ? 'review-proposal' : 'proposal-screen'}>
       <Header title={t(`propose.action.${proposal.action}`)} subtitle={nameOf(proposal)} />
-      <Body aboveFooter={canReview || canConfirm} gap={26} padding={styles.body}>
+      <Body aboveFooter={canReview} gap={26} padding={styles.body}>
         {isReview && proposal.status === 'pending' ? null : <StatusCard proposal={proposal} />}
-        {canConfirm ? <PlaceCheck value={place} onChange={(change) => setEdited((current) => ({ ...current, ...change }))} errors={errors} /> : null}
         {proposal.action === 'delete' && proposal.refuge_snapshot ? (
           <Column gap={spacing.s10}><Text variant="section">{t('propose.deleteWhat')}</Text><RefugeListItem refuge={proposal.refuge_snapshot} /></Column>
         ) : null}
@@ -106,18 +103,6 @@ function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) 
         {isMine && !isReview && proposal.status !== 'approved' ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
-      {canConfirm ? (
-        <Footer vertical note={t('propose.check.note')}>
-          <SubmitButton
-            testID="confirm-proposal"
-            label={t('propose.check.accept')}
-            validate={validate}
-            action={() => confirm(proposal.id, placeOfDraft(place))}
-            errorText={(error) => (error?.code === ALREADY_CONFIRMED_CODE ? t('propose.check.done') : submitErrorText(error, t, REVIEW_ERRORS))}
-            onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
-          />
-        </Footer>
-      ) : null}
       {canReview ? (
         <Footer>
           <View style={styles.flex}><Button testID="reject-proposal" kind="dangerSoft" label={t('propose.reject')} onPress={() => navigation.navigate('RejectProposal', { id: proposal.id })} /></View>

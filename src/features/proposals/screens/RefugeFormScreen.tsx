@@ -18,6 +18,7 @@ import { useQueuedText } from '../../shared/useUnsent';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { DataFields } from '../components/DataFields';
+import { DuplicateNotes } from '../components/DuplicateNotes';
 import { KindPicker } from '../components/KindPicker';
 import { PlaceStep } from '../components/PlaceStep';
 import { draftErrors, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft, type RefugeForm } from '../refugeDraft';
@@ -181,12 +182,7 @@ export function RefugeFormScreen() {
             <Field label={t('newRefuge.description')} optional area={70} maxLength={LIMITS.description} hint={t('newRefuge.characters', { count: draft.description.length })} {...text('description')} />
             <Field label={t('newRefuge.links')} optional multiline hint={t('newRefuge.linksHint')} placeholder="https://" keyboardType="url" autoCapitalize="none" autoCorrect={false} {...text('links')} />
             <Field testID="refuge-comment" label={t('newRefuge.comment')} optional area={48} maxLength={LIMITS.comment} placeholder={t('newRefuge.commentPlaceholder')} value={comment} onChangeText={(value) => update({ comment: value })} />
-            {duplicates.map(({ id, name, distance_m }) => (
-              <Column key={id} gap={spacing.s8}>
-                <Note kind="error" text={t('newRefuge.duplicate', { name, distance: Math.round(distance_m) })} />
-                <Button testID={`duplicate-${id}`} kind="secondary" label={t('newRefuge.openDuplicate', { name })} onPress={() => navigation.navigate('Refuge', { id })} />
-              </Column>
-            ))}
+            <DuplicateNotes duplicates={duplicates} />
             <SubmitError />
           </>
         ) : null}

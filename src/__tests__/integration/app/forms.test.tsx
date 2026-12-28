@@ -316,9 +316,12 @@ describe('Suggerir l\'altitud d\'un refugi nou amb mala connexió', () => {
 describe('Revisar un refugi proposat sense connexió', () => {
   const failing = (code: string, status: number) => jest.spyOn(proposalRepository, 'confirm').mockRejectedValueOnce(Object.assign(new Error('x'), { code, status }));
 
-  it('surt la primera a les meves propostes, com a per revisar', async () => {
+  it('surt la primera a les meves propostes, encara que sigui la més antiga', async () => {
+    const mine = await proposalRepository.listMine();
+    jest.spyOn(proposalRepository, 'listMine').mockResolvedValue(mine.filter(({ id, status }) => id === 'p8' || status !== 'to_check').map((item) => (item.id === 'p8' ? { ...item, created_at: '2020-01-01T00:00:00Z' } : item)));
     await renderScreen(MyProposalsScreen);
     expect(await seeText('Cabana del Clot')).toBeTruthy();
+    expect(screen.getAllByTestId(/^proposal-/)[0].props.testID).toBe('proposal-p8');
     expect(screen.getAllByText(t('proposal.status.to_check')).length).toBeGreaterThan(0);
   });
 
@@ -368,6 +371,71 @@ describe('Revisar un refugi proposat sense connexió', () => {
     expect((await screen.findByTestId('refuge-region', {}, WAIT)).props.value).toBe('Boí');
   });
 
+  it('es poden canviar tots els camps, i només s\'envia el que canvia', async () => {
+    const confirm = jest.spyOn(proposalRepository, 'confirm').mockResolvedValue({ id: 'p8-ok' } as any);
+    await renderScreen(ProposalScreen, { id: 'p8', latitude: '42.53000', longitude: '0.35000' });
+    expect((await screen.findByTestId('correct-latitude-input', {}, WAIT)).props.value).toBe('42.53000');
+    expect(await seeText(t('propose.check.moved'))).toBeTruthy();
+    await press('correct-coord-map');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ProposalPoint', { id: 'p8', latitude: '42.53000', longitude: '0.35000' });
+    await press('correct-name');
+    await type('correct-name-input', 'Cabana Vella');
+    await press('correct-type');
+    await press('kind-emergency');
+    await press('correct-condition');
+    await press('condition-2');
+    await press('correct-places');
+    await press('stepper-minus');
+    await press('correct-amenities');
+    await press('amenity-eau');
+    await press('correct-description');
+    await type('correct-description-input', 'Al costat del riu');
+    await press('correct-links');
+    await type('correct-links-input', 'https://exemple.cat');
+    await type('check-comment', '');
+    await press('confirm-proposal');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+    expect(confirm).toHaveBeenCalledWith('p8', {
+      comment: null,
+      payload: {
+        name: 'Cabana Vella', coord: { lat: 42.53, long: 0.35 }, type: expect.any(String), condition: 2, places: 3, description: 'Al costat del riu', links: ['https://exemple.cat'],
+        info_comp: expect.objectContaining({ bois: 1, eau: 1, latrines: 0 }),
+      },
+    });
+  });
+
+  it('un error en un camp plegat l\'obre; un canvi es pot desfer', async () => {
+    const confirm = jest.spyOn(proposalRepository, 'confirm').mockResolvedValue({ id: 'p8-ok' } as any);
+    await renderScreen(ProposalScreen, { id: 'p8' });
+    await press('correct-name');
+    await type('correct-name-input', '');
+    await press('correct-name');
+    await press('confirm-proposal');
+    expect(await seeText(t('newRefuge.nameRequired'))).toBeTruthy();
+    expect(confirm).not.toHaveBeenCalled();
+    await press('correct-name-restore');
+    await press('confirm-proposal');
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith('p8', { payload: {} }), WAIT);
+  });
+
+  it('si amb el canvi coincideix amb un refugi que ja hi és, l\'ensenya i no l\'envia', async () => {
+    jest.spyOn(proposalRepository, 'confirm').mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'possible_duplicates', status: 409, duplicates: [{ id: 'armena', name: 'Armeña', distance_m: 40 }] }));
+    await renderScreen(ProposalScreen, { id: 'p8' });
+    await press('confirm-proposal');
+    await press('duplicate-armena');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'armena' });
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+
+  it('un punt amb pocs decimals no impedeix acceptar-la', async () => {
+    const mine = await proposalRepository.listMine();
+    jest.spyOn(proposalRepository, 'listMine').mockResolvedValue(mine.map((item) => (item.id === 'p8' ? { ...item, payload: { ...item.payload, coord: { lat: 42.5, long: 1 } } as any } : item)));
+    const confirm = jest.spyOn(proposalRepository, 'confirm').mockResolvedValue({ id: 'p8-ok' } as any);
+    await renderScreen(ProposalScreen, { id: 'p8' });
+    await press('confirm-proposal');
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith('p8', { payload: {} }), WAIT);
+  });
+
   it('també es pot cancel·lar sense acceptar-la', async () => {
     const cancel = jest.spyOn(proposalRepository, 'cancel').mockResolvedValue(undefined);
     await renderScreen(ProposalScreen, { id: 'p8' });
@@ -387,7 +455,7 @@ describe('Revisar un refugi proposat sense connexió', () => {
     await type('refuge-altitude', '');
     await press('confirm-proposal');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
-    expect(confirm).toHaveBeenCalledWith('p8', { region: 'Benasc', departement: 'Aragó', altitude: undefined });
+    expect(confirm).toHaveBeenCalledWith('p8', { payload: { region: 'Benasc', altitude: null } });
     expect(await seeText(t('propose.check.accepted'))).toBeTruthy();
     await first.unmount();
     await renderScreen(ProposalScreen, { id: 'p8' });

@@ -289,11 +289,11 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
-    confirm: (id, place) =>
+    confirm: (id, { payload, comment }) =>
       respond(() => {
         const item = required(db.proposals.find((proposal) => proposal.id === id), 'Proposta');
         if (item.status !== 'to_check') throw new ApiError('Ja confirmada', 'proposal_already_confirmed', 409);
-        Object.assign(item, { status: 'pending', payload: { ...item.payload, ...place } });
+        Object.assign(item, { status: 'pending', payload: { ...item.payload, ...payload }, ...(comment === undefined ? null : { comment }) });
         return clone(item);
       }),
     proposeCreate: (payload, comment, completeMissing) => {

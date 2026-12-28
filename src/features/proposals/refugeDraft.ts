@@ -1,5 +1,5 @@
 import type { ConditionLevel, RefugeKind } from '../../design-system';
-import type { InfoComp, Location, RefugePlace } from '../../models';
+import type { InfoComp, Location } from '../../models';
 import { AMENITIES, conditionOf, kindOf, TYPE_BY_KIND, type AmenityKey } from '../shared/refugeView';
 import { linesOf } from '../../utils/lines';
 
@@ -35,11 +35,13 @@ export const LIMITS = { name: 100, place: 100, places: 999, description: 3000, c
 
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value));
 
+const degrees = (value: number) => (/\.\d{3,}$/.test(String(value)) ? String(value) : value.toFixed(3));
+
 export function draftOf(refuge: Location): RefugeDraft {
   return {
     name: refuge.name,
-    latitude: text(refuge.coord.lat),
-    longitude: text(refuge.coord.long),
+    latitude: degrees(refuge.coord.lat),
+    longitude: degrees(refuge.coord.long),
     region: text(refuge.region),
     departement: text(refuge.departement),
     altitude: text(refuge.altitude),
@@ -75,8 +77,6 @@ export function refugeOfDraft(draft: RefugeDraft): Location {
 }
 
 export type PlaceDraft = Pick<RefugeDraft, 'region' | 'departement' | 'altitude'>;
-export const placeDraftOf = ({ region, departement, altitude }: RefugePlace): PlaceDraft => ({ region: text(region), departement: text(departement), altitude: text(altitude) });
-export const placeOfDraft = ({ region, departement, altitude }: PlaceDraft): RefugePlace => ({ region: region.trim() || undefined, departement: departement.trim() || undefined, altitude: numberOf(altitude) });
 
 const same = (a: RefugeDraft[DraftField], b: RefugeDraft[DraftField]) =>
   Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((item) => b.includes(item)) : typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : a === b;
@@ -94,6 +94,7 @@ export function correctionOf(before: RefugeDraft, after: RefugeDraft): Partial<L
     ...(changed('altitude') ? { altitude: full.altitude ?? null } : null),
     ...(changed('places') ? { places: full.places ?? null } : null),
     ...(changed('kind') ? { type: full.type } : null),
+    ...(changed('condition') ? { condition: full.condition ?? null } : null),
     ...(changed('description') ? { description: full.description ?? null } : null),
     ...(changed('links') ? { links: full.links } : null),
     ...(changed('amenities', 'brokenWall') ? { info_comp: full.info_comp } : null),
@@ -109,15 +110,13 @@ export const parseCoordinates = ({ latitude, longitude }: Pick<RefugeDraft, 'lat
   inRange(latitude, 90) && inRange(longitude, 180) ? { lat: Number(latitude), long: Number(longitude) } : null;
 
 const isAltitude = (value: string) => !value.trim() || (/^\d+$/.test(value.trim()) && Number(value) <= 8800);
-export const altitudeError = (altitude: string, t: Translate) => (isAltitude(altitude) ? undefined : t('newRefuge.altitudeError'));
 
 export function draftErrors(draft: RefugeDraft, t: Translate): DraftErrors {
   const errors: DraftErrors = {};
   if (!draft.name.trim()) errors.name = t('newRefuge.nameRequired');
   if (!inRange(draft.latitude, 90)) errors.latitude = t('newRefuge.coordError');
   if (!inRange(draft.longitude, 180)) errors.longitude = t('newRefuge.coordError');
-  const altitude = altitudeError(draft.altitude, t);
-  if (altitude) errors.altitude = altitude;
+  if (!isAltitude(draft.altitude)) errors.altitude = t('newRefuge.altitudeError');
   const links = linesOf(draft.links);
   if (links.some((link) => !/^https?:\/\/\S+$/i.test(link) || link.length > LIMITS.link) || new Set(links).size !== links.length) errors.links = t('newRefuge.linksError');
   return errors;

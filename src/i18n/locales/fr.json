@@ -1299,6 +1299,8 @@
     "check": {
       "title": "Vérifie où il se trouve",
       "text": "Tu l’as faite hors connexion et nous avons essayé de remplir ce qui manquait d’après le point sur la carte. C’est approximatif : corrige ou complète si besoin.",
+      "moved": "Tu as déplacé le point. Vérifie que la commune, la région et l’altitude sont toujours correctes.",
+      "rest": "Le reste des données",
       "note": "Une fois acceptée, un administrateur l’examinera et tu ne pourras plus la modifier.",
       "accept": "Accepter et envoyer",
       "accepted": "Proposition acceptée",

@@ -1,6 +1,6 @@
 import { useAuth } from '../../contexts/AuthContext';
 import { useAdminState } from '../../hooks/useIsAdmin';
-import type { RefugePlace, RefugeProposal } from '../../models';
+import type { RefugeProposal } from '../../models';
 import { useApproveProposal, useConfirmProposal, useMyProposals, useProposals, useRejectProposal } from '../../hooks/useProposalsQuery';
 
 export function useProposal(id: string, review = false) {
@@ -25,7 +25,7 @@ export function useProposal(id: string, review = false) {
     canReview: isAdmin && review && proposal?.status === 'pending',
     isLoading: admin === undefined || mine.isLoading || all.isLoading,
     approve: (shown: RefugeProposal) => approve({ proposalId: shown.id, proposalType: shown.action, refugeId: shown.refuge_id ?? undefined }),
-    confirm: (proposalId: string, place: RefugePlace) => confirm({ proposalId, place }),
+    confirm,
     reject: (proposalId: string, reason: string) => reject({ proposalId, reason }),
   };
 }

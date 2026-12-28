@@ -1299,6 +1299,8 @@
     "check": {
       "title": "Revisa onde está",
       "text": "Fixéchela sen conexión e tentamos encher o que faltaba segundo o punto do mapa. É aproximado: corrixe ou completa o que faga falta.",
+      "moved": "Moviches o punto. Comproba que o municipio, a rexión e a altitude sigan sendo correctos.",
+      "rest": "O resto dos datos",
       "note": "Cando a aceptes, revisaraa un administrador e xa non a poderás cambiar.",
       "accept": "Aceptar e enviar",
       "accepted": "Proposta aceptada",

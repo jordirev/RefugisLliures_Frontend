@@ -25,7 +25,7 @@ jest.mock('../../../features/map/components/MapFrame', () => {
 
 import { ExplorerScreen, FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../../features/map';
 import { useExplorer } from '../../../features/map/ExplorerContext';
-import { RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
+import { ProposalPointScreen, RefugeFormScreen, RefugePointScreen } from '../../../features/proposals';
 import { SavedScreen } from '../../../features/saved';
 import { downloadRepository, avalancheRepository, locationRepository, offlineMapRepository, refugeRepository, userRepository } from '../../../repositories';
 import { ME } from '../../../repositories/mock/seed';
@@ -257,6 +257,16 @@ describe('Corregir on és un refugi', () => {
     await emit({ type: 'move', lat: 42.53, lng: 0.35 } as MapEvent);
     await press('point-here');
     expect(mockNavigation.popTo).toHaveBeenCalledWith('EditRefuge', { id: 'armena', latitude: '42.53000', longitude: '0.35000' });
+  });
+
+  it('des d\'una proposta per revisar, el punt torna a la proposta', async () => {
+    await renderScreen(ProposalPointScreen, { ...armena, id: 'p8' });
+    await mapShown();
+    await emit({ type: 'ready' } as MapEvent);
+    expect(await screen.findByText('Cabana del Clot', {}, WAIT)).toBeTruthy();
+    await emit({ type: 'move', lat: 42.53, lng: 0.35 } as MapEvent);
+    await press('point-here');
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('Proposal', { id: 'p8', latitude: '42.53000', longitude: '0.35000' });
   });
 
   it('unes coordenades amb pocs decimals també s\'obren al lloc', async () => {

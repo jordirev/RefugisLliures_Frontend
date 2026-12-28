@@ -23,7 +23,7 @@ export interface RefugeProposalCreateDTO {
   complete_missing?: boolean;
 }
 
-export type RefugeProposalConfirmDTO = Pick<RefugiBodyDTO, 'region' | 'departement' | 'altitude'>;
+export type RefugeProposalConfirmDTO = Pick<RefugeProposalCreateDTO, 'payload' | 'comment'>;
 
 export interface RefugeProposalRejectDTO {
   reason?: string;

@@ -1299,6 +1299,8 @@
     "check": {
       "title": "Revisa on és",
       "text": "La vas fer sense connexió i hem mirat d’omplir el que faltava segons el punt del mapa. És aproximat: corregeix o completa el que calgui.",
+      "moved": "Has mogut el punt. Comprova que el municipi, la regió i l’altitud encara siguin correctes.",
+      "rest": "La resta de dades",
       "note": "Un cop acceptada, la revisarà un administrador i ja no la podràs canviar.",
       "accept": "Acceptar i enviar",
       "accepted": "Proposta acceptada",

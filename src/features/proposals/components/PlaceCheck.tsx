@@ -8,14 +8,15 @@ interface PlaceCheckProps {
   value: PlaceDraft;
   onChange: (change: Partial<PlaceDraft>) => void;
   errors: DraftErrors;
+  hasMoved: boolean;
 }
 
-export function PlaceCheck(props: PlaceCheckProps) {
+export function PlaceCheck({ hasMoved, ...props }: PlaceCheckProps) {
   const { t } = useTranslation();
   return (
     <Column gap={spacing.s10}>
       <Text variant="section">{t('propose.check.title')}</Text>
-      <Note kind="warning" text={t('propose.check.text')} />
+      <Note kind="warning" text={t(hasMoved ? 'propose.check.moved' : 'propose.check.text')} />
       <Card padded><Column gap={spacing.s16}><PlaceFields {...props} /></Column></Card>
     </Column>
   );

@@ -1299,6 +1299,8 @@
     "check": {
       "title": "Berrikusi non dagoen",
       "text": "Konexiorik gabe egin zenuen, eta falta zena maparen puntuaren arabera betetzen saiatu gara. Gutxi gorabeherakoa da: zuzendu edo osatu behar dena.",
+      "moved": "Puntua mugitu duzu. Egiaztatu udalerria, eskualdea eta altitudea oraindik zuzenak direla.",
+      "rest": "Gainerako datuak",
       "note": "Onartu ondoren, administratzaile batek berrikusiko du eta ezingo duzu gehiago aldatu.",
       "accept": "Onartu eta bidali",
       "accepted": "Proposamena onartuta",
