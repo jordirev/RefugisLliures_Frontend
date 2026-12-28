@@ -81,7 +81,6 @@ export function RenovationsScreen() {
       <>
         {cards(groups[kind])}
         {ended}
-        {kind === 'mine' ? <Text variant="small" tone="soft" style={styles.note}>{t('reform.mineNote')}</Text> : null}
       </>
     );
   };
@@ -102,5 +101,4 @@ const styles = StyleSheet.create({
   title: { marginTop: spacing.s14, marginBottom: spacing.s2 },
   finished: { marginTop: spacing.s14 },
   finishedCards: { paddingTop: spacing.s4 },
-  note: { paddingVertical: spacing.s8 },
 });
