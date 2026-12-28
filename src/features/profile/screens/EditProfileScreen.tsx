@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Avatar, Body, Button, Column, Field, Footer, Header, Icon, Note, Press, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
+import { Avatar, Body, Button, Column, Field, Footer, Header, Icon, Press, Screen, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useColors, useThemed } from '../../../design-system';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
@@ -50,8 +50,8 @@ export function EditProfileScreen() {
       <Footer vertical>
         {asking ? (
           <>
-            <Note kind="warning" text={t('editProfilePage.unsaved')} />
-            <Button testID="leave-unsaved" kind="dangerSoft" label={t('editProfilePage.leave')} onPress={leave} />
+            <Text weight="medium" align="center">{t('editProfilePage.unsaved')}</Text>
+            <Button testID="leave-unsaved" kind="neutral" label={t('editProfilePage.leave')} onPress={leave} />
           </>
         ) : null}
         <SubmitButton testID="save-profile" label={t('editProfilePage.save')} validate={validate} action={submit} errorText={(error) => submitErrorText(error, t)} onDone={() => { show(t('editProfilePage.saved')); navigation.goBack(); }} />

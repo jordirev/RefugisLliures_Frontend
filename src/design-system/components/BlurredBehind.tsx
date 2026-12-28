@@ -10,5 +10,5 @@ export function BlurredBehind({ active, children, testID }: { active: boolean; c
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  blurred: { filter: 'blur(14px)' },
+  blurred: { filter: 'blur(5px)' },
 });
