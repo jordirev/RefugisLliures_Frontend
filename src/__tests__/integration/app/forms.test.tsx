@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as outbox from '../../../features/shared/outbox';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { experienceRepository, locationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
+import type { Renovation } from '../../../models';
 import { serverStatus } from '../../../services/serverStatus';
 
 isolateTests();
@@ -364,6 +365,32 @@ describe('Reformes', () => {
     expect(openURL).toHaveBeenCalledWith('https://t.me/+turguilla');
     await press('leave-renovation');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'all' } }), WAIT);
+  });
+
+  describe('la fitxa de qui l\'organitza', () => {
+    const showMine = async (changes: Partial<Renovation> = {}) => {
+      const base = (await renovationRepository.list()).find((item) => item.id === 'r4')!;
+      jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, ...changes });
+      await renderScreen(RenovationScreen, { id: 'r4' });
+      await screen.findByTestId('renovation-organiser', {}, WAIT);
+    };
+
+    it('ensenya què es farà i què cal portar, i segueix podent-se editar i cancel·lar', async () => {
+      await showMine({ description: 'Pintar portes', materials_needed: 'Pinzells\n\n  Bosses  ' });
+      expect(await seeText(t('reform.what'))).toBeTruthy();
+      expect(screen.getByText('Pintar portes')).toBeTruthy();
+      expect(screen.getByText(t('reform.bring'))).toBeTruthy();
+      expect(screen.getByText('Pinzells')).toBeTruthy();
+      expect(screen.getByText('Bosses')).toBeTruthy();
+      expect(screen.getByTestId('edit-renovation')).toBeTruthy();
+      expect(screen.getByTestId('cancel-renovation')).toBeTruthy();
+    });
+
+    it.each([null, '', ' \n '])('sense res per portar (%j) no en surt l\'apartat', async (materials_needed) => {
+      await showMine({ materials_needed });
+      expect(await seeText(t('reform.what'))).toBeTruthy();
+      expect(screen.queryByText(t('reform.bring'))).toBeNull();
+    });
   });
 
   it('de la gent se\'n veuen les cares: fins a cinc, totes; si en són més, quatre i quants en falten', async () => {

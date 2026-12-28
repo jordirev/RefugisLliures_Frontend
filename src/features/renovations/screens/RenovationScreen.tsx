@@ -54,15 +54,21 @@ export function RenovationScreen() {
     </Row>
   );
   const place = refuge ? <RefugeListItem refuge={refuge} onPress={(id) => navigation.navigate('Refuge', { id })} withArrow /> : null;
-  const what = <Column gap={spacing.s8}><Text variant="section">{t('reform.what')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>;
+  const plan = (
+    <>
+      <Column gap={spacing.s8}><Text variant="section">{t('reform.what')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>
+      <Materials items={materialsOf(renovation)} />
+    </>
+  );
 
   if (role === 'organiser') {
     return (
       <Screen testID="renovation-organiser">
         <Header title={t('reform.mineDetail')} right={<IconButton testID="edit-renovation" icon="edit" look="raised" label={t('reform.edit')} onPress={() => navigation.navigate('RenovationForm', { id: renovation.id })} />} />
-        <Body gap={22} padding={styles.organiserBody}>
+        <Body gap={26} padding={styles.organiserBody}>
           {when(t('reform.peopleWithYou', { count: people.length }))}
           {place}
+          {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} onRemove={(person, name) => removePerson(person, t('reform.kicked', { name }))} />
           {confirming ? (
             <Column gap={spacing.s8}>
@@ -96,8 +102,7 @@ export function RenovationScreen() {
             </Column>
           </Card>
           {place}
-          {what}
-          <Materials items={materialsOf(renovation)} />
+          {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} />
           <SubmitError />
           <SubmitButton testID="leave-renovation" kind="dangerSoft" label={t('reform.leave')} action={leave} errorText={errorText} onDone={() => { show(t('reform.left')); navigation.popTo('Tabs', { screen: 'Renovations', params: { list: 'all' } }); }} />
@@ -111,8 +116,7 @@ export function RenovationScreen() {
       <Body aboveFooter gap={26} padding={styles.visitorBody}>
         {when(t('reform.peopleJoined', { count: people.length }))}
         {place}
-        {what}
-        <Materials items={materialsOf(renovation)} />
+        {plan}
         <People people={people} creatorUid={renovation.creator_uid} />
         <SubmitError />
       </Body>
