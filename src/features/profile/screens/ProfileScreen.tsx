@@ -10,6 +10,7 @@ import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { usePatience } from '../../shared/usePatience';
 import { useUnsent } from '../../shared/useUnsent';
+import { useMyPhoto } from '../useMyPhoto';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
 
@@ -22,6 +23,7 @@ export function ProfileScreen() {
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
   const { uid, user, stats, proposals, lastRefuges } = useProfileSummary();
   const { refreshUserData } = useAuth();
+  const { photo } = useMyPhoto();
   const waiting = !!uid && !user;
   const { failed: noProfile, again } = usePatience(waiting, () => void refreshUserData());
   const { notices, unseen } = useNotices();
@@ -38,8 +40,8 @@ export function ProfileScreen() {
         <View style={[styles.hero, { paddingTop: top + 8 }]}>
           <ContourBackground strength={0.28} fade={false} />
           <Row gap={spacing.s16} style={styles.identity}>
-            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')} onLongPress={() => navigation.navigate('EditProfile', { photo: true })}>
-              <Avatar name={user?.username} uri={user?.avatar_metadata?.url} cacheKey={user?.avatar_metadata?.key} size={72} />
+            <Press testID="open-profile-photo" accessibilityLabel={t('profilePage.openPhoto')} onPress={() => navigation.navigate('ProfilePhoto')}>
+              <Avatar name={user?.username} uri={photo?.url} cacheKey={photo?.key} size={72} />
             </Press>
             <Column flex={1} gap={spacing.s2}>
               <Text variant="title" tone="onBrand" testID="profile-name">{user?.username ?? ''}</Text>

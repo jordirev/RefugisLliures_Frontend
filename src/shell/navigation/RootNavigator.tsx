@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
-import { FloatingSpaceContext, Logo, SnackbarHost, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
+import { BlurredBehind, FloatingSpaceContext, Logo, SnackbarHost, layout, spacing, useScreenInsets, useSnackbar, themed, useThemed } from '../../design-system';
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
@@ -17,6 +17,7 @@ import { onOutboxFlushed } from '../../features/shared/outbox';
 import { useReconnect } from '../../features/shared/useConnectivity';
 import { UploadCard } from '../../features/shared/UploadCard';
 import { useUploadCard } from '../../features/shared/useUploadCard';
+import { keyUnderPhoto } from './keyUnderPhoto';
 import { linking } from './linking';
 import { TabsNavigator } from './TabsNavigator';
 import type { RootStackParamList } from './types';
@@ -62,7 +63,12 @@ export function RootNavigator() {
   const [screen, setScreen] = useState<keyof RootStackParamList | undefined>('Tabs');
   const upload = useUploadCard();
   const { bottom, tabBarBottom } = useScreenInsets();
-  const track = () => setScreen(navigation.getRootState()?.routes.at(-1)?.name as keyof RootStackParamList | undefined);
+  const [underPhoto, setUnderPhoto] = useState<string>();
+  const track = () => {
+    const routes = navigation.getRootState()?.routes ?? [];
+    setScreen(routes.at(-1)?.name as keyof RootStackParamList | undefined);
+    setUnderPhoto(keyUnderPhoto(routes));
+  };
   const onTabs = screen === 'Tabs';
   const above = onTabs ? tabBarBottom + layout.tabBarHeight + spacing.s12 : bottom + layout.buttonHeight + spacing.s12;
   const shown = stage === 'app' && WITH_UPLOADS.includes(screen) ? upload : null;
@@ -72,7 +78,11 @@ export function RootNavigator() {
   return (
     <NavigationContainer ref={navigation} linking={linking} theme={theme} onReady={track} onStateChange={track} documentTitle={{ formatter: () => 'Refugis Lliures' }}>
       <FloatingSpaceContext.Provider value={onTabs ? floating : 0}>
-        <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, contentStyle: styles.content }}>
+        <Stack.Navigator
+          id={undefined}
+          screenOptions={{ headerShown: false, contentStyle: styles.content }}
+          screenLayout={({ children, route }) => <BlurredBehind active={route.key === underPhoto}>{children}</BlurredBehind>}
+        >
           {stage === 'entry' ? (
             <Stack.Group navigationKey="entry">
               <Stack.Screen name="Login" component={LoginScreen} />

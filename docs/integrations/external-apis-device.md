@@ -22,7 +22,7 @@ L'app només demana la **ubicació**, i només quan algú toca «La meva ubicaci
 |---|---|---|
 | Ubicació | `expo-location` (última posició coneguda primer i GPS després; permís foreground, només el diàleg natiu d'Android; sense popup propi) | `src/repositories/http/deviceLocation.ts`; plugin a `app.config.js:76-81` |
 | Galeria (fotos/vídeos) | `expo-image-picker` | `src/features/shared/useMediaPicker.ts` |
-| Avatar | `expo-image-picker`, sense retall previ | `src/features/profile/screens/EditProfileScreen.tsx` |
+| Avatar | `expo-image-picker`, sense retall previ | `src/features/profile/screens/ProfilePhotoScreen.tsx` |
 | Compressió de vídeo | `react-native-compressor` 2 (reescrit amb Nitro Modules: requereix `react-native-nitro-modules` i build nativa nova; el config plugin `"react-native-compressor"` d'`app.config.js` continua existint i és un no-op; l'API `Video.compress`/`getVideoMetaData` no ha canviat) **[FET]**; comportament natiu al dispositiu **[NO VERIFICAT]** | `src/services/MediaUploadService.ts` (`loadCompressor`) |
 | Fitxers GPX, KML i PDF | `expo-file-system` (SAF a Android) i `expo-sharing` (iOS) | `src/features/shared/saveFile.ts` |
 | Full del refugi i còpia de les dades en PDF | `expo-print` (HTML → PDF, al mateix telèfon), `expo-asset` (lletres) i `Image.loadAsync` d'`expo-image` | `src/features/shared/pdf/` (comú), `src/features/refuge/pdf/`, `src/features/profile/pdf/` |

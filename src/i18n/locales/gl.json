@@ -1080,11 +1080,16 @@
     "photo": "Cambiar ou quitar a foto de perfil",
     "photoHint": "Toca a foto para cambiala",
     "choose": "Escoller outra foto",
+    "chooseFirst": "Escoller unha foto",
     "removePhoto": "Quitar a foto",
+    "photoSaved": "Foto cambiada",
+    "photoRemoved": "Foto quitada",
     "name": "Nome de usuario",
     "nameHint": "Veno os demais montañeiros.",
     "save": "Gardar",
     "saved": "Perfil gardado",
+    "unsaved": "Se saes agora, non se gardarán os cambios.",
+    "leave": "Saír sen gardar",
     "languageNote": "A app cambia ao instante."
   },
   "changeMail": {
