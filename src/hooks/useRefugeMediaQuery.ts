@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mediaRepository } from '../repositories';
-import { ImageMetadata } from '../models';
 import { queryKeys } from '../config/queryClient';
 import { dropMedia, invalidateMediaQueries } from './mediaInvalidation';
 
@@ -34,12 +33,7 @@ export function useDeleteRefugeMedia() {
       return { refugeId, mediaKey, experienceId, creatorUid };
     },
     onSuccess: ({ refugeId, mediaKey, creatorUid }) => {
-      queryClient.setQueryData<ImageMetadata[]>(queryKeys.refugeMedia(refugeId), (oldData) => {
-        if (!oldData) return [];
-        return oldData.filter((media) => media.key !== mediaKey);
-      });
-
-      dropMedia(queryClient, refugeId, mediaKey);
+      dropMedia(queryClient, refugeId, ({ key }) => key === mediaKey);
       invalidateMediaQueries(queryClient, { refugeId, uid: creatorUid || undefined });
     },
   });

@@ -205,7 +205,11 @@ const remote: Omit<Repositories, 'downloads'> = {
         return { experience };
       }),
     update: (id, input) => respond(() => ({ experience: Object.assign(required(db.experiences.find((item) => item.id === id), 'Experiència'), input, { modified_at: now() }) })),
-    remove: (id) => respond(() => void (db.experiences = db.experiences.filter((item) => item.id !== id))),
+    remove: (id) =>
+      respond(() => {
+        db.experiences = db.experiences.filter((item) => item.id !== id);
+        db.refuges.forEach((refuge) => { refuge.images_metadata = refuge.images_metadata?.filter((item) => item.experience_id !== id); });
+      }),
   },
 
   doubts: {
