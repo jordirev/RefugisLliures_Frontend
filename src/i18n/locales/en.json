@@ -752,7 +752,23 @@
       "moderate": "Moderate the photo",
       "delete": "Delete the photo",
       "deleted": "Photo deleted",
-      "gone": "This photo is no longer here"
+      "gone": "This photo is no longer here",
+      "video": {
+        "more": "More video options",
+        "report": "Report the video",
+        "moderate": "Moderate the video",
+        "delete": "Delete the video",
+        "deleted": "Video deleted"
+      }
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "back": "Back 10 seconds",
+      "forward": "Forward 10 seconds",
+      "time": "{{time}} of {{total}}",
+      "controls": "Show or hide the controls",
+      "failed": "The video couldn’t be played"
     }
   },
   "emergency": {
@@ -778,6 +794,7 @@
   "report": {
     "title": {
       "media": "Report the photo",
+      "video": "Report the video",
       "experience": "Report the experience",
       "doubt": "Report the question",
       "answer": "Report the reply"
