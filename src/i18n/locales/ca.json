@@ -977,6 +977,16 @@
     "lastRefuges": "Últims refugis",
     "seeAll": "Veure’ls tots"
   },
+  "firstSteps": {
+    "title": "Comença per aquí",
+    "done": "Fet",
+    "save": "Tria els teus preferits",
+    "saveText": "Toca el cor dels refugis on vulguis anar i els tindràs a Desats.",
+    "tell": "Explica una nit en un refugi",
+    "tellText": "Busca on has dormit i digues com l’has trobat.",
+    "reform": "Dona un cop de mà",
+    "reformText": "Apunta’t a una reforma o crea’n una."
+  },
   "notice": {
     "blocked": "El teu compte està bloquejat",
     "other": "Avís de moderació",

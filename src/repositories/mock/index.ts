@@ -38,6 +38,7 @@ if (startsWith('sessio=edat')) Object.assign(db.users.find((user) => user.uid ==
 if (startsWith('dades=buit')) {
   Object.assign(db.users.find((user) => user.uid === seed.ME)!, { favourite_refuges: [], visited_refuges: [], uploaded_photos_keys: [], num_shared_experiences: 0, num_renovated_refuges: 0 });
   db.proposals = db.proposals.filter((item) => item.creator_uid !== seed.ME);
+  db.renovations = db.renovations.filter((item) => item.creator_uid !== seed.ME).map((item) => ({ ...item, participants_uids: item.participants_uids?.filter((uid) => uid !== seed.ME) }));
   db.notices = [];
 }
 

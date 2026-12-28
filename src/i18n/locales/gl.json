@@ -977,6 +977,16 @@
     "lastRefuges": "Últimos refuxios",
     "seeAll": "Velos todos"
   },
+  "firstSteps": {
+    "title": "Comeza por aquí",
+    "done": "Feito",
+    "save": "Escolle os teus favoritos",
+    "saveText": "Toca o corazón dos refuxios aos que queiras ir e teralos en Gardados.",
+    "tell": "Conta unha noite nun refuxio",
+    "tellText": "Busca onde durmiches e di como o atopaches.",
+    "reform": "Bota unha man",
+    "reformText": "Apúntate a unha reforma ou organiza unha."
+  },
   "notice": {
     "blocked": "A túa conta está bloqueada",
     "other": "Aviso de moderación",

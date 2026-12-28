@@ -977,6 +977,16 @@
     "lastRefuges": "Azken aterpeak",
     "seeAll": "Ikusi guztiak"
   },
+  "firstSteps": {
+    "title": "Hasi hemendik",
+    "done": "Eginda",
+    "save": "Aukeratu zure gogokoak",
+    "saveText": "Sakatu joan nahi duzun aterpeen bihotza, eta Gordeta atalean izango dituzu.",
+    "tell": "Kontatu aterpe bateko gau bat",
+    "tellText": "Bilatu non egin duzun lo eta esan nola aurkitu duzun.",
+    "reform": "Lagundu",
+    "reformText": "Eman izena auzolan batean edo antolatu bat."
+  },
   "notice": {
     "blocked": "Zure kontua blokeatuta dago",
     "other": "Moderazio-oharra",

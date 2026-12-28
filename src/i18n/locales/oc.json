@@ -977,6 +977,16 @@
     "lastRefuges": "Darrèri refugis",
     "seeAll": "Veir-les toti"
   },
+  "firstSteps": {
+    "title": "Comença per ací",
+    "done": "Hèt",
+    "save": "Tria es tòns preferits",
+    "saveText": "Tòca eth còr des refugis a on volgues anar e les auràs en Sauvadi.",
+    "tell": "Explica ua net en un refugi",
+    "tellText": "Cèrca a on as dormit e ditz com l’as trobat.",
+    "reform": "Da un còp de man",
+    "reformText": "Apunta-te a ua reforma o organiza-ne ua."
+  },
   "notice": {
     "blocked": "Eth tòn compde ei bloquejat",
     "other": "Avís de moderacion",

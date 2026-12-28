@@ -977,6 +977,16 @@
     "lastRefuges": "Latest huts",
     "seeAll": "See all"
   },
+  "firstSteps": {
+    "title": "Start here",
+    "done": "Done",
+    "save": "Pick your favourites",
+    "saveText": "Tap the heart on the huts you’d like to visit and find them in Saved.",
+    "tell": "Tell us about a night in a hut",
+    "tellText": "Search for where you slept and say how you found it.",
+    "reform": "Lend a hand",
+    "reformText": "Join a repair or organise one."
+  },
   "notice": {
     "blocked": "Your account is blocked",
     "other": "Moderation notice",
