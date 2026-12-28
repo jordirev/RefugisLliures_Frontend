@@ -1,4 +1,4 @@
-import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
+import { mockNavigation, mockPreventRemove, renderScreen, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -8,6 +8,7 @@ import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposal
 import { ExperienceFormScreen } from '../../../features/refuge';
 import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
+import { SUBMIT_TIMEOUT_MS } from '../../../design-system/tokens';
 import { READ_MS } from '../../../features/shared/useTwoTaps';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -419,6 +420,27 @@ describe('Retirar una proposta pròpia', () => {
     expect(await mine()).toContain(id);
     await pressTwice();
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+  });
+
+  it('si es cancel·la quan ja no s\'esperava la resposta, tornar-ho a provar ho acaba', async () => {
+    const { id } = await propose.update();
+    const cancel = proposalRepository.cancel;
+    jest.spyOn(proposalRepository, 'cancel').mockImplementationOnce(async (proposalId) => {
+      await cancel(proposalId);
+      await new Promise((resolve) => setTimeout(resolve, SUBMIT_TIMEOUT_MS + 1000));
+    });
+    const wait = await renderWithClock(ProposalScreen, 'withdraw-proposal', { id });
+    const tapTwice = async () => {
+      await act(async () => { fireEvent.press(screen.getByTestId('withdraw-proposal')); });
+      await wait(READ_MS + 20);
+      await act(async () => { fireEvent.press(screen.getByTestId('withdraw-proposal')); });
+    };
+    await tapTwice();
+    await wait(SUBMIT_TIMEOUT_MS + 2000);
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+    await tapTwice();
+    await wait(1000);
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals');
   });
 
   it('revisant-ne una no surt', async () => {
