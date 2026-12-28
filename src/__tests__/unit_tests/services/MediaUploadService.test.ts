@@ -149,10 +149,23 @@ describe('MediaUploadService', () => {
         mimeType: 'video/quicktime',
         duration: 30000,
       });
-      expect(compressor.Video.compress).toHaveBeenCalledWith('file:///clip.mov', { compressionMethod: 'auto' });
+      expect(compressor.Video.compress).toHaveBeenCalledWith('file:///clip.mov', { compressionMethod: 'auto', maxSize: 1280 });
       expect(file).toEqual(
         expect.objectContaining({ uri: 'file:///clip.mov.compressed.mp4', contentType: 'video/mp4', mediaType: 'video' })
       );
+    });
+
+    it('la portada surt del vídeo que es pujarà', async () => {
+      const file = await MediaUploadService.prepareAsset({ uri: 'file:///clip.mov', mimeType: 'video/quicktime', duration: 30000 });
+      expect(compressor.createVideoThumbnail).toHaveBeenCalledWith('file:///clip.mov.compressed.mp4');
+      expect(file.poster).toBe('file:///thumbnails/portada.jpeg');
+    });
+
+    it('si no se\'n pot treure la portada, el vídeo es pot pujar igual', async () => {
+      compressor.createVideoThumbnail.mockRejectedValueOnce(new Error('cap fotograma'));
+      const file = await MediaUploadService.prepareAsset({ uri: 'file:///clip.mov', mimeType: 'video/quicktime', duration: 30000 });
+      expect(file).toMatchObject({ uri: 'file:///clip.mov.compressed.mp4', mediaType: 'video' });
+      expect(file.poster).toBeUndefined();
     });
 
     it('rebutja vídeos de més de 60 s sense comprimir-los', async () => {

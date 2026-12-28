@@ -751,7 +751,23 @@
       "moderate": "Moderar la foto",
       "delete": "Eliminar la foto",
       "deleted": "Foto eliminada",
-      "gone": "Aquesta foto ja no hi és"
+      "gone": "Aquesta foto ja no hi és",
+      "video": {
+        "more": "Més opcions del vídeo",
+        "report": "Denunciar el vídeo",
+        "moderate": "Moderar el vídeo",
+        "delete": "Eliminar el vídeo",
+        "deleted": "Vídeo eliminat"
+      }
+    },
+    "player": {
+      "play": "Reproduir",
+      "pause": "Pausar",
+      "back": "10 segons enrere",
+      "forward": "10 segons endavant",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar o amagar els controls",
+      "failed": "No s’ha pogut reproduir el vídeo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denunciar la foto",
+      "video": "Denunciar el vídeo",
       "experience": "Denunciar l’experiència",
       "doubt": "Denunciar el dubte",
       "answer": "Denunciar la resposta"

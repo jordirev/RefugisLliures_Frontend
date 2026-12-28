@@ -345,6 +345,7 @@ jest.mock('react-native-compressor', () => ({
   },
   getVideoMetaData: jest.fn(() => Promise.resolve({ duration: 10, size: 1024, width: 1280, height: 720, extension: 'mp4' })),
   getFileSize: jest.fn(() => Promise.resolve('1024')),
+  createVideoThumbnail: jest.fn(() => Promise.resolve({ path: 'file:///thumbnails/portada.jpeg', size: 1024, mime: 'image/jpeg', width: 720, height: 1280 })),
 }));
 
 jest.mock('expo-image', () => {

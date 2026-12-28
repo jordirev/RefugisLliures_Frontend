@@ -192,7 +192,42 @@ describe('Fotos', () => {
   });
 });
 
+describe('Un vídeo es diu vídeo', () => {
+  const clip = (creator_uid: string) => ({ key: 'v1', url: 'https://x/v.mp4', uploaded_at: '2026-12-01', creator_uid, media_type: 'video' as const });
+  const openVideo = async (creator: string) => {
+    jest.spyOn(mediaRepository, 'listByRefuge').mockResolvedValue([clip(creator)]);
+    await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: 'v1' });
+    await act(async () => { fireEvent.press(await screen.findByLabelText(t('photo.viewer.video.more'), {}, WAIT)); });
+  };
+
+  it('el meu s\'elimina com a vídeo, i l\'avís també ho diu', async () => {
+    await openVideo('marta');
+    expect(screen.getByText(t('photo.viewer.video.delete'))).toBeTruthy();
+    expect(screen.queryByText(t('photo.viewer.delete'))).toBeNull();
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('photo-delete')); });
+    expect(screen.getByText(t('photo.viewer.video.deleted'))).toBeTruthy();
+    await wait(UNDO_MS + 100);
+  });
+
+  it('el d\'un altre es denuncia com a vídeo', async () => {
+    await openVideo('pau');
+    expect(screen.getByText(t('photo.viewer.video.report'))).toBeTruthy();
+    expect(screen.queryByText(t('photo.viewer.report'))).toBeNull();
+  });
+});
+
 describe('Pujar fotos', () => {
+  it('un vídeo triat ensenya la portada amb la marca de reproduir; sense portada, només la marca', async () => {
+    jest.spyOn(mediaRepository, 'pick').mockResolvedValue([{ uri: 'a.mp4' }, { uri: 'b.mp4' }]);
+    jest.spyOn(mediaRepository, 'prepare').mockImplementation(async ({ uri }) => ({ uri, contentType: 'video/mp4', size: 1, mediaType: 'video', poster: uri === 'a.mp4' ? 'file:///a.jpeg' : undefined }));
+    await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    await press('add-media');
+    expect((await screen.findByTestId('poster-0', {}, WAIT)).props.source).toEqual({ uri: 'file:///a.jpeg' });
+    expect(screen.queryByTestId('poster-1')).toBeNull();
+    expect(screen.getByTestId('media-1')).toBeTruthy();
+  });
+
   it('avisa del vídeo massa llarg, en deixa treure i publica la resta', async () => {
     const upload = jest.spyOn(mediaRepository, 'upload');
     // Jest resol totes les imatges a la mateixa adreça; al telèfon cada fitxer té la seva

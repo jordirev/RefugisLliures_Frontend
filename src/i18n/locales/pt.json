@@ -751,7 +751,23 @@
       "moderate": "Moderar a foto",
       "delete": "Eliminar a foto",
       "deleted": "Foto eliminada",
-      "gone": "Esta foto já não está aqui"
+      "gone": "Esta foto já não está aqui",
+      "video": {
+        "more": "Mais opções do vídeo",
+        "report": "Denunciar o vídeo",
+        "moderate": "Moderar o vídeo",
+        "delete": "Eliminar o vídeo",
+        "deleted": "Vídeo eliminado"
+      }
+    },
+    "player": {
+      "play": "Reproduzir",
+      "pause": "Pausar",
+      "back": "Recuar 10 segundos",
+      "forward": "Avançar 10 segundos",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar ou ocultar os controlos",
+      "failed": "Não foi possível reproduzir o vídeo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denunciar a foto",
+      "video": "Denunciar o vídeo",
       "experience": "Denunciar a experiência",
       "doubt": "Denunciar a dúvida",
       "answer": "Denunciar a resposta"

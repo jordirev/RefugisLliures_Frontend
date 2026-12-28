@@ -31,6 +31,8 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
   );
 }
 
+const textKey = (photo: ImageMetadata, text: 'more' | 'report' | 'moderate' | 'delete' | 'deleted') => `photo.viewer.${isVideo(photo) ? 'video.' : ''}${text}`;
+
 function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }) {
   const { t, i18n } = useTranslation();
   const { name, avatar } = useAuthor(photo.creator_uid);
@@ -42,7 +44,7 @@ function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }
         {imported ? <SourceTag url={photo.external_source_url} /> : <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>}
         <Text variant="small" tone="onBrandSoft">{formatLongDate(photoDate(photo), i18n.language)}</Text>
       </Column>
-      <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t('photo.viewer.more')} onPress={onMore} />
+      <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t(textKey(photo, 'more'))} onPress={onMore} />
     </Row>
   );
 }
@@ -75,13 +77,13 @@ export function PhotoViewerScreen() {
   const isMine = photo?.creator_uid === firebaseUser?.uid;
 
   const menu: MenuItem[] = [];
-  if (photo && !isMine) menu.push({ icon: 'flag', label: t('photo.viewer.report'), testID: 'photo-report', onPress: () => navigation.navigate('Report', { target: 'media', id: photo.key, refugeId }) });
-  if (report) menu.push({ icon: 'shield', label: t('photo.viewer.moderate'), testID: 'photo-moderate', onPress: () => navigation.navigate('ReviewReport', { id: report.id }) });
+  if (photo && !isMine) menu.push({ icon: 'flag', label: t(textKey(photo, 'report')), testID: 'photo-report', onPress: () => navigation.navigate('Report', { target: 'media', id: photo.key, refugeId }) });
+  if (photo && report) menu.push({ icon: 'shield', label: t(textKey(photo, 'moderate')), testID: 'photo-moderate', onPress: () => navigation.navigate('ReviewReport', { id: report.id }) });
   if (photo && (isMine || (isAdmin && !report))) {
     menu.push({
-      icon: 'trash', label: t('photo.viewer.delete'), tone: 'danger', testID: 'photo-delete',
+      icon: 'trash', label: t(textKey(photo, 'delete')), tone: 'danger', testID: 'photo-delete',
       onPress: () => {
-        remove(photo.key, t('photo.viewer.deleted'), () => deletePhoto({ refugeId, mediaKey: photo.key, experienceId: photo.experience_id, creatorUid: photo.creator_uid }));
+        remove(photo.key, t(textKey(photo, 'deleted')), () => deletePhoto({ refugeId, mediaKey: photo.key, experienceId: photo.experience_id, creatorUid: photo.creator_uid }));
         goBack();
       },
     });
