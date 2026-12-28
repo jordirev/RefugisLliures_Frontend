@@ -1,16 +1,27 @@
 import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Column, Icon, Photo, Press, Row, Tag, Text, spacing, themed, useColors, useThemed } from '../../../design-system';
+import { Card, Icon, Photo, PhotoCaption, Press, Row, Tag, Text, spacing, themed, themes, useColors, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Location, Renovation } from '../../../models';
-import { placeOf } from '../../shared/refugeView';
+import { kindOf, placeOf } from '../../shared/refugeView';
 import { useCover } from '../../shared/useCover';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { formatRange, isOver } from '../renovationView';
 import { useRenovationPeople } from '../useRenovationPeople';
 import { DateBlock } from './DateBlock';
 
-const Cover = ({ refuge }: { refuge: Location }) => <Photo testID="renovation-cover" source={useCover(refuge)} recyclingKey={refuge.id} style={StyleSheet.absoluteFill} />;
+function Cover({ refuge }: { refuge: Location }) {
+  const cover = useCover(refuge);
+  const isDrawing = typeof cover === 'number';
+  return (
+    <View style={[StyleSheet.absoluteFill, isDrawing && { backgroundColor: themes.light.kind[kindOf(refuge.type)].ground, paddingBottom: DRAWING_LIFT }]}>
+      <Photo testID="renovation-cover" source={cover} recyclingKey={refuge.id} style={fill} />
+    </View>
+  );
+}
+
+const DRAWING_LIFT = 64;
+const fill = { flex: 1 };
 
 export const RenovationCard = memo(function RenovationCard({ renovation, uid, onPress }: { renovation: Renovation; uid?: string; onPress: (id: string) => void }) {
   const colors = useColors();
@@ -22,30 +33,30 @@ export const RenovationCard = memo(function RenovationCard({ renovation, uid, on
   const name = refuge?.name ?? '';
   return (
     <Card>
-      <Press testID={`renovation-${renovation.id}`} onPress={() => onPress(renovation.id)} accessibilityLabel={[name, formatRange(renovation.ini_date, renovation.fin_date, i18n.language, t), t('reform.people', { count: people.length }), role].filter(Boolean).join(', ')}>
-        <View testID="renovation-cover-space" style={styles.cover}>
-          {refuge ? <Cover refuge={refuge} /> : null}
+      <Press testID={`renovation-${renovation.id}`} onPress={() => onPress(renovation.id)} accessibilityLabel={[name, formatRange(renovation.ini_date, renovation.fin_date, i18n.language, t), t('reform.people', { count: people.length }), role].filter(Boolean).join(', ')} style={styles.card}>
+        {refuge ? <Cover refuge={refuge} /> : null}
+        <Row style={styles.top}>
           <DateBlock renovation={renovation} onPhoto />
           {role ? <Tag label={role} background={colors.surface} /> : null}
-        </View>
-        <Column gap={3} style={styles.body}>
-          <Text variant="card" numberOfLines={2}>{name}</Text>
-          <Text variant="small" tone="soft" numberOfLines={1}>{refuge ? placeOf(refuge) : ''}</Text>
-          <Text variant="small" numberOfLines={2} style={styles.what}>{renovation.description}</Text>
-          <Row gap={spacing.s6} style={styles.people}>
-            <Icon name="users" size={17} color={colors.textSoft} />
-            <Text variant="small" tone="soft" style={styles.flex}>{t('reform.people', { count: people.length })}</Text>
+        </Row>
+        <PhotoCaption>
+          <Text variant="card" tone="onBrand" numberOfLines={2}>{name}</Text>
+          <Row gap={spacing.s6}>
+            <Text variant="small" tone="onBrand" numberOfLines={1} style={styles.place}>{refuge ? placeOf(refuge) : ''}</Text>
+            <View style={styles.whole}><Icon name="users" size={17} color={colors.textOnBrand} /></View>
+            <Text variant="small" tone="onBrand" style={styles.whole}>{t('reform.people', { count: people.length })}</Text>
           </Row>
-        </Column>
+          <Text variant="small" tone="onBrand" numberOfLines={2} style={styles.what}>{renovation.description}</Text>
+        </PhotoCaption>
       </Press>
     </Card>
   );
 });
 
 const sheet = themed((colors) => StyleSheet.create({
-  flex: { flex: 1 },
-  cover: { minHeight: 148, padding: spacing.s12, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.s12, backgroundColor: colors.surfaceAccent },
-  body: { paddingTop: spacing.s12, paddingHorizontal: spacing.s16, paddingBottom: spacing.s14 },
+  card: { minHeight: 236, justifyContent: 'space-between', backgroundColor: colors.surfaceAccent },
+  top: { alignItems: 'flex-start', justifyContent: 'space-between', padding: spacing.s12, paddingBottom: 0 },
+  place: { flexShrink: 1 },
+  whole: { flexShrink: 0 },
   what: { paddingTop: 3 },
-  people: { paddingTop: spacing.s6 },
 }));

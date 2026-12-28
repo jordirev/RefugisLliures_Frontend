@@ -4,7 +4,7 @@ import { renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, WAIT } from '../../testHelpers/actions';
 import { RenovationCard } from '../../../features/renovations/components/RenovationCard';
-import { kindImage, kindOf } from '../../../features/shared/refugeView';
+import { kindImage, kindOf, placeOf } from '../../../features/shared/refugeView';
 import { refugeRepository, renovationRepository } from '../../../repositories';
 import type { Location, Renovation } from '../../../models';
 
@@ -33,11 +33,18 @@ describe('Targeta d\'una reforma', () => {
     expect([await source()].flat()[0]).toEqual(kindImage(kindOf(refuge.type)));
   });
 
-  it('mentre no se sap el refugi, reserva el lloc sense ensenyar cap dibuix que no toca', async () => {
+  it('diu on és i quanta gent hi va', async () => {
+    const { renovation, refuge } = await setUp([PHOTO]);
+    await source();
+    expect(screen.getByText(placeOf(refuge))).toBeTruthy();
+    expect(screen.getByText(t('reform.people', { count: renovation.participants_uids!.length + 1 }))).toBeTruthy();
+  });
+
+  it('mentre no se sap el refugi, ja es llegeix, sense ensenyar cap dibuix que no toca', async () => {
     jest.spyOn(refugeRepository, 'list').mockReturnValue(new Promise(() => {}));
     const [renovation] = await renovationRepository.list();
     await renderScreen(() => <RenovationCard renovation={renovation} onPress={jest.fn()} />);
-    expect(screen.getByTestId('renovation-cover-space')).toBeTruthy();
+    expect(await screen.findByText(renovation.description, {}, WAIT)).toBeTruthy();
     expect(screen.queryByTestId('renovation-cover')).toBeNull();
   });
 
