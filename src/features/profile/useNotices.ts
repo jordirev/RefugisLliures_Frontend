@@ -13,7 +13,8 @@ export function useNotices() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
   const queryClient = useQueryClient();
-  const { data: notices = NONE, isLoading } = useModerationNotices(uid);
+  const { data, isLoading } = useModerationNotices(uid);
+  const notices = data ?? NONE;
   const storageKey = seenNoticesKey(uid);
   const { data: seen } = useQuery({
     queryKey: ['users', uid, 'seenNotices'],
@@ -28,7 +29,7 @@ export function useNotices() {
     AsyncStorage.setItem(storageKey, JSON.stringify(ids)).catch(() => undefined);
   }, [notices, queryClient, storageKey, uid]);
   const unseen = seen ? notices.filter((notice) => !seen.includes(notice.id)).length : 0;
-  return { notices, unseen, isLoading, markSeen };
+  return { notices, unseen, isLoading, isKnown: !!data, markSeen };
 }
 
 export function useProfileAlerts() {
