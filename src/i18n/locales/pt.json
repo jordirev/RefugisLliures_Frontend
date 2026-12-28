@@ -1466,7 +1466,11 @@
     "uploading": "A enviar",
     "uploadingText": "Pode demorar um pouco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
-    "files_other": "{{count}} ficheiros"
+    "files_other": "{{count}} ficheiros",
+    "progress": "A enviar {{current}} de {{total}}",
+    "allSent": "Tudo enviado",
+    "queueTitle": "Na fila",
+    "fileProgress": "Ficheiro {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificações",

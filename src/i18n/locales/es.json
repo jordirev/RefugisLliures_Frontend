@@ -1466,7 +1466,11 @@
     "uploading": "Subiendo",
     "uploadingText": "Puede tardar un rato. Deja la app abierta.",
     "files_one": "{{count}} archivo",
-    "files_other": "{{count}} archivos"
+    "files_other": "{{count}} archivos",
+    "progress": "Subiendo {{current}} de {{total}}",
+    "allSent": "Todo subido",
+    "queueTitle": "En cola",
+    "fileProgress": "Archivo {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificaciones",

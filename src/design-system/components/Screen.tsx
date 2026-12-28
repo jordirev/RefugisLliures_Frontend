@@ -29,11 +29,14 @@ function useKeyboardOpen() {
 }
 
 export const BelowBannerContext = createContext(false);
+/** El que ocupa el que flota sobre la barra de pestanyes. */
+export const FloatingSpaceContext = createContext(0);
 
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
   const typing = useContext(KeyboardContext);
   const belowBanner = useContext(BelowBannerContext);
+  const floating = useContext(FloatingSpaceContext);
   const above = (extra: number, least: number) => (insets.bottom >= layout.buttonBar ? insets.bottom + extra : Math.max(insets.bottom, least));
   const tabBarBottom = above(spacing.s8, layout.tabBarBottom);
   const systemBar = !typing && insets.bottom >= layout.buttonBar ? insets.bottom : 0;
@@ -41,9 +44,10 @@ export function useScreenInsets() {
     top: belowBanner ? layout.topInsetBelowBanner : Math.max(insets.top + spacing.s4, layout.topInset),
     bottom: typing ? spacing.s12 : above(spacing.s12, layout.bottomInset),
     tabBarBottom,
+    floating,
     systemBar,
     scrollEnd: insets.bottom - systemBar,
-    tabScrollEnd: tabBarBottom - layout.tabBarBottom - systemBar,
+    tabScrollEnd: tabBarBottom - layout.tabBarBottom - systemBar + floating,
   };
 }
 
