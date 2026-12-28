@@ -1003,6 +1003,16 @@
     "lastRefuges": "Últims refugis",
     "seeAll": "Veure’ls tots"
   },
+  "firstSteps": {
+    "title": "Comença per aquí",
+    "done": "Fet",
+    "save": "Tria els teus preferits",
+    "saveText": "Toca el cor dels refugis on vulguis anar i els tindràs a Desats.",
+    "photo": "Penja una foto d’un refugi",
+    "photoText": "Si en tens alguna, busca el refugi i afegeix-la.",
+    "tell": "Explica una nit en un refugi",
+    "tellText": "Busca el refugi i comparteix la teva experiència."
+  },
   "notice": {
     "blocked": "El teu compte està bloquejat",
     "other": "Avís de moderació",
@@ -1252,11 +1262,6 @@
         "action": "Cancel·lar la proposta",
         "text": "S’esborrarà i no es revisarà. No es pot desfer.",
         "done": "Proposta cancel·lada"
-      },
-      "approved": {
-        "action": "Eliminar la proposta",
-        "text": "Deixaràs de veure-la, però el canvi es queda a l’app. No es pot desfer.",
-        "done": "Proposta eliminada"
       },
       "rejected": {
         "action": "Eliminar la proposta",

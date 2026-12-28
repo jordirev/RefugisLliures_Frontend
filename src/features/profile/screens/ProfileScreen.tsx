@@ -8,26 +8,30 @@ import { formatMonthYear } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
+import type { OutboxJob } from '../../shared/outbox';
 import { usePatience } from '../../shared/usePatience';
 import { useUnsent } from '../../shared/useUnsent';
+import { FirstSteps } from '../components/FirstSteps';
 import { useMyPhoto } from '../useMyPhoto';
 import { useNotices } from '../useNotices';
 import { useProfileSummary } from '../useProfileSummary';
 
 const STATS = ['visited', 'reforms', 'experiences', 'photos'] as const;
+const CONTRIBUTIONS: readonly OutboxJob['kind'][] = ['experience', 'visited', 'correction', 'refuge'];
 
 export function ProfileScreen() {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { top, systemBar, tabScrollEnd } = useScreenInsets();
-  const { uid, user, stats, proposals, lastRefuges } = useProfileSummary();
+  const { uid, user, stats, proposals, lastRefuges, isNew } = useProfileSummary();
   const { refreshUserData } = useAuth();
   const { photo } = useMyPhoto();
   const waiting = !!uid && !user;
   const { failed: noProfile, again } = usePatience(waiting, () => void refreshUserData());
-  const { notices, unseen } = useNotices();
+  const { notices, unseen, isKnown } = useNotices();
   const pending = useUnsent();
+  const isStarting = isNew && isKnown && !notices.length && !pending.some(({ job }) => CONTRIBUTIONS.includes(job.kind));
   const failed = pending.filter((item) => item.failed).length;
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
@@ -70,6 +74,7 @@ export function ProfileScreen() {
               {notices.length ? <ListRow testID="open-notices" icon="shield" title={t('profilePage.notices')} subtitle={noticeText} onPress={() => navigation.navigate('Notices')} /> : null}
             </Rows>
           </Card> : null}
+          {isStarting ? <FirstSteps hasSaved={stats.saved > 0} hasPhoto={stats.photos > 0} /> : null}
           {lastRefuges.length ? (
             <Column gap={spacing.s10} style={styles.last}>
               <SectionHeader title={t('profilePage.lastRefuges')} action={t('profilePage.seeAll')} onAction={() => navigation.navigate('Tabs', { screen: 'Saved', params: { list: 'visited' } })} />

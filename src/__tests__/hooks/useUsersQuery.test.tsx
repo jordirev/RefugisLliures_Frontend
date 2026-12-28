@@ -362,6 +362,15 @@ describe('useAddVisitedRefuge', () => {
     queryClient.clear();
   });
 
+  it('torna a demanar els visitats, perquè el perfil ensenyi el refugi nou', async () => {
+    mockedService.addVisitedRefuge.mockResolvedValue(mockRefuge);
+    const key = [...queryKeys.visitedRefuges('user-123'), 'dates'];
+    queryClient.setQueryData(key, []);
+    const { result } = await renderHook(() => useAddVisitedRefuge(), { wrapper: createWrapper(queryClient) });
+    await act(async () => { await result.current.mutateAsync({ uid: 'user-123', refugeId: 'refuge-1' }); });
+    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
   it('should add refuge to visited', async () => {
     mockedService.addVisitedRefuge.mockResolvedValue(mockRefuge);
 

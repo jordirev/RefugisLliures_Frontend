@@ -1003,6 +1003,16 @@
     "lastRefuges": "Darrèri refugis",
     "seeAll": "Veir-les toti"
   },
+  "firstSteps": {
+    "title": "Comença per ací",
+    "done": "Hèt",
+    "save": "Tria es tòns preferits",
+    "saveText": "Tòca eth còr des refugis a on volgues anar e les auràs en Sauvadi.",
+    "photo": "Puja ua foto d’un refugi",
+    "photoText": "Se n’as quauqua, cèrca eth refugi e ahig-la.",
+    "tell": "Explica ua net en un refugi",
+    "tellText": "Cèrca eth refugi e compartís era tua experiéncia."
+  },
   "notice": {
     "blocked": "Eth tòn compde ei bloquejat",
     "other": "Avís de moderacion",
@@ -1252,11 +1262,6 @@
         "action": "Anullar era prepausa",
         "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
         "done": "Prepausa anullada"
-      },
-      "approved": {
-        "action": "Eliminar era prepausa",
-        "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
-        "done": "Prepausa eliminada"
       },
       "rejected": {
         "action": "Eliminar era prepausa",

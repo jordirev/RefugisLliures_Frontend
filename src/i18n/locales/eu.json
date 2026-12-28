@@ -1003,6 +1003,16 @@
     "lastRefuges": "Azken aterpeak",
     "seeAll": "Ikusi guztiak"
   },
+  "firstSteps": {
+    "title": "Hasi hemendik",
+    "done": "Eginda",
+    "save": "Aukeratu zure gogokoak",
+    "saveText": "Sakatu joan nahi duzun aterpeen bihotza, eta Gordeta atalean izango dituzu.",
+    "photo": "Igo aterpe baten argazkia",
+    "photoText": "Baten bat baduzu, bilatu aterpea eta gehitu.",
+    "tell": "Kontatu aterpe bateko gau bat",
+    "tellText": "Bilatu aterpea eta partekatu zure esperientzia."
+  },
   "notice": {
     "blocked": "Zure kontua blokeatuta dago",
     "other": "Moderazio-oharra",
@@ -1252,11 +1262,6 @@
         "action": "Bertan behera utzi proposamena",
         "text": "Ezabatu egingo da eta ez da berrikusiko. Ezin da desegin.",
         "done": "Proposamena bertan behera geratu da"
-      },
-      "approved": {
-        "action": "Ezabatu proposamena",
-        "text": "Ez duzu gehiago ikusiko, baina aldaketa aplikazioan geratuko da. Ezin da desegin.",
-        "done": "Proposamena ezabatu da"
       },
       "rejected": {
         "action": "Ezabatu proposamena",

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { forgetRefugeDraft, savedRefugeDraft } from '../../../features/proposals/savedDraft';
-import { mockNavigation, mockPreventRemove, renderScreen } from '../../testHelpers/renderScreen';
+import { mockNavigation, mockPreventRemove, renderScreen, renderWithClock } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, seeText, type, wait, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -10,6 +10,7 @@ import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposal
 import { ExperienceFormScreen } from '../../../features/refuge';
 import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
+import { SUBMIT_TIMEOUT_MS } from '../../../design-system/tokens';
 import { READ_MS } from '../../../features/shared/useTwoTaps';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -591,19 +592,29 @@ describe('Retirar una proposta pròpia', () => {
     expect(await mine()).not.toContain(id);
   });
 
-  it.each(['approved', 'rejected'] as const)('una de resolta s\'elimina de la llista (%s)', async (status) => {
+  it('una d\'aprovada no es pot cancel·lar ni eliminar', async () => {
     const { id } = await propose.update();
-    await (status === 'approved' ? proposalRepository.approve(id) : proposalRepository.reject(id, 'No'));
+    await proposalRepository.approve(id);
+    await renderScreen(ProposalScreen, { id });
+    expect(await seeText(/^Aprovada el /)).toBeTruthy();
+    expect(screen.queryByTestId('withdraw-proposal')).toBeNull();
+    await expect(proposalRepository.remove(id)).rejects.toMatchObject({ code: 'already_reviewed' });
+    expect(await mine()).toContain(id);
+  });
+
+  it('una de rebutjada s\'elimina de la llista', async () => {
+    const { id } = await propose.update();
+    await proposalRepository.reject(id, 'No');
     const remove = jest.spyOn(proposalRepository, 'remove');
     await renderScreen(ProposalScreen, { id });
-    expect(await seeText(t(`propose.withdraw.${status}.text`))).toBeTruthy();
+    expect(await seeText(t('propose.withdraw.rejected.text'))).toBeTruthy();
     await pressTwice();
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(remove).toHaveBeenCalledWith(id);
     expect(await mine()).not.toContain(id);
   });
 
-  it('si l\'aproven mentre la cancel·les, ho diu, ensenya el resultat i torna a demanar confirmació', async () => {
+  it('si l\'aproven mentre la cancel·les, ho diu, ensenya el resultat i ja no deixa retirar-la', async () => {
     const { id } = await propose.update();
     const remove = jest.spyOn(proposalRepository, 'remove');
     await renderScreen(ProposalScreen, { id });
@@ -612,8 +623,7 @@ describe('Retirar una proposta pròpia', () => {
     await pressTwice();
     expect(await seeText(t('propose.alreadyReviewed'))).toBeTruthy();
     expect(await seeText(/^Aprovada el /)).toBeTruthy();
-    expect(screen.queryByText(t('reform.tapToConfirm'))).toBeNull();
-    expect(screen.getByText(t('propose.withdraw.approved.action'))).toBeTruthy();
+    expect(screen.queryByTestId('withdraw-proposal')).toBeNull();
     expect(remove).not.toHaveBeenCalled();
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
   });
@@ -627,6 +637,27 @@ describe('Retirar una proposta pròpia', () => {
     expect(await mine()).toContain(id);
     await pressTwice();
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+  });
+
+  it('si es cancel·la quan ja no s\'esperava la resposta, tornar-ho a provar ho acaba', async () => {
+    const { id } = await propose.update();
+    const cancel = proposalRepository.cancel;
+    jest.spyOn(proposalRepository, 'cancel').mockImplementationOnce(async (proposalId) => {
+      await cancel(proposalId);
+      await new Promise((resolve) => setTimeout(resolve, SUBMIT_TIMEOUT_MS + 1000));
+    });
+    const wait = await renderWithClock(ProposalScreen, 'withdraw-proposal', { id });
+    const tapTwice = async () => {
+      await act(async () => { fireEvent.press(screen.getByTestId('withdraw-proposal')); });
+      await wait(READ_MS + 20);
+      await act(async () => { fireEvent.press(screen.getByTestId('withdraw-proposal')); });
+    };
+    await tapTwice();
+    await wait(SUBMIT_TIMEOUT_MS + 2000);
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+    await tapTwice();
+    await wait(1000);
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals');
   });
 
   it('revisant-ne una no surt', async () => {

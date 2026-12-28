@@ -20,7 +20,7 @@ export function useProposal(id: string, review = false) {
   return {
     proposal,
     approvedBefore,
-    isMine,
+    uid: firebaseUser?.uid,
     canConfirm: isMine && !review && proposal?.status === 'to_check',
     canReview: isAdmin && review && proposal?.status === 'pending',
     isLoading: admin === undefined || mine.isLoading || all.isLoading,

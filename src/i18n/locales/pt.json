@@ -1003,6 +1003,16 @@
     "lastRefuges": "Últimos refúgios",
     "seeAll": "Ver todos"
   },
+  "firstSteps": {
+    "title": "Começa por aqui",
+    "done": "Feito",
+    "save": "Escolhe os teus favoritos",
+    "saveText": "Toca no coração dos refúgios aonde queres ir e vais tê-los em Guardados.",
+    "photo": "Envia uma foto de um refúgio",
+    "photoText": "Se tiveres alguma, procura o refúgio e adiciona-a.",
+    "tell": "Conta uma noite num refúgio",
+    "tellText": "Procura o refúgio e partilha a tua experiência."
+  },
   "notice": {
     "blocked": "A tua conta está bloqueada",
     "other": "Aviso de moderação",
@@ -1252,11 +1262,6 @@
         "action": "Cancelar a proposta",
         "text": "Será apagada e não será revista. Não é possível anular.",
         "done": "Proposta cancelada"
-      },
-      "approved": {
-        "action": "Eliminar a proposta",
-        "text": "Deixarás de a ver, mas a alteração fica na app. Não é possível anular.",
-        "done": "Proposta eliminada"
       },
       "rejected": {
         "action": "Eliminar a proposta",

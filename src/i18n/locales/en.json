@@ -1003,6 +1003,16 @@
     "lastRefuges": "Latest huts",
     "seeAll": "See all"
   },
+  "firstSteps": {
+    "title": "Start here",
+    "done": "Done",
+    "save": "Pick your favourites",
+    "saveText": "Tap the heart on the huts you’d like to visit and find them in Saved.",
+    "photo": "Share a photo of a hut",
+    "photoText": "If you have one, search for the hut and add it.",
+    "tell": "Tell us about a night in a hut",
+    "tellText": "Search for the hut and share your experience."
+  },
   "notice": {
     "blocked": "Your account is blocked",
     "other": "Moderation notice",
@@ -1252,11 +1262,6 @@
         "action": "Cancel the suggestion",
         "text": "It’ll be deleted and won’t be reviewed. This can’t be undone.",
         "done": "Suggestion cancelled"
-      },
-      "approved": {
-        "action": "Delete the suggestion",
-        "text": "You won’t see it any more, but the change stays in the app. This can’t be undone.",
-        "done": "Suggestion deleted"
       },
       "rejected": {
         "action": "Delete the suggestion",

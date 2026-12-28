@@ -21,7 +21,7 @@ export function RejectProposalScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'RejectProposal'>>();
   const { show } = useSnackbar();
   const { proposal: found, canReview, isLoading, reject } = useProposal(params.id, true);
-  const proposal = useLastSeen(canReview && found ? found : undefined);
+  const proposal = useLastSeen(canReview && found ? found : undefined, params.id);
   const { name, isKnown } = useAuthor(proposal?.creator_uid);
   const [reason, setReason] = useState<(typeof REASONS)[number]>('unverified');
   const [text, setText] = useState('');

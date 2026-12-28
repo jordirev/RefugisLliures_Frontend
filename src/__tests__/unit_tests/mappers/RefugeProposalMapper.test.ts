@@ -360,3 +360,8 @@ describe('RefugeProposalMapper', () => {
     });
   });
 });
+
+it.each([['pending', 'pending'], ['approved', 'approved'], ['rejected', 'rejected'], ['to_check', 'to_check'], ['archived', 'pending']])(
+  'un estat que aquesta versió no coneix compta com a sense revisar (%s)', (status, expected) => {
+    expect(mapRefugeProposalFromDTO({ id: 'p', action: 'delete', payload: null, status } as any).status).toBe(expected);
+  });

@@ -59,13 +59,14 @@ function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) 
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
-  const { proposal: found, approvedBefore, canReview, canConfirm, isMine, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
-  const proposal = useLastSeen(found ?? undefined);
+  const { proposal: found, approvedBefore, canReview, canConfirm, uid, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
+  const proposal = useLastSeen(found ?? undefined, params.id);
   const isReview = !!params.review;
   const [edited, setEdited] = useState<Partial<PlaceDraft>>({});
   const [errors, setErrors] = useState<DraftErrors>({});
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
+  const isMine = proposal.creator_uid === uid;
   const place = { ...placeDraftOf(proposal.payload ?? {}), ...edited };
   const changes = changesOf(proposal, i18n.language, t).filter(({ key }) => !canConfirm || !(key in place));
   const validate = () => {
@@ -102,7 +103,7 @@ function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) 
           </Column>
         ) : null}
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
-        {isMine && !isReview ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
+        {isMine && !isReview && proposal.status !== 'approved' ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
       {canConfirm ? (

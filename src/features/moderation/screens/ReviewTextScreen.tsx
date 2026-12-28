@@ -15,7 +15,7 @@ export function ReviewTextScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'ReviewText'>>();
   const { items, isLoading } = useReportQueue();
-  const item = useLastSeen(items.find((entry) => entry.kind === 'text' && entry.reports.some(({ id }) => id === params.id)));
+  const item = useLastSeen(items.find((entry) => entry.kind === 'text' && entry.reports.some(({ id }) => id === params.id)), params.id);
   const report = item?.kind === 'text' ? item.report : undefined;
   const { name } = useAuthor(report?.content_creator_uid);
   const { mutateAsync: resolve } = useResolveTextReport();

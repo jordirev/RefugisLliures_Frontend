@@ -42,6 +42,7 @@ async function isGone(response: Response): Promise<boolean> {
 async function withdraw(response: Response, other: string): Promise<void> {
   if (response.ok || (await isGone(response))) return;
   if (response.status === 404) throw new Error(other);
+  if (response.status === 409) throw new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409);
   throw await failure(response, { fixed: COMMON_FAILURES, other });
 }
 
@@ -143,7 +144,6 @@ export class RefugeProposalsService {
 
   static async cancelProposal(proposalId: string): Promise<void> {
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/cancel/`, {});
-    if (response.status === 409) throw new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409);
     await withdraw(response, "No s'ha pogut cancel·lar la proposta");
   }
 

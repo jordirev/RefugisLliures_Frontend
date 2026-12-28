@@ -762,8 +762,13 @@ describe('cancelProposal / removeProposal', () => {
     await expect(RefugeProposalsService.cancelProposal('p1')).rejects.toMatchObject({ code: 'already_reviewed' });
   });
 
-  it.each([409, 500])('eliminar falla amb %s', async (status) => {
-    mockedApiClient.apiDelete.mockResolvedValue(answer(status, { error: 'x' }));
+  it('eliminar-ne una d\'aprovada falla amb codi', async () => {
+    mockedApiClient.apiDelete.mockResolvedValue(answer(409, { error: 'Proposal is already approved' }));
+    await expect(RefugeProposalsService.removeProposal('p1')).rejects.toMatchObject({ code: 'already_reviewed' });
+  });
+
+  it('eliminar falla amb 500', async () => {
+    mockedApiClient.apiDelete.mockResolvedValue(answer(500, { error: 'x' }));
     await expect(RefugeProposalsService.removeProposal('p1')).rejects.toThrow();
   });
 

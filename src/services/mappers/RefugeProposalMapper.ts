@@ -6,6 +6,8 @@ import { cleanProposalPayload, cleanSnapshot } from './proposalFields';
 
 const textOrNull = <T,>(value: T): T | null => (value === undefined || typeof value === 'string' ? value : null);
 
+const mapStatus = (status: string): RefugeProposalStatus => (status === 'to_check' || status === 'approved' || status === 'rejected' ? status : 'pending');
+
 function mapSnapshotFromDTO(raw: Partial<RefugiDTO> | null): any {
   if (!raw || typeof raw !== 'object') return null;
   const dto = cleanSnapshot(raw);
@@ -33,7 +35,7 @@ export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal
       payload,
       ...(unreadable.length ? { unreadable_fields: unreadable } : null),
       comment: textOrNull(dto.comment),
-      status: dto.status as RefugeProposalStatus,
+      status: mapStatus(dto.status),
       creator_uid: dto.creator_uid,
       created_at: dto.created_at,
       reviewer_uid: dto.reviewer_uid,

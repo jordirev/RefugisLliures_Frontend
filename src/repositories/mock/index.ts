@@ -306,6 +306,7 @@ const remote: Omit<Repositories, 'downloads'> = {
       db.proposals = db.proposals.filter((item) => item.id !== id);
     }),
     remove: (id) => respond(() => {
+      if (db.proposals.some((item) => item.id === id && item.status === 'approved')) throw new ApiError('Ja revisada', 'already_reviewed', 409);
       db.proposals = db.proposals.map((item) => (item.id === id ? { ...item, creator_uid: 'unknown', comment: null } : item));
     }),
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
