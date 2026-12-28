@@ -107,6 +107,7 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   renovations: {
     list: async () => (await RenovationService.getAllRenovations()).map(mapRenovationFromDTO),
+    listFinished: async () => (await RenovationService.getFinishedRenovations()).map(mapRenovationFromDTO),
     getById: async (id) => {
       const dto = await RenovationService.getRenovationById(id);
       return dto ? mapRenovationFromDTO(dto) : null;

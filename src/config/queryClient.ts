@@ -42,6 +42,7 @@ export const queryKeys = {
   
   renovations: ['renovations'] as const,
   renovationsList: () => ['renovations', 'list'] as const,
+  finishedRenovations: () => ['renovations', 'finished'] as const,
   renovation: (id: string) => ['renovations', 'detail', id] as const,
   refugeRenovations: (refugeId: string) => ['renovations', 'refuge', refugeId] as const,
   
