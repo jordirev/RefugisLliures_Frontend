@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useRevealOnOpen, useSnackbar, themed, useThemed } from '../../../design-system';
+import { Body, Button, Card, CheckBadge, Column, Footer, Header, IconButton, Row, Rows, Screen, Skeleton, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { ErrorState } from '../../shared/ErrorState';
@@ -14,6 +14,8 @@ import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
 import { formatRange, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
+
+const CANCEL = 'cancel-renovation';
 
 function Materials({ items }: { items: readonly string[] }) {
   const styles = useThemed(sheet);
@@ -28,24 +30,6 @@ function Materials({ items }: { items: readonly string[] }) {
         </Rows>
       </Card>
     </Column>
-  );
-}
-
-interface CancelProps { joined: number; action: () => Promise<unknown>; errorText: (error: unknown) => string; onDone: () => void }
-
-function CancelRenovation({ joined, action, errorText, onDone }: CancelProps) {
-  const { t } = useTranslation();
-  const [confirming, setConfirming] = useState(false);
-  const warning = useRevealOnOpen(confirming);
-  return (
-    <View ref={warning} collapsable={false}>
-      {confirming ? (
-        <Column gap={spacing.s8}>
-          <SubmitButton testID="cancel-confirm" kind="danger" label={t('reform.cancelConfirm')} action={action} errorText={errorText} onDone={onDone} />
-          <Text variant="small" tone="soft" align="center">{t('reform.cancelText', { count: joined })}</Text>
-        </Column>
-      ) : <Button testID="cancel-renovation" kind="dangerSoft" label={t('reform.cancel')} onPress={() => setConfirming(true)} />}
-    </View>
   );
 }
 
@@ -79,6 +63,8 @@ export function RenovationScreen() {
   );
 
   if (role === 'organiser') {
+    const isCancelArmed = taps.armed === CANCEL;
+    const consequences = t('reform.cancelText', { count: people.length - 1 });
     return (
       <Screen testID="renovation-organiser">
         <Header title={t('reform.mineDetail')} right={<IconButton testID="edit-renovation" icon="edit" look="raised" label={t('reform.edit')} onPress={() => navigation.navigate('RenovationForm', { id: renovation.id })} />} />
@@ -90,7 +76,10 @@ export function RenovationScreen() {
           {place}
           {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} kick={{ taps, remove: (person, name) => removePerson(person, t('reform.kicked', { name })) }} />
-          <CancelRenovation joined={people.length - 1} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
+          <Column gap={spacing.s8}>
+            <SubmitButton testID="cancel-renovation" kind={isCancelArmed ? 'danger' : 'dangerSoft'} label={isCancelArmed ? t('reform.tapToConfirm') : t('reform.cancel')} retryLabel={isCancelArmed ? t('reform.tapToConfirm') : undefined} validate={() => taps.tap(CANCEL, `${t('reform.tapToConfirm')}. ${consequences}`)} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
+            <Text variant="small" tone="soft" align="center">{consequences}</Text>
+          </Column>
           <SubmitError />
         </Body>
       </Screen>

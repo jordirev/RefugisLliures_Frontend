@@ -15,15 +15,16 @@ export function useTwoTaps() {
     return () => clearTimeout(timer);
   }, [armed, disarm]);
   useFocusEffect(useCallback(() => disarm, [disarm]));
-  const tap = (key: string, prompt: string, action: () => void) => {
+  const tap = (key: string, prompt: string): boolean => {
     if (armed !== key) {
       since.current = Date.now();
       setArmed(key);
       AccessibilityInfo.announceForAccessibility?.(prompt);
-    } else if (Date.now() - since.current >= READ_MS) {
-      disarm();
-      action();
+      return false;
     }
+    if (Date.now() - since.current < READ_MS) return false;
+    disarm();
+    return true;
   };
   return { armed, tap, disarm };
 }

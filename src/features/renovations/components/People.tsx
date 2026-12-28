@@ -25,7 +25,7 @@ function Person({ uid, isOrganiser, kick }: { uid: string; isOrganiser: boolean;
         <Text weight="semibold" numberOfLines={1}>{name}</Text>
         <Text variant="small" tone="soft" numberOfLines={1}>{role}</Text>
       </Column>
-      {isMe ? null : <KickButton uid={uid} name={name} armed={kick.taps.armed === uid} onPress={(prompt) => kick.taps.tap(uid, prompt, () => kick.remove(uid, name))} />}
+      {isMe ? null : <KickButton uid={uid} name={name} armed={kick.taps.armed === uid} onPress={(prompt) => { if (kick.taps.tap(uid, prompt)) kick.remove(uid, name); }} />}
     </Row>
   );
 }

@@ -11,7 +11,7 @@ import { renovationRepository } from '../../../repositories';
 isolateTests();
 
 const tap = (uid: string) => act(async () => { fireEvent.press(screen.getByTestId(`kick-${uid}`)); });
-const isArmed = (uid: string) => screen.getByTestId(`kick-${uid}`).props.accessibilityLabel.startsWith(t('reform.kickConfirm'));
+const isArmed = (uid: string) => screen.getByTestId(`kick-${uid}`).props.accessibilityLabel.startsWith(t('reform.tapToConfirm'));
 
 describe('Treure algú d\'una reforma', () => {
   let remove: jest.SpyInstance;
@@ -28,7 +28,7 @@ describe('Treure algú d\'una reforma', () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     await tap('nuria');
     expect(isArmed('nuria')).toBe(true);
-    expect(announce).toHaveBeenCalledWith(expect.stringContaining(t('reform.kickConfirm')));
+    expect(announce).toHaveBeenCalledWith(expect.stringContaining(t('reform.tapToConfirm')));
     expect(screen.queryByText(t('ds.undo'))).toBeNull();
     await wait(READ_MS);
     await tap('nuria');
@@ -98,5 +98,81 @@ describe('Treure algú d\'una reforma', () => {
     await wait(UNDO_MS * 2);
     expect(remove).not.toHaveBeenCalled();
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('Cancel·lar una reforma', () => {
+  const BUTTON = 'cancel-renovation';
+  const tapCancel = () => act(async () => { fireEvent.press(screen.getByTestId(BUTTON)); });
+  const label = () => screen.getByTestId(BUTTON).props.accessibilityLabel;
+  let remove: jest.SpyInstance;
+  beforeEach(async () => {
+    remove = jest.spyOn(renovationRepository, 'remove').mockResolvedValue(undefined);
+    await renderScreen(RenovationScreen, { id: 'r4' });
+    await screen.findByTestId(BUTTON, {}, WAIT);
+    jest.useFakeTimers();
+  });
+
+  it('avisa abans, demana dos tocs i no es pot desfer', async () => {
+    expect(screen.getByText(t('reform.cancelText', { count: 2 }))).toBeTruthy();
+    await tapCancel();
+    expect(label()).toBe(t('reform.tapToConfirm'));
+    expect(remove).not.toHaveBeenCalled();
+    await wait(READ_MS);
+    await tapCancel();
+    await wait(2000);
+    expect(remove.mock.calls).toEqual([['r4']]);
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
+    expect(screen.getByText(t('reform.cancelled'))).toBeTruthy();
+    expect(screen.queryByText(t('ds.undo'))).toBeNull();
+  });
+
+  it('un doble toc ràpid o deixar passar el temps no la cancel·la', async () => {
+    await tapCancel();
+    await tapCancel();
+    expect(label()).toBe(t('reform.tapToConfirm'));
+    await wait(ARMED_MS + 10);
+    expect(label()).toBe(t('reform.cancel'));
+    await tapCancel();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('treure algú i cancel·lar no queden mai a punt alhora', async () => {
+    await press('see-people');
+    await tap('nuria');
+    await tapCancel();
+    expect(isArmed('nuria')).toBe(false);
+    expect(label()).toBe(t('reform.tapToConfirm'));
+  });
+
+  it('si triga més que l\'espera de confirmar, l\'enviament segueix i es completa', async () => {
+    let finish = () => {};
+    remove.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    await tapCancel();
+    await wait(READ_MS);
+    await tapCancel();
+    await wait(ARMED_MS + 100);
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+    await act(async () => finish());
+    await wait(2000);
+    expect(mockNavigation.popTo).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('si falla, tornar-ho a provar també demana dos tocs', async () => {
+    remove.mockRejectedValueOnce(new Error('x'));
+    await tapCancel();
+    await wait(READ_MS);
+    await tapCancel();
+    await wait(1000);
+    expect(label()).toBe(t('ds.retry'));
+    await tapCancel();
+    expect(label()).toBe(t('reform.tapToConfirm'));
+    expect(remove).toHaveBeenCalledTimes(1);
+    await wait(READ_MS);
+    await tapCancel();
+    await wait(2000);
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(mockNavigation.popTo).toHaveBeenCalledTimes(1);
   });
 });

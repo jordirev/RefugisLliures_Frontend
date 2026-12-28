@@ -433,8 +433,7 @@ describe('Reformes', () => {
     get.mockRestore();
   });
 
-  it('qui l\'organitza pot treure algú i anul·lar-la, amb una confirmació', async () => {
-    const remove = jest.spyOn(renovationRepository, 'remove');
+  it('qui l\'organitza pot editar-la i treure algú', async () => {
     await renderScreen(RenovationScreen, { id: 'r4' });
     await press('edit-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm', { id: 'r4' });
@@ -451,10 +450,6 @@ describe('Reformes', () => {
     await wait(UNDO_MS + 100);
     expect(kicked).toHaveBeenCalledWith('r4', kick.props.testID.slice(5));
     jest.useRealTimers();
-    await press('cancel-renovation');
-    expect(remove).not.toHaveBeenCalled();
-    await press('cancel-confirm');
-    await waitFor(() => expect(remove).toHaveBeenCalledWith('r4'), WAIT);
   });
 
   it('la llista s\'ordena per mesos, i «Les meves» separa on vaig del que organitzo', async () => {

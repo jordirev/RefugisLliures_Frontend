@@ -10,10 +10,10 @@ export function KickButton({ uid, name, armed, onPress }: KickButtonProps) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const label = t('reform.kickLabel', { name });
-  const prompt = `${t('reform.kickConfirm')}. ${label}`;
+  const prompt = `${t('reform.tapToConfirm')}. ${label}`;
   return (
     <Press testID={`kick-${uid}`} feedback="fade" accessibilityLabel={armed ? prompt : label} onPress={() => onPress(prompt)} style={[styles.button, armed ? styles.armed : null]}>
-      <Text variant="small" weight="semibold" align="center" color={colors.textOnBrand} style={armed ? null : styles.reserved}>{t('reform.kickConfirm')}</Text>
+      <Text variant="small" weight="semibold" align="center" color={colors.textOnBrand} style={armed ? null : styles.reserved}>{t('reform.tapToConfirm')}</Text>
       {armed ? null : <View style={styles.idle}><Text variant="small" weight="semibold" color={colors.danger}>{t('reform.kick')}</Text></View>}
     </Press>
   );
