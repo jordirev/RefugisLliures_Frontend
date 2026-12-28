@@ -45,7 +45,7 @@ it('el que el servidor rebutja es queda, diu per què, i es pot tornar a enviar 
   expect(await seeText(t('unsent.failed'))).toBeTruthy();
   create.mockResolvedValue({} as any);
   await press(`unsent-retry-${id}`);
-  expect(await seeText(t('unsent.waiting'))).toBeTruthy();
+  expect(await seeText(t('unsent.queueTitle'))).toBeTruthy();
   await act(async () => { await outbox.flush(client); });
   expect(await seeText(t('unsent.emptyTitle'))).toBeTruthy();
   expect(create).toHaveBeenCalledTimes(2);

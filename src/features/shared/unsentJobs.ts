@@ -1,0 +1,27 @@
+import type { RootStackParamList } from '../../shell/navigation/types';
+import type { OutboxJob } from './outbox';
+
+export const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfavourite' : job.kind);
+
+type PlaceName = 'Refuge' | 'RefugeVisits' | 'MyProposals';
+type Place = { [Name in PlaceName]: { name: Name; params: RootStackParamList[Name] } }[PlaceName];
+
+export function placeOfUnsent(job: OutboxJob): Place {
+  switch (job.kind) {
+    case 'doubt':
+    case 'answer':
+      return { name: 'Refuge', params: { id: job.refugeId, section: 'doubts' } };
+    case 'experience':
+      return { name: 'Refuge', params: { id: job.refugeId, section: 'experiences' } };
+    case 'media':
+      return { name: 'Refuge', params: { id: job.refugeId, section: job.experienceId ? 'experiences' : 'photos' } };
+    case 'visit':
+      return { name: 'RefugeVisits', params: { id: job.refugeId, date: job.date } };
+    case 'visited':
+    case 'favourite':
+      return { name: 'Refuge', params: { id: job.refugeId } };
+    case 'correction':
+    case 'refuge':
+      return { name: 'MyProposals', params: undefined };
+  }
+}

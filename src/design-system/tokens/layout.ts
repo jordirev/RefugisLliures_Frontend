@@ -17,6 +17,7 @@ export const layout = {
   tabBarHeight: 62,
   tabBarBottom: 18,
   tabBarSpace: 90,
+  uploadCardHeight: 60,
 } as const;
 
 export const breakpoints = { compact: 350, tablet: 700 } as const;
