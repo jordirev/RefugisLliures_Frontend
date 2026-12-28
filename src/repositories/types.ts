@@ -97,6 +97,8 @@ export interface ProposalRepository {
   listMine(): Promise<RefugeProposal[]>;
   approve(id: string): Promise<unknown>;
   reject(id: string, reason?: string): Promise<unknown>;
+  cancel(id: string): Promise<void>;
+  remove(id: string): Promise<void>;
   proposeCreate(payload: Location, comment?: string): Promise<RefugeProposal>;
   proposeUpdate(refugeId: string, payload: Partial<Location>, comment?: string): Promise<RefugeProposal>;
   proposeDelete(refugeId: string, comment?: string): Promise<RefugeProposal>;

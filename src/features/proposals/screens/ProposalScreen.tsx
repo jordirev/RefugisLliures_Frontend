@@ -11,9 +11,11 @@ import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
+import { useLastSeen } from '../../shared/useLastSeen';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
-import { changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
+import { WithdrawProposal } from '../components/WithdrawProposal';
+import { REVIEW_ERRORS, changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
@@ -50,7 +52,8 @@ export function ProposalScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
-  const { proposal, approvedBefore, canReview, isMine, isLoading, approve } = useProposal(params.id, !!params.review);
+  const { proposal: found, approvedBefore, canReview, isMine, isLoading, approve } = useProposal(params.id, !!params.review);
+  const proposal = useLastSeen(found ?? undefined);
   const isReview = !!params.review;
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
@@ -83,6 +86,7 @@ export function ProposalScreen() {
           </Column>
         ) : null}
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
+        {isMine && !isReview ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
       {canReview ? (
@@ -93,7 +97,7 @@ export function ProposalScreen() {
               testID="approve-proposal"
               label={t('propose.approve')}
               action={() => approve(proposal)}
-              errorText={(error) => (error?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : submitErrorText(error, t))}
+              errorText={(error) => submitErrorText(error, t, REVIEW_ERRORS)}
               onDone={() => { show(t('propose.approved')); navigation.popTo('ManageProposals'); }}
             />
           </View>

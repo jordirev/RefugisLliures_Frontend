@@ -14,6 +14,8 @@ export interface Change {
   toggle?: 'added' | 'removed';
 }
 
+export const REVIEW_ERRORS = { already_reviewed: 'propose.alreadyReviewed', proposal_not_found: 'propose.withdrawn' };
+
 export const statusOf = (proposal: RefugeProposal): ProposalStatusTone => proposal.status;
 
 const FIELDS: readonly { key: keyof Location; icon: IconName; long?: boolean }[] = [

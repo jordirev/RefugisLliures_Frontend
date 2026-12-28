@@ -1215,6 +1215,27 @@
     },
     "rejectedWhy": "Per qué s’a refusat",
     "refugeDeleted": "Eth refugi ja non ei ena app.",
+    "withdraw": {
+      "pending": {
+        "action": "Anullar era prepausa",
+        "confirm": "Òc, anullar-la",
+        "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
+        "done": "Prepausa anullada"
+      },
+      "approved": {
+        "action": "Eliminar era prepausa",
+        "confirm": "Òc, eliminar-la",
+        "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar era prepausa",
+        "confirm": "Òc, eliminar-la",
+        "text": "Deisharàs de veder-la. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      }
+    },
+    "withdrawn": "Ja non i ei: qui la hec l’a anullat",
     "openRefuge": "Veir era ficha actuau",
     "approvedBefore_zero": "Cap prepausa aprovada",
     "approvedBefore_one": "{{count}} prepausa aprovada",

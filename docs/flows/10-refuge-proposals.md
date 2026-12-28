@@ -19,6 +19,7 @@ Els usuaris no modifiquen refugis directament: envien **propostes** que un admin
 | Eliminar | QuickActions → `src/components/DeleteRefugePopUp.tsx` → `AppNavigator.handleConfirmDelete` (75-111) | `useDeleteRefugeProposal` | `{refuge_id, action:'delete', comment}` |
 | Les meves | Settings → `Proposals {mode:'my'}` → `src/screens/ProposalsScreen.tsx` | `useMyProposals` | `GET /api/my-refuges-proposals/?status=` |
 | Admin | Settings (si `isUserAdmin()`) → `Proposals {mode:'admin'}` | `useProposals` | `GET /api/refuges-proposals/?status=&refuge-id=` |
+| Cancel·lar / eliminar la pròpia | `ProposalScreen` → `WithdrawProposal` | `useCancelProposal` / `useRemoveProposal` | `POST .../{id}/cancel/` · `DELETE .../{id}/` |
 | Aprovar / rebutjar | `src/screens/ProposalDetailScreen.tsx` (+ `RejectProposalPopUp`) | `useApproveProposal` / `useRejectProposal` | `POST .../{id}/approve/` · `POST .../{id}/reject/ {reason}` |
 
 Servei: `src/services/RefugeProposalsService.ts`; hooks: `src/hooks/useProposalsQuery.ts`; mapper: `src/services/mappers/RefugeProposalMapper.ts`; `mapPartialRefugiToDTO` (`src/services/mappers/RefugiMapper.ts:191-212`) converteix booleans d'`info_comp` a 0/1.
@@ -75,6 +76,12 @@ Nom obligatori (≤100 al formulari; el backend admet 255); lat/long amb ≥3 de
 - També avisa dels camps de la proposta que algú altre ha canviat al refugi des que es va enviar i que aprovar-la tornaria a canviar (`outdatedFieldsOf`). Els equipaments i els enllaços no hi surten: el backend només n'aplica el que l'autor va canviar i conserva la resta.
 - El motiu del rebuig surt en un `Note` amb títol: el títol en una línia i el motiu a sota, sencer. El rebuig automàtic (`refuge has been deleted`, text fix del backend) es tradueix amb `rejectionOf`.
 - S'aprova i es rebutja l'id de la proposta que es veu. Rebutjar només s'ofereix a un admin i si encara està pendent.
+
+## Retirar una proposta pròpia (`WithdrawProposal`)
+- Pendent: «Cancel·lar la proposta» l'esborra. Aprovada o rebutjada: «Eliminar la proposta» la treu de la llista sense desfer el canvi al refugi (el backend en conserva el registre sense autor). Es confirma a la mateixa pantalla, com en cancel·lar una reforma.
+- Si algú la revisa mentrestant (`already_reviewed`), ho diu, ensenya el resultat i torna a demanar confirmació, perquè eliminar-la ja és una altra acció.
+- Un 404 amb codi `proposal_not_found` en cancel·lar o eliminar compta com a fet: el primer enviament havia arribat. Un 404 sense codi és un error.
+- Qui revisa una proposta que l'autor ha cancel·lat veu `propose.withdrawn`.
 
 ## Gotchas i bugs
 - **Errors mostrats com a èxit**: a `RefugeForm.tsx:515-541`, qualsevol error amb "coord" al missatge mostra l'alerta d'**èxit** i torna enrere; un 400 del backend de tipus "Dades invàlides: coord: ..." es reportaria com a èxit **[FET]**. El mateix patró silencia errors a `AppNavigator.tsx:98-108` **[FET segons informe]**.

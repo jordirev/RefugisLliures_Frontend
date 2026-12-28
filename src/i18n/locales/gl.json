@@ -1215,6 +1215,27 @@
     },
     "rejectedWhy": "Por que se rexeitou",
     "refugeDeleted": "O refuxio xa non está na app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancelar a proposta",
+        "confirm": "Si, cancelala",
+        "text": "Borrarase e non se revisará. Non se pode desfacer.",
+        "done": "Proposta cancelada"
+      },
+      "approved": {
+        "action": "Eliminar a proposta",
+        "confirm": "Si, eliminala",
+        "text": "Deixarás de vela, pero o cambio queda na app. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar a proposta",
+        "confirm": "Si, eliminala",
+        "text": "Deixarás de vela. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Xa non está: quen a fixo cancelouna",
     "openRefuge": "Ver a ficha actual",
     "approvedBefore_zero": "Ningunha proposta aprobada",
     "approvedBefore_one": "{{count}} proposta aprobada",

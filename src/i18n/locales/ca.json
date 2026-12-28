@@ -1215,6 +1215,27 @@
     },
     "rejectedWhy": "Per què s’ha rebutjat",
     "refugeDeleted": "El refugi ja no és a l’app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancel·lar la proposta",
+        "confirm": "Sí, cancel·lar-la",
+        "text": "S’esborrarà i no es revisarà. No es pot desfer.",
+        "done": "Proposta cancel·lada"
+      },
+      "approved": {
+        "action": "Eliminar la proposta",
+        "confirm": "Sí, eliminar-la",
+        "text": "Deixaràs de veure-la, però el canvi es queda a l’app. No es pot desfer.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar la proposta",
+        "confirm": "Sí, eliminar-la",
+        "text": "Deixaràs de veure-la. No es pot desfer.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Ja no hi és: qui la va fer l’ha cancel·lat",
     "openRefuge": "Veure la fitxa actual",
     "approvedBefore_zero": "Cap proposta aprovada",
     "approvedBefore_one": "{{count}} proposta aprovada",

@@ -306,6 +306,21 @@ describe('Revisar propostes', () => {
     expect(await seeText(t('propose.refugeDeleted'))).toBeTruthy();
   });
 
+  it.each(['approve', 'reject'] as const)('si l\'autor l\'ha cancel·lat, ho diu (%s)', async (verdict) => {
+    jest.spyOn(proposalRepository, verdict).mockRejectedValue(Object.assign(new Error('x'), { code: 'proposal_not_found', status: 404 }));
+    const [pending] = await proposalRepository.listAll('pending');
+    const listAll = jest.spyOn(proposalRepository, 'listAll');
+    await renderScreen(verdict === 'approve' ? ProposalScreen : RejectProposalScreen, { id: pending.id, review: true });
+    const button = verdict === 'approve' ? 'approve-proposal' : 'reject-submit';
+    await screen.findByTestId(button, {}, WAIT);
+    listAll.mockResolvedValue([]);
+    await press(button);
+    expect(await seeText(t('propose.withdrawn'))).toBeTruthy();
+    await waitFor(() => expect(listAll).toHaveBeenCalledTimes(2), WAIT);
+    expect(screen.queryByText(t('propose.withdrawn'))).toBeTruthy();
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+
   it('una que no hi és, o que ja està resolta, no es pot rebutjar', async () => {
     const reject = jest.spyOn(proposalRepository, 'reject');
     await renderScreen(RejectProposalScreen, { id: 'p6/approve/?' });
@@ -324,6 +339,75 @@ describe('Revisar propostes', () => {
     await type('reject-text', 'Encara és obert.');
     await press('reject-submit');
     await waitFor(() => expect(reject).toHaveBeenCalledWith('p6', expect.stringContaining('Encara és obert.')), WAIT);
+  });
+});
+
+describe('Retirar una proposta pròpia', () => {
+  const propose = {
+    create: () => proposalRepository.proposeCreate({ name: 'Orri nou', coord: { lat: 42.6, long: 1.5 } } as any),
+    update: () => proposalRepository.proposeUpdate('armena', { places: 9 }),
+    delete: () => proposalRepository.proposeDelete('armena'),
+  };
+  const mine = async () => (await proposalRepository.listMine()).map(({ id }) => id);
+
+  it.each(['create', 'update', 'delete'] as const)('una de pendent es cancel·la confirmant-ho (%s)', async (action) => {
+    const { id } = await propose[action]();
+    const cancel = jest.spyOn(proposalRepository, 'cancel');
+    await renderScreen(ProposalScreen, { id });
+    await press('withdraw-proposal');
+    expect(cancel).not.toHaveBeenCalled();
+    expect(await seeText(t('propose.withdraw.pending.text'))).toBeTruthy();
+    await press('withdraw-confirm');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+    expect(await seeText(t('propose.withdraw.pending.done'))).toBeTruthy();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(await mine()).not.toContain(id);
+  });
+
+  it.each(['approved', 'rejected'] as const)('una de resolta s\'elimina de la llista (%s)', async (status) => {
+    const { id } = await propose.update();
+    await (status === 'approved' ? proposalRepository.approve(id) : proposalRepository.reject(id, 'No'));
+    const remove = jest.spyOn(proposalRepository, 'remove');
+    await renderScreen(ProposalScreen, { id });
+    await press('withdraw-proposal');
+    expect(await seeText(t(`propose.withdraw.${status}.text`))).toBeTruthy();
+    await press('withdraw-confirm');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+    expect(remove).toHaveBeenCalledWith(id);
+    expect(await mine()).not.toContain(id);
+  });
+
+  it('si l\'aproven mentre la cancel·les, ho diu, ensenya el resultat i torna a demanar confirmació', async () => {
+    const { id } = await propose.update();
+    const remove = jest.spyOn(proposalRepository, 'remove');
+    await renderScreen(ProposalScreen, { id });
+    await press('withdraw-proposal');
+    await proposalRepository.approve(id);
+    await press('withdraw-confirm');
+    expect(await seeText(t('propose.alreadyReviewed'))).toBeTruthy();
+    expect(await seeText(/^Aprovada el /)).toBeTruthy();
+    expect(screen.queryByTestId('withdraw-confirm')).toBeNull();
+    expect(screen.getByText(t('propose.withdraw.approved.action'))).toBeTruthy();
+    expect(remove).not.toHaveBeenCalled();
+    expect(mockNavigation.popTo).not.toHaveBeenCalled();
+  });
+
+  it('si falla, la proposta es queda i es pot tornar a provar', async () => {
+    const { id } = await propose.update();
+    jest.spyOn(proposalRepository, 'cancel').mockRejectedValueOnce(new Error('Sense connexió'));
+    await renderScreen(ProposalScreen, { id });
+    await press('withdraw-proposal');
+    await press('withdraw-confirm');
+    expect(await seeText('Sense connexió')).toBeTruthy();
+    expect(await mine()).toContain(id);
+    await press('withdraw-confirm');
+    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
+  });
+
+  it('revisant-ne una no surt', async () => {
+    await renderScreen(ProposalScreen, { id: 'p4', review: true });
+    await screen.findByTestId('review-proposal', {}, WAIT);
+    expect(screen.queryByTestId('withdraw-proposal')).toBeNull();
   });
 });
 
