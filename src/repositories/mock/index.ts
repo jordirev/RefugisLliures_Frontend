@@ -47,6 +47,7 @@ function required<T>(item: T | undefined, what: string): T {
 }
 const userOf = (uid: string) => required(db.users.find((user) => user.uid === uid), 'Usuari');
 const refugeOf = (id: string) => required(db.refuges.find((refuge) => refuge.id === id), 'Refugi');
+const isOver = (item: { fin_date: string }) => item.fin_date < toISODate(new Date());
 const renovationOf = (id: string) => required(db.renovations.find((item) => item.id === id), 'Reforma');
 const textOf = (kind: TextReportKind, id: string) => {
   if (kind === 'experience') {
@@ -256,7 +257,10 @@ const remote: Omit<Repositories, 'downloads'> = {
   },
 
   renovations: {
-    list: () => respond(() => db.renovations),
+    list: () => respond(() => db.renovations.filter((item) => !isOver(item))),
+    listFinished: () => respond(() => db.renovations
+      .filter((item) => isOver(item) && (item.creator_uid === seed.ME || item.participants_uids?.includes(seed.ME)))
+      .sort((a, b) => b.fin_date.localeCompare(a.fin_date))),
     getById: (id) => respond(() => db.renovations.find((item) => item.id === id) ?? null),
     create: (input) =>
       respond(() => {

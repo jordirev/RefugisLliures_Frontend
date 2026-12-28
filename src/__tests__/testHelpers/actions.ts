@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import NetInfo from '@react-native-community/netinfo';
+import { iconPaths, type IconName } from '../../design-system/icons/iconPaths';
 import { mockControl } from './renderScreen';
 
 export const WAIT = { timeout: 4000 };
@@ -8,6 +9,8 @@ export const type = async (testID: string, text: string) => { const target = awa
 export const seeText = (text: string | RegExp) => screen.findByText(text, {}, WAIT);
 export const ready = (testID: string) => waitFor(() => expect(screen.getByTestId(testID)).toBeEnabled(), WAIT);
 export const gone = (testID: string) => waitFor(() => expect(screen.queryByTestId(testID)).toBeNull(), WAIT);
+export const hasIcon = (testID: string, name: IconName) => iconPaths[name].every(([, attributes]) =>
+  screen.getByTestId(testID).queryAll((node) => Object.entries(attributes).every(([key, value]) => node.props[key] === value)).length > 0);
 
 export const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
 

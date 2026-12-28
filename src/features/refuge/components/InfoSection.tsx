@@ -74,7 +74,7 @@ function OfflineRow({ refuge }: { refuge: Location }) {
 function PdfRow({ refuge }: { refuge: Location }) {
   const { t } = useTranslation();
   const { isMaking, make } = useRefugePdf(refuge);
-  return <ListRow testID="save-pdf" icon="list" title={t('pdf.save')} subtitle={t(isMaking ? 'pdf.making' : 'pdf.saveText')} right={null} onPress={isMaking ? undefined : make} />;
+  return <ListRow testID="save-pdf" icon="pdf" title={t('pdf.save')} subtitle={t(isMaking ? 'pdf.making' : 'pdf.saveText')} right={null} onPress={isMaking ? undefined : make} />;
 }
 
 function CopyNote({ refuge }: { refuge: Location }) {
