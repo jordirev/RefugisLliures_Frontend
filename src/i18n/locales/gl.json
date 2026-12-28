@@ -913,6 +913,7 @@
     "left": "Xa non estás na lista",
     "edit": "Editar a reforma",
     "kick": "Quitar",
+    "kickConfirm": "Toca para confirmar",
     "kickLabel": "Quitar a {{name}} da reforma",
     "kicked": "Quitaches a {{name}}",
     "cancel": "Cancelar a reforma",

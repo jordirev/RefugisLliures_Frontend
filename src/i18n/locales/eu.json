@@ -913,6 +913,7 @@
     "left": "Ez zaude jada apuntatuta",
     "edit": "Editatu auzolana",
     "kick": "Kendu",
+    "kickConfirm": "Sakatu berresteko",
     "kickLabel": "Kendu auzolanetik: {{name}}",
     "kicked": "Kendu duzu: {{name}}",
     "cancel": "Bertan behera utzi auzolana",

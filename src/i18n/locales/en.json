@@ -913,6 +913,7 @@
     "left": "You’re no longer signed up",
     "edit": "Edit the repair",
     "kick": "Remove",
+    "kickConfirm": "Tap to confirm",
     "kickLabel": "Remove {{name}} from the repair",
     "kicked": "You removed {{name}}",
     "cancel": "Cancel the repair",

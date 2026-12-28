@@ -8,6 +8,7 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { ErrorState } from '../../shared/ErrorState';
 import { RefugeListItem } from '../../shared/RefugeListItem';
+import { useTwoTaps } from '../../shared/useTwoTaps';
 import { DateBlock } from '../components/DateBlock';
 import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
@@ -54,6 +55,7 @@ export function RenovationScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Renovation'>>();
   const { show } = useSnackbar();
+  const taps = useTwoTaps();
   const { renovation, refuge, people, role, uid, isError, retry, join, leave, cancel, removePerson } = useRenovationDetail(params.id);
 
   if (isError) return <Screen><Header title={t('reform.detail')} /><ErrorState title={t('state.errorRenovations')} onRetry={retry} /></Screen>;
@@ -80,14 +82,14 @@ export function RenovationScreen() {
     return (
       <Screen testID="renovation-organiser">
         <Header title={t('reform.mineDetail')} right={<IconButton testID="edit-renovation" icon="edit" look="raised" label={t('reform.edit')} onPress={() => navigation.navigate('RenovationForm', { id: renovation.id })} />} />
-        <Body gap={26} padding={styles.organiserBody}>
+        <Body gap={26} padding={styles.organiserBody} onScrollBeginDrag={taps.disarm}>
           <Column gap={spacing.s14}>
             {when(t('reform.peopleWithYou', { count: people.length }))}
             <GroupButton link={renovation.group_link} />
           </Column>
           {place}
           {plan}
-          <People people={people} creatorUid={renovation.creator_uid} me={uid} onRemove={(person, name) => removePerson(person, t('reform.kicked', { name }))} />
+          <People people={people} creatorUid={renovation.creator_uid} me={uid} kick={{ taps, remove: (person, name) => removePerson(person, t('reform.kicked', { name })) }} />
           <CancelRenovation joined={people.length - 1} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
           <SubmitError />
         </Body>

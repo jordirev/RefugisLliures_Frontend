@@ -8,6 +8,7 @@ import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposal
 import { ExperienceFormScreen } from '../../../features/refuge';
 import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
+import { READ_MS } from '../../../features/shared/useTwoTaps';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as outbox from '../../../features/shared/outbox';
@@ -443,6 +444,8 @@ describe('Reformes', () => {
     const kicked = jest.spyOn(renovationRepository, 'removeParticipant');
     jest.useFakeTimers();
     await act(async () => { fireEvent.press(kick); });
+    await wait(READ_MS);
+    await act(async () => { fireEvent.press(screen.getByTestId(kick.props.testID)); });
     expect(screen.queryByTestId(kick.props.testID)).toBeNull();
     expect(kicked).not.toHaveBeenCalled();
     await wait(UNDO_MS + 100);

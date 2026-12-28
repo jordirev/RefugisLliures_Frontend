@@ -913,6 +913,7 @@
     "left": "Ja no hi estàs apuntat",
     "edit": "Editar la reforma",
     "kick": "Treure",
+    "kickConfirm": "Toca per confirmar",
     "kickLabel": "Treure {{name}} de la reforma",
     "kicked": "Has tret {{name}}",
     "cancel": "Cancel·lar la reforma",

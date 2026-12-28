@@ -913,6 +913,7 @@
     "left": "Cancelaste a inscrição",
     "edit": "Editar a renovação",
     "kick": "Remover",
+    "kickConfirm": "Toca para confirmar",
     "kickLabel": "Remover {{name}} da renovação",
     "kicked": "Removeste {{name}}",
     "cancel": "Cancelar a renovação",

@@ -913,6 +913,7 @@
     "left": "Ya no estás apuntado",
     "edit": "Editar la reforma",
     "kick": "Quitar",
+    "kickConfirm": "Toca para confirmar",
     "kickLabel": "Quitar a {{name}} de la reforma",
     "kicked": "Has quitado a {{name}}",
     "cancel": "Cancelar la reforma",

@@ -913,6 +913,7 @@
     "left": "Ja non i ès apuntat",
     "edit": "Editar era reforma",
     "kick": "Trèir",
+    "kickConfirm": "Tòca entà confirmar",
     "kickLabel": "Trèir a {{name}} dera reforma",
     "kicked": "As trèt a {{name}}",
     "cancel": "Anullar era reforma",

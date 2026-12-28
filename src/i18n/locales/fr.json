@@ -913,6 +913,7 @@
     "left": "Tu n’es plus inscrit",
     "edit": "Modifier les travaux",
     "kick": "Retirer",
+    "kickConfirm": "Touche pour confirmer",
     "kickLabel": "Retirer {{name}} des travaux",
     "kicked": "Tu as retiré {{name}}",
     "cancel": "Annuler les travaux",
