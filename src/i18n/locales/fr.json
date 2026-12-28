@@ -1258,11 +1258,6 @@
         "text": "Elle sera supprimée et ne sera pas examinée. C’est irréversible.",
         "done": "Proposition annulée"
       },
-      "approved": {
-        "action": "Supprimer la proposition",
-        "text": "Tu ne la verras plus, mais le changement reste dans l’app. C’est irréversible.",
-        "done": "Proposition supprimée"
-      },
       "rejected": {
         "action": "Supprimer la proposition",
         "text": "Tu ne la verras plus. C’est irréversible.",

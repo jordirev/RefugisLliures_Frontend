@@ -19,33 +19,50 @@ async function isAvailable() {
 
 const lastKnown = () => ExpoLocation.getLastKnownPositionAsync().catch(() => null);
 
+const DIALOG_MS = 60_000;
 const PATIENCE_MS = 15_000;
+const FIRST_FIX_MS = 40_000;
 const RETRY_MS = 500;
+
+async function within<T>(work: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), ms); });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const askToTurnOn = () => within(ExpoLocation.enableNetworkProviderAsync().then(() => true, () => false), DIALOG_MS);
 
 /**
  * La posició d'ara. Just després de donar el permís o d'encendre la ubicació, Android respon
- * de seguida que encara no en té cap: es torna a demanar fins que n'hi ha.
+ * de seguida que encara no en té cap, o que encara és apagada: es torna a demanar fins que n'hi ha.
  */
 async function read(accuracy: ExpoLocation.Accuracy, acceptsLast: boolean) {
   const { status } = await ExpoLocation.requestForegroundPermissionsAsync();
   if (status !== 'granted') return null;
+  const isTurnedOn = await askToTurnOn();
   let waiting = true;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), PATIENCE_MS); });
   const attempts = async () => {
-    // El diàleg per encendre la ubicació només surt el primer cop
-    for (let first = true; waiting; first = false) {
-      const position = await ExpoLocation.getCurrentPositionAsync({ accuracy, mayShowUserSettingsDialog: first }).catch(() => null)
+    while (waiting) {
+      const position = await ExpoLocation.getCurrentPositionAsync({ accuracy, mayShowUserSettingsDialog: false }).catch(() => null)
         ?? (acceptsLast ? await lastKnown() : null);
-      if (position || !(await ExpoLocation.hasServicesEnabledAsync().catch(() => false))) return position;
+      if (position || !(isTurnedOn || (await ExpoLocation.hasServicesEnabledAsync().catch(() => false)))) return position;
       await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
     }
     return null;
   };
-  const position = await Promise.race([attempts(), late]);
-  waiting = false;
-  clearTimeout(timer);
-  return position ?? await lastKnown();
+  const search = attempts();
+  try {
+    return await within(search, PATIENCE_MS)
+      ?? await lastKnown()
+      ?? await within(search, FIRST_FIX_MS - PATIENCE_MS)
+      ?? await lastKnown();
+  } finally {
+    waiting = false;
+  }
 }
 
 export const deviceLocation: LocationRepository = {
