@@ -2,10 +2,9 @@ import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { screen, waitFor, within } from '@testing-library/react-native';
 import { t } from '../../testHelpers/realCatalan';
-import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
-import { WAIT, isolateTests, press, type, wait } from '../../testHelpers/actions';
+import { renderScreen } from '../../testHelpers/renderScreen';
+import { WAIT, isolateTests, press, wait } from '../../testHelpers/actions';
 import { Button } from '../../../design-system';
-import { SearchScreen } from '../../../features/map';
 import { ProfileScreen } from '../../../features/profile';
 import { SavedScreen } from '../../../features/saved';
 import { useVisitedRefuge } from '../../../features/shared/useSavedRefuge';
@@ -17,27 +16,6 @@ isolateTests();
 const VISITED = { list: 'visited' };
 const card = (id: string) => screen.findByTestId(`refuge-${id}`, {}, WAIT);
 const savedJobs = async () => JSON.parse((await AsyncStorage.getItem('@refugis_outbox')) ?? '[]').map((entry: { job: unknown }) => entry.job);
-
-describe('La cerca ensenya la mateixa targeta que les altres llistes', () => {
-  it('amb el lloc, l\'altitud, les places, l\'estat i el cor', async () => {
-    await renderScreen(SearchScreen);
-    await type('search-input', 'arme');
-    const found = within(await card('armena'));
-    expect(found.getByText('Seira, Aragó')).toBeTruthy();
-    expect(found.getByText('20')).toBeTruthy();
-    expect(found.getByText(t('conditions.2'))).toBeTruthy();
-    expect(screen.getByTestId('save-armena')).toBeTruthy();
-  });
-
-  it('tocar el cor el treu de preferits sense obrir el refugi', async () => {
-    const remove = jest.spyOn(userRepository, 'removeFavourite').mockResolvedValue(true);
-    await renderScreen(SearchScreen);
-    await type('search-input', 'arme');
-    await press('save-armena');
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(ME, 'armena'), WAIT);
-    expect(mockNavigation.navigate).not.toHaveBeenCalled();
-  });
-});
 
 describe('Desmarcar un refugi visitat', () => {
   let remove: jest.SpyInstance;
@@ -88,6 +66,16 @@ describe('Desmarcar un refugi visitat', () => {
     await wait(UNDO_MS + 100);
     expect(await savedJobs()).toEqual([{ kind: 'visited', refugeId: 'armena', date: null }]);
     expect(screen.queryByTestId('refuge-armena')).toBeNull();
+  });
+
+  it('un cop enviat, el servidor ja no el dona per visitat', async () => {
+    remove.mockRestore();
+    await renderScreen(SavedScreen, VISITED);
+    await unmark('boutas');
+    await wait(UNDO_MS + 100);
+    expect(screen.queryByTestId('refuge-boutas')).toBeNull();
+    jest.useRealTimers();
+    expect((await userRepository.listVisitedWithDates(ME)).map(({ refuge }) => refuge.id)).toEqual(['armena', 'turguilla']);
   });
 
   it('en treure l\'últim surt la pantalla buida', async () => {

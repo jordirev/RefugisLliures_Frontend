@@ -198,7 +198,7 @@ describe('Cercar', () => {
   it('troba el refugi sense accents i n\'obre la fitxa', async () => {
     await renderScreen(SearchScreen);
     await act(async () => { fireEvent.changeText(await screen.findByTestId('search-input'), 'armena'); });
-    await press('refuge-armena');
+    await press('result-armena');
     expect([...mockNavigation.navigate.mock.calls, ...mockNavigation.replace.mock.calls].flat()).toContainEqual(expect.objectContaining({ id: 'armena' }));
   });
 });

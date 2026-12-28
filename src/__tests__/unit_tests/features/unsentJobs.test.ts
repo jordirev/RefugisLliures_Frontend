@@ -1,5 +1,5 @@
 import type { OutboxJob } from '../../../features/shared/outbox';
-import { placeOfUnsent } from '../../../features/shared/unsentJobs';
+import { kindKey, placeOfUnsent } from '../../../features/shared/unsentJobs';
 
 const file = { uri: 'x', contentType: 'image/webp', size: 1, mediaType: 'image' as const };
 const jobs: [string, OutboxJob, string, object | undefined][] = [
@@ -17,3 +17,10 @@ const jobs: [string, OutboxJob, string, object | undefined][] = [
 ];
 
 it.each(jobs)('%s és a la seva pantalla', (_what, job, name, params) => expect(placeOfUnsent(job)).toEqual({ name, params }));
+
+it.each<[OutboxJob, string]>([
+  [{ kind: 'visited', refugeId: 'a', date: '2026-12-20' }, 'visited'],
+  [{ kind: 'visited', refugeId: 'a', date: null }, 'unvisited'],
+  [{ kind: 'favourite', refugeId: 'a', on: true }, 'favourite'],
+  [{ kind: 'favourite', refugeId: 'a', on: false }, 'unfavourite'],
+])('%j es diu «%s» a la llista del que espera', (job, key) => expect(kindKey(job)).toBe(key));
