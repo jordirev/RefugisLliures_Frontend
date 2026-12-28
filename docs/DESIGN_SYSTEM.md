@@ -54,6 +54,8 @@ Tot el que espera el servidor fa servir `SubmitButton`:
 
 Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l'instant i, si falla, torna enrere i ho diu. Eliminar tampoc no pregunta: es pot desfer durant 5 segons (`features/shared/useUndoableRemoval.ts`). Excepció: treure algú d'una reforma, que afecta una altra persona, demana a més dos tocs (`features/shared/useTwoTaps.ts`). Cancel·lar una reforma, que no es pot desfer, també.
 
+Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/useUnsavedChanges.ts`: l'avís i «Sortir sense desar» surten al peu, damunt de «Desar». El que espera el servidor fora d'un `SubmitButton` passa per `useSendOrWarn`, que avisa si no hi ha connexió.
+
 ## Moviment
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop. Uns quants `DisclosureRow` seguits van dins d'un `Accordion`: en obrir-ne un es tanca l'altre. En obrir-ne un, el `Body` es desplaça just el que cal perquè es vegi sencer per sobre de la barra del sistema (`components/reveal.ts`).

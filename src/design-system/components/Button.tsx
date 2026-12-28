@@ -116,12 +116,10 @@ export interface SubmitButtonProps extends Omit<ButtonProps, 'busy' | 'onPress'>
   retryLabel?: string;
 }
 
-export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, label, retryLabel, ...rest }: SubmitButtonProps) {
+export function useSendOrWarn() {
   const { t } = useTranslation();
-  const id = useId();
-  const { run, isBusy, failedId } = useSubmitOwner(id);
   const { show } = useSnackbar();
-  const send = async () => {
+  return async <T,>(action: () => Promise<T>): Promise<T> => {
     try {
       return await action();
     } catch (error) {
@@ -131,6 +129,13 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
       throw new SubmitHandledError();
     }
   };
+}
+
+export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, label, retryLabel, ...rest }: SubmitButtonProps) {
+  const { t } = useTranslation();
+  const id = useId();
+  const { run, isBusy, failedId } = useSubmitOwner(id);
+  const sendOrWarn = useSendOrWarn();
   return (
     <Button
       {...rest}
@@ -138,7 +143,7 @@ export function SubmitButton({ action, validate, onDone, errorText, timeoutMs, l
       label={failedId === id ? retryLabel ?? t('ds.retry') : label}
       onPress={() => {
         if (validate && !validate()) return;
-        run(id, send, { onDone, errorText, timeoutMs });
+        run(id, () => sendOrWarn(action), { onDone, errorText, timeoutMs });
       }}
     />
   );

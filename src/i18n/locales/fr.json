@@ -1057,11 +1057,16 @@
     "photo": "Changer ou retirer la photo de profil",
     "photoHint": "Touche la photo pour la changer",
     "choose": "Choisir une autre photo",
+    "chooseFirst": "Choisir une photo",
     "removePhoto": "Retirer la photo",
+    "photoSaved": "Photo changée",
+    "photoRemoved": "Photo retirée",
     "name": "Nom d’utilisateur",
     "nameHint": "Les autres randonneurs le voient.",
     "save": "Enregistrer",
     "saved": "Profil enregistré",
+    "unsaved": "Si tu sors maintenant, les modifications ne seront pas enregistrées.",
+    "leave": "Sortir sans enregistrer",
     "languageNote": "L’app change instantanément."
   },
   "changeMail": {

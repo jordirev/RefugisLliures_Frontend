@@ -1057,11 +1057,16 @@
     "photo": "Cambiar o trèir era foto de perfil",
     "photoHint": "Tòca era foto entà cambiar-la",
     "choose": "Escuélher ua auta foto",
+    "chooseFirst": "Escuélher ua foto",
     "removePhoto": "Trèir era foto",
+    "photoSaved": "Foto cambiada",
+    "photoRemoved": "Foto treta",
     "name": "Nòm d’usatgèr",
     "nameHint": "Lo ven es auti excursionistes.",
     "save": "Sauvar",
     "saved": "Perfil sauvat",
+    "unsaved": "Se ges ara, es cambis non se sauvaràn.",
+    "leave": "Gésser sense sauvar",
     "languageNote": "Era app càmbie ar instant."
   },
   "changeMail": {

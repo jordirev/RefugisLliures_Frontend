@@ -83,18 +83,19 @@ export function FeatureGrid({ items }: { items: readonly { icon: IconName; label
 
 export interface MenuItem { icon: IconName; label: string; onPress: () => void; tone?: 'default' | 'danger'; testID?: string }
 
-export function Menu({ items }: { items: readonly MenuItem[] }) {
+export function Menu({ items, note, opensDown }: { items: readonly MenuItem[]; note?: string; opensDown?: boolean }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const reduced = useReducedMotion();
   return (
-    <Animated.View style={[styles.menu, reduced ? null : motion.menuIn]} accessibilityRole="menu">
+    <Animated.View style={[styles.menu, opensDown ? styles.fromTop : null, reduced ? null : motion.menuIn]} accessibilityRole="menu">
       {items.map((item, index) => (
         <Press key={item.label} testID={item.testID} feedback="fade" accessibilityRole="menuitem" accessibilityLabel={item.label} onPress={item.onPress} style={[styles.menuItem, index > 0 ? styles.lineTop : null]}>
           <Text weight="medium" tone={item.tone === 'danger' ? 'danger' : 'default'} style={styles.flex}>{item.label}</Text>
           <Icon name={item.icon} size={21} color={item.tone === 'danger' ? colors.danger : colors.text} />
         </Press>
       ))}
+      {note ? <Text variant="caption" tone="soft" style={[styles.menuNote, styles.lineTop]}>{note}</Text> : null}
     </Animated.View>
   );
 }
@@ -132,6 +133,8 @@ const sheet = themed((colors) => StyleSheet.create({
   lineTop: { borderTopWidth: 1, borderTopColor: colors.line },
   lineLeft: { borderLeftWidth: 1, borderLeftColor: colors.line },
   menu: { width: 232, borderRadius: radius.card, backgroundColor: colors.surface, boxShadow: shadows.high, overflow: 'hidden', transformOrigin: 'bottom right' },
+  menuNote: { paddingVertical: spacing.s10, paddingHorizontal: 18 },
+  fromTop: { transformOrigin: 'top right' },
   menuItem: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s12, paddingHorizontal: 18 },
   emptyImage: { borderRadius: radius.sheet, overflow: 'hidden', alignItems: 'center', backgroundColor: themes.light.kind.orri.ground },
   emptyPicture: { width: 300 },
