@@ -14,6 +14,7 @@ import * as outbox from '../../../features/shared/outbox';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { experienceRepository, locationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
 import { serverStatus } from '../../../services/serverStatus';
+import type { RefugeProposal } from '../../../models';
 
 isolateTests();
 const SEEN = 'Hi vam ser dissabte i ho vam comprovar amb calma tots quatre junts.';
@@ -272,6 +273,37 @@ describe('Revisar propostes', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Refuge', { id: 'clarans' });
     await press('approve-proposal');
     expect(await seeText(t('propose.alreadyReviewed'))).toBeTruthy();
+  });
+
+  const listMine = async (change: Partial<RefugeProposal>) => {
+    const [first] = await proposalRepository.listMine();
+    jest.spyOn(proposalRepository, 'listMine').mockResolvedValue([{ ...first, id: 'mine', status: 'rejected', reviewed_at: '2026-12-07T10:00:00+01:00', rejection_reason: null, ...change }]);
+    await renderScreen(ProposalScreen, { id: 'mine' });
+    await screen.findByTestId('proposal-screen', {}, WAIT);
+  };
+
+  it.each(['No es pot comprovar.', `No es pot comprovar. ${'Hi vam anar dos cops i no hi era. '.repeat(25)}`, 'Primera línia\nSegona línia'])('el motiu del rebuig surt sencer, a sota del títol i no al costat', async (reason) => {
+    await listMine({ rejection_reason: reason });
+    const title = screen.getByText(t('propose.rejectedWhy'));
+    const text = screen.getByText(reason, { normalizer: (value) => value });
+    expect(title.props.children).toBe(t('propose.rejectedWhy'));
+    expect(text.props.numberOfLines).toBeUndefined();
+    expect(screen.getByRole('alert')).toHaveAccessibleName(`${t('propose.rejectedWhy')}. ${reason}`);
+  });
+
+  it('sense motiu no hi ha avís', async () => {
+    await listMine({ rejection_reason: null });
+    expect(await seeText(/^Rebutjada el /)).toBeTruthy();
+    expect(screen.queryByText(t('propose.rejectedWhy'))).toBeNull();
+  });
+
+  it('el rebuig automàtic perquè el refugi ja no hi és surt en l\'idioma de l\'app', async () => {
+    await listMine({ rejection_reason: 'refuge has been deleted' });
+    expect(await seeText(t('propose.refugeDeleted'))).toBeTruthy();
+    expect(screen.queryByText('refuge has been deleted')).toBeNull();
+    await screen.unmount();
+    await renderScreen(MyProposalsScreen);
+    expect(await seeText(t('propose.refugeDeleted'))).toBeTruthy();
   });
 
   it('una que no hi és, o que ja està resolta, no es pot rebutjar', async () => {

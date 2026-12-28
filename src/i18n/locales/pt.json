@@ -1214,6 +1214,7 @@
       "rejected": "Rejeitada em {{date}}."
     },
     "rejectedWhy": "Porque foi rejeitada",
+    "refugeDeleted": "O refúgio já não está na app.",
     "openRefuge": "Ver a ficha atual",
     "approvedBefore_zero": "Nenhuma proposta aprovada",
     "approvedBefore_one": "{{count}} proposta aprovada",

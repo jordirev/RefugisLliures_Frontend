@@ -1214,6 +1214,7 @@
       "rejected": "Refusada eth {{date}}."
     },
     "rejectedWhy": "Per qué s’a refusat",
+    "refugeDeleted": "Eth refugi ja non ei ena app.",
     "openRefuge": "Veir era ficha actuau",
     "approvedBefore_zero": "Cap prepausa aprovada",
     "approvedBefore_one": "{{count}} prepausa aprovada",

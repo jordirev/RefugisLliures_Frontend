@@ -89,4 +89,9 @@ export function summaryOf(proposal: RefugeProposal, locale: string, t: Translate
   return t('propose.and', { first: texts.slice(0, -1).join(', '), last: texts.at(-1) });
 }
 
+const REFUGE_DELETED = 'refuge has been deleted';
+
+export const rejectionOf = ({ status, rejection_reason: reason }: RefugeProposal, t: Translate): string | null =>
+  (status === 'rejected' && reason ? (reason === REFUGE_DELETED ? t('propose.refugeDeleted') : reason) : null);
+
 export const nameOf = (proposal: RefugeProposal): string => proposal.refuge_snapshot?.name ?? proposal.payload?.name ?? '';

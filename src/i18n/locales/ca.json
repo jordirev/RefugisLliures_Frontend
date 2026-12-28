@@ -1214,6 +1214,7 @@
       "rejected": "Rebutjada el {{date}}."
     },
     "rejectedWhy": "Per què s’ha rebutjat",
+    "refugeDeleted": "El refugi ja no és a l’app.",
     "openRefuge": "Veure la fitxa actual",
     "approvedBefore_zero": "Cap proposta aprovada",
     "approvedBefore_one": "{{count}} proposta aprovada",

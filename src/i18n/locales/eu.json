@@ -1214,6 +1214,7 @@
       "rejected": "Baztertze-eguna: {{date}}."
     },
     "rejectedWhy": "Zergatik baztertu den",
+    "refugeDeleted": "Aterpea ez dago jada aplikazioan.",
     "openRefuge": "Ikusi oraingo fitxa",
     "approvedBefore_zero": "Onartutako proposamenik ez",
     "approvedBefore_one": "Onartutako proposamen {{count}}",

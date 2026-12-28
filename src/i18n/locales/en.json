@@ -1214,6 +1214,7 @@
       "rejected": "Rejected on {{date}}."
     },
     "rejectedWhy": "Why it was rejected",
+    "refugeDeleted": "The hut is no longer in the app.",
     "openRefuge": "View the current page",
     "approvedBefore_zero": "No approved suggestions",
     "approvedBefore_one": "{{count}} approved suggestion",

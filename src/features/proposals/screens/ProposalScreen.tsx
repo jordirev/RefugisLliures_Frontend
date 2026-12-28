@@ -13,7 +13,7 @@ import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
-import { changesOf, nameOf, outdatedFieldsOf } from '../proposalView';
+import { changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
@@ -33,11 +33,12 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const isDone = proposal.status !== 'pending';
+  const rejection = rejectionOf(proposal, t);
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
   return (
     <Column gap={spacing.s8}>
       <Card><Steps style={styles.steps} current={isDone ? 2 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
-      {proposal.status === 'rejected' && proposal.rejection_reason ? <Note kind="error" title={t('propose.rejectedWhy')} text={proposal.rejection_reason} /> : null}
+      {rejection ? <Note kind="error" title={t('propose.rejectedWhy')} text={rejection} /> : null}
       <Text variant="small" tone="soft">{t(`propose.status.${proposal.status}`, { date })}</Text>
     </Column>
   );
