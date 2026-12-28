@@ -52,11 +52,12 @@ export function ProposalScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
-  const { proposal: found, approvedBefore, canReview, isMine, isLoading, approve } = useProposal(params.id, !!params.review);
-  const proposal = useLastSeen(found ?? undefined);
+  const { proposal: found, approvedBefore, canReview, uid, isLoading, approve } = useProposal(params.id, !!params.review);
+  const proposal = useLastSeen(found ?? undefined, params.id);
   const isReview = !!params.review;
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
+  const isMine = proposal.creator_uid === uid;
   const changes = changesOf(proposal, i18n.language, t);
   const outdated = proposal.status === 'pending' && current ? outdatedFieldsOf(proposal, current, i18n.language, t) : [];
   const isNew = proposal.action === 'create';
@@ -86,7 +87,7 @@ export function ProposalScreen() {
           </Column>
         ) : null}
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
-        {isMine && !isReview ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
+        {isMine && !isReview && proposal.status !== 'approved' ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
       {canReview ? (

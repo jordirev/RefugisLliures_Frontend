@@ -1259,11 +1259,6 @@
         "text": "S’esborrarà i no es revisarà. No es pot desfer.",
         "done": "Proposta cancel·lada"
       },
-      "approved": {
-        "action": "Eliminar la proposta",
-        "text": "Deixaràs de veure-la, però el canvi es queda a l’app. No es pot desfer.",
-        "done": "Proposta eliminada"
-      },
       "rejected": {
         "action": "Eliminar la proposta",
         "text": "Deixaràs de veure-la. No es pot desfer.",

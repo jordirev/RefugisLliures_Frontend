@@ -18,7 +18,7 @@ export function useProposal(id: string, review = false) {
   return {
     proposal,
     approvedBefore,
-    isMine: proposal?.creator_uid === firebaseUser?.uid,
+    uid: firebaseUser?.uid,
     canReview: isAdmin && review && proposal?.status === 'pending',
     isLoading: admin === undefined || mine.isLoading || all.isLoading,
     approve: (shown: RefugeProposal) => approve({ proposalId: shown.id, proposalType: shown.action, refugeId: shown.refuge_id ?? undefined }),
