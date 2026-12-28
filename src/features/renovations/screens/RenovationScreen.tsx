@@ -12,7 +12,7 @@ import { useTwoTaps } from '../../shared/useTwoTaps';
 import { DateBlock } from '../components/DateBlock';
 import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
-import { formatRange, isOver, materialsOf } from '../renovationView';
+import { descriptionOf, formatRange, isOver, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 const CANCEL = 'cancel-renovation';
@@ -72,7 +72,7 @@ export function RenovationScreen() {
             <GroupButton link={role === 'visitor' ? null : renovation.group_link} />
           </Column>
           {place}
-          <Column gap={spacing.s8}><Text variant="section">{t('reform.whatDone')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>
+          {descriptionOf(renovation) ? <Column gap={spacing.s8}><Text variant="section">{t('reform.whatDone')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column> : null}
           <People title={t('reform.whoDone')} people={people} creatorUid={renovation.creator_uid} me={uid} />
         </Body>
       </Screen>

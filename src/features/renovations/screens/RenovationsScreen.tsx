@@ -57,7 +57,7 @@ export function RenovationsScreen() {
   const past = finished.data ?? [];
   const completed = past.length || finished.isError ? (
     <View style={styles.finished}>
-      <DisclosureRow testID="finished-renovations" more title={t('reform.finished')} subtitle={past.length ? t('reform.finishedCount', { count: past.length }) : undefined}>
+      <DisclosureRow testID="finished-renovations" more lazy title={t('reform.finished')} subtitle={past.length ? t('reform.finishedCount', { count: past.length }) : undefined}>
         <Column gap={spacing.s8} style={styles.finishedCards}>
           {past.length ? cards(byMonth(past, i18n.language)) : <ErrorState inList title={t('state.errorRenovations')} onRetry={finished.refetch} />}
         </Column>

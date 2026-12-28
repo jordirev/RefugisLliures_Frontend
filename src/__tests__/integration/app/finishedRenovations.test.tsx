@@ -4,7 +4,8 @@ import { isolateTests, press, seeText, WAIT } from '../../testHelpers/actions';
 import { screen, waitFor } from '@testing-library/react-native';
 import { RenovationScreen, RenovationsScreen } from '../../../features/renovations';
 import { renovationRepository } from '../../../repositories';
-import { addDays, toISODate } from '../../../utils/dates';
+import { addDays } from '../../../utils/dates';
+import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
 const isOpen = () => screen.getByTestId('finished-renovations').props.accessibilityState.expanded;
@@ -26,6 +27,12 @@ describe('Reformes ja completades', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Renovation', { id: finished[0].id });
     await press('finished-renovations');
     expect(isOpen()).toBe(false);
+  });
+
+  it('plegades no carreguen cap foto', async () => {
+    await openMine();
+    const finished = await renovationRepository.listFinished();
+    for (const { id } of finished) expect(screen.queryByTestId(`renovation-${id}`, { includeHiddenElements: true })).toBeNull();
   });
 
   it('només surten a «Les meves»', async () => {
@@ -59,7 +66,7 @@ describe('Reformes ja completades', () => {
 });
 
 describe('La fitxa d\'una reforma acabada', () => {
-  const today = toISODate(new Date());
+  const today = getTodayMadridDateString();
   const open = async (id: string, testID: string, fin_date = addDays(today, -1)) => {
     const base = (await renovationRepository.list()).find((item) => item.id === id)!;
     jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, ini_date: addDays(today, -3), fin_date });

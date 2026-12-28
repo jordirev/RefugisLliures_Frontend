@@ -6,7 +6,7 @@ import type { Location, Renovation } from '../../../models';
 import { kindOf, placeOf } from '../../shared/refugeView';
 import { useCover } from '../../shared/useCover';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
-import { formatRange, isOver } from '../renovationView';
+import { descriptionOf, formatRange, isOver } from '../renovationView';
 import { useRenovationPeople } from '../useRenovationPeople';
 import { DateBlock } from './DateBlock';
 
@@ -30,6 +30,7 @@ export const RenovationCard = memo(function RenovationCard({ renovation, uid, on
   const { refuge } = useKnownRefuge(renovation.refuge_id, { summary: true });
   const people = useRenovationPeople()(renovation);
   const role = isOver(renovation) ? null : renovation.creator_uid === uid ? t('reform.organising') : uid && people.includes(uid) ? t('reform.joined') : null;
+  const description = descriptionOf(renovation);
   const name = refuge?.name ?? '';
   return (
     <Card>
@@ -46,7 +47,7 @@ export const RenovationCard = memo(function RenovationCard({ renovation, uid, on
             <View style={styles.whole}><Icon name="users" size={17} color={colors.textOnBrand} /></View>
             <Text variant="small" tone="onBrand" style={styles.whole}>{t('reform.people', { count: people.length })}</Text>
           </Row>
-          <Text variant="small" tone="onBrand" numberOfLines={2} style={styles.what}>{renovation.description}</Text>
+          {description ? <Text variant="small" tone="onBrand" numberOfLines={2} style={styles.what}>{description}</Text> : null}
         </PhotoCaption>
       </Press>
     </Card>

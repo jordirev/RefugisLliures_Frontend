@@ -44,9 +44,9 @@ export function Accordion({ children }: { children: React.ReactNode }) {
   return <AccordionContext.Provider value={value}>{children}</AccordionContext.Provider>;
 }
 
-interface DisclosureRowProps { title: string; subtitle?: string; more?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
+interface DisclosureRowProps { title: string; subtitle?: string; more?: boolean; lazy?: boolean; icon?: IconName; children: React.ReactNode; testID?: string }
 
-export function DisclosureRow({ title, subtitle, icon, more, children, testID }: DisclosureRowProps) {
+export function DisclosureRow({ title, subtitle, icon, more, lazy, children, testID }: DisclosureRowProps) {
   const colors = useColors();
   const id = useId();
   const accordion = useContext(AccordionContext);
@@ -64,7 +64,7 @@ export function DisclosureRow({ title, subtitle, icon, more, children, testID }:
         </Column>
         {more ? null : <Caret open={open} />}
       </Press>
-      <Fold open={open}>{children}</Fold>
+      <Fold open={open} lazy={lazy}>{children}</Fold>
     </View>
   );
 }
