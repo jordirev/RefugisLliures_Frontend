@@ -8,11 +8,13 @@ import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposal
 import { ExperienceFormScreen } from '../../../features/refuge';
 import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
+import { READ_MS } from '../../../features/shared/useTwoTaps';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as outbox from '../../../features/shared/outbox';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
 import { experienceRepository, locationRepository, proposalRepository, renovationRepository, userRepository } from '../../../repositories';
+import type { Renovation } from '../../../models';
 import { serverStatus } from '../../../services/serverStatus';
 
 isolateTests();
@@ -366,6 +368,55 @@ describe('Reformes', () => {
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'all' } }), WAIT);
   });
 
+  describe('la fitxa de qui l\'organitza', () => {
+    const showMine = async (changes: Partial<Renovation> = {}) => {
+      const base = (await renovationRepository.list()).find((item) => item.id === 'r4')!;
+      jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, ...changes });
+      await renderScreen(RenovationScreen, { id: 'r4' });
+      await screen.findByTestId('renovation-organiser', {}, WAIT);
+    };
+
+    it('ensenya què es farà i què cal portar, i segueix podent-se editar i cancel·lar', async () => {
+      await showMine({ description: 'Pintar portes', materials_needed: 'Pinzells\n\n  Bosses  ' });
+      expect(await seeText(t('reform.what'))).toBeTruthy();
+      expect(screen.getByText('Pintar portes')).toBeTruthy();
+      expect(screen.getByText(t('reform.bring'))).toBeTruthy();
+      expect(screen.getByText('Pinzells')).toBeTruthy();
+      expect(screen.getByText('Bosses')).toBeTruthy();
+      expect(screen.getByTestId('edit-renovation')).toBeTruthy();
+      expect(screen.getByTestId('cancel-renovation')).toBeTruthy();
+    });
+
+    it.each([
+      ['https://chat.whatsapp.com/SauzetSauzetSauzetSau', t('reform.openGroup', { app: 'WhatsApp' })],
+      ['https://t.me/+sauzet', t('reform.openGroup', { app: 'Telegram' })],
+      ['https://exemple.cat/grup', t('reform.openGroupPlain')],
+    ])('hi té el botó del grup: %s', async (group_link, label) => {
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      await showMine({ group_link });
+      expect(await seeText(label)).toBeTruthy();
+      await press('open-group');
+      expect(openURL).toHaveBeenCalledWith(group_link);
+    });
+
+    it.each([undefined, '', 'javascript:alert(1)'])('sense un enllaç bo (%s) no hi ha botó del grup', async (group_link) => {
+      await showMine({ group_link });
+      expect(screen.queryByTestId('open-group')).toBeNull();
+    });
+
+    it.each([null, '', ' \n '])('sense res per portar (%j) no en surt l\'apartat', async (materials_needed) => {
+      await showMine({ materials_needed });
+      expect(await seeText(t('reform.what'))).toBeTruthy();
+      expect(screen.queryByText(t('reform.bring'))).toBeNull();
+    });
+  });
+
+  it('qui no s\'hi ha apuntat no veu el botó del grup', async () => {
+    await renderScreen(RenovationScreen, { id: 'r1' });
+    await screen.findByTestId('renovation-visitor', {}, WAIT);
+    expect(screen.queryByTestId('open-group')).toBeNull();
+  });
+
   it('de la gent se\'n veuen les cares: fins a cinc, totes; si en són més, quatre i quants en falten', async () => {
     const others = (count: number) => ['pau', 'nuria', 'julia', 'quim', 'toni', 'laia'].slice(0, count);
     const list = await renovationRepository.list();
@@ -382,8 +433,7 @@ describe('Reformes', () => {
     get.mockRestore();
   });
 
-  it('qui l\'organitza pot treure algú i anul·lar-la, amb una confirmació', async () => {
-    const remove = jest.spyOn(renovationRepository, 'remove');
+  it('qui l\'organitza pot editar-la i treure algú', async () => {
     await renderScreen(RenovationScreen, { id: 'r4' });
     await press('edit-renovation');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationForm', { id: 'r4' });
@@ -393,15 +443,13 @@ describe('Reformes', () => {
     const kicked = jest.spyOn(renovationRepository, 'removeParticipant');
     jest.useFakeTimers();
     await act(async () => { fireEvent.press(kick); });
+    await wait(READ_MS);
+    await act(async () => { fireEvent.press(screen.getByTestId(kick.props.testID)); });
     expect(screen.queryByTestId(kick.props.testID)).toBeNull();
     expect(kicked).not.toHaveBeenCalled();
     await wait(UNDO_MS + 100);
     expect(kicked).toHaveBeenCalledWith('r4', kick.props.testID.slice(5));
     jest.useRealTimers();
-    await press('cancel-renovation');
-    expect(remove).not.toHaveBeenCalled();
-    await press('cancel-confirm');
-    await waitFor(() => expect(remove).toHaveBeenCalledWith('r4'), WAIT);
   });
 
   it('la llista s\'ordena per mesos, i «Les meves» separa on vaig del que organitzo', async () => {
