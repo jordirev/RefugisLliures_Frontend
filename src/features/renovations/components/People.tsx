@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import { Avatar, AvatarStack, Card, Caret, Column, Fold, Press, Row, Rows, Text, TextAction, spacing, useRevealOnOpen } from '../../../design-system';
+import { Avatar, AvatarStack, Card, Caret, Column, Fold, Press, Row, Rows, Text, spacing, useRevealOnOpen } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useAuthor } from '../../shared/useAuthor';
+import type { useTwoTaps } from '../../shared/useTwoTaps';
+import { KickButton } from './KickButton';
 
 const FACES = 5;
+interface Kick { taps: ReturnType<typeof useTwoTaps>; remove: (uid: string, name: string) => void }
 
 function Face({ uid }: { uid: string }) {
   const { avatar } = useAuthor(uid);
   return <Avatar {...avatar} size={40} />;
 }
 
-function Person({ uid, isOrganiser, onRemove }: { uid: string; isOrganiser: boolean; onRemove: (uid: string, name: string) => void }) {
+function Person({ uid, isOrganiser, kick }: { uid: string; isOrganiser: boolean; kick: Kick }) {
   const { t } = useTranslation();
   const { isMe, name, avatar } = useAuthor(uid);
   const role = isMe ? t(isOrganiser ? 'reform.youOrganiser' : 'reform.you') : t(isOrganiser ? 'reform.organiser' : 'reform.signedUp');
@@ -22,7 +25,7 @@ function Person({ uid, isOrganiser, onRemove }: { uid: string; isOrganiser: bool
         <Text weight="semibold" numberOfLines={1}>{name}</Text>
         <Text variant="small" tone="soft" numberOfLines={1}>{role}</Text>
       </Column>
-      {isMe ? null : <TextAction testID={`kick-${uid}`} tone="danger" label={t('reform.kick')} onPress={() => onRemove(uid, name)} />}
+      {isMe ? null : <KickButton uid={uid} name={name} armed={kick.taps.armed === uid} onPress={(prompt) => { if (kick.taps.tap(uid, prompt)) kick.remove(uid, name); }} />}
     </Row>
   );
 }
@@ -31,10 +34,10 @@ interface PeopleProps {
   people: readonly string[];
   creatorUid: string;
   me?: string;
-  onRemove?: (uid: string, name: string) => void;
+  kick?: Kick;
 }
 
-export function People({ people, creatorUid, me, onRemove }: PeopleProps) {
+export function People({ people, creatorUid, me, kick }: PeopleProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const row = useRevealOnOpen(open);
@@ -52,10 +55,10 @@ export function People({ people, creatorUid, me, onRemove }: PeopleProps) {
     <Column gap={spacing.s10}>
       <Text variant="section">{t('reform.who')}</Text>
       <View ref={row} collapsable={false}><Card>
-        {onRemove ? (
+        {kick ? (
           <>
-            <Press testID="see-people" feedback="fade" accessibilityLabel={`${count}. ${t('reform.seePeople')}`} accessibilityState={{ expanded: open }} onPress={() => { Keyboard.dismiss(); setOpen(!open); }} style={styles.faces}>{faces}<Caret open={open} /></Press>
-            <Fold open={open}><Rows>{sorted.map((uid) => <Person key={uid} uid={uid} isOrganiser={uid === creatorUid} onRemove={onRemove} />)}</Rows></Fold>
+            <Press testID="see-people" feedback="fade" accessibilityLabel={`${count}. ${t('reform.seePeople')}`} accessibilityState={{ expanded: open }} onPress={() => { Keyboard.dismiss(); kick.taps.disarm(); setOpen(!open); }} style={styles.faces}>{faces}<Caret open={open} /></Press>
+            <Fold open={open}><Rows>{sorted.map((uid) => <Person key={uid} uid={uid} isOrganiser={uid === creatorUid} kick={kick} />)}</Rows></Fold>
           </>
         ) : <Row accessible accessibilityLabel={count} testID="people-faces" style={styles.faces}>{faces}</Row>}
       </Card></View>

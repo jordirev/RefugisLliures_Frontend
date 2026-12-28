@@ -8,6 +8,7 @@ import { Linking } from 'react-native';
 import { EmergencyScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
 import { doubtRepository, experienceRepository, locationRepository, mediaRepository, offlineMapRepository, visitRepository } from '../../../repositories';
+import { addDays } from '../../../utils/dates';
 import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
@@ -416,17 +417,40 @@ describe('Emergència', () => {
 });
 
 describe('Apuntar-se una nit', () => {
+  it('comença per una persona, que és el mínim, i ho diu en singular', async () => {
+    const create = jest.spyOn(visitRepository, 'create');
+    const freeNight = addDays(getTodayMadridDateString(), 70);
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: freeNight });
+    await ready('visit-join');
+    expect(screen.getByTestId('stepper-value')).toHaveTextContent('1');
+    expect(screen.getByTestId('stepper-minus')).toBeDisabled();
+    expect(screen.getByTestId('visit-join')).toHaveTextContent(t('visits.join', { count: 1 }));
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    expect(create).toHaveBeenCalledWith('armena', freeNight, 1);
+    expect(screen.getByTestId('visit-done')).toHaveTextContent(/1 persona apuntada/);
+    await press('visit-leave');
+    await gone('visit-done');
+  });
+
   it('s\'hi apunta, canvia quants són i se\'n desdiu', async () => {
+    const update = jest.spyOn(visitRepository, 'update');
     const remove = jest.spyOn(visitRepository, 'remove');
     const today = getTodayMadridDateString();
     await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
     await ready('visit-join');
-    await press('visit-join');
-    await press('visit-change');
-    await act(async () => { fireEvent.press(screen.getByLabelText(t('visits.more'))); });
-    expect(screen.getByTestId('stepper-value')).toHaveTextContent('3');
+    await press('stepper-plus');
+    await press('stepper-plus');
     await press('visit-join');
     await screen.findByTestId('visit-done', {}, WAIT);
+    await screen.unmount();
+    await renderScreen(RefugeVisitsScreen, { id: 'armena', date: today });
+    await press('visit-change');
+    expect(screen.getByTestId('stepper-value')).toHaveTextContent('3');
+    await press('stepper-plus');
+    await press('visit-join');
+    await screen.findByTestId('visit-done', {}, WAIT);
+    expect(update).toHaveBeenCalledWith('armena', today, 4);
     await press('visit-leave');
     await waitFor(() => expect(remove).toHaveBeenCalledWith('armena', today), WAIT);
     await gone('visit-done');

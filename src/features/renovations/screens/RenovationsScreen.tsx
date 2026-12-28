@@ -13,7 +13,7 @@ import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
 import { UpperThird } from '../../shared/UpperThird';
 import { RenovationCard } from '../components/RenovationCard';
-import { peopleOf } from '../renovationView';
+import { useRenovationPeople } from '../useRenovationPeople';
 
 const LISTS = ['all', 'mine'] as const;
 type List = (typeof LISTS)[number];
@@ -28,19 +28,20 @@ export function RenovationsScreen() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
   const { data, isLoading, isError, refetch } = useRenovations();
+  const peopleIn = useRenovationPeople();
   const reload = useReload(['renovations']);
   const open = useCallback((id: string) => navigation.navigate('Renovation', { id }), [navigation]);
 
   const groups = useMemo<Record<List, Group[]>>(() => {
     const sorted = [...(data ?? [])].sort((a, b) => a.ini_date.localeCompare(b.ini_date));
     const mine = [
-      { title: t('reform.sectionJoined'), items: sorted.filter((item) => item.creator_uid !== uid && !!uid && peopleOf(item).includes(uid)) },
+      { title: t('reform.sectionJoined'), items: sorted.filter((item) => item.creator_uid !== uid && !!uid && peopleIn(item).includes(uid)) },
       { title: t('reform.sectionOrganising'), items: sorted.filter((item) => item.creator_uid === uid) },
     ].filter((group) => group.items.length);
     const months = new Map<string, Renovation[]>();
     for (const item of sorted) months.set(item.ini_date.slice(0, 7), [...(months.get(item.ini_date.slice(0, 7)) ?? []), item]);
     return { all: [...months].map(([month, items]) => ({ title: formatMonthOf(month, i18n.language), items })), mine };
-  }, [data, i18n.language, t, uid]);
+  }, [data, i18n.language, peopleIn, t, uid]);
 
   const content = (kind: List) => {
     if (isLoading) return <Column gap={spacing.s8}><Skeleton width={120} height={20} /><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={136} rounded={radius.card} /></Column>;

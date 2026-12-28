@@ -5,14 +5,15 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import type { Renovation } from '../../../models';
 import { placeOf } from '../../shared/refugeView';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
-import { formatRange, peopleOf } from '../renovationView';
+import { formatRange } from '../renovationView';
+import { useRenovationPeople } from '../useRenovationPeople';
 import { DateBlock } from './DateBlock';
 
 export const RenovationCard = memo(function RenovationCard({ renovation, uid, onPress }: { renovation: Renovation; uid?: string; onPress: (id: string) => void }) {
   const colors = useColors();
   const { t, i18n } = useTranslation();
   const { refuge } = useKnownRefuge(renovation.refuge_id, { summary: true });
-  const people = peopleOf(renovation);
+  const people = useRenovationPeople()(renovation);
   const role = renovation.creator_uid === uid ? t('reform.organising') : uid && people.includes(uid) ? t('reform.joined') : null;
   const name = refuge?.name ?? '';
   return (
