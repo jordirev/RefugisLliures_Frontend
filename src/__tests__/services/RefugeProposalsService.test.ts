@@ -181,6 +181,11 @@ describe('RefugeProposalsService', () => {
       await expect(RefugeProposalsService.confirmProposal('p1', {})).rejects.toMatchObject({ code: 'proposal_already_confirmed', status: 409 });
     });
 
+    it('si ja no existeix, l\'error porta el codi', async () => {
+      answer(404, { error: 'Proposal not found', code: 'proposal_not_found' });
+      await expect(RefugeProposalsService.confirmProposal('p1', {})).rejects.toMatchObject({ code: 'proposal_not_found', status: 404 });
+    });
+
     it.each([400, 401, 404, 500])('un %i també falla', async (status) => {
       answer(status, {});
       await expect(RefugeProposalsService.confirmProposal('p1', {})).rejects.toThrow();

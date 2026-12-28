@@ -98,6 +98,7 @@ export class RefugeProposalsService {
     const body = { region: region ?? null, departement: departement ?? null, altitude: altitude ?? null } as RefugeProposalConfirmDTO;
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/confirm/`, body);
     if (response.status === 403 || response.status === 409) throw await contentWriteError(response, 'Forbidden', [ALREADY_CONFIRMED_CODE]);
+    if (await isGone(response)) throw new ApiError(REVIEW_NOT_FOUND, PROPOSAL_NOT_FOUND_CODE, 404);
     if (!response.ok) {
       throw await failure(response, {
         fixed: { ...COMMON_FAILURES, 404: REVIEW_NOT_FOUND },

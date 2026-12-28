@@ -50,10 +50,14 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
 }
 
 export function ProposalScreen() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
+  return <ProposalDetail key={params.id} params={params} />;
+}
+
+function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
   const { proposal: found, approvedBefore, canReview, canConfirm, isMine, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
   const proposal = useLastSeen(found ?? undefined);
@@ -108,7 +112,7 @@ export function ProposalScreen() {
             label={t('propose.check.accept')}
             validate={validate}
             action={() => confirm(proposal.id, placeOfDraft(place))}
-            errorText={(error) => (error?.code === ALREADY_CONFIRMED_CODE ? t('propose.check.done') : submitErrorText(error, t))}
+            errorText={(error) => (error?.code === ALREADY_CONFIRMED_CODE ? t('propose.check.done') : submitErrorText(error, t, REVIEW_ERRORS))}
             onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
           />
         </Footer>

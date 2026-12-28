@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
@@ -51,11 +51,20 @@ export function RefugeFormScreen() {
   const { step, previous, goTo: moveTo, leave, leaving, sending } = useFormSteps(parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
+  const isGone = useRef(false);
+  useEffect(() => {
+    isGone.current = false;
+    return () => { isGone.current = true; };
+  }, []);
   const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
   const keep = (next: RefugeForm) => (queued ? next : keepRefugeDraft(next));
   const update = (next: Partial<RefugeForm>) => setForm((current) => keep({ ...current, ...next }));
-  const set = (change: Partial<RefugeDraft>) => setForm((current) => keep({ ...current, draft: { ...current.draft, ...change } }));
+  const set = (change: Partial<RefugeDraft>) => setForm((current) => {
+    const hasMoved = (['latitude', 'longitude'] as const).some((field) => field in change && change[field] !== current.draft[field]);
+    const altitude = hasMoved && current.approximateAltitude ? '' : change.altitude ?? current.draft.altitude;
+    return keep({ ...current, approximateAltitude: current.approximateAltitude && altitude === current.draft.altitude, draft: { ...current.draft, ...change, altitude } });
+  });
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
@@ -74,18 +83,20 @@ export function RefugeFormScreen() {
     const fill = approximate || (!draft.region && !draft.departement);
     update({
       approximate: fill && !!neighbour,
+      unsuggested: form.unsuggested || !draft.altitude.trim(),
       draft: fill ? { ...draft, region: neighbour?.refuge.region ?? '', departement: neighbour?.refuge.departement ?? '' } : draft,
     });
     goTo(1);
     void fillAltitude(point);
   };
   const fillAltitude = async (point: { lat: number; long: number }) => {
-    if (draft.altitude.trim() && !approximateAltitude) return;
+    if (draft.altitude.trim()) return;
     const metres = await refugeRepository.getElevation(point.lat, point.long).catch(() => null);
+    if (metres === null || leaving.current || isGone.current) return;
     setForm((current) => {
-      const untouched = current.draft.altitude === draft.altitude && current.draft.latitude === draft.latitude && current.draft.longitude === draft.longitude;
-      if (metres === null) return keep({ ...current, unsuggested: true });
-      return untouched ? keep({ ...current, unsuggested: false, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
+      if (current.draft.latitude !== draft.latitude || current.draft.longitude !== draft.longitude) return current;
+      const suggested = current.draft.altitude.trim() ? null : { approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } };
+      return keep({ ...current, unsuggested: false, ...suggested });
     });
   };
   const validate = () => {
@@ -101,7 +112,7 @@ export function RefugeFormScreen() {
     setDuplicates([]);
     try {
       const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined, completeMissing: isCutOff || !!form.unsuggested };
-      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form }, () => propose(proposal));
+      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form: { ...form, unsuggested: proposal.completeMissing } }, () => propose(proposal));
       if (queued) await discard(queued.id);
       return state;
     } finally {
