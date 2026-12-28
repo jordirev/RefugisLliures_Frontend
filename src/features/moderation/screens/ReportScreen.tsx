@@ -8,7 +8,7 @@ import { useReportContent } from '../../../hooks/useMediaModerationQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { MediaReportReason } from '../../../models';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
-import { mediaSource } from '../../shared/refugeView';
+import { isVideo, mediaSource } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { COMMON_REASONS, MORE_REASONS, TEXT_COMMON_REASONS, TEXT_MORE_REASONS, reasonKey } from '../reportReasons';
@@ -30,6 +30,7 @@ export function ReportScreen() {
   const [reason, setReason] = useState<MediaReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [errors, setErrors] = useState<{ reason?: string | null; details?: string | null }>({});
+  const video = !!photo && isVideo(photo);
   const about = target === 'media' ? 'photo' : 'text';
   const options = (reasons: readonly MediaReportReason[]) =>
     reasons.map((value) => <RadioRow key={value} testID={`reason-${value}`} title={t(reasonKey(value, about))} selected={reason === value} onPress={() => { setReason(value); setErrors({}); }} />);
@@ -40,12 +41,12 @@ export function ReportScreen() {
   };
   return (
     <Screen testID="report-screen">
-      <Header title={t(`report.title.${target}`)} />
+      <Header title={t(`report.title.${video ? 'video' : target}`)} />
       <Body aboveFooter gap={spacing.s16} padding={styles.body}>
         {photo ? (
           <Row gap={spacing.s14}>
             <Photo source={mediaSource(photo)} style={styles.photo} />
-            <Column flex={1} gap={1}><Text weight="semibold">{t('report.subject.media', { name })}</Text>{refuge ? <Text variant="small" tone="soft">{refuge.name}</Text> : null}</Column>
+            <Column flex={1} gap={1}><Text weight="semibold">{t(video ? 'photo.altVideo' : 'report.subject.media', { name })}</Text>{refuge ? <Text variant="small" tone="soft">{refuge.name}</Text> : null}</Column>
           </Row>
         ) : null}
         <Column gap={spacing.s10}>

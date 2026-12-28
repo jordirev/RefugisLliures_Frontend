@@ -751,7 +751,23 @@
       "moderate": "Moderar era foto",
       "delete": "Eliminar era foto",
       "deleted": "Foto eliminada",
-      "gone": "Aguesta foto ja non i ei"
+      "gone": "Aguesta foto ja non i ei",
+      "video": {
+        "more": "Mès opcions deth vidèo",
+        "report": "Denonciar eth vidèo",
+        "moderate": "Moderar eth vidèo",
+        "delete": "Eliminar eth vidèo",
+        "deleted": "Vidèo eliminat"
+      }
+    },
+    "player": {
+      "play": "Reproduir",
+      "pause": "Pausar",
+      "back": "10 segondes entà darrèr",
+      "forward": "10 segondes entà deuant",
+      "time": "{{time}} de {{total}}",
+      "controls": "Mostrar o amagar es contraròtles",
+      "failed": "Non s’a pogut reproduir eth vidèo"
     }
   },
   "emergency": {
@@ -777,6 +793,7 @@
   "report": {
     "title": {
       "media": "Denonciar era foto",
+      "video": "Denonciar eth vidèo",
       "experience": "Denonciar era experiéncia",
       "doubt": "Denonciar eth dobte",
       "answer": "Denonciar era responsa"
