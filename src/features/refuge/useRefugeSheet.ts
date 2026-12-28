@@ -4,6 +4,7 @@ import { useRefugeVisits } from '../../hooks/useRefugeVisitsQuery';
 import { useRefugeMedia } from '../../hooks/useRefugeMediaQuery';
 import { toISODate, weekOf } from '../../utils/dates';
 import type { ImageMetadata } from '../../models';
+import { isHidden } from '../shared/refugeView';
 import { useKnownRefuge } from '../shared/useKnownRefuge';
 import { useHiddenIds } from '../shared/useUndoableRemoval';
 import { photoDate } from './photoGroups';
@@ -12,7 +13,7 @@ const newestFirst = (a: ImageMetadata, b: ImageMetadata) => photoDate(b).localeC
 export function useRefugePhotos(id: string) {
   const query = useRefugeMedia(id);
   const hidden = useHiddenIds();
-  const photos = useMemo(() => (query.data ?? []).filter(({ key }) => !hidden.has(key)).sort(newestFirst), [hidden, query.data]);
+  const photos = useMemo(() => (query.data ?? []).filter((photo) => !isHidden(photo, hidden)).sort(newestFirst), [hidden, query.data]);
   return { ...query, photos };
 }
 

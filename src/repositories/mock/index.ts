@@ -206,7 +206,11 @@ const remote: Omit<Repositories, 'downloads'> = {
         return { experience };
       }),
     update: (id, input) => respond(() => ({ experience: Object.assign(required(db.experiences.find((item) => item.id === id), 'Experiència'), input, { modified_at: now() }) })),
-    remove: (id) => respond(() => void (db.experiences = db.experiences.filter((item) => item.id !== id))),
+    remove: (id) =>
+      respond(() => {
+        db.experiences = db.experiences.filter((item) => item.id !== id);
+        db.refuges.forEach((refuge) => { refuge.images_metadata = refuge.images_metadata?.filter((item) => item.experience_id !== id); });
+      }),
   },
 
   doubts: {
@@ -304,6 +308,7 @@ const remote: Omit<Repositories, 'downloads'> = {
         const refuge = refugeOf(refugeId);
         if (refuge.images_metadata?.find((item) => item.key === key)?.creator_uid === seed.ME) userOf(seed.ME).uploaded_photos_keys?.pop();
         refuge.images_metadata = (refuge.images_metadata ?? []).filter((item) => item.key !== key);
+        db.experiences.forEach((experience) => { experience.images_metadata = experience.images_metadata?.filter((item) => item.key !== key); });
         return true;
       }),
     pick: async ({ limit }) => [
