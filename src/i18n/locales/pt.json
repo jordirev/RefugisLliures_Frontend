@@ -1244,11 +1244,6 @@
         "text": "Será apagada e não será revista. Não é possível anular.",
         "done": "Proposta cancelada"
       },
-      "approved": {
-        "action": "Eliminar a proposta",
-        "text": "Deixarás de a ver, mas a alteração fica na app. Não é possível anular.",
-        "done": "Proposta eliminada"
-      },
       "rejected": {
         "action": "Eliminar a proposta",
         "text": "Deixarás de a ver. Não é possível anular.",

@@ -86,7 +86,7 @@ export function ProposalScreen() {
           </Column>
         ) : null}
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
-        {isMine && !isReview ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
+        {isMine && !isReview && proposal.status !== 'approved' ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
       {canReview ? (

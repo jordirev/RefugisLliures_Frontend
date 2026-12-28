@@ -374,19 +374,29 @@ describe('Retirar una proposta pròpia', () => {
     expect(await mine()).not.toContain(id);
   });
 
-  it.each(['approved', 'rejected'] as const)('una de resolta s\'elimina de la llista (%s)', async (status) => {
+  it('una d\'aprovada no es pot cancel·lar ni eliminar', async () => {
     const { id } = await propose.update();
-    await (status === 'approved' ? proposalRepository.approve(id) : proposalRepository.reject(id, 'No'));
+    await proposalRepository.approve(id);
+    await renderScreen(ProposalScreen, { id });
+    expect(await seeText(/^Aprovada el /)).toBeTruthy();
+    expect(screen.queryByTestId('withdraw-proposal')).toBeNull();
+    await expect(proposalRepository.remove(id)).rejects.toMatchObject({ code: 'already_reviewed' });
+    expect(await mine()).toContain(id);
+  });
+
+  it('una de rebutjada s\'elimina de la llista', async () => {
+    const { id } = await propose.update();
+    await proposalRepository.reject(id, 'No');
     const remove = jest.spyOn(proposalRepository, 'remove');
     await renderScreen(ProposalScreen, { id });
-    expect(await seeText(t(`propose.withdraw.${status}.text`))).toBeTruthy();
+    expect(await seeText(t('propose.withdraw.rejected.text'))).toBeTruthy();
     await pressTwice();
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(remove).toHaveBeenCalledWith(id);
     expect(await mine()).not.toContain(id);
   });
 
-  it('si l\'aproven mentre la cancel·les, ho diu, ensenya el resultat i torna a demanar confirmació', async () => {
+  it('si l\'aproven mentre la cancel·les, ho diu, ensenya el resultat i ja no deixa retirar-la', async () => {
     const { id } = await propose.update();
     const remove = jest.spyOn(proposalRepository, 'remove');
     await renderScreen(ProposalScreen, { id });
@@ -395,8 +405,7 @@ describe('Retirar una proposta pròpia', () => {
     await pressTwice();
     expect(await seeText(t('propose.alreadyReviewed'))).toBeTruthy();
     expect(await seeText(/^Aprovada el /)).toBeTruthy();
-    expect(screen.queryByText(t('reform.tapToConfirm'))).toBeNull();
-    expect(screen.getByText(t('propose.withdraw.approved.action'))).toBeTruthy();
+    expect(screen.queryByTestId('withdraw-proposal')).toBeNull();
     expect(remove).not.toHaveBeenCalled();
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
   });
