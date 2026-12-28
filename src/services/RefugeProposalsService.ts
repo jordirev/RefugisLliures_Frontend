@@ -7,11 +7,11 @@ import {
 } from './dto/RefugeProposalDTO';
 import { mapRefugeProposalFromDTO, mapRefugeProposalsFromDTO } from './mappers/RefugeProposalMapper';
 import { mapPartialRefugiToDTO } from './mappers/RefugiMapper';
-import { apiGet, apiPost } from './apiClient';
+import { apiDelete, apiGet, apiPost } from './apiClient';
 import { ApiError, COMMON_FAILURES, contentWriteError, detailLines, extractApiErrorCode, failure, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
-import { ALREADY_CONFIRMED_CODE, ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
+import { ALREADY_CONFIRMED_CODE, ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, PROPOSAL_NOT_FOUND_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
 
 export * from './proposalCodes';
 
@@ -34,6 +34,16 @@ function parsePossibleDuplicates(raw: unknown): PossibleDuplicate[] {
 
 const REVIEW_NOT_FOUND = "No s'ha trobat la proposta especificada";
 const ALREADY_REVIEWED = 'Aquesta proposta ja ha estat revisada anteriorment';
+
+async function isGone(response: Response): Promise<boolean> {
+  return response.status === 404 && extractApiErrorCode(await readJsonSafe(response), [PROPOSAL_NOT_FOUND_CODE]) !== null;
+}
+
+async function withdraw(response: Response, other: string): Promise<void> {
+  if (response.ok || (await isGone(response))) return;
+  if (response.status === 404) throw new Error(other);
+  throw await failure(response, { fixed: COMMON_FAILURES, other });
+}
 
 async function fetchProposals(path: string, filters: Record<string, string | undefined>, forbidden: Record<number, string>, other: string): Promise<RefugeProposal[]> {
   const params = new URLSearchParams();
@@ -105,6 +115,7 @@ export class RefugeProposalsService {
       const code = extractApiErrorCode(body, [LINK_ALREADY_USED_CODE, REFUGE_NOT_FOUND_CODE]);
       throw code ? new ApiError(body.message || body.error, code, 409, body) : new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409, body);
     }
+    if (await isGone(response)) throw new ApiError(REVIEW_NOT_FOUND, PROPOSAL_NOT_FOUND_CODE, 404);
     if (!response.ok) {
       throw await failure(response, {
         fixed: { ...COMMON_FAILURES, 403: 'No tens permisos per aprovar propostes. Només els administradors poden fer aquesta acció.', 404: REVIEW_NOT_FOUND },
@@ -118,6 +129,7 @@ export class RefugeProposalsService {
   static async rejectProposal(proposalId: string, reason?: string): Promise<boolean> {
     const body: RefugeProposalRejectDTO = reason ? { reason } : {};
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/reject/`, body);
+    if (await isGone(response)) throw new ApiError(REVIEW_NOT_FOUND, PROPOSAL_NOT_FOUND_CODE, 404);
     if (!response.ok) {
       throw await failure(response, {
         fixed: { ...COMMON_FAILURES, 403: 'No tens permisos per rebutjar propostes. Només els administradors poden fer aquesta acció.', 404: REVIEW_NOT_FOUND, 409: ALREADY_REVIEWED },
@@ -126,6 +138,16 @@ export class RefugeProposalsService {
       });
     }
     return true;
+  }
+
+  static async cancelProposal(proposalId: string): Promise<void> {
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/cancel/`, {});
+    if (response.status === 409) throw new ApiError(ALREADY_REVIEWED, ALREADY_REVIEWED_CODE, 409);
+    await withdraw(response, "No s'ha pogut cancel·lar la proposta");
+  }
+
+  static async removeProposal(proposalId: string): Promise<void> {
+    await withdraw(await apiDelete(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/`), "No s'ha pogut eliminar la proposta");
   }
 
   static async proposalCreateRefuge(

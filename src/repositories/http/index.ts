@@ -126,6 +126,8 @@ const remote: Omit<Repositories, 'downloads'> = {
     reject: (id, reason) => RefugeProposalsService.rejectProposal(id, reason),
     confirm: (id, place) => RefugeProposalsService.confirmProposal(id, place),
     proposeCreate: (payload, comment, completeMissing) => RefugeProposalsService.proposalCreateRefuge(payload, comment, completeMissing),
+    cancel: (id) => RefugeProposalsService.cancelProposal(id),
+    remove: (id) => RefugeProposalsService.removeProposal(id),
     proposeUpdate: (refugeId, payload, comment) => RefugeProposalsService.proposalEditRefuge(refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => RefugeProposalsService.proposalDeleteRefuge(refugeId, comment),
   },

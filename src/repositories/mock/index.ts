@@ -297,6 +297,13 @@ const remote: Omit<Repositories, 'downloads'> = {
       if (!completeMissing || (region && departement && altitude !== undefined)) return createProposal('create', null, payload, comment);
       return createProposal('create', null, { ...payload, region: region ?? 'Seira', departement: departement ?? 'Aragó', altitude: altitude ?? 1855 }, comment, 'to_check');
     },
+    cancel: (id) => respond(() => {
+      if (db.proposals.some((item) => item.id === id && (item.status === 'approved' || item.status === 'rejected'))) throw new ApiError('Ja revisada', 'already_reviewed', 409);
+      db.proposals = db.proposals.filter((item) => item.id !== id);
+    }),
+    remove: (id) => respond(() => {
+      db.proposals = db.proposals.map((item) => (item.id === id ? { ...item, creator_uid: 'unknown', comment: null } : item));
+    }),
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => createProposal('delete', refugeId, null, comment),
   },

@@ -101,6 +101,8 @@ export interface ProposalRepository {
   confirm(id: string, place: RefugePlace): Promise<RefugeProposal>;
   /** `completeMissing`: qui proposa no ha pogut veure els suggeriments, i el servidor omple municipi, regió i altitud. */
   proposeCreate(payload: Location, comment?: string, completeMissing?: boolean): Promise<RefugeProposal>;
+  cancel(id: string): Promise<void>;
+  remove(id: string): Promise<void>;
   proposeUpdate(refugeId: string, payload: Partial<Location>, comment?: string): Promise<RefugeProposal>;
   proposeDelete(refugeId: string, comment?: string): Promise<RefugeProposal>;
 }

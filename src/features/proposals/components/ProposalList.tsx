@@ -7,7 +7,7 @@ import { formatDay } from '../../../utils/dates';
 import { useReload } from '../../shared/useReload';
 import { ErrorState } from '../../shared/ErrorState';
 import { useAuthor } from '../../shared/useAuthor';
-import { nameOf, statusOf, summaryOf } from '../proposalView';
+import { nameOf, rejectionOf, statusOf, summaryOf } from '../proposalView';
 
 export type ProposalFilter = 'all' | RefugeProposalStatus;
 const FILTERS: readonly ProposalFilter[] = ['all', 'pending', 'approved', 'rejected'];
@@ -17,7 +17,7 @@ function ProposalCard({ proposal, withAuthor, onPress }: { proposal: RefugePropo
   const { t, i18n } = useTranslation();
   const { name, isKnown } = useAuthor(withAuthor ? proposal.creator_uid : undefined);
   const action = withAuthor && isKnown ? t(`propose.by.${proposal.action}`, { name }) : t(`propose.action.${proposal.action}`);
-  const summary = proposal.status === 'rejected' && proposal.rejection_reason ? proposal.rejection_reason : summaryOf(proposal, i18n.language, t);
+  const summary = rejectionOf(proposal, t) ?? summaryOf(proposal, i18n.language, t);
   return (
     <Card>
       <Press testID={`proposal-${proposal.id}`} feedback="fade" onPress={() => onPress(proposal.id)} style={styles.card}>

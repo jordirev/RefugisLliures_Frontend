@@ -12,10 +12,12 @@ import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
+import { useLastSeen } from '../../shared/useLastSeen';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
 import { PlaceCheck } from '../components/PlaceCheck';
-import { changesOf, nameOf, outdatedFieldsOf } from '../proposalView';
+import { WithdrawProposal } from '../components/WithdrawProposal';
+import { REVIEW_ERRORS, changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
 import { altitudeError, placeDraftOf, placeOfDraft, type DraftErrors, type PlaceDraft } from '../refugeDraft';
 import { useProposal } from '../useProposal';
 
@@ -36,11 +38,12 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const isDone = proposal.status === 'approved' || proposal.status === 'rejected';
+  const rejection = rejectionOf(proposal, t);
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
   return (
     <Column gap={spacing.s8}>
       <Card><Steps style={styles.steps} current={isDone ? 2 : proposal.status === 'to_check' ? 0 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
-      {proposal.status === 'rejected' && proposal.rejection_reason ? <Note kind="error" title={t('propose.rejectedWhy')} text={proposal.rejection_reason} /> : null}
+      {rejection ? <Note kind="error" title={t('propose.rejectedWhy')} text={rejection} /> : null}
       <Text variant="small" tone="soft">{t(`propose.status.${proposal.status}`, { date })}</Text>
     </Column>
   );
@@ -52,7 +55,8 @@ export function ProposalScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
-  const { proposal, approvedBefore, canReview, canConfirm, isMine, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
+  const { proposal: found, approvedBefore, canReview, canConfirm, isMine, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
+  const proposal = useLastSeen(found ?? undefined);
   const isReview = !!params.review;
   const [edited, setEdited] = useState<Partial<PlaceDraft>>({});
   const [errors, setErrors] = useState<DraftErrors>({});
@@ -94,6 +98,7 @@ export function ProposalScreen() {
           </Column>
         ) : null}
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
+        {isMine && !isReview ? <WithdrawProposal key={proposal.status} proposal={proposal} /> : null}
         <SubmitError />
       </Body>
       {canConfirm ? (
@@ -116,7 +121,7 @@ export function ProposalScreen() {
               testID="approve-proposal"
               label={t('propose.approve')}
               action={() => approve(proposal)}
-              errorText={(error) => (error?.code === 'already_reviewed' ? t('propose.alreadyReviewed') : submitErrorText(error, t))}
+              errorText={(error) => submitErrorText(error, t, REVIEW_ERRORS)}
               onDone={() => { show(t('propose.approved')); navigation.popTo('ManageProposals'); }}
             />
           </View>

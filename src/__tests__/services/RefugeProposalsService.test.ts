@@ -722,3 +722,49 @@ describe('createProposal / approveProposal: errors amb codi', () => {
     await expect(RefugeProposalsService.approveProposal('p1')).rejects.toMatchObject({ code: 'already_reviewed' });
   });
 });
+
+describe('cancelProposal / removeProposal', () => {
+  const answer = (status: number, body: unknown = null) => ({ ok: status < 400, status, statusText: 'x', json: async () => body }) as Response;
+  const gone = { error: 'Proposal not found', code: 'proposal_not_found' };
+  beforeEach(() => jest.clearAllMocks());
+
+  it('cancel·la amb POST i elimina amb DELETE', async () => {
+    mockedApiClient.apiPost.mockResolvedValue(answer(204));
+    mockedApiClient.apiDelete.mockResolvedValue(answer(204));
+    await RefugeProposalsService.cancelProposal('p1');
+    await RefugeProposalsService.removeProposal('p1');
+    await expect(RefugeProposalsService.removeProposal('p1/approve')).rejects.toMatchObject({ code: 'invalid_id' });
+    expect(mockedApiClient.apiPost).toHaveBeenCalledWith(expect.stringMatching(/\/refuges-proposals\/p1\/cancel\/$/), {});
+    expect(mockedApiClient.apiDelete).toHaveBeenCalledWith(expect.stringMatching(/\/refuges-proposals\/p1\/$/));
+  });
+
+  it('si ja no hi és, està fet: el primer enviament havia arribat', async () => {
+    mockedApiClient.apiPost.mockResolvedValue(answer(404, gone));
+    mockedApiClient.apiDelete.mockResolvedValue(answer(404, gone));
+    await expect(RefugeProposalsService.cancelProposal('p1')).resolves.toBeUndefined();
+    await expect(RefugeProposalsService.removeProposal('p1')).resolves.toBeUndefined();
+  });
+
+  it('un 404 que no parla de la proposta és un error', async () => {
+    mockedApiClient.apiPost.mockResolvedValue(answer(404));
+    mockedApiClient.apiDelete.mockResolvedValue(answer(404));
+    await expect(RefugeProposalsService.cancelProposal('p1')).rejects.toThrow();
+    await expect(RefugeProposalsService.removeProposal('p1')).rejects.toThrow();
+  });
+
+  it('cancel·lar-ne una que ja han revisat falla amb codi', async () => {
+    mockedApiClient.apiPost.mockResolvedValue(answer(409, { error: 'Proposal is already approved' }));
+    await expect(RefugeProposalsService.cancelProposal('p1')).rejects.toMatchObject({ code: 'already_reviewed' });
+  });
+
+  it.each([409, 500])('eliminar falla amb %s', async (status) => {
+    mockedApiClient.apiDelete.mockResolvedValue(answer(status, { error: 'x' }));
+    await expect(RefugeProposalsService.removeProposal('p1')).rejects.toThrow();
+  });
+
+  it('revisar-ne una de cancel·lada falla amb codi', async () => {
+    mockedApiClient.apiPost.mockResolvedValue(answer(404, gone));
+    await expect(RefugeProposalsService.approveProposal('p1')).rejects.toMatchObject({ code: 'proposal_not_found' });
+    await expect(RefugeProposalsService.rejectProposal('p1')).rejects.toMatchObject({ code: 'proposal_not_found' });
+  });
+});
