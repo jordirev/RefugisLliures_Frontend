@@ -1083,11 +1083,16 @@
     "photo": "Alterar ou remover a foto de perfil",
     "photoHint": "Toca na foto para a alterares",
     "choose": "Escolher outra foto",
+    "chooseFirst": "Escolher uma foto",
     "removePhoto": "Remover a foto",
+    "photoSaved": "Foto alterada",
+    "photoRemoved": "Foto removida",
     "name": "Nome de utilizador",
     "nameHint": "É visível para os outros montanhistas.",
     "save": "Guardar",
     "saved": "Perfil guardado",
+    "unsaved": "Se saíres agora, as alterações não serão guardadas.",
+    "leave": "Sair sem guardar",
     "languageNote": "A app muda de imediato."
   },
   "changeMail": {

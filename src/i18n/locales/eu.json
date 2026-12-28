@@ -1083,11 +1083,16 @@
     "photo": "Aldatu edo kendu profileko argazkia",
     "photoHint": "Sakatu argazkia aldatzeko",
     "choose": "Aukeratu beste argazki bat",
+    "chooseFirst": "Aukeratu argazki bat",
     "removePhoto": "Kendu argazkia",
+    "photoSaved": "Argazkia aldatu da",
+    "photoRemoved": "Argazkia kendu da",
     "name": "Erabiltzaile-izena",
     "nameHint": "Beste mendizaleek ikusten dute.",
     "save": "Gorde",
     "saved": "Profila gorde da",
+    "unsaved": "Orain irteten bazara, aldaketak ez dira gordeko.",
+    "leave": "Irten gorde gabe",
     "languageNote": "Aplikazioa berehala aldatzen da."
   },
   "changeMail": {

@@ -12,7 +12,7 @@ Resolts: **A2** (el repositori HTTP converteix els `null`/`false` d'`UsersServic
 |---|---|---|---|
 | R2 | L'app demana `visited_on` i `/text-reports/`, que el backend té a [#96](https://github.com/jordirev/RefugisLliures_Backend/pull/96) i [#97](https://github.com/jordirev/RefugisLliures_Backend/pull/97) però **no estan desplegats** (23/12/2026). **No publicar l'app abans que el backend**: la data es perdria sense cap error i denunciar un text fallaria. `capabilities` permet tornar-ho a amagar | `src/repositories/http/index.ts` | Alt |
 | R3 | Descarregar zones del mapa demana moltes tiles seguides a OpenTopoMap (uns 20-60 MB per zona), i les seves condicions ho limiten | `src/services/MapCacheService.ts` | Mitjà |
-| R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/EditProfileScreen.tsx` | Baix |
+| R4 | L'avatar es puja sense retallar-lo abans | `src/features/profile/screens/ProfilePhotoScreen.tsx` | Baix |
 | R5 | Animacions, gestos i mapa només provats al navegador | — | Mitjà |
 | R6 | `UsersService` torna `null`/`false` i el repositori en fa un error sense codi: la bústia de sortida no hi reconeix `rate_limited` i gasta un intent | `src/repositories/http/index.ts` (`orFail`) | Baix |
 | R7 | Rebutjar una proposta ja revisada (409) dona un `Error` sense codi: el missatge `already_reviewed` no surt mai amb el servidor real | `src/services/RefugeProposalsService.ts` (`rejectProposal`) | Baix |
