@@ -23,6 +23,8 @@ export function useProfileSummary() {
     () => visited?.filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')).slice(0, 2).map((item) => item.refuge),
     [visited, visitedRefugeIds],
   );
+  const isKnown = !!backendUser && !!fresh && !!visited && !!proposals;
+  const hasGivenNothing = !visitedRefugeIds.length && !proposals?.length && !fresh?.num_renovated_refuges && !fresh?.num_shared_experiences;
   useEffect(() => {
     if (!uid || !fresh || !waiting || !recent) return;
     const { num_renovated_refuges, num_shared_experiences, uploaded_photos_keys } = fresh;
@@ -39,6 +41,7 @@ export function useProfileSummary() {
       experiences: counts?.num_shared_experiences ?? 0,
       photos: counts?.uploaded_photos_keys?.length ?? 0,
     },
+    isNew: isKnown && hasGivenNothing,
     organising: (renovations ?? []).filter((item) => item.creator_uid === uid).length,
     proposals: waiting ?? copy?.proposals,
     lastRefuges: recent ?? copy?.lastRefuges ?? [],

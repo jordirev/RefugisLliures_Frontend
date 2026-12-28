@@ -1000,6 +1000,16 @@
     "lastRefuges": "Derniers refuges",
     "seeAll": "Tout voir"
   },
+  "firstSteps": {
+    "title": "Commence par ici",
+    "done": "Fait",
+    "save": "Choisis tes préférés",
+    "saveText": "Touche le cœur des refuges où tu veux aller et retrouve-les dans Enregistrés.",
+    "photo": "Publie une photo d’un refuge",
+    "photoText": "Si tu en as une, cherche le refuge et ajoute-la.",
+    "tell": "Raconte une nuit en refuge",
+    "tellText": "Cherche le refuge et partage ton expérience."
+  },
   "notice": {
     "blocked": "Ton compte est bloqué",
     "other": "Avis de modération",
