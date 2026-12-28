@@ -32,13 +32,14 @@ export function RefugeVisitsScreen() {
   const firstMine = [...byDate.values()].filter((visit) => visit.is_visitor && visit.date.slice(0, 10) >= today).map((visit) => visit.date.slice(0, 10)).sort((a, b) => a.localeCompare(b))[0];
   const [picked, setPicked] = useState<string | null>(isDay(params.date) ? params.date : null);
   const [editing, setEditing] = useState(false);
-  const [people, setPeople] = useState(2);
+  const [people, setPeople] = useState(1);
 
   const date = picked ?? firstMine ?? today;
   const visit = byDate.get(date);
   const mine = visit?.is_visitor ? visit : null;
   const total = visit?.total_visitors ?? 0;
   const places = refuge?.places || null;
+  const signedUp = t(places && total ? 'visits.peoplePlaces' : 'visits.people', { count: total, places });
   const name = refuge?.name ?? '';
   const next = addDays(date, 1);
   const nightName = (day: string) => `${formatWeekday(day, i18n.language)} ${dayOfMonth(day)}`;
@@ -66,7 +67,7 @@ export function RefugeVisitsScreen() {
                 <CheckBadge />
                 <Column flex={1} gap={1}>
                   <Text variant="card">{t('visits.doneTitle', { count: mine.num_visitors, from: dayOfMonth(date), to: dayOfMonth(next) })}</Text>
-                  <Text variant="small" tone="soft">{t(places ? 'visits.doneTextPlaces' : 'visits.doneText', { count: mine.num_visitors, total, places })}</Text>
+                  <Text variant="small" tone="soft">{total === 1 ? signedUp : t(places ? 'visits.doneTextPlaces' : 'visits.doneText', { count: mine.num_visitors, total, places })}</Text>
                 </Column>
               </Row>
               <Row gap={spacing.s8}>
@@ -78,7 +79,7 @@ export function RefugeVisitsScreen() {
             <Column gap={spacing.s14}>
               <Column gap={spacing.s2}>
                 <Text variant="card">{t('visits.night', { from: nightName(date), to: nightName(next) })}</Text>
-                <Text variant="small" tone="soft" testID="visit-people">{t(places && total ? 'visits.peoplePlaces' : 'visits.people', { count: total, places })}</Text>
+                <Text variant="small" tone="soft" testID="visit-people">{signedUp}</Text>
               </Column>
               <Row gap={spacing.s10}>
                 <Text weight="medium" style={styles.flex}>{t('visits.howMany')}</Text>

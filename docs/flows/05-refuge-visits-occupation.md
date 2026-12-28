@@ -3,6 +3,7 @@
 ## Interfície actual (desembre 2026)
 - **Pantalles** (`src/features/refuge`): `RefugeVisitsScreen` i la setmana de la fitxa (`WeekStrip`).
 - **Hooks**: `useRefugeSheet`.
+- El nombre de persones comença per 1, que també és el mínim; en canviar una visita, comença pel valor desat. Si només hi ha una persona apuntada, el resum ho diu en singular.
 - El calendari és el mateix component (`Calendar`) que a les reformes. Sense cobertura, apuntar-se o canviar quants hi van es desa i s'envia després ([bústia de sortida](../ARCHITECTURE.md#sense-connexió)). Desdir-se necessita connexió.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 
