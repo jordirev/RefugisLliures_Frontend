@@ -12,7 +12,7 @@ import { useTwoTaps } from '../../shared/useTwoTaps';
 import { DateBlock } from '../components/DateBlock';
 import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
-import { formatRange, materialsOf } from '../renovationView';
+import { formatRange, isOver, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 const CANCEL = 'cancel-renovation';
@@ -61,6 +61,23 @@ export function RenovationScreen() {
       <Materials items={materialsOf(renovation)} />
     </>
   );
+
+  if (isOver(renovation)) {
+    return (
+      <Screen testID="renovation-over">
+        <Header title={t(role === 'organiser' ? 'reform.mineDetail' : 'reform.detail')} />
+        <Body gap={26} padding={styles.organiserBody}>
+          <Column gap={spacing.s14}>
+            {when(`${t('reform.done')} · ${renovation.fin_date.slice(0, 4)}`)}
+            <GroupButton link={role === 'visitor' ? null : renovation.group_link} />
+          </Column>
+          {place}
+          <Column gap={spacing.s8}><Text variant="section">{t('reform.whatDone')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column>
+          <People title={t('reform.whoDone')} people={people} creatorUid={renovation.creator_uid} me={uid} />
+        </Body>
+      </Screen>
+    );
+  }
 
   if (role === 'organiser') {
     const isCancelArmed = taps.armed === CANCEL;

@@ -107,6 +107,7 @@ const remote: Omit<Repositories, 'downloads'> = {
 
   renovations: {
     list: async () => (await RenovationService.getAllRenovations()).map(mapRenovationFromDTO),
+    listFinished: async () => (await RenovationService.getFinishedRenovations()).map(mapRenovationFromDTO),
     getById: async (id) => {
       const dto = await RenovationService.getRenovationById(id);
       return dto ? mapRenovationFromDTO(dto) : null;
@@ -123,6 +124,8 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => RefugeProposalsService.listMyProposals(),
     approve: (id) => RefugeProposalsService.approveProposal(id),
     reject: (id, reason) => RefugeProposalsService.rejectProposal(id, reason),
+    cancel: (id) => RefugeProposalsService.cancelProposal(id),
+    remove: (id) => RefugeProposalsService.removeProposal(id),
     proposeCreate: (payload, comment) => RefugeProposalsService.proposalCreateRefuge(payload, comment),
     proposeUpdate: (refugeId, payload, comment) => RefugeProposalsService.proposalEditRefuge(refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => RefugeProposalsService.proposalDeleteRefuge(refugeId, comment),

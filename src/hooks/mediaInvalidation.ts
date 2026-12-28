@@ -1,20 +1,24 @@
 import { QueryClient, type Query } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
-import type { Location } from '../models';
+import type { Experience, ImageMetadata, Location } from '../models';
 
 const isSavedList = ({ queryKey }: Pick<Query, 'queryKey'>) => queryKey[0] === 'users' && (queryKey[2] === 'favouriteRefuges' || queryKey[2] === 'visitedRefuges');
 
-export function dropMediaFromRefuges(queryClient: QueryClient, refugeId: string, mediaKey: string) {
+export function dropMedia(queryClient: QueryClient, refugeId: string, isGone: (media: ImageMetadata) => boolean) {
+  const kept = (media: ImageMetadata) => !isGone(media);
   const without = <T,>(item: T): T => {
     const refuge = item as unknown as Partial<Location> | null | undefined;
-    if (refuge?.id !== refugeId || !refuge.images_metadata?.some(({ key }) => key === mediaKey)) return item;
-    return { ...item, images_metadata: refuge.images_metadata.filter(({ key }) => key !== mediaKey) };
+    if (refuge?.id !== refugeId || !refuge.images_metadata?.some(isGone)) return item;
+    return { ...item, images_metadata: refuge.images_metadata.filter(kept) };
   };
   const update = <T,>(item: T): T => {
     const nested = (item as unknown as { refuge?: unknown } | null | undefined)?.refuge;
     return nested && typeof nested === 'object' ? { ...item, refuge: without(nested) } : without(item);
   };
   queryClient.setQueriesData({ predicate: (query) => query.queryKey[0] === 'refuges' || isSavedList(query) }, (data: unknown) => (Array.isArray(data) ? data.map(update) : update(data)));
+  queryClient.setQueryData<Experience[]>(queryKeys.refugeExperiences(refugeId), (experiences) =>
+    experiences?.map((item) => ({ ...item, images_metadata: item.images_metadata?.filter(kept) })));
+  queryClient.setQueryData<ImageMetadata[]>(queryKeys.refugeMedia(refugeId), (media) => media?.filter(kept));
 }
 
 export function invalidateMediaQueries(

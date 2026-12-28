@@ -34,10 +34,11 @@ interface PeopleProps {
   people: readonly string[];
   creatorUid: string;
   me?: string;
+  title?: string;
   kick?: Kick;
 }
 
-export function People({ people, creatorUid, me, kick }: PeopleProps) {
+export function People({ people, creatorUid, me, title, kick }: PeopleProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const row = useRevealOnOpen(open);
@@ -53,7 +54,7 @@ export function People({ people, creatorUid, me, kick }: PeopleProps) {
   );
   return (
     <Column gap={spacing.s10}>
-      <Text variant="section">{t('reform.who')}</Text>
+      <Text variant="section">{title ?? t('reform.who')}</Text>
       <View ref={row} collapsable={false}><Card>
         {kick ? (
           <>

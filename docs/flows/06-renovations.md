@@ -5,6 +5,7 @@
 - **Hooks**: `useRenovationDetail`.
 - «Totes» i «Les meves» es canvien amb els botons de dalt o lliscant (`SwipePages`), igual que a Desats.
 - **Qui hi va**: fins a 5 cares solapades (`AvatarStack`); si són més, 4 i un número. Només qui organitza pot tocar-les per veure la llista i treure gent. És visual: el permís el comprova el backend.
+- **Reformes ja completades**: a «Les meves», plegades en una línia (`useFinishedRenovations`, `GET /renovations/finished/`), de la més recent a la més antiga. La seva fitxa (`renovation-over`) és només de lectura: ni editar, ni cancel·lar, ni treure gent, ni apuntar-s'hi. Acabada vol dir que `fin_date` és anterior a avui.
 - **Què farem** i **Què cal portar** surten igual a les tres vistes (visitant, apuntat i organitzador); sense material, el segon apartat no hi és.
 - **Botó del grup** (`GroupButton`): el veuen qui hi va i qui l'organitza, que són els únics a qui el backend retorna `group_link`.
 - **«Treure» algú** demana dos tocs al mateix botó (`useTwoTaps`): el primer el posa vermell amb «Toca per confirmar» durant 4 s, i el segon la treu, amb el «Desfer» de sempre. Un segon toc abans de 0,6 s no compta. Desplaçar la pantalla, plegar la llista, sortir o tocar-ne un altre ho anul·la.

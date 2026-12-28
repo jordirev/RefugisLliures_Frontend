@@ -882,7 +882,13 @@
     "organising": "Organizas",
     "sectionJoined": "Vou",
     "sectionOrganising": "As que organizo",
-    "mineNote": "Quando uma renovação termina, desaparece daqui e conta para o teu perfil.",
+    "mineNote": "Quando uma renovação termina, passa para as concluídas e conta para o teu perfil.",
+    "finished": "Renovações já concluídas",
+    "finishedCount_one": "{{count}} renovação",
+    "finishedCount_other": "{{count}} renovações",
+    "done": "Concluída",
+    "whatDone": "O que se fez",
+    "whoDone": "Quem foi",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",
     "people_one": "{{count}} pessoa",
@@ -1219,6 +1225,25 @@
       "rejected": "Rejeitada em {{date}}."
     },
     "rejectedWhy": "Porque foi rejeitada",
+    "refugeDeleted": "O refúgio já não está na app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancelar a proposta",
+        "text": "Será apagada e não será revista. Não é possível anular.",
+        "done": "Proposta cancelada"
+      },
+      "approved": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de a ver, mas a alteração fica na app. Não é possível anular.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de a ver. Não é possível anular.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Já não existe: quem a fez cancelou-a",
     "openRefuge": "Ver a ficha atual",
     "approvedBefore_zero": "Nenhuma proposta aprovada",
     "approvedBefore_one": "{{count}} proposta aprovada",

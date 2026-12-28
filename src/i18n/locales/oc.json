@@ -882,7 +882,13 @@
     "organising": "Organizes",
     "sectionJoined": "I vau",
     "sectionOrganising": "Es qu’organizi",
-    "mineNote": "Quan ua reforma s’acabe, desapareish d’ací e se compde en tòn perfil.",
+    "mineNote": "Quan ua reforma s’acabe, passe a completades e se compde en tòn perfil.",
+    "finished": "Reformes ja completades",
+    "finishedCount_one": "{{count}} reforma",
+    "finishedCount_other": "{{count}} reformes",
+    "done": "Completada",
+    "whatDone": "Qué se hec",
+    "whoDone": "Qui i anèc",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dies",
     "people_one": "{{count}} persona",
@@ -1219,6 +1225,25 @@
       "rejected": "Refusada eth {{date}}."
     },
     "rejectedWhy": "Per qué s’a refusat",
+    "refugeDeleted": "Eth refugi ja non ei ena app.",
+    "withdraw": {
+      "pending": {
+        "action": "Anullar era prepausa",
+        "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
+        "done": "Prepausa anullada"
+      },
+      "approved": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      }
+    },
+    "withdrawn": "Ja non i ei: qui la hec l’a anullat",
     "openRefuge": "Veir era ficha actuau",
     "approvedBefore_zero": "Cap prepausa aprovada",
     "approvedBefore_one": "{{count}} prepausa aprovada",

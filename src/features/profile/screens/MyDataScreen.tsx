@@ -17,7 +17,7 @@ export function MyDataScreen() {
         <Text variant="small" tone="soft">{t('myData.jsonText')}</Text>
       </Body>
       <Footer vertical>
-        <Button testID="download-pdf" icon="download" label={t('myData.pdf')} busy={downloading === 'pdf'} disabled={!!downloading} onPress={() => download('pdf')} />
+        <Button testID="download-pdf" icon="pdf" label={t('myData.pdf')} busy={downloading === 'pdf'} disabled={!!downloading} onPress={() => download('pdf')} />
         <Button testID="download-json" kind="secondary" label={t('myData.json')} busy={downloading === 'json'} disabled={!!downloading} onPress={() => download('json')} />
       </Footer>
     </Screen>

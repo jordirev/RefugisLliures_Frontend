@@ -55,6 +55,19 @@ describe('RenovationService', () => {
     });
   });
 
+  describe('getFinishedRenovations', () => {
+    it('demana les acabades de l\'usuari', async () => {
+      (apiGet as jest.Mock).mockResolvedValue({ ok: true, json: jest.fn().mockResolvedValue([{ id: 'r' }]) });
+      await expect(RenovationService.getFinishedRenovations()).resolves.toEqual([{ id: 'r' }]);
+      expect(apiGet).toHaveBeenCalledWith(`${API_BASE_URL}/renovations/finished/`);
+    });
+
+    it('llança si el servidor falla', async () => {
+      (apiGet as jest.Mock).mockResolvedValue({ ok: false, status: 500, json: jest.fn().mockResolvedValue({ error: 'x' }) });
+      await expect(RenovationService.getFinishedRenovations()).rejects.toThrow();
+    });
+  });
+
   describe('getRenovationById', () => {
     it('hauria de retornar una renovació per ID', async () => {
       const mockRenovation = {
