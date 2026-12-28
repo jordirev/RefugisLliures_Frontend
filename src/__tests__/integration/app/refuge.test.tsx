@@ -86,7 +86,7 @@ describe('Experiències', () => {
   });
 
   it('eliminar-la es pot desfer; si no es desfà, s\'esborra al servidor', async () => {
-    const remove = jest.spyOn(experienceRepository, 'remove');
+    const remove = jest.spyOn(experienceRepository, 'remove').mockResolvedValue(undefined);
     await open('experiences');
     await press('more-marta');
     await screen.findByTestId('delete-e1', {}, WAIT);

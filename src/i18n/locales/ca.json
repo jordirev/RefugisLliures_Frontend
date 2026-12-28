@@ -1478,7 +1478,11 @@
     "uploading": "S’està pujant",
     "uploadingText": "Pot trigar una estona. Deixa l’app oberta.",
     "files_one": "{{count}} fitxer",
-    "files_other": "{{count}} fitxers"
+    "files_other": "{{count}} fitxers",
+    "progress": "Pujant {{current}} de {{total}}",
+    "allSent": "Tot pujat",
+    "queueTitle": "A la cua",
+    "fileProgress": "Fitxer {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacions",

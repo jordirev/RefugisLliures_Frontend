@@ -24,7 +24,7 @@ export function ExplorerScreen() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
-  const { tabBarBottom } = useScreenInsets();
+  const { tabBarBottom, floating } = useScreenInsets();
   const { show } = useSnackbar();
   const { all, results, filters, isLoading, isError, isOffline, selected, select, focus, layer, representation, userLocation, locate, isLocated, hideLocation, showAvalanches } = useExplorer();
   const colors = useColors();
@@ -49,8 +49,8 @@ export function ExplorerScreen() {
     });
     return () => back.remove();
   }, [choosing, select]));
-  const aboveTabs = tabBarBottom + layout.tabBarHeight + spacing.s20 + 2;
-  const cardBottom = tabBarBottom + layout.tabBarHeight + 18;
+  const aboveTabs = tabBarBottom + layout.tabBarHeight + floating + spacing.s20 + 2;
+  const cardBottom = tabBarBottom + layout.tabBarHeight + floating + 18;
 
   const findMe = async () => {
     if (locating) return;

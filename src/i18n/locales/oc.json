@@ -1478,7 +1478,11 @@
     "uploading": "Pujant",
     "uploadingText": "Pòt tardar ua estona. Dèisha era app dubèrta.",
     "files_one": "{{count}} fichèr",
-    "files_other": "{{count}} fichèrs"
+    "files_other": "{{count}} fichèrs",
+    "progress": "Pujant {{current}} de {{total}}",
+    "allSent": "Tot pujat",
+    "queueTitle": "Ena coa",
+    "fileProgress": "Fichèr {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacions",

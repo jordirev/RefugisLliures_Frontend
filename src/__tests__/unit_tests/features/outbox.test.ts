@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { discard, enqueue, flush, forgetAccount, onOutboxFlushed, pendingCount, retry, startOutbox, unsent } from '../../../features/shared/outbox';
+import { discard, enqueue, flush, forgetAccount, onOutboxFlushed, onUploading, pendingCount, retry, startOutbox, unsent, uploading, type Uploading } from '../../../features/shared/outbox';
 import { sendOrQueue } from '../../../features/shared/sendOrQueue';
 import { serverStatus } from '../../../services/serverStatus';
 import { EMPTY_DRAFT } from '../../../features/proposals/refugeDraft';
@@ -281,6 +281,81 @@ describe('Bústia de sortida', () => {
       (mediaRepository.keep as jest.Mock).mockRejectedValueOnce(Object.assign(new Error('ple'), { code: 'no_space' }));
       await expect(enqueue(media('1'))).rejects.toMatchObject({ code: 'no_space' });
       expect(await pendingCount()).toBe(0);
+    });
+  });
+
+  describe('Progrés del que s\'està pujant', () => {
+    const photo = (name: string) => ({ uri: `cache/${name}`, contentType: 'image/webp', size: 1, mediaType: 'image' as const });
+    const upload = mediaRepository.upload as jest.Mock;
+    const arrives = { uploaded: [{ key: 'k' }], failed: [] };
+    let seen: (Uploading | null)[];
+    let stop: () => void;
+    const steps = () => seen.map((now) => now && `${now.current}/${now.total}`).filter((step, index, all) => step !== all[index - 1]);
+    beforeEach(() => { upload.mockReset().mockResolvedValue(arrives); seen = []; stop = onUploading(() => seen.push(uploading())); });
+    afterEach(() => stop());
+
+    it('compta cada cosa i cada foto, i en acabar no queda res', async () => {
+      expect(uploading()).toBeNull();
+      await enqueue(doubt('1'));
+      await enqueue({ kind: 'media', refugeId: 'a', files: ['1', '2'].map(photo) });
+      await flush(client);
+      expect(steps()).toEqual(['1/3', '2/3', '3/3', null]);
+      expect(uploading()).toBeNull();
+    });
+    it('avança amb els bytes, no torna mai enrere i no arriba al final fins que el servidor ho confirma', async () => {
+      upload.mockImplementation(async ({ onProgress }) => { [0, 0.5, 0.501, 1].forEach(onProgress); return arrives; });
+      await enqueue({ kind: 'media', refugeId: 'a', files: ['1', '2'].map(photo) });
+      await flush(client);
+      const progress = seen.flatMap((now) => (now ? [now.progress] : []));
+      expect(progress).toEqual([...progress].sort((a, b) => a - b));
+      expect(new Set(progress.map((value) => Math.round(value * 100))).size).toBe(progress.length);
+      expect(Math.max(...progress)).toBeLessThan(1);
+      expect(seen.find((now) => now?.current === 2)).toMatchObject({ job: { kind: 'media' }, file: { current: 2, total: 2 } });
+    });
+    it('una experiència amb fotos compta el text i cada foto', async () => {
+      (experienceRepository.create as jest.Mock).mockReset().mockResolvedValue({ experience: { id: 'e9' } });
+      await enqueue({ kind: 'experience', refugeId: 'a', input: { refuge_id: 'a', comment: 'Bé', condition: 3 }, files: ['1', '2'].map(photo) });
+      await flush(client);
+      expect(steps()).toEqual(['1/3', '2/3', '3/3', null]);
+    });
+    it('el que ha fallat i el que és d\'un altre compte no hi compten', async () => {
+      await enqueue(doubt('de la Marta'));
+      as('pau');
+      create.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 400 }));
+      await enqueue(doubt('rebutjat'));
+      await flush(client);
+      seen.length = 0;
+      await enqueue(doubt('bo'));
+      await flush(client);
+      expect(steps()).toEqual(['1/1', null]);
+    });
+    it('una foto que falla no fa recular el progrés ni descompta els fitxers de la següent', async () => {
+      upload.mockResolvedValueOnce({ uploaded: [], failed: [{ reason: 'moderation_blocked' }] }).mockRejectedValueOnce(Object.assign(new Error('x'), { status: 500 }));
+      await enqueue({ kind: 'media', refugeId: 'a', files: ['1', '2'].map(photo) });
+      await enqueue({ kind: 'media', refugeId: 'b', files: [photo('3')] });
+      await flush(client);
+      expect(steps()).toEqual(['1/3', '2/3', '3/3', null]);
+      expect(seen.filter(Boolean).at(-1)).toMatchObject({ file: { current: 1, total: 1 } });
+    });
+    it('si la connexió cau, deixa de dir que puja i la feina torna a esperar', async () => {
+      create.mockRejectedValue(noNetwork());
+      await enqueue(doubt('1'));
+      await flush(client);
+      expect(uploading()).toBeNull();
+      expect((await unsent())[0].sending).toBe(false);
+    });
+    it('si el telèfon no pot desar, tampoc no es queda dient que puja', async () => {
+      await enqueue(doubt('1'));
+      jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('ple'));
+      await flush(client).catch(() => undefined);
+      expect(uploading()).toBeNull();
+    });
+    it('també diu quin dubte s\'està enviant', async () => {
+      let during: boolean | undefined;
+      create.mockImplementationOnce(async () => { during = (await unsent())[0].sending; return {}; });
+      await enqueue(doubt('1'));
+      await flush(client);
+      expect(during).toBe(true);
     });
   });
 

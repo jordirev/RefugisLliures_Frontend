@@ -57,24 +57,34 @@ function followUp(job: OutboxJob, answer: unknown): OutboxJob | undefined {
   return job.kind === 'experience' && job.files?.length && experienceId ? { kind: 'media', refugeId: job.refugeId, experienceId, files: job.files } : undefined;
 }
 
-async function sendFile(job: MediaJob): Promise<Step> {
+async function sendFile(job: MediaJob, onProgress: (progress: number) => void): Promise<Step> {
   const { refugeId, experienceId } = job;
   const files = job.files.slice(-1);
   const rest = job.files.slice(0, -1);
-  const { uploaded, failed, unsent: left, isCut } = await mediaRepository.upload({ target: experienceId ? 'experience' : 'refuge', refugeId, experienceId, files });
+  const { uploaded, failed, unsent: left, isCut } = await mediaRepository.upload({ target: experienceId ? 'experience' : 'refuge', refugeId, experienceId, files, onProgress });
   if (left?.length) throw Object.assign(new Error('put_failed'), { code: isCut ? NO_NETWORK_CODE : 'put_failed', job: { ...job, files: [...rest, ...left] } });
   const next = rest.length ? { ...job, files: rest } : undefined;
   return uploaded.length ? { next } : { next, refused: { job: { ...job, files }, code: failed[0]?.reason ?? 'unknown' } };
 }
 
-const send = async (job: OutboxJob, uid: string): Promise<Step> => {
-  if (job.kind === 'media') return sendFile(job);
+const send = async (job: OutboxJob, uid: string, onProgress: (progress: number) => void): Promise<Step> => {
+  if (job.kind === 'media') return sendFile(job, onProgress);
   return { next: followUp(job, await (senders[job.kind] as (job: OutboxJob, uid: string) => Promise<unknown>)(job, uid)) };
 };
 
 const subjectOf = (job: OutboxJob) =>
   job.kind === 'favourite' || job.kind === 'visited' ? `${job.kind}:${job.refugeId}` : job.kind === 'visit' ? `visit:${job.refugeId}:${job.date}` : null;
 
+const thingsIn = (job: OutboxJob) => (job.kind === 'media' ? job.files.length : 1 + filesOf(job).length);
+
+export interface Uploading {
+  id: string;
+  job: OutboxJob;
+  current: number;
+  total: number;
+  progress: number;
+  file?: { current: number; total: number; progress: number };
+}
 type Outcome = { sent: number; failed: number };
 const changed = new Set<() => void>();
 const tellChanged = () => changed.forEach((notify) => notify());
@@ -85,6 +95,20 @@ const subscribe = <T,>(set: Set<T>, listener: T) => {
 };
 export const onOutboxChange = (listener: () => void) => subscribe(changed, listener);
 export const onOutboxFlushed = (listener: (outcome: Outcome) => void) => subscribe(finished, listener);
+
+const moved = new Set<() => void>();
+export const onUploading = (listener: () => void) => subscribe(moved, listener);
+let now: Uploading | null = null;
+export const uploading = () => now;
+const percentOf = (value: Uploading | null) => value && Math.round(value.progress * 100);
+const tellUploading = (next: Uploading | null) => {
+  if (now?.id === next?.id && now?.current === next?.current && now?.total === next?.total && percentOf(now) === percentOf(next)) return;
+  now = next;
+  moved.forEach((notify) => notify());
+};
+
+/** Quan els bytes ja hi són, encara falta que el servidor ho comprovi i ho publiqui. */
+const SENT_SHARE = 0.95;
 
 let lastUid: string | undefined;
 const loadOwner = async () => { lastUid ??= (await AsyncStorage.getItem(OWNER_KEY).catch(() => null)) ?? ''; };
@@ -188,20 +212,33 @@ async function flushAll(client: QueryClient): Promise<number> {
   passed.clear();
   const waiting = new Set<OutboxJob['kind']>();
   const changed = new Map<string, string | undefined>();
+  let done = 0;
+  let filesDone = 0;
   for (;;) {
     const uid = signedIn();
-    const entry = uid ? (await locked(read)).find((item) => (item.uid === uid || !item.uid) && !item.failed && !passed.has(item.id) && !waiting.has(item.job.kind)) : undefined;
+    const ready = uid ? (await locked(read)).filter((item) => (item.uid === uid || !item.uid) && !item.failed && !passed.has(item.id) && !waiting.has(item.job.kind)) : [];
+    const entry = ready.at(0);
     if (!entry) break;
     if (signedIn() !== uid) continue;
     sendingId = entry.id;
-    if (entry.job.kind === 'media') tellChanged();
+    tellChanged();
+    const total = done + ready.reduce((sum, item) => sum + thingsIn(item.job), 0);
+    const files = entry.job.kind === 'media' ? { current: filesDone + 1, total: filesDone + entry.job.files.length } : undefined;
+    let reached = 0;
+    const report = (progress: number) => {
+      reached = Math.max(reached, Math.min(1, progress) * SENT_SHARE);
+      tellUploading({ id: entry.id, job: entry.job, current: done + 1, total, progress: (done + reached) / total, file: files && { ...files, progress: (filesDone + reached) / files.total } });
+    };
+    report(0);
     let step: Step | undefined;
     let error: any;
     try {
-      step = await send(entry.job, uid);
+      step = await send(entry.job, uid, report);
     } catch (reason: any) {
       error = reason ?? new Error('unknown');
     }
+    done += step ? 1 : thingsIn(entry.job);
+    filesDone = step?.next?.kind === 'media' && entry.job.kind === 'media' ? filesDone + 1 : 0;
     const isCut = !step && await hasNotArrived(error);
     const job: OutboxJob = error?.job ?? entry.job;
     const added: Entry[] = [];
@@ -244,7 +281,7 @@ async function flushAll(client: QueryClient): Promise<number> {
 
 let running: Promise<number> | undefined;
 export const flush = (client: QueryClient): Promise<number> =>
-  (running ??= flushAll(client).finally(() => { running = undefined; }));
+  (running ??= flushAll(client).finally(() => { running = undefined; tellUploading(null); }));
 
 let trySend: (() => Promise<unknown>) | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;

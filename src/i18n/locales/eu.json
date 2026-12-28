@@ -1478,7 +1478,11 @@
     "uploading": "Igotzen",
     "uploadingText": "Pixka bat iraun dezake. Utzi aplikazioa irekita.",
     "files_one": "Fitxategi {{count}}",
-    "files_other": "{{count}} fitxategi"
+    "files_other": "{{count}} fitxategi",
+    "progress": "Igotzen: {{current}}/{{total}}",
+    "allSent": "Dena igota",
+    "queueTitle": "Ilaran",
+    "fileProgress": "Fitxategia: {{current}}/{{total}}"
   },
   "notifications": {
     "title": "Jakinarazpenak",
