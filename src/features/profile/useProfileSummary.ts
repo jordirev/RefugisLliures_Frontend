@@ -17,7 +17,7 @@ export function useProfileSummary() {
   const { data: visited } = useVisitedRefugesWithDates(uid);
   const waiting = useMemo(() => {
     const count = (status: string) => (proposals ?? []).filter((item) => item.status === status).length;
-    return proposals ? { pending: count('pending'), rejected: count('rejected') } : undefined;
+    return proposals ? { toCheck: count('to_check'), pending: count('pending'), rejected: count('rejected') } : undefined;
   }, [proposals]);
   const recent = useMemo(
     () => visited?.filter(({ refuge }) => visitedRefugeIds.includes(refuge.id)).sort((a, b) => (b.visited_on ?? '').localeCompare(a.visited_on ?? '')).slice(0, 2).map((item) => item.refuge),

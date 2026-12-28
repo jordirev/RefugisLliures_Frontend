@@ -29,7 +29,7 @@ export function ProfileScreen() {
   const failed = pending.filter((item) => item.failed).length;
   const openRefuge = useCallback((id: string) => navigation.navigate('Refuge', { id }), [navigation]);
   const since = user?.created_at ? formatMonthYear(user.created_at, i18n.language) : null;
-  const proposalText = [proposals?.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals?.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
+  const proposalText = [proposals?.toCheck ? t('profilePage.proposalsToCheck', { count: proposals.toCheck }) : null, proposals?.pending ? t('profilePage.proposalsPending', { count: proposals.pending }) : null, proposals?.rejected ? t('profilePage.proposalsRejected', { count: proposals.rejected }) : null].filter(Boolean).join(', ');
   const noticeText = unseen ? t('profilePage.noticesNew', { count: unseen }) : t('profilePage.noticesOld', { count: notices.length });
   return (
     <Screen testID="profile-screen">

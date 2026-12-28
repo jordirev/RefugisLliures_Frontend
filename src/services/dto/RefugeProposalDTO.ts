@@ -7,7 +7,7 @@ export interface RefugeProposalDTO {
   action: 'create' | 'update' | 'delete';
   payload: Partial<RefugiBodyDTO> | null;
   comment: string | null;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'to_check' | 'pending' | 'approved' | 'rejected';
   creator_uid: string;
   created_at: string;
   reviewer_uid: string | null;
@@ -20,7 +20,10 @@ export interface RefugeProposalCreateDTO {
   action: 'create' | 'update' | 'delete';
   payload?: Partial<RefugiBodyDTO> | null;
   comment?: string | null;
+  complete_missing?: boolean;
 }
+
+export type RefugeProposalConfirmDTO = Pick<RefugiBodyDTO, 'region' | 'departement' | 'altitude'>;
 
 export interface RefugeProposalRejectDTO {
   reason?: string;

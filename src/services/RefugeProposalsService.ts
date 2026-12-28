@@ -1,5 +1,6 @@
-import { RefugeProposal, Location, RefugeProposalStatus } from '../models';
+import { RefugeProposal, Location, RefugePlace, RefugeProposalStatus } from '../models';
 import { 
+  RefugeProposalConfirmDTO,
   RefugeProposalDTO, 
   RefugeProposalCreateDTO, 
   RefugeProposalRejectDTO 
@@ -10,7 +11,7 @@ import { apiGet, apiPost } from './apiClient';
 import { ApiError, COMMON_FAILURES, contentWriteError, detailLines, extractApiErrorCode, failure, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
-import { ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
+import { ALREADY_CONFIRMED_CODE, ALREADY_REVIEWED_CODE, LINK_ALREADY_USED_CODE, POSSIBLE_DUPLICATES_CODE, REFUGE_NOT_FOUND_CODE, type PossibleDuplicate } from './proposalCodes';
 
 export * from './proposalCodes';
 
@@ -83,6 +84,20 @@ export class RefugeProposalsService {
     return fetchProposals('my-refuges-proposals', {}, {}, "No s'han pogut carregar les teves propostes");
   }
 
+  static async confirmProposal(proposalId: string, { region, departement, altitude }: RefugePlace): Promise<RefugeProposal> {
+    const body = { region: region ?? null, departement: departement ?? null, altitude: altitude ?? null } as RefugeProposalConfirmDTO;
+    const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/confirm/`, body);
+    if (response.status === 403 || response.status === 409) throw await contentWriteError(response, 'Forbidden', [ALREADY_CONFIRMED_CODE]);
+    if (!response.ok) {
+      throw await failure(response, {
+        fixed: { ...COMMON_FAILURES, 404: REVIEW_NOT_FOUND },
+        fallback: { 400: 'Dades invàlides per confirmar la proposta' },
+        other: "No s'ha pogut confirmar la proposta",
+      });
+    }
+    return mapRefugeProposalFromDTO(await response.json());
+  }
+
   static async approveProposal(proposalId: string): Promise<boolean> {
     const response = await apiPost(`${API_BASE_URL}/refuges-proposals/${pathId(proposalId)}/approve/`, {});
     if (response.status === 409) {
@@ -115,12 +130,14 @@ export class RefugeProposalsService {
 
   static async proposalCreateRefuge(
     payload: Location,
-    comment?: string
+    comment?: string,
+    completeMissing = false,
   ): Promise<RefugeProposal> {
     const data: RefugeProposalCreateDTO = {
       action: 'create',
       payload: mapPartialRefugiToDTO(payload, 'create'),
-      comment: comment || null
+      comment: comment || null,
+      ...(completeMissing ? { complete_missing: true } : null),
     };
     
     return await this.createProposal(data);

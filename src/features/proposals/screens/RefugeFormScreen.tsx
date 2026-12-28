@@ -11,6 +11,7 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
+import { useIsCutOff } from '../../shared/useConnectivity';
 import { distanceKm } from '../../shared/refugeView';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useQueuedText } from '../../shared/useUnsent';
@@ -42,6 +43,7 @@ export function RefugeFormScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeForm'>>();
   const { show } = useSnackbar();
   const queuedText = useQueuedText();
+  const isCutOff = useIsCutOff();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
   const [queued] = useState(() => queuedRefuge(params?.queued));
@@ -80,10 +82,10 @@ export function RefugeFormScreen() {
   const fillAltitude = async (point: { lat: number; long: number }) => {
     if (draft.altitude.trim() && !approximateAltitude) return;
     const metres = await refugeRepository.getElevation(point.lat, point.long).catch(() => null);
-    if (metres === null) return;
     setForm((current) => {
       const untouched = current.draft.altitude === draft.altitude && current.draft.latitude === draft.latitude && current.draft.longitude === draft.longitude;
-      return untouched ? keep({ ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
+      if (metres === null) return keep({ ...current, unsuggested: true });
+      return untouched ? keep({ ...current, unsuggested: false, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
     });
   };
   const validate = () => {
@@ -98,7 +100,7 @@ export function RefugeFormScreen() {
     sending.current = true;
     setDuplicates([]);
     try {
-      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined };
+      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined, completeMissing: isCutOff || !!form.unsuggested };
       const state = await sendOrQueue({ kind: 'refuge', ...proposal, form }, () => propose(proposal));
       if (queued) await discard(queued.id);
       return state;

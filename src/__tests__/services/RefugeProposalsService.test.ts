@@ -158,6 +158,35 @@ describe('RefugeProposalsService', () => {
     });
   });
 
+  describe('completar i confirmar', () => {
+    const answer = (status: number, body: object) => mockedApiClient.apiPost.mockResolvedValue({ ok: status < 400, status, statusText: '', json: async () => body } as Response);
+
+    it('només demana completar el que falta quan toca', async () => {
+      answer(201, mockProposalDTO);
+      await RefugeProposalsService.proposalCreateRefuge(mockLocation);
+      expect(mockedApiClient.apiPost.mock.calls[0][1]).not.toHaveProperty('complete_missing');
+      await RefugeProposalsService.proposalCreateRefuge(mockLocation, undefined, true);
+      expect(mockedApiClient.apiPost.mock.calls[1][1]).toHaveProperty('complete_missing', true);
+    });
+
+    it('confirma només municipi, regió i altitud, i un camp buidat va com a null', async () => {
+      answer(200, { ...mockProposalDTO, status: 'pending' });
+      const result = await RefugeProposalsService.confirmProposal('p1', { region: 'Seira', altitude: 0 });
+      expect(mockedApiClient.apiPost).toHaveBeenCalledWith(expect.stringContaining('/refuges-proposals/p1/confirm/'), { region: 'Seira', departement: null, altitude: 0 });
+      expect(result.status).toBe('pending');
+    });
+
+    it('si ja estava confirmada, l\'error porta el codi', async () => {
+      answer(409, { error: 'Ja confirmada', code: 'proposal_already_confirmed' });
+      await expect(RefugeProposalsService.confirmProposal('p1', {})).rejects.toMatchObject({ code: 'proposal_already_confirmed', status: 409 });
+    });
+
+    it.each([400, 401, 404, 500])('un %i també falla', async (status) => {
+      answer(status, {});
+      await expect(RefugeProposalsService.confirmProposal('p1', {})).rejects.toThrow();
+    });
+  });
+
   describe('listProposals', () => {
     it('should list all proposals', async () => {
       mockedApiClient.apiGet.mockResolvedValue({

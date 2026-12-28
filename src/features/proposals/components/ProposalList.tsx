@@ -49,11 +49,12 @@ export function ProposalList({ query, initialFilter, withAuthor = false, aboveFo
   const reload = useReload(['proposals']);
   const failed = isError && !data ? <ErrorState title={t('state.errorProposals')} onRetry={() => refetch()} /> : null;
   if (failed && !waiting) return failed;
-  const sorted = [...(data ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const isToCheck = (item: RefugeProposal) => Number(item.status === 'to_check');
+  const sorted = [...(data ?? [])].sort((a, b) => isToCheck(b) - isToCheck(a) || b.created_at.localeCompare(a.created_at));
   const loading = <Column gap={spacing.s8}><Skeleton width="100%" height={96} rounded={radius.card} /><Skeleton width="100%" height={96} rounded={radius.card} /></Column>;
 
   const page = (kind: ProposalFilter) => {
-    const items = kind === 'all' ? sorted : sorted.filter((item) => item.status === kind);
+    const items = kind === 'all' ? sorted : sorted.filter((item) => item.status === kind || (kind === 'pending' && isToCheck(item)));
     const isInitial = kind === initialFilter;
     const shownWaiting = kind === 'all' || kind === 'pending' ? waiting : null;
     return (

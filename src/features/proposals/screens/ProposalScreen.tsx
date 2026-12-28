@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
@@ -6,6 +6,7 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Avatar, Body, Button, Card, Column, Footer, Header, ListRow, Note, Row, Screen, Steps, SubmitButton, SubmitError, Text, spacing, useSnackbar, themed, useThemed } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { RefugeProposal } from '../../../models';
+import { ALREADY_CONFIRMED_CODE } from '../../../repositories';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatDay } from '../../../utils/dates';
 import { RefugeListItem } from '../../shared/RefugeListItem';
@@ -13,7 +14,9 @@ import { useAuthor } from '../../shared/useAuthor';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
+import { PlaceCheck } from '../components/PlaceCheck';
 import { changesOf, nameOf, outdatedFieldsOf } from '../proposalView';
+import { altitudeError, placeDraftOf, placeOfDraft, type DraftErrors, type PlaceDraft } from '../refugeDraft';
 import { useProposal } from '../useProposal';
 
 function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitle: string }) {
@@ -32,11 +35,11 @@ function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitl
 function StatusCard({ proposal }: { proposal: RefugeProposal }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
-  const isDone = proposal.status !== 'pending';
+  const isDone = proposal.status === 'approved' || proposal.status === 'rejected';
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
   return (
     <Column gap={spacing.s8}>
-      <Card><Steps style={styles.steps} current={isDone ? 2 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
+      <Card><Steps style={styles.steps} current={isDone ? 2 : proposal.status === 'to_check' ? 0 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
       {proposal.status === 'rejected' && proposal.rejection_reason ? <Note kind="error" title={t('propose.rejectedWhy')} text={proposal.rejection_reason} /> : null}
       <Text variant="small" tone="soft">{t(`propose.status.${proposal.status}`, { date })}</Text>
     </Column>
@@ -49,19 +52,28 @@ export function ProposalScreen() {
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
-  const { proposal, approvedBefore, canReview, isMine, isLoading, approve } = useProposal(params.id, !!params.review);
+  const { proposal, approvedBefore, canReview, canConfirm, isMine, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
   const isReview = !!params.review;
+  const [edited, setEdited] = useState<Partial<PlaceDraft>>({});
+  const [errors, setErrors] = useState<DraftErrors>({});
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
-  const changes = changesOf(proposal, i18n.language, t);
+  const place = { ...placeDraftOf(proposal.payload ?? {}), ...edited };
+  const changes = changesOf(proposal, i18n.language, t).filter(({ key }) => !canConfirm || !(key in place));
+  const validate = () => {
+    const altitude = altitudeError(place.altitude, t);
+    setErrors({ altitude });
+    return !altitude;
+  };
   const outdated = proposal.status === 'pending' && current ? outdatedFieldsOf(proposal, current, i18n.language, t) : [];
   const isNew = proposal.action === 'create';
   const refugeId = proposal.refuge_id;
   return (
     <Screen testID={isReview ? 'review-proposal' : 'proposal-screen'}>
       <Header title={t(`propose.action.${proposal.action}`)} subtitle={nameOf(proposal)} />
-      <Body aboveFooter={canReview} gap={26} padding={styles.body}>
+      <Body aboveFooter={canReview || canConfirm} gap={26} padding={styles.body}>
         {isReview && proposal.status === 'pending' ? null : <StatusCard proposal={proposal} />}
+        {canConfirm ? <PlaceCheck value={place} onChange={(change) => setEdited((current) => ({ ...current, ...change }))} errors={errors} /> : null}
         {proposal.action === 'delete' && proposal.refuge_snapshot ? (
           <Column gap={spacing.s10}><Text variant="section">{t('propose.deleteWhat')}</Text><RefugeListItem refuge={proposal.refuge_snapshot} /></Column>
         ) : null}
@@ -84,6 +96,18 @@ export function ProposalScreen() {
         {isReview && refugeId ? <Card><ListRow testID="open-current" icon="map" title={t('propose.openRefuge')} onPress={() => navigation.navigate('Refuge', { id: refugeId })} /></Card> : null}
         <SubmitError />
       </Body>
+      {canConfirm ? (
+        <Footer vertical note={t('propose.check.note')}>
+          <SubmitButton
+            testID="confirm-proposal"
+            label={t('propose.check.accept')}
+            validate={validate}
+            action={() => confirm(proposal.id, placeOfDraft(place))}
+            errorText={(error) => (error?.code === ALREADY_CONFIRMED_CODE ? t('propose.check.done') : submitErrorText(error, t))}
+            onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
+          />
+        </Footer>
+      ) : null}
       {canReview ? (
         <Footer>
           <View style={styles.flex}><Button testID="reject-proposal" kind="dangerSoft" label={t('propose.reject')} onPress={() => navigation.navigate('RejectProposal', { id: proposal.id })} /></View>

@@ -98,9 +98,9 @@ const checkPassword = (password = '') => {
   if (password.length < 8) throw authError('auth/wrong-password');
 };
 
-const createProposal = (action: RefugeProposal['action'], refugeId: string | null, payload: any, comment?: string) =>
+const createProposal = (action: RefugeProposal['action'], refugeId: string | null, payload: any, comment?: string, status: RefugeProposal['status'] = 'pending') =>
   respond(() => {
-    const item: RefugeProposal = { id: nextId('p'), action, refuge_id: refugeId, refuge_snapshot: refugeId ? clone(refugeOf(refugeId)) : null, payload, comment: comment ?? null, status: 'pending', creator_uid: seed.ME, created_at: now(), reviewer_uid: null, reviewed_at: null };
+    const item: RefugeProposal = { id: nextId('p'), action, refuge_id: refugeId, refuge_snapshot: refugeId ? clone(refugeOf(refugeId)) : null, payload, comment: comment ?? null, status, creator_uid: seed.ME, created_at: now(), reviewer_uid: null, reviewed_at: null };
     db.proposals.unshift(item);
     return item;
   });
@@ -285,7 +285,18 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
-    proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),
+    confirm: (id, place) =>
+      respond(() => {
+        const item = required(db.proposals.find((proposal) => proposal.id === id), 'Proposta');
+        if (item.status !== 'to_check') throw new ApiError('Ja confirmada', 'proposal_already_confirmed', 409);
+        Object.assign(item, { status: 'pending', payload: { ...item.payload, ...place } });
+        return clone(item);
+      }),
+    proposeCreate: (payload, comment, completeMissing) => {
+      const { region, departement, altitude } = payload;
+      if (!completeMissing || (region && departement && altitude !== undefined)) return createProposal('create', null, payload, comment);
+      return createProposal('create', null, { ...payload, region: region ?? 'Seira', departement: departement ?? 'Aragó', altitude: altitude ?? 1855 }, comment, 'to_check');
+    },
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => createProposal('delete', refugeId, null, comment),
   },

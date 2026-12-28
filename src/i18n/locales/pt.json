@@ -176,6 +176,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Por rever",
       "pending": "Pendente",
       "approved": "Aprovada",
       "rejected": "Rejeitada"
@@ -970,6 +971,8 @@
       "photos_other": "fotos enviadas"
     },
     "proposals": "As minhas propostas",
+    "proposalsToCheck_one": "{{count}} por rever",
+    "proposalsToCheck_other": "{{count}} por rever",
     "proposalsPending_one": "{{count}} pendente",
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} rejeitada",
@@ -1215,6 +1218,7 @@
       "result": "Resultado"
     },
     "status": {
+      "to_check": "Enviada em {{date}}. Revê-a para que um administrador a possa ver.",
       "pending": "Enviada em {{date}}. Um administrador vai revê-la e verás o resultado aqui.",
       "approved": "Aprovada em {{date}}. A alteração já está na app.",
       "rejected": "Rejeitada em {{date}}."
@@ -1245,7 +1249,15 @@
     "rejectSubmit": "Rejeitar e enviar",
     "sent": "Proposta enviada",
     "explainAny": "Explica-o",
-    "whyReject": "Porquê?"
+    "whyReject": "Porquê?",
+    "check": {
+      "title": "Revê onde fica",
+      "text": "Fizeste-a sem ligação e tentámos preencher o que faltava segundo o ponto do mapa. É aproximado: corrige ou completa o que for preciso.",
+      "note": "Depois de a aceitares, um administrador vai revê-la e já não a poderás alterar.",
+      "accept": "Aceitar e enviar",
+      "accepted": "Proposta aceite",
+      "done": "Esta proposta já não pode ser alterada"
+    }
   },
   "newRefuge": {
     "title": "Refúgio novo",

@@ -176,6 +176,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "À vérifier",
       "pending": "En attente",
       "approved": "Approuvée",
       "rejected": "Refusée"
@@ -970,6 +971,8 @@
       "photos_other": "photos publiées"
     },
     "proposals": "Mes propositions",
+    "proposalsToCheck_one": "{{count}} à vérifier",
+    "proposalsToCheck_other": "{{count}} à vérifier",
     "proposalsPending_one": "{{count}} en attente",
     "proposalsPending_other": "{{count}} en attente",
     "proposalsRejected_one": "{{count}} refusée",
@@ -1215,6 +1218,7 @@
       "result": "Résultat"
     },
     "status": {
+      "to_check": "Envoyée le {{date}}. Vérifie-la pour qu’un administrateur puisse la voir.",
       "pending": "Envoyée le {{date}}. Un administrateur l’examinera et tu verras le résultat ici.",
       "approved": "Approuvée le {{date}}. Le changement est dans l’app.",
       "rejected": "Refusée le {{date}}."
@@ -1245,7 +1249,15 @@
     "rejectSubmit": "Refuser et envoyer",
     "sent": "Proposition envoyée",
     "explainAny": "Explique-le",
-    "whyReject": "Pourquoi ?"
+    "whyReject": "Pourquoi ?",
+    "check": {
+      "title": "Vérifie où il se trouve",
+      "text": "Tu l’as faite hors connexion et nous avons essayé de remplir ce qui manquait d’après le point sur la carte. C’est approximatif : corrige ou complète si besoin.",
+      "note": "Une fois acceptée, un administrateur l’examinera et tu ne pourras plus la modifier.",
+      "accept": "Accepter et envoyer",
+      "accepted": "Proposition acceptée",
+      "done": "Cette proposition ne peut plus être modifiée"
+    }
   },
   "newRefuge": {
     "title": "Nouveau refuge",

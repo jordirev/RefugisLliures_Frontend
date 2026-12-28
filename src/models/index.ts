@@ -207,7 +207,9 @@ export interface Renovation {
 
 
 export type RefugeProposalAction = 'create' | 'update' | 'delete';
-export type RefugeProposalStatus = 'pending' | 'approved' | 'rejected';
+export type RefugeProposalStatus = 'to_check' | 'pending' | 'approved' | 'rejected';
+
+export type RefugePlace = Pick<Location, 'altitude' | 'region' | 'departement'>;
 
 export interface RefugeProposal {
   id: string;

@@ -1,5 +1,5 @@
 import type { ConditionLevel, RefugeKind } from '../../design-system';
-import type { InfoComp, Location } from '../../models';
+import type { InfoComp, Location, RefugePlace } from '../../models';
 import { AMENITIES, conditionOf, kindOf, TYPE_BY_KIND, type AmenityKey } from '../shared/refugeView';
 import { linesOf } from '../../utils/lines';
 
@@ -24,6 +24,7 @@ export interface RefugeForm {
   comment: string;
   approximate: boolean;
   approximateAltitude: boolean;
+  unsuggested?: boolean;
   dismissedIds: readonly string[];
 }
 
@@ -73,6 +74,10 @@ export function refugeOfDraft(draft: RefugeDraft): Location {
   } as Location;
 }
 
+export type PlaceDraft = Pick<RefugeDraft, 'region' | 'departement' | 'altitude'>;
+export const placeDraftOf = ({ region, departement, altitude }: RefugePlace): PlaceDraft => ({ region: text(region), departement: text(departement), altitude: text(altitude) });
+export const placeOfDraft = ({ region, departement, altitude }: PlaceDraft): RefugePlace => ({ region: region.trim() || undefined, departement: departement.trim() || undefined, altitude: numberOf(altitude) });
+
 const same = (a: RefugeDraft[DraftField], b: RefugeDraft[DraftField]) =>
   Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((item) => b.includes(item)) : typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : a === b;
 
@@ -103,12 +108,16 @@ const inRange = (value: string, max: number) => COORDINATE.test(value.trim()) &&
 export const parseCoordinates = ({ latitude, longitude }: Pick<RefugeDraft, 'latitude' | 'longitude'>) =>
   inRange(latitude, 90) && inRange(longitude, 180) ? { lat: Number(latitude), long: Number(longitude) } : null;
 
+const isAltitude = (value: string) => !value.trim() || (/^\d+$/.test(value.trim()) && Number(value) <= 8800);
+export const altitudeError = (altitude: string, t: Translate) => (isAltitude(altitude) ? undefined : t('newRefuge.altitudeError'));
+
 export function draftErrors(draft: RefugeDraft, t: Translate): DraftErrors {
   const errors: DraftErrors = {};
   if (!draft.name.trim()) errors.name = t('newRefuge.nameRequired');
   if (!inRange(draft.latitude, 90)) errors.latitude = t('newRefuge.coordError');
   if (!inRange(draft.longitude, 180)) errors.longitude = t('newRefuge.coordError');
-  if (draft.altitude.trim() && (!/^\d+$/.test(draft.altitude.trim()) || Number(draft.altitude) > 8800)) errors.altitude = t('newRefuge.altitudeError');
+  const altitude = altitudeError(draft.altitude, t);
+  if (altitude) errors.altitude = altitude;
   const links = linesOf(draft.links);
   if (links.some((link) => !/^https?:\/\/\S+$/i.test(link) || link.length > LIMITS.link) || new Set(links).size !== links.length) errors.links = t('newRefuge.linksError');
   return errors;

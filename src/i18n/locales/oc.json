@@ -176,6 +176,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Entà repassar",
       "pending": "Pendenta",
       "approved": "Aprovada",
       "rejected": "Refusada"
@@ -970,6 +971,8 @@
       "photos_other": "fotos pujades"
     },
     "proposals": "Es mies prepauses",
+    "proposalsToCheck_one": "{{count}} entà repassar",
+    "proposalsToCheck_other": "{{count}} entà repassar",
     "proposalsPending_one": "{{count}} pendenta",
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} refusada",
@@ -1215,6 +1218,7 @@
       "result": "Resultat"
     },
     "status": {
+      "to_check": "Enviada eth {{date}}. Repassa-la entà que la posque veir un administrador.",
       "pending": "Enviada eth {{date}}. Un administrador la revisarà e veiràs eth resultat ací.",
       "approved": "Aprovada eth {{date}}. Eth cambi ja ei ena app.",
       "rejected": "Refusada eth {{date}}."
@@ -1245,7 +1249,15 @@
     "rejectSubmit": "Refusar e enviar",
     "sent": "Prepausa enviada",
     "explainAny": "Explica-ac",
-    "whyReject": "Per qué?"
+    "whyReject": "Per qué?",
+    "check": {
+      "title": "Repassa a on ei",
+      "text": "La heres sense connexion e auem sajat d’aumplir çò que mancaue segons eth punt deth mapa. Ei aproximat: corregís o complèta çò que calgue.",
+      "note": "Quan l’acceptes, la revisarà un administrador e ja non la poderàs cambiar.",
+      "accept": "Acceptar e enviar",
+      "accepted": "Proposta acceptada",
+      "done": "Aguesta proposta ja non se pòt cambiar"
+    }
   },
   "newRefuge": {
     "title": "Refugi nau",

@@ -18,7 +18,7 @@ export type OutboxJob =
   | { kind: 'visited'; refugeId: string; date: string }
   | { kind: 'favourite'; refugeId: string; on: boolean }
   | { kind: 'correction'; refugeId: string; payload: Partial<Location>; comment: string }
-  | { kind: 'refuge'; payload: Location; comment?: string; form: RefugeForm };
+  | { kind: 'refuge'; payload: Location; comment?: string; completeMissing?: boolean; form: RefugeForm };
 type MediaJob = Extract<OutboxJob, { kind: 'media' }>;
 
 const KEY = '@refugis_outbox';
@@ -48,7 +48,7 @@ const senders: { [K in Exclude<OutboxJob['kind'], 'media'>]: (job: Extract<Outbo
   visited: (job, uid) => userRepository.addVisited(uid, job.refugeId, job.date),
   favourite: (job, uid) => (job.on ? userRepository.addFavourite(uid, job.refugeId) : userRepository.removeFavourite(uid, job.refugeId)),
   correction: (job) => proposalRepository.proposeUpdate(job.refugeId, job.payload, job.comment),
-  refuge: (job) => proposalRepository.proposeCreate(job.payload, job.comment),
+  refuge: (job) => proposalRepository.proposeCreate(job.payload, job.comment, job.completeMissing),
 };
 interface Step { next?: OutboxJob; refused?: { job: OutboxJob; code: string } }
 

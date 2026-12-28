@@ -176,6 +176,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Berrikusteko",
       "pending": "Zain",
       "approved": "Onartua",
       "rejected": "Baztertua"
@@ -970,6 +971,8 @@
       "photos_other": "igotako argazki"
     },
     "proposals": "Nire proposamenak",
+    "proposalsToCheck_one": "{{count}} berrikusteko",
+    "proposalsToCheck_other": "{{count}} berrikusteko",
     "proposalsPending_one": "{{count}} zain",
     "proposalsPending_other": "{{count}} zain",
     "proposalsRejected_one": "{{count}} baztertuta",
@@ -1215,6 +1218,7 @@
       "result": "Emaitza"
     },
     "status": {
+      "to_check": "Bidaltze-eguna: {{date}}. Berrikusi, administratzaile batek ikus dezan.",
       "pending": "Bidaltze-eguna: {{date}}. Administratzaile batek berrikusiko du, eta hemen ikusiko duzu emaitza.",
       "approved": "Onartze-eguna: {{date}}. Aldaketa aplikazioan dago jada.",
       "rejected": "Baztertze-eguna: {{date}}."
@@ -1245,7 +1249,15 @@
     "rejectSubmit": "Baztertu eta bidali",
     "sent": "Proposamena bidali da",
     "explainAny": "Azaldu",
-    "whyReject": "Zergatik?"
+    "whyReject": "Zergatik?",
+    "check": {
+      "title": "Berrikusi non dagoen",
+      "text": "Konexiorik gabe egin zenuen, eta falta zena maparen puntuaren arabera betetzen saiatu gara. Gutxi gorabeherakoa da: zuzendu edo osatu behar dena.",
+      "note": "Onartu ondoren, administratzaile batek berrikusiko du eta ezingo duzu gehiago aldatu.",
+      "accept": "Onartu eta bidali",
+      "accepted": "Proposamena onartuta",
+      "done": "Proposamen hau ezin da gehiago aldatu"
+    }
   },
   "newRefuge": {
     "title": "Aterpe berria",
