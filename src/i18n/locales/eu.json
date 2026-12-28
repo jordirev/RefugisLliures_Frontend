@@ -1220,6 +1220,25 @@
       "rejected": "Baztertze-eguna: {{date}}."
     },
     "rejectedWhy": "Zergatik baztertu den",
+    "refugeDeleted": "Aterpea ez dago jada aplikazioan.",
+    "withdraw": {
+      "pending": {
+        "action": "Bertan behera utzi proposamena",
+        "text": "Ezabatu egingo da eta ez da berrikusiko. Ezin da desegin.",
+        "done": "Proposamena bertan behera geratu da"
+      },
+      "approved": {
+        "action": "Ezabatu proposamena",
+        "text": "Ez duzu gehiago ikusiko, baina aldaketa aplikazioan geratuko da. Ezin da desegin.",
+        "done": "Proposamena ezabatu da"
+      },
+      "rejected": {
+        "action": "Ezabatu proposamena",
+        "text": "Ez duzu gehiago ikusiko. Ezin da desegin.",
+        "done": "Proposamena ezabatu da"
+      }
+    },
+    "withdrawn": "Jada ez dago: egin zuenak bertan behera utzi du",
     "openRefuge": "Ikusi oraingo fitxa",
     "approvedBefore_zero": "Onartutako proposamenik ez",
     "approvedBefore_one": "Onartutako proposamen {{count}}",

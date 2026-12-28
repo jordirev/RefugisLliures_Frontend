@@ -19,9 +19,12 @@ export function Note({ title, text, kind = 'info', icon }: { title?: string; tex
   const styles = useThemed(sheet);
   const skin = notes[kind];
   return (
-    <View style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
+    <View accessible={!!title} accessibilityLabel={title ? `${title}. ${text}` : undefined} style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
       <Icon name={icon ?? skin.icon} size={20} color={skin.color} />
-      <Text variant="small" style={styles.flex}>{title ? <Text variant="small" weight="semibold">{title} </Text> : null}{text}</Text>
+      <Column flex={1} gap={spacing.s2}>
+        {title ? <Text variant="small" weight="semibold">{title}</Text> : null}
+        <Text variant="small">{text}</Text>
+      </Column>
     </View>
   );
 }

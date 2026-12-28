@@ -285,6 +285,13 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
+    cancel: (id) => respond(() => {
+      if (db.proposals.some((item) => item.id === id && item.status !== 'pending')) throw new ApiError('Ja revisada', 'already_reviewed', 409);
+      db.proposals = db.proposals.filter((item) => item.id !== id);
+    }),
+    remove: (id) => respond(() => {
+      db.proposals = db.proposals.map((item) => (item.id === id ? { ...item, creator_uid: 'unknown', comment: null } : item));
+    }),
     proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => createProposal('delete', refugeId, null, comment),

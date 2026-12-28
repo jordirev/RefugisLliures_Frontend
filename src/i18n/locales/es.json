@@ -1220,6 +1220,25 @@
       "rejected": "Rechazada el {{date}}."
     },
     "rejectedWhy": "Por qué se ha rechazado",
+    "refugeDeleted": "El refugio ya no está en la app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancelar la propuesta",
+        "text": "Se borrará y no se revisará. No se puede deshacer.",
+        "done": "Propuesta cancelada"
+      },
+      "approved": {
+        "action": "Eliminar la propuesta",
+        "text": "Dejarás de verla, pero el cambio se queda en la app. No se puede deshacer.",
+        "done": "Propuesta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar la propuesta",
+        "text": "Dejarás de verla. No se puede deshacer.",
+        "done": "Propuesta eliminada"
+      }
+    },
+    "withdrawn": "Ya no está: quien la hizo la ha cancelado",
     "openRefuge": "Ver la ficha actual",
     "approvedBefore_zero": "Ninguna propuesta aprobada",
     "approvedBefore_one": "{{count}} propuesta aprobada",

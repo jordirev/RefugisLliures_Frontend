@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { proposalRepository, sessionRepository } from '../repositories';
+import { ALREADY_REVIEWED_CODE, PROPOSAL_NOT_FOUND_CODE } from '../repositories/errorCodes';
 import { queryKeys } from '../config/queryClient';
 import { RefugeProposalStatus, Location, RefugeProposal } from '../models';
 import { offerNotifications } from './usePush';
@@ -39,13 +40,35 @@ function useReview<V extends { proposalId: string }>(
       });
       return { undo };
     },
-    onError: (_error, _variables, context) => context?.undo(),
+    onError: (error: any, _variables, context) => {
+      context?.undo();
+      if (error?.code === PROPOSAL_NOT_FOUND_CODE) void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+    },
     onSuccess: async (_result, variables) => {
       await queryClient.refetchQueries({ queryKey: queryKeys.proposals, type: 'active' });
       afterwards?.(queryClient, variables);
     },
   });
 }
+
+function useWithdraw(send: (proposalId: string) => Promise<void>) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: send,
+    onSuccess: async (_result, proposalId) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.proposals });
+      patchLists(queryClient, (list) => list.filter((item) => item.id !== proposalId));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+    },
+    onError: (error: any) => {
+      if (error?.code === ALREADY_REVIEWED_CODE) void queryClient.invalidateQueries({ queryKey: queryKeys.proposals });
+    },
+  });
+}
+
+export const useCancelProposal = () => useWithdraw((proposalId) => proposalRepository.cancel(proposalId));
+export const useRemoveProposal = () => useWithdraw((proposalId) => proposalRepository.remove(proposalId));
 
 function usePropose<V>(send: (variables: V) => Promise<RefugeProposal>) {
   const queryClient = useQueryClient();
