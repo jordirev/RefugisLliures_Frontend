@@ -21,6 +21,7 @@ export const iconPaths = {
   calendar: [["rect", {"x": 4, "y": 5.5, "width": 16, "height": 15, "rx": 2}], ["path", {"d": "M4 10h16M8 3v4M16 3v4"}]],
   pin: [["path", {"d": "M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"}], ["circle", {"cx": 12, "cy": 10, "r": 2.3}]],
   copy: [["rect", {"x": 9, "y": 9, "width": 11, "height": 11, "rx": 2}], ["path", {"d": "M5 15H4V4h11v1"}]],
+  upload: [["path", {"d": "M12 15.5V4M7.5 8.5 12 4l4.5 4.5M5 20h14"}]],
   download: [["path", {"d": "M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"}]],
   external: [["path", {"d": "M9 5H5v14h14v-4M13 5h6v6M19 5l-8.5 8.5"}]],
   camera: [["path", {"d": "M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"}], ["circle", {"cx": 12, "cy": 13, "r": 3.5}]],

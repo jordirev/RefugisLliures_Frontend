@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Column, Header, IconButton, Note, Row, Screen, Text, layout, radius, shadows, spacing, themed, useScreenInsets, useSnackbar, useThemed } from '../../../design-system';
+import { Button, Column, Header, IconButton, Note, ProgressBar, Row, Screen, Text, layout, radius, shadows, spacing, themed, useScreenInsets, useSnackbar, useThemed } from '../../../design-system';
 import { contains, MAP_ZONES, zoneAt } from '../../../config/mapZones';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { formatDay } from '../../../utils/dates';
@@ -72,7 +72,7 @@ export function OfflineZonesScreen() {
                 </Column>
                 <IconButton testID="zone-next" icon="chevronRight" label={t('layers.nextZone')} onPress={() => step(1)} />
               </Row>
-              {status && (isCurrent || !isWhole) ? <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}><View style={[styles.progress, { width: `${percent}%` }]} /></View> : null}
+              {status && (isCurrent || !isWhole) ? <ProgressBar progress={percent / 100} /> : null}
               <Text variant="small" weight="medium" numeric align="center" testID="offline-summary">{summary()}</Text>
               {status ? null : <Text variant="small" tone="soft" align="center">{t('layers.contents')}</Text>}
               {failed === zone.id ? <Note kind="error" text={t('layers.failed')} /> : null}
@@ -94,6 +94,4 @@ const sheet = themed((colors) => StyleSheet.create({
   fill: { flex: 1 },
   credit: { position: 'absolute', left: spacing.s10, right: spacing.s10, flexDirection: 'row' },
   panel: { position: 'absolute', left: layout.gutter, right: layout.gutter, maxWidth: 480, alignSelf: 'center', padding: spacing.s16, borderRadius: radius.card, backgroundColor: colors.surface, boxShadow: shadows.high },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
-  progress: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
 }));

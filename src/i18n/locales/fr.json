@@ -1471,7 +1471,11 @@
     "uploading": "Envoi en cours",
     "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
     "files_one": "{{count}} fichier",
-    "files_other": "{{count}} fichiers"
+    "files_other": "{{count}} fichiers",
+    "progress": "Envoi {{current}} sur {{total}}",
+    "allSent": "Tout est envoyé",
+    "queueTitle": "En file d’attente",
+    "fileProgress": "Fichier {{current}} sur {{total}}"
   },
   "notifications": {
     "title": "Notifications",
