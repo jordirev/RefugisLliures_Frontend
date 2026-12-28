@@ -84,6 +84,7 @@ export interface VisitRepository {
 
 export interface RenovationRepository {
   list(): Promise<Renovation[]>;
+  listFinished(): Promise<Renovation[]>;
   getById(id: string): Promise<Renovation | null>;
   create(input: CreateRenovationRequest): Promise<Renovation>;
   update(id: string, input: UpdateRenovationRequest): Promise<Renovation>;

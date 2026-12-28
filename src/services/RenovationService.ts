@@ -47,6 +47,12 @@ export class RenovationService {
     }
   }
 
+  static async getFinishedRenovations(): Promise<RenovationDTO[]> {
+    const response = await apiGet(`${API_BASE_URL}/renovations/finished/`);
+    if (!response.ok) throw await failure(response, {});
+    return response.json();
+  }
+
   static async getRenovationById(id: string): Promise<RenovationDTO | null> {
     try {
       const response = await apiGet(`${API_BASE_URL}/renovations/${pathId(id)}/`);

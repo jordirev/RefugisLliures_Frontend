@@ -19,6 +19,10 @@ export function useRenovations() {
   });
 }
 
+export function useFinishedRenovations() {
+  return useQuery({ queryKey: queryKeys.finishedRenovations(), queryFn: () => renovationRepository.listFinished() });
+}
+
 export function useRenovation(id: string | undefined) {
   return useQuery({
     queryKey: id ? queryKeys.renovation(id) : ['renovations', 'detail', 'undefined'],
