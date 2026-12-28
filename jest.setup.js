@@ -436,6 +436,7 @@ jest.mock('react-native-gesture-handler', () => {
 jest.mock('expo-navigation-bar', () => ({ NavigationBar: () => null }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(() => Promise.resolve()), ImpactFeedbackStyle: { Medium: 'medium' }, selectionAsync: jest.fn(() => Promise.resolve()), notificationAsync: jest.fn(() => Promise.resolve()), NotificationFeedbackType: { Success: 'success' } }));
 jest.mock('expo-location', () => ({
+  enableNetworkProviderAsync: jest.fn(() => Promise.resolve()),
   Accuracy: { Balanced: 3 },
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
   getForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),

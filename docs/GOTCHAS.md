@@ -11,6 +11,7 @@
 - **El que fa «Desfer» ha de ser a la pantalla, no a la targeta**: quan es toca, la targeta ja no hi és i el seu estat és vell (`useRestoreSaved`).
 - **Posa `collapsable={false}` a una `View` que canvia d'opacitat o d'accessibilitat i té fills**, si la pantalla es pot tancar en aquell moment. Android la crea o la treu segons aquests estils i mou els fills de pare; si `react-native-screens` ja els està animant, l'app peta amb «child already has a parent». Va passar en publicar fotos, al botó de confirmar.
 - **NO esperis `getCurrentPositionAsync` per ensenyar la ubicació**: el GPS pot trigar uns quants segons. `locate()` ensenya l'última posició coneguda i després l'afina.
+- **NO facis servir `hasServicesEnabledAsync` per rendir-te just després del diàleg d'encendre la ubicació**: Android encara pot respondre que és apagada. A `deviceLocation.ts`, si s'ha acceptat el diàleg es continua buscant, i el temps del diàleg no compta com a temps de cerca.
 - **Als tests de pantalla, importa `testHelpers/renderScreen` abans que cap pantalla**: és qui substitueix els repositoris i els textos.
 
 ## Serveis i xarxa
