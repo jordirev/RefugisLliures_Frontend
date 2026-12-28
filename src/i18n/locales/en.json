@@ -1218,19 +1218,16 @@
     "withdraw": {
       "pending": {
         "action": "Cancel the suggestion",
-        "confirm": "Yes, cancel it",
         "text": "It’ll be deleted and won’t be reviewed. This can’t be undone.",
         "done": "Suggestion cancelled"
       },
       "approved": {
         "action": "Delete the suggestion",
-        "confirm": "Yes, delete it",
         "text": "You won’t see it any more, but the change stays in the app. This can’t be undone.",
         "done": "Suggestion deleted"
       },
       "rejected": {
         "action": "Delete the suggestion",
-        "confirm": "Yes, delete it",
         "text": "You won’t see it any more. This can’t be undone.",
         "done": "Suggestion deleted"
       }

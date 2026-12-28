@@ -1218,19 +1218,16 @@
     "withdraw": {
       "pending": {
         "action": "Anullar era prepausa",
-        "confirm": "Òc, anullar-la",
         "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
         "done": "Prepausa anullada"
       },
       "approved": {
         "action": "Eliminar era prepausa",
-        "confirm": "Òc, eliminar-la",
         "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
         "done": "Prepausa eliminada"
       },
       "rejected": {
         "action": "Eliminar era prepausa",
-        "confirm": "Òc, eliminar-la",
         "text": "Deisharàs de veder-la. Non se pòt des·hèr.",
         "done": "Prepausa eliminada"
       }

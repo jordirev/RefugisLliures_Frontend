@@ -1218,19 +1218,16 @@
     "withdraw": {
       "pending": {
         "action": "Cancelar a proposta",
-        "confirm": "Sim, cancelá-la",
         "text": "Será apagada e não será revista. Não é possível anular.",
         "done": "Proposta cancelada"
       },
       "approved": {
         "action": "Eliminar a proposta",
-        "confirm": "Sim, eliminá-la",
         "text": "Deixarás de a ver, mas a alteração fica na app. Não é possível anular.",
         "done": "Proposta eliminada"
       },
       "rejected": {
         "action": "Eliminar a proposta",
-        "confirm": "Sim, eliminá-la",
         "text": "Deixarás de a ver. Não é possível anular.",
         "done": "Proposta eliminada"
       }

@@ -78,7 +78,7 @@ Nom obligatori (≤100 al formulari; el backend admet 255); lat/long amb ≥3 de
 - S'aprova i es rebutja l'id de la proposta que es veu. Rebutjar només s'ofereix a un admin i si encara està pendent.
 
 ## Retirar una proposta pròpia (`WithdrawProposal`)
-- Pendent: «Cancel·lar la proposta» l'esborra. Aprovada o rebutjada: «Eliminar la proposta» la treu de la llista sense desfer el canvi al refugi (el backend en conserva el registre sense autor). Es confirma a la mateixa pantalla, com en cancel·lar una reforma.
+- Pendent: «Cancel·lar la proposta» l'esborra. Aprovada o rebutjada: «Eliminar la proposta» la treu de la llista sense desfer el canvi al refugi (el backend en conserva el registre sense autor). Demana dos tocs al mateix botó (`useTwoTaps`), com cancel·lar una reforma, i les conseqüències sempre surten a sota.
 - Si algú la revisa mentrestant (`already_reviewed`), ho diu, ensenya el resultat i torna a demanar confirmació, perquè eliminar-la ja és una altra acció.
 - Un 404 amb codi `proposal_not_found` en cancel·lar o eliminar compta com a fet: el primer enviament havia arribat. Un 404 sense codi és un error.
 - Qui revisa una proposta que l'autor ha cancel·lat veu `propose.withdrawn`.
