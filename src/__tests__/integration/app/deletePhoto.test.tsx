@@ -132,4 +132,12 @@ describe('Eliminar una experiència amb fotos', () => {
     expect(coverOf(refuge)).toMatchObject({ cacheKey: 'seva' });
     expect(coverOf(refuge, new Set(['own']))).toMatchObject({ cacheKey: 'altra' });
   });
+
+  it('a les dades de prova, com al servidor, les fotos s\'esborren amb l\'experiència', async () => {
+    const keys = async () => (await mediaRepository.listByRefuge('armena')).map(({ key }) => key);
+    expect(await keys()).toContain('mock/mun');
+    await experienceRepository.remove('e2');
+    expect(await keys()).not.toContain('mock/mun');
+    expect(await keys()).toContain('mock/ext');
+  });
 });
