@@ -1220,6 +1220,25 @@
       "rejected": "Refusée le {{date}}."
     },
     "rejectedWhy": "Pourquoi elle a été refusée",
+    "refugeDeleted": "Le refuge n’est plus dans l’app.",
+    "withdraw": {
+      "pending": {
+        "action": "Annuler la proposition",
+        "text": "Elle sera supprimée et ne sera pas examinée. C’est irréversible.",
+        "done": "Proposition annulée"
+      },
+      "approved": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus, mais le changement reste dans l’app. C’est irréversible.",
+        "done": "Proposition supprimée"
+      },
+      "rejected": {
+        "action": "Supprimer la proposition",
+        "text": "Tu ne la verras plus. C’est irréversible.",
+        "done": "Proposition supprimée"
+      }
+    },
+    "withdrawn": "Elle n’existe plus : son auteur l’a annulée",
     "openRefuge": "Voir la fiche actuelle",
     "approvedBefore_zero": "Aucune proposition approuvée",
     "approvedBefore_one": "{{count}} proposition approuvée",
@@ -1447,7 +1466,11 @@
     "uploading": "Envoi en cours",
     "uploadingText": "Ça peut prendre un moment. Laisse l’app ouverte.",
     "files_one": "{{count}} fichier",
-    "files_other": "{{count}} fichiers"
+    "files_other": "{{count}} fichiers",
+    "progress": "Envoi {{current}} sur {{total}}",
+    "allSent": "Tout est envoyé",
+    "queueTitle": "En file d’attente",
+    "fileProgress": "Fichier {{current}} sur {{total}}"
   },
   "notifications": {
     "title": "Notifications",

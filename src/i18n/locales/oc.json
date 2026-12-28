@@ -1220,6 +1220,25 @@
       "rejected": "Refusada eth {{date}}."
     },
     "rejectedWhy": "Per qué s’a refusat",
+    "refugeDeleted": "Eth refugi ja non ei ena app.",
+    "withdraw": {
+      "pending": {
+        "action": "Anullar era prepausa",
+        "text": "S’esfaçarà e non se revisarà. Non se pòt des·hèr.",
+        "done": "Prepausa anullada"
+      },
+      "approved": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la, mès eth cambi se quede ena app. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar era prepausa",
+        "text": "Deisharàs de veder-la. Non se pòt des·hèr.",
+        "done": "Prepausa eliminada"
+      }
+    },
+    "withdrawn": "Ja non i ei: qui la hec l’a anullat",
     "openRefuge": "Veir era ficha actuau",
     "approvedBefore_zero": "Cap prepausa aprovada",
     "approvedBefore_one": "{{count}} prepausa aprovada",
@@ -1447,7 +1466,11 @@
     "uploading": "Pujant",
     "uploadingText": "Pòt tardar ua estona. Dèisha era app dubèrta.",
     "files_one": "{{count}} fichèr",
-    "files_other": "{{count}} fichèrs"
+    "files_other": "{{count}} fichèrs",
+    "progress": "Pujant {{current}} de {{total}}",
+    "allSent": "Tot pujat",
+    "queueTitle": "Ena coa",
+    "fileProgress": "Fichèr {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacions",

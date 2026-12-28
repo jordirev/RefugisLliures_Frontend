@@ -1220,6 +1220,25 @@
       "rejected": "Rexeitada o {{date}}."
     },
     "rejectedWhy": "Por que se rexeitou",
+    "refugeDeleted": "O refuxio xa non está na app.",
+    "withdraw": {
+      "pending": {
+        "action": "Cancelar a proposta",
+        "text": "Borrarase e non se revisará. Non se pode desfacer.",
+        "done": "Proposta cancelada"
+      },
+      "approved": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de vela, pero o cambio queda na app. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      },
+      "rejected": {
+        "action": "Eliminar a proposta",
+        "text": "Deixarás de vela. Non se pode desfacer.",
+        "done": "Proposta eliminada"
+      }
+    },
+    "withdrawn": "Xa non está: quen a fixo cancelouna",
     "openRefuge": "Ver a ficha actual",
     "approvedBefore_zero": "Ningunha proposta aprobada",
     "approvedBefore_one": "{{count}} proposta aprobada",
@@ -1447,7 +1466,11 @@
     "uploading": "Estase subindo",
     "uploadingText": "Pode tardar un anaco. Deixa a app aberta.",
     "files_one": "{{count}} ficheiro",
-    "files_other": "{{count}} ficheiros"
+    "files_other": "{{count}} ficheiros",
+    "progress": "Subindo {{current}} de {{total}}",
+    "allSent": "Todo subido",
+    "queueTitle": "Na cola",
+    "fileProgress": "Ficheiro {{current}} de {{total}}"
   },
   "notifications": {
     "title": "Notificacións",

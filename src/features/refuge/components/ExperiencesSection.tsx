@@ -58,13 +58,13 @@ function ExperienceCard({ experience, refugeId }: { experience: Experience; refu
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const [open, setOpen] = useState(false);
-  const { remove } = useUndoableRemoval();
+  const { hidden, remove } = useUndoableRemoval();
   const { mutateAsync: deleteExperience } = useDeleteExperience();
   const menu = useContentMenu('experience', experience.id, refugeId, experience.creator_uid, [
     { icon: 'edit', label: t('experience.edit'), onPress: () => navigation.navigate('ExperienceForm', { refugeId, experienceId: experience.id }), testID: `edit-${experience.id}` },
     { icon: 'trash', label: t('experience.delete'), danger: true, testID: `delete-${experience.id}`, onPress: () => remove(experience.id, t('experience.deleted'), () => deleteExperience({ experienceId: experience.id, refugeId })) },
   ]);
-  const photos = experience.images_metadata ?? [];
+  const photos = (experience.images_metadata ?? []).filter(({ key }) => !hidden.has(key));
   return (
     <Card>
       <Column gap={spacing.s12} style={styles.card}>
@@ -73,7 +73,7 @@ function ExperienceCard({ experience, refugeId }: { experience: Experience; refu
         {photos.length ? (
           <Row gap={spacing.s6}>
             {photos.slice(0, 3).map((photo, index) => (
-              <Press key={photo.key} accessibilityLabel={t('refugePage.openPhotos')} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })} style={styles.photo}>
+              <Press key={photo.key} testID={`experience-photo-${photo.key}`} accessibilityLabel={t('refugePage.openPhotos')} onPress={() => navigation.navigate('PhotoViewer', { refugeId, photoKey: photo.key })} style={styles.photo}>
                 <Photo source={mediaSource(photo)} style={styles.photoImage} />
                 {index === 2 && photos.length > 3 ? <View style={styles.morePhotos}><Text variant="section" tone="onBrand" accessibilityRole="text">+{photos.length - 3}</Text></View> : null}
               </Press>

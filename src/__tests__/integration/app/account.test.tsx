@@ -1,6 +1,6 @@
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
+import { hasIcon, isolateTests, press, seeText, type, WAIT } from '../../testHelpers/actions';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -140,6 +140,7 @@ describe('Configuració, idioma i ajuda', () => {
     const copy = jest.spyOn(userRepository, 'exportData').mockRejectedValueOnce(new Error('x'));
     const print = jest.mocked(printToFileAsync);
     await renderScreen(MyDataScreen);
+    expect(hasIcon('download-pdf', 'pdf')).toBe(true);
     await press('download-pdf');
     expect(await seeText(t('prefs.downloadDataFailed'))).toBeTruthy();
     expect(print).not.toHaveBeenCalled();

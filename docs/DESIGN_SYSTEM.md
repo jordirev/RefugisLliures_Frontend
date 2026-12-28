@@ -66,9 +66,11 @@ Un gest petit i reversible (desar, marcar com a visitat) no bloqueja: canvia a l
 - `TabBar`: la icona de la pestanya triada es pinta plena. La del mapa té un dibuix propi (`mapFilled`), amb els plecs separats, perquè no quedi una taca.
 - `SwipePages` passa pàgines de costat: segueix el dit i compta l'embranzida. `SwipeTabs` hi suma els botons de dalt (`Segments`), i la peça que marca l'opció va amb el dit. És el component de totes les llistes amb pestanyes: no en facis cap de propi.
 - `LetterScroller`: barra a la dreta d'una llista llarga. S'arrossega amunt i avall, la lletra on s'és va al costat del dit i el mòbil vibra a cada lletra.
+- `ProgressBar`: barra d'un progrés de 0 a 1. Es mou amb `transform`.
 - `AvatarStack`: cares solapades, amb un número si no hi caben totes.
 - `colors.veil`: fons que deixa veure la pantalla de sota. `colors.scrim` és per a text sobre una foto.
 - Les marques d'estat, les icones i les dels tipus són camins (`icons/`) que també fa servir el PDF.
+- La icona `pdf` (full amb la cantonada doblegada i les lletres) és per a tot el que baixa un PDF fet per l'app; `download`, per als altres fitxers.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
 
 ## Files que s'ordenen soles

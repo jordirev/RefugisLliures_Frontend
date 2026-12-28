@@ -19,9 +19,12 @@ export function Note({ title, text, kind = 'info', icon }: { title?: string; tex
   const styles = useThemed(sheet);
   const skin = notes[kind];
   return (
-    <View style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
+    <View accessible={!!title} accessibilityLabel={title ? `${title}. ${text}` : undefined} style={[styles.note, { backgroundColor: skin.background }]} accessibilityRole={kind === 'error' ? 'alert' : undefined} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'none'}>
       <Icon name={icon ?? skin.icon} size={20} color={skin.color} />
-      <Text variant="small" style={styles.flex}>{title ? <Text variant="small" weight="semibold">{title} </Text> : null}{text}</Text>
+      <Column flex={1} gap={spacing.s2}>
+        {title ? <Text variant="small" weight="semibold">{title}</Text> : null}
+        <Text variant="small">{text}</Text>
+      </Column>
     </View>
   );
 }
@@ -94,6 +97,16 @@ export function SnackbarHost({ bottom }: { bottom: number }) {
   );
 }
 
+export function ProgressBar({ progress, label, testID }: { progress: number; label?: string; testID?: string }) {
+  const styles = useThemed(sheet);
+  const now = Math.round(progress * 100);
+  return (
+    <View testID={testID} style={styles.track} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now }}>
+      <Animated.View style={[styles.progress, motion.advance, { transform: [{ translateX: `${now - 100}%` }] }]} />
+    </View>
+  );
+}
+
 export function Skeleton({ width, height, rounded = 8 }: { width: DimensionValue; height: number; rounded?: number }) {
   const styles = useThemed(sheet);
   const reduced = useReducedMotion();
@@ -132,6 +145,7 @@ export function CheckBadge({ size = 36, animated = true }: { size?: number; anim
 
 // Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
 const motion = {
+  advance: { transitionProperty: 'transform', transitionDuration: duration.pill, transitionTimingFunction: easeOut },
   pulse: { animationName: { to: { opacity: 0.5 } }, animationDuration: duration.skeleton, animationIterationCount: 'infinite', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' },
   popIn: { animationName: { from: { transform: [{ scale: 0.6 }], opacity: 0 } }, animationDuration: duration.check, animationTimingFunction: easeOut },
 } as any;
@@ -145,6 +159,8 @@ const sheet = themed((colors) => StyleSheet.create({
   },
   snackAction: { paddingHorizontal: spacing.s14 },
   host: { position: 'absolute', left: spacing.s16, right: spacing.s16, maxWidth: 568, alignSelf: 'center', marginHorizontal: 'auto' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
+  progress: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   skeleton: { backgroundColor: colors.skeleton },
   skeletonCard: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.s10 },
   check: { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },

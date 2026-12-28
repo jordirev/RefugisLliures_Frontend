@@ -7,7 +7,7 @@ import type { Location } from '../../../models';
 import { doubtRepository, experienceRepository, mediaRepository, userRepository } from '../../../repositories';
 import { toISODate } from '../../../utils/dates';
 import { tilesAround } from '../../shared/mapTiles';
-import { coverOf, fullSource, isVideo } from '../../shared/refugeView';
+import { coverOf, fullSource, isHidden, isVideo } from '../../shared/refugeView';
 import { embedDrawing, embedFonts, embedPhoto } from '../../shared/pdf/embed';
 import { savePdf } from '../../shared/pdf/savePdf';
 import { useHiddenIds } from '../../shared/useUndoableRemoval';
@@ -30,7 +30,7 @@ export function useRefugePdf(refuge: Location) {
       client.fetchQuery({ queryKey: doubtsKey(id), queryFn: () => doubtRepository.listByRefuge(id) }),
       client.fetchQuery({ queryKey: queryKeys.refugeMedia(id), queryFn: () => mediaRepository.listByRefuge(id) }),
     ]);
-    const all = media.filter((item) => !isVideo(item) && !hidden.has(item.key)).sort((a, b) => photoDate(b).localeCompare(photoDate(a)));
+    const all = media.filter((item) => !isVideo(item) && !isHidden(item, hidden)).sort((a, b) => photoDate(b).localeCompare(photoDate(a)));
     const newest = all.slice(0, MAX_PHOTOS);
     const authors = new Set([...experiences, ...doubts, ...doubts.flatMap((doubt) => doubt.answers ?? []), ...newest].map((item) => item.creator_uid).filter(Boolean));
     const names: Record<string, string> = {};
