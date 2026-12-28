@@ -293,6 +293,7 @@ const remote: Omit<Repositories, 'downloads'> = {
         const refuge = refugeOf(refugeId);
         if (refuge.images_metadata?.find((item) => item.key === key)?.creator_uid === seed.ME) userOf(seed.ME).uploaded_photos_keys?.pop();
         refuge.images_metadata = (refuge.images_metadata ?? []).filter((item) => item.key !== key);
+        db.experiences.forEach((experience) => { experience.images_metadata = experience.images_metadata?.filter((item) => item.key !== key); });
         return true;
       }),
     pick: async ({ limit }) => [

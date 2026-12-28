@@ -1,10 +1,10 @@
 import { QueryClient, type Query } from '@tanstack/react-query';
 import { queryKeys } from '../config/queryClient';
-import type { Location } from '../models';
+import type { Experience, Location } from '../models';
 
 const isSavedList = ({ queryKey }: Pick<Query, 'queryKey'>) => queryKey[0] === 'users' && (queryKey[2] === 'favouriteRefuges' || queryKey[2] === 'visitedRefuges');
 
-export function dropMediaFromRefuges(queryClient: QueryClient, refugeId: string, mediaKey: string) {
+export function dropMedia(queryClient: QueryClient, refugeId: string, mediaKey: string) {
   const without = <T,>(item: T): T => {
     const refuge = item as unknown as Partial<Location> | null | undefined;
     if (refuge?.id !== refugeId || !refuge.images_metadata?.some(({ key }) => key === mediaKey)) return item;
@@ -15,6 +15,8 @@ export function dropMediaFromRefuges(queryClient: QueryClient, refugeId: string,
     return nested && typeof nested === 'object' ? { ...item, refuge: without(nested) } : without(item);
   };
   queryClient.setQueriesData({ predicate: (query) => query.queryKey[0] === 'refuges' || isSavedList(query) }, (data: unknown) => (Array.isArray(data) ? data.map(update) : update(data)));
+  queryClient.setQueryData<Experience[]>(queryKeys.refugeExperiences(refugeId), (experiences) =>
+    experiences?.map((item) => ({ ...item, images_metadata: item.images_metadata?.filter(({ key }) => key !== mediaKey) })));
 }
 
 export function invalidateMediaQueries(
