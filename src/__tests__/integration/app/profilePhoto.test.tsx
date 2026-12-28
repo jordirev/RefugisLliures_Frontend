@@ -35,7 +35,7 @@ describe('La foto de perfil ampliada', () => {
     await press(target);
     expect(await seeText(t('editProfilePage.choose'))).toBeTruthy();
     expect(screen.getByText(t('editProfilePage.removePhoto'))).toBeTruthy();
-    expect(screen.getByText(t('experience.form.rights'))).toBeTruthy();
+    expect(screen.queryByText(t('experience.form.rights'))).toBeNull();
     await press(target);
     expect(screen.queryByTestId('avatar-choose')).toBeNull();
     expect(mockNavigation.navigate).not.toHaveBeenCalled();

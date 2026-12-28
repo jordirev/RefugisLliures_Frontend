@@ -67,7 +67,7 @@ function EditablePhoto() {
           <IconButton testID="photo-edit" icon="camera" look="solid" size={52} iconSize={24} label={t('editProfilePage.photo')} busy={isBusy || isPreparing} onPress={toggle} style={styles.edit} />
         </Animated.View>
         <View pointerEvents="box-none" style={styles.below}>
-          {menuOpen ? <Menu items={items} note={t('experience.form.rights')} opensDown /> : rejection ? <Note kind="warning" text={rejection} /> : <SubmitError />}
+          {menuOpen ? <Menu items={items} opensDown /> : rejection ? <Note kind="warning" text={rejection} /> : <SubmitError />}
         </View>
       </View>
     </>
