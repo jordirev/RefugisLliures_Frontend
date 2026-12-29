@@ -209,6 +209,17 @@ describe('MediaUploadService', () => {
     });
   });
 
+  describe('previewOf (el que no s\'enviarà)', () => {
+    it('una foto surt en petit, i una que no es pot obrir, sense miniatura', async () => {
+      const compress = jest.spyOn(MediaUploadService, 'compressImage').mockResolvedValueOnce({ uri: 'file:///petita.webp', contentType: 'image/webp', size: 1, mediaType: 'image' });
+      await expect(MediaUploadService.previewOf({ uri: 'file:///a.gif', type: 'image' })).resolves.toBe('file:///petita.webp');
+      expect(compress.mock.calls[0][1]).toBeLessThan(1000);
+      compress.mockRejectedValueOnce(new Error('corrupte'));
+      await expect(MediaUploadService.previewOf({ uri: 'file:///b.jpg' })).resolves.toBeUndefined();
+      compress.mockRestore();
+    });
+  });
+
   describe('createUploadIntents', () => {
     const body = {
       target: 'refuge' as const,

@@ -6,10 +6,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image, type ImageSource } from 'expo-image';
 import { EASE_OUT_POINTS, duration } from '../../design-system';
 
+export interface PhotoSize { width: number; height: number }
+
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;
 
-export function ZoomablePhoto({ source, width, height, label, active, onZoom }: { source: ImageSource; width: number; height: number; label: string; active: boolean; onZoom: (zoomed: boolean) => void }) {
+export function ZoomablePhoto({ source, width, height, label, active, onZoom, onSize }: { source: ImageSource; width: number; height: number; label: string; active: boolean; onZoom: (zoomed: boolean) => void; onSize?: (size: PhotoSize) => void }) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const startScale = useSharedValue(1);
@@ -71,7 +73,7 @@ export function ZoomablePhoto({ source, width, height, label, active, onZoom }: 
   return (
     <GestureDetector gesture={Gesture.Race(doubleTap, Gesture.Simultaneous(pinch, pan))}>
       <Animated.View style={[styles.photo, { width, height }, style]} accessible accessibilityRole="image" accessibilityLabel={label}>
-        <Image source={source} style={{ width, height }} contentFit="contain" transition={duration.color} />
+        <Image source={source} style={{ width, height }} contentFit="contain" transition={duration.color} onLoad={({ source: { width: w, height: h } }) => onSize?.({ width: w, height: h })} />
       </Animated.View>
     </GestureDetector>
   );

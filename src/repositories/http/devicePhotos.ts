@@ -26,7 +26,7 @@ const forgetOriginal = (uri: string) => {
   if (uri.includes(`/${PICKER_FOLDER}/`)) quietly(() => erase(new File(uri)));
 };
 
-export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | 'locate' | 'release' | 'sweep' | 'clearPicked'> = {
+export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'discard' | 'keep' | 'locate' | 'release' | 'sweep' | 'clearPicked'> = {
   async pick({ imagesOnly, limit }) {
     // El selector del sistema només dona a l'app el que es tria: no cal cap permís de galeria
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -44,13 +44,14 @@ export const devicePhotos: Pick<MediaRepository, 'pick' | 'prepare' | 'keep' | '
     return result.assets.map(({ exif, ...asset }): PickedAsset => ({ ...asset, takenAt: takenAtOf(exif) }));
   },
   async prepare(asset, { avatar }) {
-    let ready: PreparedMediaFile | undefined;
-    try {
-      ready = await MediaUploadService.prepareAsset(asset, { imagesOnly: avatar, maxImageEdge: avatar ? AVATAR_MAX_LONG_EDGE : undefined });
-      return ready;
-    } finally {
-      if (ready?.uri !== asset.uri) forgetOriginal(asset.uri);
-    }
+    const ready = await MediaUploadService.prepareAsset(asset, { imagesOnly: avatar, maxImageEdge: avatar ? AVATAR_MAX_LONG_EDGE : undefined });
+    if (ready.uri !== asset.uri) forgetOriginal(asset.uri);
+    return ready;
+  },
+  async discard(asset) {
+    const preview = await MediaUploadService.previewOf(asset);
+    forgetOriginal(asset.uri);
+    return preview;
   },
   async keep(files) {
     if (Platform.OS === 'web') return [...files];

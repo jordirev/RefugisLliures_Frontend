@@ -1,3 +1,4 @@
+import { mediaTypeOf } from '../utils/pickedMedia';
 import { Platform } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
@@ -41,6 +42,7 @@ export const MAX_VIDEO_DURATION_SECONDS = 60;
 export const IMAGE_MAX_LONG_EDGE = 2048;
 export const VIDEO_MAX_LONG_EDGE = 1280;
 export const AVATAR_MAX_LONG_EDGE = 1024;
+const PREVIEW_MAX_LONG_EDGE = 320;
 export const IMAGE_WEBP_QUALITY = 0.8;
 
 const INTENT_TIMEOUT_MS = 30_000;
@@ -297,6 +299,17 @@ export class MediaUploadService {
       return (await loadCompressor()?.createVideoThumbnail?.(uri))?.path;
     } catch (error) {
       console.warn('[MediaUploadService] No s\'ha pogut treure la portada del vídeo', error);
+      return undefined;
+    }
+  }
+
+  /** Miniatura d'un fitxer que no s'enviarà, sense la ubicació de l'original. */
+  static async previewOf(asset: PickedAsset): Promise<string | undefined> {
+    if (mediaTypeOf(asset) === 'video') return MediaUploadService.posterOf(asset.uri);
+    try {
+      return (await MediaUploadService.compressImage(asset, PREVIEW_MAX_LONG_EDGE)).uri;
+    } catch (error) {
+      console.warn('[MediaUploadService] No s\'ha pogut fer la miniatura', error);
       return undefined;
     }
   }

@@ -3,6 +3,7 @@ import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/ren
 import { t } from '../../testHelpers/realCatalan';
 import { gone, isolateTests, press, ready, seeText, type, WAIT } from '../../testHelpers/actions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Dimensions, StyleSheet } from 'react-native';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { queryClient } from '../../../config/queryClient';
 import { PhotoViewerScreen, RefugeScreen, UploadPhotosScreen } from '../../../features/refuge';
@@ -287,6 +288,24 @@ describe('Des del refugi', () => {
     const withRenovation = await look('a');
     expect(withRenovation.links).toBe(0);
     expect(await look('b')).toEqual(withRenovation);
+  });
+
+  it('l\'enllaç va just a sota de la foto; si la foto omple l\'alçada, a la franja que té reservada', async () => {
+    const wide = { ...photo('ampla', 'rx'), width: 2000, height: 1000 };
+    const tall = { ...photo('alta', 'rx'), width: 1000, height: 4000 };
+    const video = { ...photo('video', 'rx'), width: 2000, height: 1000, media_type: 'video' as const };
+    list([wide, tall, video]);
+    const topOf = async (key: string) => {
+      await renderScreen(PhotoViewerScreen, { refugeId: 'armena', photoKey: key });
+      await height();
+      const { top } = StyleSheet.flatten((await screen.findByTestId(`photo-tag-${key}`, {}, WAIT)).props.style);
+      await screen.unmount();
+      return top as number;
+    };
+    const strip = await topOf('alta');
+    expect(strip).toBeLessThan(600);
+    expect(await topOf('ampla')).toBe((strip + Dimensions.get('window').width / 2) / 2);
+    expect(await topOf('video')).toBe(strip);
   });
 
   it('oberta des de la reforma, només passa per les seves i no hi torna a enllaçar', async () => {

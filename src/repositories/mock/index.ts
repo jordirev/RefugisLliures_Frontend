@@ -338,6 +338,7 @@ const remote: Omit<Repositories, 'downloads'> = {
       if ((asset.duration ?? 0) > 60_000) throw new ApiError('Massa llarg', 'too_long', 0);
       return { uri: asset.uri, contentType: 'image/jpeg', size: 1000, mediaType: 'image' };
     },
+    discard: async (asset) => (asset.duration ? seed.photo('ext', seed.ME, now()).url : undefined),
     upload: async ({ target, refugeId, experienceId, renovationId, files, onProgress }) => {
       for (const sent of [0.25, 0.5, 0.75, 1]) await respond(() => onProgress?.(sent));
       return respond(() => {

@@ -116,6 +116,8 @@ export interface MediaRepository {
   pick(options: { imagesOnly: boolean; limit: number }): Promise<PickedAsset[] | null>;
   /** Valida i comprimeix. Falla amb un codi si el fitxer no s'accepta. */
   prepare(asset: PickedAsset, options: { avatar: boolean }): Promise<PreparedMediaFile>;
+  /** Esborra la còpia d'un fitxer que no s'enviarà i en torna una miniatura, si se'n pot fer. */
+  discard(asset: PickedAsset): Promise<string | undefined>;
   upload(params: UploadFilesParams): Promise<MediaUploadResult>;
   /** Copia els fitxers a un lloc que el sistema no buida, per pujar-los més endavant. Falla amb `no_space` si no hi caben. */
   keep(files: readonly PreparedMediaFile[]): Promise<PreparedMediaFile[]>;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { BusyIcon, Column, EASE_OUT_POINTS, Icon, Note, Press, Text, duration, layout, radius, shadows, spacing, useScreenBlocked, themed, useColors, useThemed } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { PreparedMediaFile } from '../../repositories';
-import type { MediaPicker } from './useMediaPicker';
+import type { MediaPicker, RejectedTile } from './useMediaPicker';
 
 const SIZE = 104;
 const STEP = SIZE + spacing.s8;
@@ -17,6 +17,32 @@ const glide = Easing.bezier(...EASE_OUT_POINTS);
 const buzz = () => { Haptics.selectionAsync().catch(() => undefined); };
 
 interface TileProps { file: PreparedMediaFile; index: number; count: number; columns: number; onMove: (uri: string, to: number) => void; onRemove: (uri: string) => void }
+
+function RemoveMark({ onPress, testID }: { onPress: () => void; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  const { t } = useTranslation();
+  return (
+    <Press testID={testID} accessibilityLabel={t('photo.remove')} onPress={onPress} style={styles.remove}>
+      <View style={styles.removeMark}><Icon name="close" size={15} color={colors.textOnBrand} strokeWidth={2.6} /></View>
+    </Press>
+  );
+}
+
+function RejectedTileView({ file, index, style, onRemove }: { file: RejectedTile; index: number; style: ViewStyle; onRemove: (file: RejectedTile) => void }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  return (
+    <View style={[styles.tile, styles.placed, style]}>
+      <View testID={`rejected-${index}`} accessible accessibilityRole="image" accessibilityLabel={file.reason} style={[styles.image, styles.rejected]}>
+        {file.preview ? <Image testID={`rejected-image-${index}`} source={{ uri: file.preview }} style={[styles.poster, styles.dimmed]} contentFit="cover" /> : null}
+        <View style={styles.warning}><Icon name="warning" size={22} color={colors.warning} /></View>
+        <View style={styles.name}><Text variant="caption" weight="semibold" align="center" numberOfLines={1} maxFontSizeMultiplier={1.3}>{file.name}</Text></View>
+      </View>
+      <RemoveMark testID={`remove-rejected-${index}`} onPress={() => onRemove(file)} />
+    </View>
+  );
+}
 
 function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
   const colors = useColors();
@@ -86,9 +112,7 @@ function Tile({ file, index, count, columns, onMove, onRemove }: TileProps) {
             </View>
           ) : <Image source={{ uri }} style={styles.image} contentFit="cover" />}
         </View>
-        <Press accessibilityLabel={t('photo.remove')} onPress={() => onRemove(uri)} style={styles.remove}>
-          <View style={styles.removeMark}><Icon name="close" size={15} color={colors.textOnBrand} strokeWidth={2.6} /></View>
-        </Press>
+        <RemoveMark onPress={() => onRemove(uri)} />
       </Animated.View>
     </GestureDetector>
   );
@@ -98,23 +122,26 @@ export function MediaTiles({ picker }: { picker: MediaPicker }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
-  const { files, warnings, add, remove, move, isPreparing, isFull } = picker;
+  const { files, rejected, add, remove, removeRejected, move, isPreparing, isFull } = picker;
   const [columns, setColumns] = useState(3);
   const stable = useMemo(() => files.map((file, index) => ({ file, index })).sort((a, b) => (a.file.uri < b.file.uri ? -1 : 1)), [files]);
-  const cells = files.length + (isFull ? 0 : 1);
+  const shown = files.length + rejected.length;
+  const cells = shown + (isFull ? 0 : 1);
+  const cellAt = (cell: number) => ({ left: (cell % columns) * STEP, top: Math.floor(cell / columns) * STEP });
   return (
     <Column gap={spacing.s14}>
       <View onLayout={({ nativeEvent }) => setColumns(Math.max(1, Math.floor((nativeEvent.layout.width + spacing.s8) / STEP)))} style={{ height: Math.ceil(cells / columns) * STEP - spacing.s8 }}>
         {stable.map(({ file, index }) => <Tile key={file.uri} file={file} index={index} count={files.length} columns={columns} onMove={move} onRemove={remove} />)}
+        {rejected.map((file, index) => <RejectedTileView key={`${index}-${file.name}`} file={file} index={index} style={cellAt(files.length + index)} onRemove={removeRejected} />)}
         {!isFull ? (
-          <Press testID="add-media" accessibilityLabel={t('photo.add')} onPress={add} disabled={isPreparing} style={[styles.tile, styles.placed, styles.add, { left: (files.length % columns) * STEP, top: Math.floor(files.length / columns) * STEP }]}>
+          <Press testID="add-media" accessibilityLabel={t('photo.add')} onPress={add} disabled={isPreparing} style={[styles.tile, styles.placed, styles.add, cellAt(shown)]}>
             <BusyIcon busy={isPreparing} name="camera" size={26} color={colors.brandText} spinnerColor={colors.accentText} />
             <Text variant="small" weight="semibold" tone="brand">{t('photo.addShort')}</Text>
           </Press>
         ) : null}
       </View>
       {files.length > 1 ? <Text variant="small" tone="soft">{t('photo.orderHint')}</Text> : null}
-      {warnings.map((warning) => <Note key={warning} kind="warning" text={warning} />)}
+      {rejected.map(({ name, reason }, index) => <Note key={`${index}-${name}`} kind="warning" text={reason} />)}
     </Column>
   );
 }
@@ -126,6 +153,10 @@ const sheet = themed((colors) => StyleSheet.create({
   image: { width: SIZE, height: SIZE, borderRadius: radius.note, backgroundColor: colors.surfaceAccent },
   video: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.brandDark },
   poster: { ...StyleSheet.absoluteFill },
+  rejected: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.surfaceAccent },
+  dimmed: { opacity: 0.4 },
+  warning: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.warningSoft },
+  name: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.s6, paddingVertical: spacing.s2, backgroundColor: colors.warningSoft },
   play: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },
   remove: { position: 'absolute', right: 0, top: 0, width: layout.touch, height: layout.touch, alignItems: 'center', justifyContent: 'center' },
   removeMark: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },

@@ -15,24 +15,33 @@ import { fullSource, isVideo } from '../../shared/refugeView';
 import { useAuthor } from '../../shared/useAuthor';
 import { VideoPlayer } from '../../shared/VideoPlayer';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
-import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
+import { ZoomablePhoto, type PhotoSize } from '../../shared/ZoomablePhoto';
 import { RenovationTag, SourceTag, sourceName } from '../../shared/PhotoTags';
 import { photoDate } from '../../shared/photoGroups';
 import { useRefugePhotos } from '../../shared/useRefugePhotos';
 
-function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; width: number; height: number; active: boolean; onZoom: (zoomed: boolean) => void }) {
+const TAG_SPACE = 48;
+
+function bottomOf(photo: ImageMetadata, loaded: PhotoSize | null, width: number, height: number) {
+  const size = loaded ?? photo;
+  if (isVideo(photo) || !size.width || !size.height) return height;
+  return (height + Math.min(height, (width * size.height) / size.width)) / 2;
+}
+
+function Page({ photo, width, height, tagSpace, active, zoomed, onZoom }: { photo: ImageMetadata; width: number; height: number; tagSpace: number; active: boolean; zoomed: boolean; onZoom: (zoomed: boolean) => void }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
   const { name } = useAuthor(photo.creator_uid);
+  const [size, setSize] = useState<PhotoSize | null>(null);
   return (
-    <View style={[styles.page, { width, height }]}>
-      {isVideo(photo) ? (active ? <VideoPlayer uri={photo.url} active={active} style={{ width, height }} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} />}
+    <View style={[styles.page, { width, height: height + tagSpace }]}>
+      {isVideo(photo) ? (active ? <VideoPlayer uri={photo.url} active={active} style={{ width, height }} /> : null) : <ZoomablePhoto source={fullSource(photo)} width={width} height={height} active={active} label={t('photo.alt', { name })} onZoom={onZoom} onSize={setSize} />}
+      {tagSpace ? <View testID={`photo-tag-${photo.key}`} pointerEvents="box-none" style={[styles.renovation, { top: zoomed ? height : bottomOf(photo, size, width, height) }]}><RenovationTag id={photo.renovation_id} style={styles.centered} /></View> : null}
     </View>
   );
 }
 
 const AVATAR = 42;
-const TAG_SPACE = 46;
 
 const textKey = (photo: ImageMetadata, text: 'more' | 'report' | 'moderate' | 'delete' | 'deleted') => `photo.viewer.${isVideo(photo) ? 'video.' : ''}${text}`;
 
@@ -72,6 +81,7 @@ export function PhotoViewerScreen() {
   const [zoomed, setZoomed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [height, setHeight] = useState(0);
+  const tagSpace = renovationId ? 0 : TAG_SPACE;
   const list = useRef<FlatList<ImageMetadata>>(null);
 
   const index = Math.max(0, photos.findIndex((item) => item.key === currentKey));
@@ -100,7 +110,7 @@ export function PhotoViewerScreen() {
         <Text weight="semibold" tone="onBrand" align="center" numeric style={styles.flex} testID="photo-count">{photos.length ? t('photo.viewer.count', { index: index + 1, total: photos.length }) : ''}</Text>
         <View style={styles.side} />
       </Row>
-      <View testID="photo-area" style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
+      <View testID="photo-area" style={styles.flex} onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height - tagSpace)}>
         {photo && height ? (
           <FlatList
             ref={list}
@@ -113,7 +123,7 @@ export function PhotoViewerScreen() {
             initialScrollIndex={index}
             getItemLayout={(_data, position) => ({ length: width, offset: width * position, index: position })}
             keyExtractor={(item) => item.key}
-            renderItem={({ item }) => <Page photo={item} width={width} height={height} active={item.key === photo.key} onZoom={setZoomed} />}
+            renderItem={({ item }) => <Page photo={item} width={width} height={height} tagSpace={tagSpace} active={item.key === photo.key} zoomed={zoomed && item.key === photo.key} onZoom={setZoomed} />}
             onScroll={(event) => {
               const next = photos[Math.round(event.nativeEvent.contentOffset.x / width)];
               if (next && next.key !== currentKey) {
@@ -132,7 +142,6 @@ export function PhotoViewerScreen() {
       {menuOpen ? <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel={t('photo.viewer.close')} /> : null}
       {photo ? (
         <View testID="photo-caption" style={[styles.caption, renovationId ? null : styles.withTagSpace, { paddingBottom: bottom + 12 }]}>
-          {renovationId ? null : <RenovationTag id={photo.renovation_id} style={styles.renovation} />}
           <Caption photo={photo} onMore={() => setMenuOpen(!menuOpen)} />
         </View>
       ) : null}
@@ -146,10 +155,11 @@ const sheet = themed((colors) => StyleSheet.create({
   screen: { backgroundColor: colors.photoBackground },
   header: { paddingHorizontal: spacing.s16, paddingBottom: spacing.s8 },
   side: { width: 44 },
-  page: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  page: { alignItems: 'center', overflow: 'hidden' },
   gone: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingTop: spacing.s16, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
-  withTagSpace: { paddingTop: TAG_SPACE },
-  renovation: { position: 'absolute', top: spacing.s12, left: spacing.s20 + AVATAR + spacing.s12 },
+  withTagSpace: { paddingTop: spacing.s8 },
+  renovation: { position: 'absolute', left: 0, right: 0, paddingTop: spacing.s8, paddingHorizontal: spacing.s20 },
+  centered: { alignSelf: 'center' },
   menu: { position: 'absolute', right: spacing.s16 },
 }));

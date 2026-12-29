@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { mediaRepository } from '../repositories';
 import type { MediaUploadResult, PreparedMediaFile, UploadTarget } from '../services/MediaUploadService';
+import { mediaTypeOf } from '../utils/pickedMedia';
 import { invalidateMediaQueries } from './mediaInvalidation';
 
 export const MAX_FILES = 10;
@@ -15,7 +16,7 @@ export interface UploadMediaVariables {
   uid?: string;
   files: PreparedMediaFile[];
 }
-export interface RejectedFile { name: string; code: string }
+export interface RejectedFile { name: string; code: string; mediaType: PreparedMediaFile['mediaType']; preview?: string }
 export type PickResult = { status: 'picked'; files: PreparedMediaFile[]; rejected: RejectedFile[] } | { status: 'cancelled' };
 
 const UPLOAD_ERRORS: Record<string, string> = {
@@ -61,17 +62,21 @@ export function useMediaUpload() {
     const nameOf = (index: number) => (picked[index].fileName ?? `${index + 1}`).replace(/\.[^.]+$/, '');
     const files: PreparedMediaFile[] = [];
     const rejected: RejectedFile[] = [];
+    const reject = async (index: number, code: string) => {
+      const preview = await mediaRepository.discard(picked[index]);
+      rejected.push({ name: nameOf(index), code, mediaType: mediaTypeOf(picked[index]), ...(preview ? { preview } : null) });
+    };
     setIsPreparing(true);
     try {
       for (let index = 0; index < picked.length; index += 1) {
         if (files.length >= limit) {
-          rejected.push({ name: nameOf(index), code: 'too_many_files' });
+          await reject(index, 'too_many_files');
           continue;
         }
         try {
           files.push(await mediaRepository.prepare(picked[index], { avatar }));
         } catch (error: any) {
-          rejected.push({ name: nameOf(index), code: error?.code ?? 'compression_failed' });
+          await reject(index, error?.code ?? 'compression_failed');
         }
       }
     } finally {
