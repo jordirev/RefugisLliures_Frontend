@@ -9,5 +9,5 @@ export function NoticesSection({ refuge }: { refuge: Location }) {
   const { t } = useTranslation();
   const avalanche = useAvalancheNotice(refuge);
   const renovations = useRenovationNotices(refuge.id);
-  return <NoticeList testID="refuge-notices" title={t('refugePage.notices')} notices={avalanche ? [avalanche, ...renovations] : renovations} />;
+  return <NoticeList testID="refuge-notices" label={t('refugePage.notices')} notices={avalanche ? [avalanche, ...renovations] : renovations} />;
 }

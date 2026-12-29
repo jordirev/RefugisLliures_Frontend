@@ -52,7 +52,8 @@ describe('Avís de reforma a la fitxa del refugi', () => {
     await openRefuge([renovation('soon', 5, 7)]);
     await seeText(t('reform.noticeSoon'));
     await screen.findByTestId('avalanche-bulletin', {}, WAIT);
-    expect(screen.getAllByText(t('refugePage.notices'))).toHaveLength(1);
+    expect(screen.queryByText(t('refugePage.notices'))).toBeNull();
+    expect(screen.getAllByLabelText(new RegExp(`^${t('refugePage.notices')}\\. `))).toHaveLength(1);
     const section = within(screen.getByTestId('refuge-notices')).getAllByTestId(/^(avalanche-bulletin|open-renovation-soon)$/);
     expect(section.map(({ props }) => props.testID)).toEqual(['avalanche-bulletin', 'open-renovation-soon']);
   });
@@ -61,7 +62,7 @@ describe('Avís de reforma a la fitxa del refugi', () => {
     jest.spyOn(avalancheRepository, 'listZones').mockResolvedValue([]);
     await openRefuge([renovation('later', 20, 21)]);
     await seeText(t('refugePage.arrive'));
-    expect(screen.queryByText(t('refugePage.notices'))).toBeNull();
+    expect(screen.queryByTestId('refuge-notices')).toBeNull();
   });
 
   it('no avisa de les d\'un altre refugi', async () => {

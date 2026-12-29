@@ -50,7 +50,7 @@ it('fora de totes les zones, ho diu', async () => {
 it('un butlletí caducat no és el perill d’avui', async () => {
   await show([zone({ valid_to: inHours(-1) })]);
   expect(screen.queryByTestId('avalanche-bulletin')).toBeNull();
-  expect(screen.queryByText(t('refugePage.notices'))).toBeNull();
+  expect(screen.queryByTestId('refuge-notices')).toBeNull();
 });
 
 it('si no es pot carregar, ho diu i es pot tornar a provar', async () => {
