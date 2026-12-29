@@ -1,15 +1,20 @@
 import type { Renovation } from '../../models';
 import { siteOf } from '../../utils/links';
-import { addDays, capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday, toISODate } from '../../utils/dates';
+import { addDays, capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
+import { getTodayMadridDateString } from '../../utils/visitLimits';
 import { linesOf } from '../../utils/lines';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+const ERASED_USER = 'unknown';
+
 export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => daysBetween(item.ini_date, item.fin_date) + 1;
-export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...(item.participants_uids ?? [])])].filter(Boolean);
+export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...(item.participants_uids ?? [])])].filter((uid) => uid && uid !== ERASED_USER);
+/** El servidor hi posa un guió quan qui organitzava ha esborrat el compte. */
+export const descriptionOf = ({ creator_uid, description }: Renovation) => (creator_uid === ERASED_USER && description === '-' ? '' : description);
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
-export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < toISODate(new Date());
+export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < getTodayMadridDateString();
 
 const NOTICE_DAYS = 14;
 export const soonAt = (items: readonly Renovation[], refugeId: string, today: string) =>

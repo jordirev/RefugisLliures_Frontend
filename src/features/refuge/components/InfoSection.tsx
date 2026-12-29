@@ -145,7 +145,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
       <AvalancheCard refuge={refuge} />
-      <RenovationNotice refugeId={refuge.id} today={today} />
+      <RenovationNotice refugeId={refuge.id} />
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (

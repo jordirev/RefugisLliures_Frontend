@@ -5,7 +5,7 @@ import { queryKeys } from '../config/queryClient';
 import { Renovation } from '../models';
 import { offerNotifications } from './usePush';
 
-function invalidateRenovation(queryClient: QueryClient, { id }: Renovation) {
+function invalidateRenovation(queryClient: QueryClient, id: string) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.renovation(id) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.renovationsList() });
 }
@@ -59,7 +59,7 @@ export function useUpdateRenovation() {
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateRenovationRequest }) => {
       return await renovationRepository.update(id, updates);
     },
-    onSuccess: (data) => invalidateRenovation(queryClient, data),
+    onSuccess: (data) => invalidateRenovation(queryClient, data.id),
   });
 }
 
@@ -96,7 +96,7 @@ export function useJoinRenovation() {
       return await renovationRepository.join(id);
     },
     onSuccess: (data) => {
-      invalidateRenovation(queryClient, data);
+      invalidateRenovation(queryClient, data.id);
       offerNotifications();
     },
   });
@@ -112,7 +112,7 @@ export function useLeaveRenovation() {
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.renovation(data.id), data);
       queryClient.setQueryData<Renovation[]>(queryKeys.renovationsList(), (list) => list?.map((item) => (item.id === data.id ? data : item)));
-      invalidateRenovation(queryClient, data);
     },
+    onSettled: (_data, _error, { renovationId }) => invalidateRenovation(queryClient, renovationId),
   });
 }

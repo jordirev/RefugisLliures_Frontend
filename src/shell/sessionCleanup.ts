@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { forgetPending } from '../features/entry/useEmailVerification';
 import { forgetRefugeDraft } from '../features/proposals/savedDraft';
+import { forgetPendingRemovals } from '../features/shared/useUndoableRemoval';
 import { mediaRepository, pushRepository, sessionRepository } from '../repositories';
 
 export function startSessionCleanup(): () => void {
@@ -11,6 +12,7 @@ export function startSessionCleanup(): () => void {
     if (user?.emailVerified) forgetPending();
     const uid = user?.uid ?? null;
     if (last && last !== uid) {
+      forgetPendingRemovals();
       forgetRefugeDraft();
       mediaRepository.clearPicked();
     }

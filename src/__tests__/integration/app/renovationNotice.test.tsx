@@ -6,11 +6,12 @@ import { RefugeScreen } from '../../../features/refuge';
 import { formatRange } from '../../../features/renovations/renovationView';
 import { renovationRepository } from '../../../repositories';
 import type { Renovation } from '../../../models';
-import { addDays, toISODate } from '../../../utils/dates';
+import { addDays } from '../../../utils/dates';
+import { getTodayMadridDateString } from '../../../utils/visitLimits';
 
 isolateTests();
 const REFUGE = 'armena';
-const inDays = (days: number) => addDays(toISODate(new Date()), days);
+const inDays = (days: number) => addDays(getTodayMadridDateString(), days);
 const renovation = (id: string, from: number, to: number, refuge_id = REFUGE): Renovation =>
   ({ id, refuge_id, creator_uid: 'pau', ini_date: inDays(from), fin_date: inDays(to), description: 'Sostre', participants_uids: [] });
 const rangeOf = (item: Renovation) => formatRange(item.ini_date, item.fin_date, 'ca', t);

@@ -40,6 +40,18 @@ it('només ho demana en obrir-se, un cop desplegat', async () => {
   jest.useRealTimers();
 });
 
+it('una línia `steady` s\'obre sense desplaçar la pantalla ni girar la fletxa', async () => {
+  jest.useFakeTimers();
+  const reveal = jest.fn();
+  await render(<RevealProvider value={reveal}><DisclosureRow testID="d" more steady title="Completades"><Text>Contingut</Text></DisclosureRow></RevealProvider>);
+  await act(async () => { fireEvent.press(screen.getByTestId('d')); });
+  await act(async () => { await jest.advanceTimersByTimeAsync(1000); });
+  expect(screen.getByTestId('d').props.accessibilityState.expanded).toBe(true);
+  expect(reveal).not.toHaveBeenCalled();
+  expect(JSON.stringify(screen.toJSON())).not.toContain('180deg');
+  jest.useRealTimers();
+});
+
 describe('els camps d\'un formulari', () => {
   const reveal = jest.fn();
   const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });

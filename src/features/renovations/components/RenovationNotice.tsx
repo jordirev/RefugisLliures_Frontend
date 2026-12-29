@@ -3,12 +3,14 @@ import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { Card, ListRow, Rows } from '../../../design-system';
 import { useRenovations } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { getTodayMadridDateString } from '../../../utils/visitLimits';
 import { formatRange, soonAt } from '../renovationView';
 
-export function RenovationNotice({ refugeId, today }: { refugeId: string; today: string }) {
+export function RenovationNotice({ refugeId }: { refugeId: string }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
   const { data } = useRenovations();
+  const today = getTodayMadridDateString();
   const items = soonAt(data ?? [], refugeId, today);
   if (!items.length) return null;
   return (

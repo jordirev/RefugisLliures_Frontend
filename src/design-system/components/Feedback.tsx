@@ -51,26 +51,34 @@ export function Snackbar({ text, kind = 'done', action, onAction }: { text: stri
   );
 }
 
-interface Message { id: number; text: string; undo?: () => void; kind: SnackbarKind }
-interface SnackbarApi { message: Message | null; show: (text: string, undo?: () => void, kind?: SnackbarKind) => void; hide: () => void }
-const SnackbarContext = createContext<SnackbarApi>({ message: null, show: () => undefined, hide: () => undefined });
+interface Message { id: number; text: string; undo?: () => void; kind: SnackbarKind; stays: boolean }
+interface SnackbarOptions { stays?: boolean }
+interface SnackbarApi { messages: readonly Message[]; message: Message | null; show: (text: string, undo?: () => void, kind?: SnackbarKind, options?: SnackbarOptions) => () => void; close: (id: number) => void; hide: () => void }
+const SnackbarContext = createContext<SnackbarApi>({ messages: [], message: null, show: () => () => undefined, close: () => undefined, hide: () => undefined });
 const SNACKBAR_MS = 5000;
 
 export function SnackbarProvider({ children }: { children: React.ReactNode }) {
-  const [message, setMessage] = useState<Message | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const hide = useCallback(() => {
-    clearTimeout(timer.current);
-    setMessage(null);
+  const [messages, setMessages] = useState<readonly Message[]>([]);
+  const lastId = useRef(0);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const close = useCallback((id: number) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    setMessages((all) => all.filter((item) => item.id !== id));
   }, []);
-  const show = useCallback((text: string, undo?: () => void, kind: SnackbarKind = 'done') => {
-    clearTimeout(timer.current);
-    setMessage({ id: Date.now(), text, undo, kind });
+  const show = useCallback((text: string, undo?: () => void, kind: SnackbarKind = 'done', { stays = false }: SnackbarOptions = {}) => {
+    const id = ++lastId.current;
+    timers.current.set(id, setTimeout(() => close(id), SNACKBAR_MS));
+    setMessages((all) => [...all.filter((item) => item.stays), { id, text, undo, kind, stays }]);
     AccessibilityInfo.announceForAccessibility?.(text);
-    timer.current = setTimeout(() => setMessage(null), SNACKBAR_MS);
+    return () => close(id);
+  }, [close]);
+  const hide = useCallback(() => setMessages((all) => all.slice(0, -1)), []);
+  useEffect(() => {
+    const all = timers.current;
+    return () => all.forEach((timer) => clearTimeout(timer));
   }, []);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const api = useMemo(() => ({ message, show, hide }), [message, show, hide]);
+  const api = useMemo(() => ({ messages, message: messages[messages.length - 1] ?? null, show, close, hide }), [messages, show, close, hide]);
   return <SnackbarContext.Provider value={api}>{children}</SnackbarContext.Provider>;
 }
 export const useSnackbar = () => useContext(SnackbarContext);
@@ -78,21 +86,21 @@ export const useSnackbar = () => useContext(SnackbarContext);
 export function SnackbarHost({ bottom }: { bottom: number }) {
   const styles = useThemed(sheet);
   const { t } = useTranslation();
-  const { message, hide } = useSnackbar();
+  const { messages, close } = useSnackbar();
   return (
     <View style={[styles.host, { bottom }]} pointerEvents="box-none">
-      {message ? (
+      {messages.map(({ id, text, kind, undo }) => (
         <Snackbar
-          key={message.id}
-          text={message.text}
-          kind={message.kind}
-          action={message.undo ? t('ds.undo') : undefined}
+          key={id}
+          text={text}
+          kind={kind}
+          action={undo ? t('ds.undo') : undefined}
           onAction={() => {
-            message.undo?.();
-            hide();
+            undo?.();
+            close(id);
           }}
         />
-      ) : null}
+      ))}
     </View>
   );
 }
@@ -158,7 +166,7 @@ const sheet = themed((colors) => StyleSheet.create({
     borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high,
   },
   snackAction: { paddingHorizontal: spacing.s14 },
-  host: { position: 'absolute', left: spacing.s16, right: spacing.s16, maxWidth: 568, alignSelf: 'center', marginHorizontal: 'auto' },
+  host: { position: 'absolute', left: spacing.s16, right: spacing.s16, maxWidth: 568, alignSelf: 'center', marginHorizontal: 'auto', gap: spacing.s8 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
   progress: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   skeleton: { backgroundColor: colors.skeleton },

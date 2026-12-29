@@ -903,7 +903,6 @@
     "organising": "Organising",
     "sectionJoined": "I’m going",
     "sectionOrganising": "Ones I organise",
-    "mineNote": "When a repair ends, it moves to completed and counts on your profile.",
     "finished": "Completed repairs",
     "finishedCount_one": "{{count}} repair",
     "finishedCount_other": "{{count}} repairs",
