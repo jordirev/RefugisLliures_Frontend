@@ -11,7 +11,6 @@
     "outside": "Nenhum boletim de avalanches abrange este refúgio",
     "outsideText": "Não quer dizer que não haja perigo.",
     "failed": "Não foi possível carregar o perigo de avalanches",
-    "failedText": "Toca para tentar novamente.",
     "layer": "Perigo de avalanches",
     "layerText": "Pinta cada zona com o nível de hoje",
     "layerNote": "A cor é a de toda a zona. Não indica que encostas são seguras.",
@@ -550,6 +549,7 @@
     "partly": "A avaliação já foi publicada, mas não foi possível enviar as alterações da ficha. Tenta novamente."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Informação",
       "experiences": "Experiências",
@@ -893,6 +893,9 @@
   },
   "reform": {
     "title": "Renovações",
+    "noticeSoon": "Vai haver uma renovação",
+    "noticeNow": "Há uma renovação a decorrer",
+    "noticeOpen": "Ver a renovação",
     "detail": "Renovação",
     "mineDetail": "A tua renovação",
     "all": "Todas",
@@ -902,7 +905,6 @@
     "organising": "Organizas",
     "sectionJoined": "Vou",
     "sectionOrganising": "As que organizo",
-    "mineNote": "Quando uma renovação termina, passa para as concluídas e conta para o teu perfil.",
     "finished": "Renovações já concluídas",
     "finishedCount_one": "{{count}} renovação",
     "finishedCount_other": "{{count}} renovações",
@@ -1305,7 +1307,6 @@
       "rest": "Os restantes dados",
       "accept": "Enviar",
       "cancel": "Cancelar",
-      "accepted": "Proposta aceite",
       "done": "Esta proposta já não pode ser alterada"
     }
   },

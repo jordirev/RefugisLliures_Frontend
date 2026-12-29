@@ -84,6 +84,7 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
   const { t, i18n } = useTranslation();
   const today = toISODate(new Date());
   const [month, setMonth] = useState(() => (initialMonth ?? selected[0] ?? minDate ?? today).slice(0, 7));
+  const [daySize, setDaySize] = useState(DAY);
   const [year, monthNumber] = month.split('-').map(Number);
   const weekdays = useMemo(() => weekdayNames(i18n.language), [i18n.language]);
   const offset = mondayIndex(year, monthNumber - 1, 1);
@@ -107,7 +108,7 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
     const ends = to.date === last;
     if (from === to && (starts || ends)) return null;
     const part = (columns: number) => `${(columns / 7) * 100}%` as const;
-    return <View testID="calendar-band" pointerEvents="none" style={[styles.band, { left: part(from.column + (starts ? 0.5 : 0)), right: part(6 - to.column + (ends ? 0.5 : 0)) }, starts ? null : styles.bandStart, ends ? null : styles.bandEnd]} />;
+    return <View testID="calendar-band" pointerEvents="none" style={[styles.band, { height: daySize, left: part(from.column + (starts ? 0.5 : 0)), right: part(6 - to.column + (ends ? 0.5 : 0)) }, starts ? null : styles.bandStart, ends ? null : styles.bandEnd]} />;
   };
 
   const cell = (index: number) => {
@@ -136,7 +137,7 @@ export function Calendar({ selected, onSelect, occupancy, places, minDate, maxDa
       <Row>
         {weekdays.map((name) => <Text key={name} variant="caption" weight="medium" tone="soft" align="center" style={styles.weekday} maxFontSizeMultiplier={1.1}>{name}</Text>)}
       </Row>
-      <Column gap={spacing.s2}>
+      <Column testID="calendar-weeks" gap={spacing.s2} onLayout={({ nativeEvent }) => setDaySize(Math.min(DAY, nativeEvent.layout.width / 7))}>
         {Array.from({ length: weeks }, (_, week) => <View key={week} style={styles.weekRow}>{band(week)}{Array.from({ length: 7 }, (_, d) => cell(week * 7 + d))}</View>)}
       </Column>
       {occupancy ? <Legend /> : null}
@@ -170,11 +171,11 @@ const sheet = themed((colors) => StyleSheet.create({
   weekday: { flex: 1, paddingBottom: spacing.s6 },
   cell: { flex: 1, minWidth: 0, alignItems: 'center', gap: spacing.s6, paddingTop: DAY_TOP },
   weekRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  band: { position: 'absolute', top: DAY_TOP, height: DAY, backgroundColor: colors.heatLow },
+  band: { position: 'absolute', top: DAY_TOP, backgroundColor: colors.heatLow },
   bandStart: { borderTopLeftRadius: DAY / 2, borderBottomLeftRadius: DAY / 2 },
   bandEnd: { borderTopRightRadius: DAY / 2, borderBottomRightRadius: DAY / 2 },
   dayRow: { width: '100%', alignItems: 'center', justifyContent: 'center' },
-  day: { width: DAY, height: DAY, maxWidth: '100%', borderRadius: DAY / 2, alignItems: 'center', justifyContent: 'center' },
+  day: { width: '100%', maxWidth: DAY, maxHeight: DAY, aspectRatio: 1, borderRadius: DAY / 2, alignItems: 'center', justifyContent: 'center' },
   caption: { lineHeight: 14 },
   legend: { marginTop: spacing.s6, paddingVertical: spacing.s12, paddingHorizontal: spacing.s8, borderTopWidth: 1, borderTopColor: colors.line },
   legendDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1 },

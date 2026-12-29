@@ -11,7 +11,6 @@
     "outside": "Aucun bulletin d’avalanche ne couvre ce refuge",
     "outsideText": "Cela ne veut pas dire qu’il n’y a pas de danger.",
     "failed": "Impossible de charger le danger d’avalanche",
-    "failedText": "Touche pour réessayer.",
     "layer": "Danger d’avalanche",
     "layerText": "Colore chaque zone selon le niveau du jour",
     "layerNote": "La couleur vaut pour toute la zone. Elle ne dit pas quelles pentes sont sûres.",
@@ -550,6 +549,7 @@
     "partly": "Ton avis est publié, mais les changements de la fiche n’ont pas pu être envoyés. Réessaie."
   },
   "refugePage": {
+    "notices": "Alertes",
     "sections": {
       "info": "Infos",
       "experiences": "Expériences",
@@ -893,6 +893,9 @@
   },
   "reform": {
     "title": "Travaux",
+    "noticeSoon": "Des travaux sont prévus",
+    "noticeNow": "Travaux en cours",
+    "noticeOpen": "Voir les travaux",
     "detail": "Travaux",
     "mineDetail": "Tes travaux",
     "all": "Tous",
@@ -902,7 +905,6 @@
     "organising": "Tu organises",
     "sectionJoined": "J’y vais",
     "sectionOrganising": "Ceux que j’organise",
-    "mineNote": "Quand des travaux se terminent, ils passent dans les terminés et comptent dans ton profil.",
     "finished": "Travaux déjà terminés",
     "finishedCount_one": "{{count}} chantier",
     "finishedCount_other": "{{count}} chantiers",
@@ -1305,7 +1307,6 @@
       "rest": "Le reste des données",
       "accept": "Envoyer",
       "cancel": "Annuler",
-      "accepted": "Proposition acceptée",
       "done": "Cette proposition ne peut plus être modifiée"
     }
   },

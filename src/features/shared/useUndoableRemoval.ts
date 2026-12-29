@@ -1,9 +1,12 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import { useSnackbar } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 
 export const UNDO_MS = 5000;
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
+interface Removal { timer: ReturnType<typeof setTimeout>; run: () => Promise<boolean>; closeNotice?: () => void }
+const pending = new Map<string, Removal>();
+const sending = new Map<string, Promise<boolean>>();
 let hidden: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 const change = (edit: (next: Set<string>) => void) => {
@@ -19,14 +22,42 @@ const subscribe = (listener: () => void) => {
 
 export const useHiddenIds = () => useSyncExternalStore(subscribe, () => hidden, () => hidden);
 
+const take = (id: string): Removal | undefined => {
+  const removal = pending.get(id);
+  if (!removal) return undefined;
+  clearTimeout(removal.timer);
+  pending.delete(id);
+  removal.closeNotice?.();
+  return removal;
+};
+
 const restore = (id: string): boolean => {
-  const timer = timers.get(id);
-  if (!timer) return false;
-  clearTimeout(timer);
-  timers.delete(id);
+  if (!take(id)) return false;
   change((next) => next.delete(id));
   return true;
 };
+
+const send = (id: string): Promise<boolean> | undefined => {
+  const removal = take(id);
+  if (!removal) return undefined;
+  const result = removal.run().finally(() => {
+    sending.delete(id);
+    change((next) => next.delete(id));
+  });
+  sending.set(id, result);
+  return result;
+};
+
+export const sendPendingRemovals = () => Promise.all([...pending.keys()].map(send));
+export const forgetPendingRemovals = (matches: (id: string) => boolean = () => true) => [...pending.keys()].filter(matches).forEach(restore);
+/** Cert si l'eliminació que s'estava enviant ha anat bé, o si no se n'enviava cap. */
+export const removalSent = (id: string) => sending.get(id) ?? Promise.resolve(true);
+
+/** En segon pla, Android atura els temporitzadors, i pot tancar l'app sense avisar. */
+export function startSendingRemovals(): () => void {
+  const listener = AppState.addEventListener('change', (state) => { if (state === 'background') void sendPendingRemovals(); });
+  return () => listener.remove();
+}
 
 export function useUndoableRemoval() {
   const { t } = useTranslation();
@@ -35,13 +66,16 @@ export function useUndoableRemoval() {
   const remove = useCallback((id: string, text: string, action: () => Promise<unknown>) => {
     if (hidden.has(id)) return;
     change((next) => next.add(id));
-    timers.set(id, setTimeout(() => {
-      timers.delete(id);
-      void action()
-        .catch(() => show(t('ds.submitFailed'), undefined, 'warning'))
-        .finally(() => change((next) => next.delete(id)));
-    }, UNDO_MS));
-    show(text, () => restore(id));
+    const run = async () => {
+      try {
+        await action();
+        return true;
+      } catch {
+        show(t('ds.submitFailed'), undefined, 'warning');
+        return false;
+      }
+    };
+    pending.set(id, { timer: setTimeout(() => void send(id), UNDO_MS), run, closeNotice: show(text, () => restore(id), 'done', { stays: true }) });
   }, [show, t]);
   return { hidden: ids, remove, restore };
 }

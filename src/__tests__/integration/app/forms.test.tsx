@@ -515,7 +515,7 @@ describe('Revisar un refugi proposat sense connexió', () => {
     await press('confirm-proposal');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals'), WAIT);
     expect(confirm).toHaveBeenCalledWith('p8', { payload: { region: 'Benasc', altitude: null } });
-    expect(await seeText(t('propose.check.accepted'))).toBeTruthy();
+    expect(await seeText(t('propose.sent'))).toBeTruthy();
     await first.unmount();
     await renderScreen(ProposalScreen, { id: 'p8' });
     expect(await seeText('Benasc')).toBeTruthy();

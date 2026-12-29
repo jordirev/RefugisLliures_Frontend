@@ -101,7 +101,7 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
             validate={validate}
             action={accept}
             errorText={errorText}
-            onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
+            onDone={() => { show(t('propose.sent')); navigation.popTo('MyProposals'); }}
           />
         </View>
       </Footer>

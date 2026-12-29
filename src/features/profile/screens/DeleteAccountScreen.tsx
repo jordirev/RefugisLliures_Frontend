@@ -11,12 +11,13 @@ import { authErrorText } from '../../../utils/authErrors';
 import { forgetAccountData } from '../../shared/accountData';
 import { useProfileSummary } from '../useProfileSummary';
 import { isWrongPassword } from '../wrongPassword';
+import { useSignOut } from '../useSignOut';
 
 function Before() {
   const colors = useColors();
   const { t } = useTranslation();
   const navigation = useAppNavigation();
-  const { logout } = useAuth();
+  const signOut = useSignOut();
   const { stats, organising } = useProfileSummary();
   const items: { icon: IconName; text: string }[] = [
     { icon: 'heart', text: t('removeAccount.savedVisited', { saved: stats.saved, visited: stats.visited }) },
@@ -37,7 +38,7 @@ function Before() {
         <SubmitError />
       </Body>
       <Footer vertical>
-        <SubmitButton testID="delete-sign-out" label={t('removeAccount.signOut')} action={logout} />
+        <SubmitButton testID="delete-sign-out" label={t('removeAccount.signOut')} action={signOut} />
         <Button testID="delete-continue" kind="neutral" label={t('removeAccount.continue')} onPress={() => navigation.push('DeleteAccount', { confirm: true })} />
       </Footer>
     </Screen>

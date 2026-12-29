@@ -22,7 +22,9 @@ export function useTwoTaps() {
       AccessibilityInfo.announceForAccessibility?.(prompt);
       return false;
     }
-    if (Date.now() - since.current < READ_MS) return false;
+    const waited = Date.now() - since.current;
+    since.current = Date.now();
+    if (waited < READ_MS) return false;
     disarm();
     return true;
   };
