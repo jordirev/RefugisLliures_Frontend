@@ -51,6 +51,7 @@ export const queryKeys = {
     filters ? ['proposals', 'list', filters] : ['proposals', 'list'] as const,
   myProposals: (status?: string) => 
     status ? ['proposals', 'my', status] : ['proposals', 'my'] as const,
+  cancelledEdits: (proposalId: string) => ['cancelledEdits', proposalId] as const,
 
   refugeMedia: (refugeId: string) => ['refugeMedia', refugeId] as const,
   refugeExperiences: (refugeId: string) => ['experiences', 'refuge', refugeId] as const,

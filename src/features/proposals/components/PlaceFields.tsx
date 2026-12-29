@@ -10,12 +10,11 @@ interface PlaceFieldsProps {
   errors: DraftErrors;
   approximate?: boolean;
   approximateAltitude?: boolean;
-  marks?: Partial<Record<keyof PlaceDraft, 'check' | 'done'>>;
 }
 
-export function PlaceFields({ value, onChange, errors, approximate, approximateAltitude, marks }: PlaceFieldsProps) {
+export function PlaceFields({ value, onChange, errors, approximate, approximateAltitude }: PlaceFieldsProps) {
   const { t } = useTranslation();
-  const text = (field: keyof PlaceDraft) => ({ value: value[field], onChangeText: (next: string) => onChange({ [field]: next }), error: errors[field], mark: marks?.[field], testID: `refuge-${field}` });
+  const text = (field: keyof PlaceDraft) => ({ value: value[field], onChangeText: (next: string) => onChange({ [field]: next }), error: errors[field], testID: `refuge-${field}` });
   return (
     <>
       <Row gap={spacing.s12} align="flex-start">

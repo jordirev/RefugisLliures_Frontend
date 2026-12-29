@@ -10,6 +10,7 @@ import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposal
 import { ExperienceFormScreen } from '../../../features/refuge';
 import { EditProfileScreen } from '../../../features/profile';
 import { RenovationFormScreen, RenovationScreen, RenovationsScreen } from '../../../features/renovations';
+import { Button } from '../../../design-system';
 import { SUBMIT_TIMEOUT_MS } from '../../../design-system/tokens';
 import { READ_MS } from '../../../features/shared/useTwoTaps';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
@@ -22,6 +23,10 @@ import { serverStatus } from '../../../services/serverStatus';
 import type { RefugeProposal } from '../../../models';
 
 isolateTests();
+const CheckOverList = () => {
+  const [visit, setVisit] = useState(0);
+  return <><MyProposalsScreen /><ProposalScreen key={visit} /><Button testID="reopen" label="Tornar-hi" onPress={() => setVisit(visit + 1)} /></>;
+};
 const SEEN = 'Hi vam ser dissabte i ho vam comprovar amb calma tots quatre junts.';
 
 describe('Proposar un refugi', () => {
@@ -445,23 +450,60 @@ describe('Revisar un refugi proposat sense connexió', () => {
     expect(screen.queryByTestId('refuge-departement-check')).toBeNull();
     await type('refuge-region', 'Benasc');
     expect(screen.getByTestId('refuge-region-done')).toBeTruthy();
-    await type('refuge-region', 'Seira');
+    expect(screen.getByText(t('editRefugePage.before', { value: 'Seira' }))).toBeTruthy();
+    await press('refuge-region-restore');
+    expect(screen.getByTestId('refuge-region').props.value).toBe('Seira');
     expect(screen.getByTestId('refuge-region-check')).toBeTruthy();
+    expect(screen.queryByTestId('refuge-region-restore')).toBeNull();
     await press('correct-coord');
     await type('correct-latitude-input', '42.53000');
     expect(screen.getByTestId('refuge-departement-check')).toBeTruthy();
   });
 
-  it('també es pot cancel·lar sense acceptar-la', async () => {
+  it('es cancel·la amb un sol toc, surt de la llista i no s\'envia fins que ja no es pot desfer', async () => {
     const cancel = jest.spyOn(proposalRepository, 'cancel').mockResolvedValue(undefined);
-    await renderScreen(ProposalScreen, { id: 'p8' });
-    expect(await seeText(t('propose.check.cancel'))).toBeTruthy();
-    expect(screen.queryByText(t('propose.withdraw.pending.text'))).toBeNull();
-    await press('withdraw-proposal');
+    await renderScreen(CheckOverList, { id: 'p8' });
+    await screen.findByTestId('proposal-p8', {}, WAIT);
+    await screen.findByTestId('cancel-proposal', {}, WAIT);
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('cancel-proposal')); });
+    expect(mockNavigation.popTo).toHaveBeenCalledWith('MyProposals');
+    expect(screen.queryByTestId('proposal-p8')).toBeNull();
+    expect(screen.getByText(t('propose.withdraw.pending.done'))).toBeTruthy();
     expect(cancel).not.toHaveBeenCalled();
-    await new Promise((resolve) => setTimeout(resolve, READ_MS + 20));
-    await press('withdraw-proposal');
-    await waitFor(() => expect(cancel).toHaveBeenCalledWith('p8'), WAIT);
+    await wait(UNDO_MS + 100);
+    expect(cancel).toHaveBeenCalledWith('p8');
+  });
+
+  it('«Desfer» la recupera sencera, amb el que s\'hi havia escrit', async () => {
+    const cancel = jest.spyOn(proposalRepository, 'cancel').mockResolvedValue(undefined);
+    await renderScreen(CheckOverList, { id: 'p8' });
+    await type('refuge-region', 'Benasc');
+    await type('check-comment', 'Hi he tornat');
+    await screen.findByTestId('proposal-p8', {}, WAIT);
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('cancel-proposal')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('snackbar-action')); });
+    expect(screen.getByTestId('proposal-p8')).toBeTruthy();
+    await wait(UNDO_MS * 2);
+    expect(cancel).not.toHaveBeenCalled();
+    jest.useRealTimers();
+    await press('reopen');
+    expect((await screen.findByTestId('refuge-region', {}, WAIT)).props.value).toBe('Benasc');
+    expect(screen.getByTestId('check-comment').props.value).toBe('Hi he tornat');
+  });
+
+  it('si s\'envia abans que s\'acabi de cancel·lar, no es cancel·la', async () => {
+    const cancel = jest.spyOn(proposalRepository, 'cancel').mockResolvedValue(undefined);
+    const confirm = jest.spyOn(proposalRepository, 'confirm').mockResolvedValue({ id: 'p8-ok' } as any);
+    await renderScreen(CheckOverList, { id: 'p8' });
+    await screen.findByTestId('cancel-proposal', {}, WAIT);
+    jest.useFakeTimers();
+    await act(async () => { fireEvent.press(screen.getByTestId('cancel-proposal')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('confirm-proposal')); });
+    await wait(UNDO_MS * 2);
+    expect(confirm).toHaveBeenCalled();
+    expect(cancel).not.toHaveBeenCalled();
   });
 
   it('s\'accepta amb el que ha omplert el servidor i el que es corregeix, i després ja no es pot tocar', async () => {

@@ -61,10 +61,9 @@ export interface FieldProps extends Omit<TextInputProps, 'style' | 'editable'> {
   area?: number;
   password?: boolean;
   below?: React.ReactNode;
-  mark?: 'check' | 'done';
 }
 
-export function Field({ label, optional, approximate, error, hint, ok, area, password, below, mark, ...input }: FieldProps) {
+export function Field({ label, optional, approximate, error, hint, ok, area, password, below, ...input }: FieldProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
@@ -74,7 +73,7 @@ export function Field({ label, optional, approximate, error, hint, ok, area, pas
   const frame = useRevealWhileTyping(focused);
   return (
     <FieldFrame frame={frame} label={label} optional={optional} approximate={approximate} error={error} hint={hint} ok={ok}>
-      <View testID={input.testID && mark ? `${input.testID}-${mark}` : undefined} style={[styles.box, mark === 'check' ? styles.boxCheck : mark === 'done' ? styles.boxDone : null, error ? styles.boxError : focused ? styles.boxFocused : null, area ? styles.boxArea : null, blocked ? styles.blocked : null]}>
+      <View style={[styles.box, error ? styles.boxError : focused ? styles.boxFocused : null, area ? styles.boxArea : null, blocked ? styles.blocked : null]}>
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={colors.textSoft}
@@ -158,8 +157,6 @@ const sheet = themed((colors) => StyleSheet.create({
   below: { marginTop: spacing.s6 },
   label: { marginBottom: -2 },
   box: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: 11, paddingHorizontal: 15, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.field },
-  boxCheck: { backgroundColor: colors.warningSoft, borderColor: colors.warning },
-  boxDone: { backgroundColor: colors.surfaceAccent, borderColor: colors.accent },
   boxError: { borderColor: colors.danger },
   boxFocused: { borderColor: colors.accent, boxShadow: `0px 0px 0px 1px ${colors.accent}` },
   boxArea: { alignItems: 'flex-start' },

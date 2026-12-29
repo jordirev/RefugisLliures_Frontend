@@ -3,9 +3,10 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View,
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from '../../hooks/useTranslation';
-import { layout, spacing } from '../tokens';
-import { themed, useThemed } from '../theme';
+import { alpha, layout, spacing } from '../tokens';
+import { themed, useColors, useThemed } from '../theme';
 import { Column, SubmitProvider, Text, useSubmit, useSubmitController, type IconName } from '../primitives';
 import { IconButton } from './IconButton';
 import { Note } from './Feedback';
@@ -121,13 +122,14 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onS
   padding?: StyleProp<ViewStyle>;
   tabBar?: boolean;
   aboveFooter?: boolean;
+  underFooter?: boolean;
   reload?: Reload;
 }
 
-export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, reload, ...rest }: BodyProps) {
+export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, underFooter, reload, ...rest }: BodyProps) {
   const styles = useThemed(sheet);
-  const { systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
-  const end = aboveFooter ? 0 : tabBar ? tabScrollEnd : scrollEnd;
+  const { bottom, systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
+  const end = aboveFooter ? 0 : underFooter ? spacing.s12 + layout.buttonHeight + bottom : tabBar ? tabScrollEnd : scrollEnd;
   const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
   const refreshControl = usePullToReload(reload);
   const { scroll, reveal, track } = useRevealing(end);
@@ -140,7 +142,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
       ref={scroll}
       onScroll={track}
       scrollEventThrottle={32}
-      style={[styles.flex, aboveFooter ? null : { marginBottom: systemBar }]}
+      style={[styles.flex, aboveFooter || underFooter ? null : { marginBottom: systemBar }]}
       // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
       contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
@@ -149,11 +151,13 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
   );
 }
 
-export function Footer({ children, note, vertical }: { children: React.ReactNode; note?: string; vertical?: boolean }) {
+export function Footer({ children, note, vertical, floating }: { children: React.ReactNode; note?: string; vertical?: boolean; floating?: boolean }) {
+  const colors = useColors();
   const styles = useThemed(sheet);
   const { bottom } = useScreenInsets();
   return (
-    <View style={[styles.footer, styles.column, { paddingBottom: bottom }]}>
+    <View pointerEvents="box-none" style={[styles.footer, styles.column, { paddingBottom: bottom }, floating ? styles.floating : null]}>
+      {floating ? <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), alpha(colors.background, 0.72), colors.background]} locations={[0, 0.5, 0.82]} style={styles.footerFade} /> : null}
       {note ? <Text variant="small" tone="soft" align="center">{note}</Text> : null}
       <View style={vertical ? styles.footerColumn : styles.footerRow}>{children}</View>
     </View>
@@ -180,6 +184,8 @@ const sheet = themed((colors) => StyleSheet.create({
   lowHeader: { minHeight: 0 },
   body: { flexGrow: 1, paddingHorizontal: layout.gutter, paddingTop: spacing.s8, paddingBottom: spacing.s28 },
   footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
+  floating: { position: 'absolute', bottom: 0 },
+  footerFade: { position: 'absolute', left: 0, right: 0, top: -spacing.s16, bottom: 0 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },
   footerColumn: { gap: spacing.s8 },
 }));

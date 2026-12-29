@@ -1,19 +1,22 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
-import { Body, Column, Field, Footer, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
+import { Body, Button, Column, Field, Footer, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
+import { queryKeys } from '../../../config/queryClient';
+import { useCancelProposal } from '../../../hooks/useProposalsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { PLACE_FIELDS, type Location, type ProposalChanges, type RefugeProposal } from '../../../models';
+import type { Location, ProposalChanges, RefugeProposal } from '../../../models';
 import { ALREADY_CONFIRMED_CODE, POSSIBLE_DUPLICATES_CODE, type PossibleDuplicate } from '../../../repositories';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import { submitErrorText } from '../../../utils/apiErrorMessage';
+import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { REVIEW_ERRORS } from '../proposalView';
 import { correctionOf, draftErrors, draftOf, hasErrors, isChanged, LIMITS, parseCoordinates, type DraftErrors, type RefugeDraft } from '../refugeDraft';
 import { usePickedPoint } from '../usePickedPoint';
 import { DraftSections, FIELDS, type Section } from './DraftSections';
 import { DuplicateNotes } from './DuplicateNotes';
 import { PlaceCheck } from './PlaceCheck';
-import { WithdrawProposal } from './WithdrawProposal';
 
 const SECTIONS: readonly Section[] = ['name', 'coord', 'type', 'condition', 'places', 'amenities', 'description', 'links'];
 
@@ -29,8 +32,14 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
   const [original] = useState(() => draftOf(proposal.payload as Location));
-  const [draft, setDraft] = useState(original);
-  const [comment, setComment] = useState(proposal.comment ?? '');
+  const client = useQueryClient();
+  const { remove, restore } = useUndoableRemoval();
+  const { mutateAsync: cancelProposal } = useCancelProposal();
+  const editsKey = queryKeys.cancelledEdits(proposal.id);
+  const [kept] = useState(() => client.getQueryData<{ draft: RefugeDraft; comment: string }>(editsKey));
+  const [draft, setDraft] = useState(kept?.draft ?? original);
+  const [comment, setComment] = useState(kept?.comment ?? proposal.comment ?? '');
+  useEffect(() => client.removeQueries({ queryKey: queryKeys.cancelledEdits(proposal.id) }), [client, proposal.id]);
   const [open, setOpen] = useState<Section | null>(null);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
@@ -41,8 +50,6 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
     setOpen('coord');
   });
   const hasMoved = isChanged(original, draft, FIELDS.coord);
-  const marks = Object.fromEntries(PLACE_FIELDS.filter((field) => hasMoved || proposal.fields_to_check?.includes(field) || isChanged(original, draft, [field]))
-    .map((field) => [field, isChanged(original, draft, [field]) ? 'done' : 'check'] as const));
   const pickOnMap = () => {
     const { latitude, longitude } = parseCoordinates(draft) ? draft : original;
     navigation.navigate('ProposalPoint', { id: proposal.id, latitude, longitude });
@@ -54,7 +61,13 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
     if (wrong) setOpen(wrong);
     return !hasErrors(found);
   };
+  const cancel = () => {
+    client.setQueryData(editsKey, { draft, comment });
+    remove(proposal.id, t('propose.withdraw.pending.done'), () => cancelProposal(proposal.id));
+    navigation.popTo('MyProposals');
+  };
   const accept = () => {
+    restore(proposal.id);
     setDuplicates([]);
     const written = comment.trim();
     return confirm({ proposalId: proposal.id, changes: { payload: correctionOf(original, draft), ...(written === (proposal.comment ?? '').trim() ? null : { comment: written || null }) } });
@@ -68,9 +81,9 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
   };
   return (
     <>
-      <Body aboveFooter gap={26} padding={styles.body}>
+      <Body underFooter gap={26} padding={styles.body}>
         {status}
-        <PlaceCheck value={draft} onChange={set} errors={errors} hasMoved={hasMoved} marks={marks} />
+        <PlaceCheck original={original} draft={draft} onChange={set} errors={errors} hasMoved={hasMoved} toCheck={proposal.fields_to_check ?? []} />
         <Column gap={spacing.s10}>
           <Text variant="section">{t('propose.check.rest')}</Text>
           <DraftSections sections={SECTIONS} original={original} draft={draft} onChange={set} errors={errors} open={open} onOpen={setOpen} onPickPoint={pickOnMap} />
@@ -79,8 +92,8 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
         <DuplicateNotes duplicates={duplicates} />
         <SubmitError />
       </Body>
-      <Footer>
-        <View style={styles.half}><WithdrawProposal proposal={proposal} label={t('propose.check.cancel')} /></View>
+      <Footer floating>
+        <View style={styles.half}><Button testID="cancel-proposal" kind="neutral" label={t('propose.check.cancel')} onPress={cancel} /></View>
         <View style={styles.half}>
           <SubmitButton
             testID="confirm-proposal"
