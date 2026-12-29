@@ -48,6 +48,7 @@ export interface UserRepository {
   listVisitedWithDates(uid: string): Promise<VisitedRefuge[]>;
   /** `visitedOn` és el dia de la visita (AAAA-MM-DD). Si ja era visitat, només n'actualitza la data. */
   addVisited(uid: string, refugeId: string, visitedOn?: string): Promise<Location | null>;
+  removeVisited(uid: string, refugeId: string): Promise<boolean>;
 }
 
 export interface RefugeRepository {

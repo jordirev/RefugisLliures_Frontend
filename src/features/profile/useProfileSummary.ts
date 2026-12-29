@@ -5,9 +5,11 @@ import { useMyProposals } from '../../hooks/useProposalsQuery';
 import { useRenovations } from '../../hooks/useRenovationsQuery';
 import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import { keepExtras, readExtras } from '../../services/profileCopy';
+import { useVisitedIds } from '../shared/useSavedRefuge';
 
 export function useProfileSummary() {
-  const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds } = useAuth();
+  const { firebaseUser, backendUser, favouriteRefugeIds } = useAuth();
+  const visitedRefugeIds = useVisitedIds();
   const uid = firebaseUser?.uid;
   const { data: proposals } = useMyProposals(!!uid);
   const { data: renovations } = useRenovations();

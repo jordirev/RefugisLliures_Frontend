@@ -43,7 +43,7 @@ function UnsentCard({ item: { id, job, failed, error, sending }, atRefuge, inQue
   const { refuge } = useKnownRefuge(job.kind === 'refuge' ? undefined : job.refugeId, { summary: true });
   const title = job.kind === 'refuge' ? job.form.draft.name.trim() : atRefuge ? null : refuge?.name;
   const written = 'message' in job ? job.message : 'comment' in job ? job.comment : job.kind === 'experience' ? job.input.comment : null;
-  const day = 'date' in job ? formatLongDate(job.date, i18n.language) : null;
+  const day = 'date' in job && job.date ? formatLongDate(job.date, i18n.language) : null;
   const text = day && job.kind === 'visit' ? t('unsent.visitText', { date: day, count: job.people }) : day ?? written;
   const files = filesOf(job);
   const reason = job.kind === 'media' && error ? t(getMediaErrorKey(error.code), { max: '', seconds: '' }) : error?.code || error?.message ? submitErrorText(error, t) : null;

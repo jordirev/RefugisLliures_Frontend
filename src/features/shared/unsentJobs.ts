@@ -1,7 +1,11 @@
 import type { RootStackParamList } from '../../shell/navigation/types';
 import type { OutboxJob } from './outbox';
 
-export const kindKey = (job: OutboxJob) => (job.kind === 'favourite' && !job.on ? 'unfavourite' : job.kind);
+export function kindKey(job: OutboxJob) {
+  if (job.kind === 'favourite' && !job.on) return 'unfavourite';
+  if (job.kind === 'visited' && !job.date) return 'unvisited';
+  return job.kind;
+}
 
 type PlaceName = 'Refuge' | 'RefugeVisits' | 'MyProposals';
 type Place = { [Name in PlaceName]: { name: Name; params: RootStackParamList[Name] } }[PlaceName];

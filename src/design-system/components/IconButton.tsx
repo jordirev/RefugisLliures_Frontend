@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -105,6 +105,16 @@ export function HeartButton({ saved, onToggle, style, size = layout.touch, testI
   );
 }
 
+export function VisitedButton({ label, onPress, style, testID }: { label: string; onPress: () => void; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const colors = useColors();
+  const styles = useThemed(sheet);
+  return (
+    <Press testID={testID} accessibilityLabel={label} onPress={onPress} style={[styles.button, styles.visited, style]}>
+      <View style={styles.badge}><Icon name="check" size={16} color={colors.surface} strokeWidth={2.6} /></View>
+    </Press>
+  );
+}
+
 // Animacions CSS de Reanimated: van a part perquè StyleSheet només valida estils normals
 const motion = {
   ring: {
@@ -122,6 +132,8 @@ const motion = {
 const sheet = themed((colors) => StyleSheet.create({
   button: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   disabled: { opacity: 0.4 },
+  visited: { width: layout.touch, height: layout.touch },
+  badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentText },
   ring: {
     position: 'absolute',
     width: 36,

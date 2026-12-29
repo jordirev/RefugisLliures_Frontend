@@ -15,7 +15,7 @@ export type OutboxJob =
   | { kind: 'experience'; refugeId: string; input: CreateExperienceInput; files?: PreparedMediaFile[] }
   | { kind: 'media'; refugeId: string; experienceId?: string; files: PreparedMediaFile[] }
   | { kind: 'visit'; refugeId: string; date: string; people: number; change?: boolean }
-  | { kind: 'visited'; refugeId: string; date: string }
+  | { kind: 'visited'; refugeId: string; date: string | null }
   | { kind: 'favourite'; refugeId: string; on: boolean }
   | { kind: 'correction'; refugeId: string; payload: Partial<Location>; comment: string }
   | { kind: 'refuge'; payload: Location; comment?: string; completeMissing?: boolean; form: RefugeForm };
@@ -45,7 +45,7 @@ const senders: { [K in Exclude<OutboxJob['kind'], 'media'>]: (job: Extract<Outbo
   answer: (job) => doubtRepository.answer(job.doubtId, job.message),
   experience: (job) => experienceRepository.create(job.input),
   visit: (job) => (job.change ? visitRepository.update(job.refugeId, job.date, job.people) : visitRepository.create(job.refugeId, job.date, job.people)),
-  visited: (job, uid) => userRepository.addVisited(uid, job.refugeId, job.date),
+  visited: (job, uid) => (job.date ? userRepository.addVisited(uid, job.refugeId, job.date) : userRepository.removeVisited(uid, job.refugeId)),
   favourite: (job, uid) => (job.on ? userRepository.addFavourite(uid, job.refugeId) : userRepository.removeFavourite(uid, job.refugeId)),
   correction: (job) => proposalRepository.proposeUpdate(job.refugeId, job.payload, job.comment),
   refuge: (job) => proposalRepository.proposeCreate(job.payload, job.comment, job.completeMissing),

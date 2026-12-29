@@ -155,6 +155,11 @@ export class UsersService {
     return addRefuge(uid, 'visited-refuges', visitedOn ? { refuge_id, visited_on: visitedOn } : { refuge_id });
   }
 
+  static async removeVisitedRefuge(uid: string, refuge_id: string): Promise<boolean> {
+    const url = userUrl(uid, `visited-refuges/${pathId(refuge_id)}/`);
+    return (await attempt('removing from visited-refuges', () => apiDelete(url), () => true)) ?? false;
+  }
+
   static async deleteAvatar(uid: string): Promise<boolean> {
     const response = await apiDelete(userUrl(uid, 'avatar/'));
     if (!response.ok) {

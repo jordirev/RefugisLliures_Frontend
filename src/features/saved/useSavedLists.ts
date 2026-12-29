@@ -8,6 +8,7 @@ import type { Location, VisitedRefuge } from '../../models';
 import { toISODate } from '../../utils/dates';
 import { useDownloads } from '../shared/useDownloads';
 import { usePatience } from '../shared/usePatience';
+import { useVisitedIds } from '../shared/useSavedRefuge';
 
 export type SavedList = 'favourites' | 'visited' | 'downloaded';
 export interface VisitedYear { year: string | null; items: VisitedRefuge[] }
@@ -18,7 +19,8 @@ const isUnknown = (query: ListQuery, wanted: boolean, ids: readonly string[], sh
 
 export function useSavedLists(list: SavedList) {
   const client = useQueryClient();
-  const { firebaseUser, backendUser, favouriteRefugeIds, visitedRefugeIds, refreshUserData } = useAuth();
+  const { firebaseUser, backendUser, favouriteRefugeIds, refreshUserData } = useAuth();
+  const visitedRefugeIds = useVisitedIds();
   const uid = firebaseUser?.uid;
   const noProfile = !!uid && !backendUser;
   const favourites = useFavouriteRefuges(uid, list === 'favourites');
