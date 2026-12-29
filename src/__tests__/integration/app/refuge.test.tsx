@@ -271,6 +271,7 @@ describe('Pujar fotos', () => {
       expect(screen.getByTestId('rejected-3').props.accessibilityLabel).toBe(reason('other', 'trencada'));
       expect(screen.getByTestId('rejected-image-0').props.source).toEqual({ uri: 'file:///llarg.jpeg' });
       expect(screen.queryByTestId('rejected-image-1')).toBeNull();
+      expect(screen.queryByText('llarg')).toBeNull();
       expect(screen.getByLabelText(t('photo.position', { index: 1, total: 1 }))).toBeTruthy();
       expect(screen.queryByText(t('photo.orderHint'))).toBeNull();
       await press('upload-submit');

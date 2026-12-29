@@ -37,7 +37,6 @@ function RejectedTileView({ file, index, style, onRemove }: { file: RejectedTile
       <View testID={`rejected-${index}`} accessible accessibilityRole="image" accessibilityLabel={file.reason} style={[styles.image, styles.rejected]}>
         {file.preview ? <Image testID={`rejected-image-${index}`} source={{ uri: file.preview }} style={[styles.poster, styles.dimmed]} contentFit="cover" /> : null}
         <View style={styles.warning}><Icon name="warning" size={22} color={colors.warning} /></View>
-        <View style={styles.name}><Text variant="caption" weight="semibold" align="center" numberOfLines={1} maxFontSizeMultiplier={1.3}>{file.name}</Text></View>
       </View>
       <RemoveMark testID={`remove-rejected-${index}`} onPress={() => onRemove(file)} />
     </View>
@@ -156,7 +155,6 @@ const sheet = themed((colors) => StyleSheet.create({
   rejected: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.surfaceAccent },
   dimmed: { opacity: 0.4 },
   warning: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.warningSoft },
-  name: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.s6, paddingVertical: spacing.s2, backgroundColor: colors.warningSoft },
   play: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },
   remove: { position: 'absolute', right: 0, top: 0, width: layout.touch, height: layout.touch, alignItems: 'center', justifyContent: 'center' },
   removeMark: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.scrim },

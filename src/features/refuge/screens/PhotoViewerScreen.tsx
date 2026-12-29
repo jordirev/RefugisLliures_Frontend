@@ -20,7 +20,7 @@ import { RenovationTag, SourceTag, sourceName } from '../../shared/PhotoTags';
 import { photoDate } from '../../shared/photoGroups';
 import { useRefugePhotos } from '../../shared/useRefugePhotos';
 
-const TAG_SPACE = 48;
+const TAG_SPACE = 56;
 
 function bottomOf(photo: ImageMetadata, loaded: PhotoSize | null, width: number, height: number) {
   const size = loaded ?? photo;
@@ -159,7 +159,7 @@ const sheet = themed((colors) => StyleSheet.create({
   gone: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingTop: spacing.s16, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
   withTagSpace: { paddingTop: spacing.s8 },
-  renovation: { position: 'absolute', left: 0, right: 0, paddingTop: spacing.s8, paddingHorizontal: spacing.s20 },
+  renovation: { position: 'absolute', left: 0, right: 0, paddingTop: spacing.s16, paddingHorizontal: spacing.s20 },
   centered: { alignSelf: 'center' },
   menu: { position: 'absolute', right: spacing.s16 },
 }));
