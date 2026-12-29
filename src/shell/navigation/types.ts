@@ -31,6 +31,7 @@ export type RootStackParamList = {
   Report: { target: ReportTarget; id: string; refugeId: string };
   Emergency: { refugeId?: string } | undefined;
   Renovation: { id: string };
+  RenovationResult: { id: string };
   RenovationForm: { id?: string; refugeId?: string } | undefined;
   Notices: undefined;
   Unsent: undefined;

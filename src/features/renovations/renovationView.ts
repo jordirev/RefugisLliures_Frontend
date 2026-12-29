@@ -6,6 +6,7 @@ import { linesOf } from '../../utils/lines';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+export const DESCRIPTION_MAX = 1000;
 const ERASED_USER = 'unknown';
 
 export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => daysBetween(item.ini_date, item.fin_date) + 1;

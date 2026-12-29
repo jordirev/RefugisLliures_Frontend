@@ -86,6 +86,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Report: 'denunciar',
       Emergency: { path: 'emergencia/:refugeId?', alias: ['refugi/:refugeId/emergencia'] },
       Renovation: 'reforma/:id',
+      RenovationResult: 'reforma/:id/com-ha-anat',
       RenovationForm: 'organitzar-reforma',
       Notices: 'avisos',
       Unsent: 'per-enviar',

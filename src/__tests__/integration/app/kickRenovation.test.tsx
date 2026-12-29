@@ -5,7 +5,7 @@ import { AccessibilityInfo } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { RenovationScreen } from '../../../features/renovations';
 import { UNDO_MS } from '../../../features/shared/useUndoableRemoval';
-import { ARMED_MS, READ_MS } from '../../../features/shared/useTwoTaps';
+import { ARMED_MS, EXPLAINED_MS, READ_MS } from '../../../features/shared/useTwoTaps';
 import { renovationRepository } from '../../../repositories';
 
 isolateTests();
@@ -127,9 +127,11 @@ describe('Cancel·lar una reforma', () => {
     jest.useFakeTimers();
   });
 
-  it('avisa abans, demana dos tocs i no es pot desfer', async () => {
-    expect(screen.getByText(t('reform.cancelText', { count: 2 }))).toBeTruthy();
+  it('demana dos tocs, avisa al primer i no es pot desfer', async () => {
+    const consequences = t('reform.cancelText', { count: 2 });
+    expect(screen.queryByText(consequences)).toBeNull();
     await tapCancel();
+    expect(screen.getByText(consequences)).toBeTruthy();
     expect(label()).toBe(t('reform.tapToConfirm'));
     expect(remove).not.toHaveBeenCalled();
     await wait(READ_MS);
@@ -138,6 +140,7 @@ describe('Cancel·lar una reforma', () => {
     expect(remove.mock.calls).toEqual([['r4']]);
     expect(mockNavigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Renovations', params: { list: 'mine' } });
     expect(screen.getByText(t('reform.cancelled'))).toBeTruthy();
+    expect(screen.queryByText(consequences)).toBeNull();
     expect(screen.queryByText(t('ds.undo'))).toBeNull();
   });
 
@@ -145,7 +148,7 @@ describe('Cancel·lar una reforma', () => {
     await tapCancel();
     await tapCancel();
     expect(label()).toBe(t('reform.tapToConfirm'));
-    await wait(ARMED_MS + 10);
+    await wait(EXPLAINED_MS + 10);
     expect(label()).toBe(t('reform.cancel'));
     await tapCancel();
     expect(remove).not.toHaveBeenCalled();
@@ -184,7 +187,7 @@ describe('Cancel·lar una reforma', () => {
     await tapCancel();
     await wait(READ_MS);
     await tapCancel();
-    await wait(ARMED_MS + 100);
+    await wait(EXPLAINED_MS + 100);
     expect(mockNavigation.popTo).not.toHaveBeenCalled();
     await act(async () => finish());
     await wait(2000);

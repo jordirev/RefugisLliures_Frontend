@@ -7,7 +7,7 @@ import { BlurredBehind, FloatingSpaceContext, Logo, SnackbarHost, layout, spacin
 import { AgeGateScreen, LoginScreen, ResetPasswordScreen, SignUpScreen, TermsScreen, VerifyEmailScreen } from '../../features/entry';
 import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from '../../features/map';
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
-import { RenovationFormScreen, RenovationScreen } from '../../features/renovations';
+import { RenovationFormScreen, RenovationResultScreen, RenovationScreen } from '../../features/renovations';
 import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, MyDataScreen, NoticesScreen, NotificationsScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
 import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
@@ -113,6 +113,7 @@ export function RootNavigator() {
               <Stack.Screen name="Report" component={ReportScreen} />
               <Stack.Screen name="Emergency" component={EmergencyScreen} />
               <Stack.Screen name="Renovation" component={RenovationScreen} />
+              <Stack.Screen name="RenovationResult" component={RenovationResultScreen} />
               <Stack.Screen name="RenovationForm" component={RenovationFormScreen} />
               <Stack.Screen name="Notices" component={NoticesScreen} />
               <Stack.Screen name="Unsent" component={UnsentScreen} />

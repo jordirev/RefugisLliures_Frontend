@@ -59,7 +59,7 @@ export function useUpdateRenovation() {
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateRenovationRequest }) => {
       return await renovationRepository.update(id, updates);
     },
-    onSuccess: (data) => invalidateRenovation(queryClient, data.id),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: queryKeys.renovations }); },
   });
 }
 

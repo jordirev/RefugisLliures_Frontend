@@ -31,26 +31,26 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
   );
 }
 
+const AVATAR = 42;
+const TAG_SPACE = 46;
+
 const textKey = (photo: ImageMetadata, text: 'more' | 'report' | 'moderate' | 'delete' | 'deleted') => `photo.viewer.${isVideo(photo) ? 'video.' : ''}${text}`;
 
-function Caption({ photo, inRenovation, onMore }: { photo: ImageMetadata; inRenovation: boolean; onMore: () => void }) {
+function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }) {
   const { t, i18n } = useTranslation();
   const { name, avatar } = useAuthor(photo.creator_uid);
   const imported = sourceName(photo.external_source_url) !== null;
   return (
-    <Row gap={spacing.s12}>
-      {imported ? null : <Avatar {...avatar} size={42} />}
+    <Row gap={spacing.s12} testID="photo-author">
+      {imported ? null : <Avatar {...avatar} size={AVATAR} />}
       <Column flex={1} gap={imported ? spacing.s4 : 0}>
         {imported ? <SourceTag url={photo.external_source_url} /> : <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>}
         <Text variant="small" tone="onBrandSoft">{formatLongDate(photoDate(photo), i18n.language)}</Text>
-        {inRenovation ? null : <RenovationTag id={photo.renovation_id} style={captionStyles.renovation} />}
       </Column>
       <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t(textKey(photo, 'more'))} onPress={onMore} />
     </Row>
   );
 }
-
-const captionStyles = StyleSheet.create({ renovation: { marginTop: spacing.s6 } });
 
 export function PhotoViewerScreen() {
   const styles = useThemed(sheet);
@@ -130,7 +130,12 @@ export function PhotoViewerScreen() {
         {!isLoading && !photo ? <View style={styles.gone}><Text tone="onBrand" align="center">{t('photo.viewer.gone')}</Text></View> : null}
       </View>
       {menuOpen ? <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel={t('photo.viewer.close')} /> : null}
-      {photo ? <View style={[styles.caption, { paddingBottom: bottom + 12 }]}><Caption photo={photo} inRenovation={!!renovationId} onMore={() => setMenuOpen(!menuOpen)} /></View> : null}
+      {photo ? (
+        <View testID="photo-caption" style={[styles.caption, renovationId ? null : styles.withTagSpace, { paddingBottom: bottom + 12 }]}>
+          {renovationId ? null : <RenovationTag id={photo.renovation_id} style={styles.renovation} />}
+          <Caption photo={photo} onMore={() => setMenuOpen(!menuOpen)} />
+        </View>
+      ) : null}
       {menuOpen ? <View style={[styles.menu, { bottom: bottom + 66 }]}><Menu items={menu} /></View> : null}
     </Screen>
   );
@@ -144,5 +149,7 @@ const sheet = themed((colors) => StyleSheet.create({
   page: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   gone: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   caption: { paddingTop: spacing.s16, paddingLeft: spacing.s20, paddingRight: spacing.s16 },
+  withTagSpace: { paddingTop: TAG_SPACE },
+  renovation: { position: 'absolute', top: spacing.s12, left: spacing.s20 + AVATAR + spacing.s12 },
   menu: { position: 'absolute', right: spacing.s16 },
 }));
