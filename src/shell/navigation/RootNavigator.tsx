@@ -9,7 +9,7 @@ import { FiltersScreen, MapLayersScreen, OfflineZonesScreen, SearchScreen } from
 import { EmergencyScreen, ExperienceFormScreen, PhotoViewerScreen, RefugeScreen, RefugeVisitsScreen, UploadPhotosScreen, VisitReportScreen } from '../../features/refuge';
 import { RenovationFormScreen, RenovationResultScreen, RenovationScreen } from '../../features/renovations';
 import { AboutScreen, AppearanceScreen, ChangeEmailScreen, ChangePasswordScreen, DeleteAccountScreen, EditProfileScreen, HelpScreen, LanguageScreen, MyDataScreen, NoticesScreen, NotificationsScreen, ProfilePhotoScreen, SettingsScreen, UnsentScreen } from '../../features/profile';
-import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
+import { DeleteRefugeScreen, EditRefugeScreen, ManageProposalsScreen, MyProposalsScreen, ProposalPointScreen, ProposalScreen, RefugeFormScreen, RefugePointScreen, RejectProposalScreen } from '../../features/proposals';
 import { ReportScreen, ReportsScreen, ReviewReportScreen, ReviewTextScreen } from '../../features/moderation';
 import { usePushRegistration } from '../../hooks/usePush';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -135,6 +135,7 @@ export function RootNavigator() {
               <Stack.Screen name="RejectProposal" component={RejectProposalScreen} />
               <Stack.Screen name="RefugeForm" component={RefugeFormScreen} />
               <Stack.Screen name="EditRefuge" component={EditRefugeScreen} />
+              <Stack.Screen name="ProposalPoint" component={ProposalPointScreen} />
               <Stack.Screen name="RefugePoint" component={RefugePointScreen} />
               <Stack.Screen name="DeleteRefuge" component={DeleteRefugeScreen} />
               <Stack.Screen name="Reports" component={ReportsScreen} />

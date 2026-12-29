@@ -1,4 +1,4 @@
-import { RefugeProposal, RefugeProposalAction, RefugeProposalStatus } from '../../models';
+import { PLACE_FIELDS, RefugeProposal, RefugeProposalAction, RefugeProposalStatus } from '../../models';
 import { RefugeProposalDTO } from '../dto/RefugeProposalDTO';
 import { mapRefugiFromDTO } from './RefugiMapper';
 import { RefugiDTO } from '../dto/RefugiDTO';
@@ -6,7 +6,7 @@ import { cleanProposalPayload, cleanSnapshot } from './proposalFields';
 
 const textOrNull = <T,>(value: T): T | null => (value === undefined || typeof value === 'string' ? value : null);
 
-const mapStatus = (status: string): RefugeProposalStatus => (status === 'approved' || status === 'rejected' ? status : 'pending');
+const mapStatus = (status: string): RefugeProposalStatus => (status === 'to_check' || status === 'approved' || status === 'rejected' ? status : 'pending');
 
 function mapSnapshotFromDTO(raw: Partial<RefugiDTO> | null): any {
   if (!raw || typeof raw !== 'object') return null;
@@ -41,6 +41,7 @@ export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal
       reviewer_uid: dto.reviewer_uid,
       reviewed_at: dto.reviewed_at,
       rejection_reason: textOrNull(dto.rejection_reason),
+      ...(Array.isArray(dto.fields_to_check) && dto.fields_to_check.length ? { fields_to_check: PLACE_FIELDS.filter((field) => dto.fields_to_check!.includes(field)) } : null),
     };
   } catch (error) {
     console.error('[RefugeProposalMapper] Error mapping proposal:', dto.id, error);

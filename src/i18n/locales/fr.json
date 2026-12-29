@@ -11,7 +11,6 @@
     "outside": "Aucun bulletin d’avalanche ne couvre ce refuge",
     "outsideText": "Cela ne veut pas dire qu’il n’y a pas de danger.",
     "failed": "Impossible de charger le danger d’avalanche",
-    "failedText": "Touche pour réessayer.",
     "layer": "Danger d’avalanche",
     "layerText": "Colore chaque zone selon le niveau du jour",
     "layerNote": "La couleur vaut pour toute la zone. Elle ne dit pas quelles pentes sont sûres.",
@@ -180,6 +179,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "À vérifier",
       "pending": "En attente",
       "approved": "Approuvée",
       "rejected": "Refusée"
@@ -553,6 +553,7 @@
     "partly": "Ton avis est publié, mais les changements de la fiche n’ont pas pu être envoyés. Réessaie."
   },
   "refugePage": {
+    "notices": "Alertes",
     "sections": {
       "info": "Infos",
       "experiences": "Expériences",
@@ -896,6 +897,9 @@
   },
   "reform": {
     "title": "Travaux",
+    "noticeSoon": "Des travaux sont prévus",
+    "noticeNow": "Travaux en cours",
+    "noticeOpen": "Voir les travaux",
     "detail": "Travaux",
     "mineDetail": "Tes travaux",
     "all": "Tous",
@@ -1003,6 +1007,8 @@
       "photos_other": "photos publiées"
     },
     "proposals": "Mes propositions",
+    "proposalsToCheck_one": "{{count}} à vérifier",
+    "proposalsToCheck_other": "{{count}} à vérifier",
     "proposalsPending_one": "{{count}} en attente",
     "proposalsPending_other": "{{count}} en attente",
     "proposalsRejected_one": "{{count}} refusée",
@@ -1263,6 +1269,7 @@
       "result": "Résultat"
     },
     "status": {
+      "to_check": "Envoyée le {{date}}. Vérifie-la pour qu’un administrateur puisse la voir. Ensuite, tu ne pourras plus la modifier.",
       "pending": "Envoyée le {{date}}. Un administrateur l’examinera et tu verras le résultat ici.",
       "approved": "Approuvée le {{date}}. Le changement est dans l’app.",
       "rejected": "Refusée le {{date}}."
@@ -1307,7 +1314,16 @@
     "rejectSubmit": "Refuser et envoyer",
     "sent": "Proposition envoyée",
     "explainAny": "Explique-le",
-    "whyReject": "Pourquoi ?"
+    "whyReject": "Pourquoi ?",
+    "check": {
+      "title": "Vérifie où il se trouve",
+      "text": "Tu l’as faite hors connexion et nous avons essayé de remplir ce qui manquait d’après le point sur la carte. C’est approximatif : corrige ou complète si besoin.",
+      "moved": "Tu as déplacé le point. Vérifie que la commune, la région et l’altitude sont toujours correctes.",
+      "rest": "Le reste des données",
+      "accept": "Envoyer",
+      "cancel": "Annuler",
+      "done": "Cette proposition ne peut plus être modifiée"
+    }
   },
   "newRefuge": {
     "title": "Nouveau refuge",

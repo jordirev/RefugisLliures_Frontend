@@ -11,7 +11,6 @@
     "outside": "Ningún boletín de aludes cubre este refugio",
     "outsideText": "No significa que no haya peligro.",
     "failed": "No se ha podido cargar el peligro de aludes",
-    "failedText": "Toca para volver a intentarlo.",
     "layer": "Peligro de aludes",
     "layerText": "Pinta cada zona con el nivel de hoy",
     "layerNote": "El color es el de toda la zona. No dice qué laderas son seguras.",
@@ -180,6 +179,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Por revisar",
       "pending": "Pendiente",
       "approved": "Aprobada",
       "rejected": "Rechazada"
@@ -553,6 +553,7 @@
     "partly": "La reseña ya se ha publicado, pero los cambios de la ficha no se han podido enviar. Vuelve a probarlo."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Información",
       "experiences": "Experiencias",
@@ -896,6 +897,9 @@
   },
   "reform": {
     "title": "Reformas",
+    "noticeSoon": "Habrá una reforma",
+    "noticeNow": "Ahora hay una reforma",
+    "noticeOpen": "Ver la reforma",
     "detail": "Reforma",
     "mineDetail": "Tu reforma",
     "all": "Todas",
@@ -1003,6 +1007,8 @@
       "photos_other": "fotos subidas"
     },
     "proposals": "Mis propuestas",
+    "proposalsToCheck_one": "{{count}} por revisar",
+    "proposalsToCheck_other": "{{count}} por revisar",
     "proposalsPending_one": "{{count}} pendiente",
     "proposalsPending_other": "{{count}} pendientes",
     "proposalsRejected_one": "{{count}} rechazada",
@@ -1263,6 +1269,7 @@
       "result": "Resultado"
     },
     "status": {
+      "to_check": "Enviada el {{date}}. Revísala para que la pueda ver un administrador. Después ya no la podrás cambiar.",
       "pending": "Enviada el {{date}}. Un administrador la revisará y verás el resultado aquí.",
       "approved": "Aprobada el {{date}}. El cambio ya está en la app.",
       "rejected": "Rechazada el {{date}}."
@@ -1307,7 +1314,16 @@
     "rejectSubmit": "Rechazar y enviar",
     "sent": "Propuesta enviada",
     "explainAny": "Explícalo",
-    "whyReject": "¿Por qué?"
+    "whyReject": "¿Por qué?",
+    "check": {
+      "title": "Revisa dónde está",
+      "text": "La hiciste sin conexión y hemos intentado rellenar lo que faltaba según el punto del mapa. Es aproximado: corrige o completa lo que haga falta.",
+      "moved": "Has movido el punto. Comprueba que el municipio, la región y la altitud sigan siendo correctos.",
+      "rest": "El resto de datos",
+      "accept": "Enviar",
+      "cancel": "Cancelar",
+      "done": "Esta propuesta ya no se puede cambiar"
+    }
   },
   "newRefuge": {
     "title": "Refugio nuevo",

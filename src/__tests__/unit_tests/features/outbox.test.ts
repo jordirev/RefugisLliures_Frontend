@@ -419,8 +419,13 @@ describe('Bústia de sortida', () => {
       await enqueue(refuge);
       expect(await queuedRefuges()).toEqual([expect.objectContaining({ failed: false, form: refuge.form })]);
       expect(await flush(client)).toBe(1);
-      expect(propose).toHaveBeenCalledWith(payload, 'Hi vaig dormir.');
+      expect(propose).toHaveBeenCalledWith(payload, 'Hi vaig dormir.', undefined);
       expect(await queuedRefuges()).toEqual([]);
+    });
+    it('demana al servidor que ompli el que falta només si es va fer sense connexió', async () => {
+      await enqueue({ ...refuge, completeMissing: true });
+      await flush(client);
+      expect(propose).toHaveBeenCalledWith(payload, 'Hi vaig dormir.', true);
     });
     it.each([['rebutjat', 409, 1], ['amb el servidor caigut', 500, 5]])('%s, no es perd: es queda per revisar i no es torna a enviar sol', async (_case, status, attempts) => {
       propose.mockRejectedValue(Object.assign(new Error('x'), { status }));

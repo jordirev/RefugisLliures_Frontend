@@ -435,7 +435,7 @@ describe('useProposalsQuery', () => {
         await result.current.mutateAsync({ payload: mockLocation });
       });
 
-      expect(RefugeProposalsService.proposalCreateRefuge).toHaveBeenCalledWith(mockLocation, undefined);
+      expect(RefugeProposalsService.proposalCreateRefuge).toHaveBeenCalledWith(mockLocation, undefined, undefined);
     });
 
     it('hauria de crear una proposta amb comentari', async () => {
@@ -452,7 +452,7 @@ describe('useProposalsQuery', () => {
         });
       });
 
-      expect(RefugeProposalsService.proposalCreateRefuge).toHaveBeenCalledWith(mockLocation, 'Aquest refugi és fantàstic');
+      expect(RefugeProposalsService.proposalCreateRefuge).toHaveBeenCalledWith(mockLocation, 'Aquest refugi és fantàstic', undefined);
     });
 
     it('hauria de gestionar errors correctament', async () => {

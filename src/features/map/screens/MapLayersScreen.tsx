@@ -50,7 +50,7 @@ function AvalancheLayer() {
     <Column gap={spacing.s10}>
       <Text variant="card">{t('avalanche.title')}</Text>
       <Card>
-        <SwitchRow testID="toggle-avalanches" icon="mountain" title={t('avalanche.layer')} subtitle={t('avalanche.layerText')} on={showAvalanches} onToggle={() => setShowAvalanches(!showAvalanches)} />
+        <SwitchRow testID="toggle-avalanches" icon="avalanche" title={t('avalanche.layer')} subtitle={t('avalanche.layerText')} on={showAvalanches} onToggle={() => setShowAvalanches(!showAvalanches)} />
       </Card>
       {isError ? <Note kind="warning" text={t('avalanche.failed')} /> : null}
       {showAvalanches && inSeason ? (

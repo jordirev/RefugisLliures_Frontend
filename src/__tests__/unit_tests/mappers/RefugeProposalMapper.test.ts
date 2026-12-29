@@ -361,7 +361,13 @@ describe('RefugeProposalMapper', () => {
   });
 });
 
-it.each([['pending', 'pending'], ['approved', 'approved'], ['rejected', 'rejected'], ['to_check', 'pending']])(
+it('només diu quins camps cal repassar si en sap algun', () => {
+  const map = (fields_to_check?: any) => mapRefugeProposalFromDTO({ id: 'p', action: 'create', payload: null, status: 'to_check', fields_to_check } as any).fields_to_check;
+  expect(map(['altitude', 'un_altre'])).toEqual(['altitude']);
+  expect([map(), map([]), map('altitude')]).toEqual([undefined, undefined, undefined]);
+});
+
+it.each([['pending', 'pending'], ['approved', 'approved'], ['rejected', 'rejected'], ['to_check', 'to_check'], ['archived', 'pending']])(
   'un estat que aquesta versió no coneix compta com a sense revisar (%s)', (status, expected) => {
     expect(mapRefugeProposalFromDTO({ id: 'p', action: 'delete', payload: null, status } as any).status).toBe(expected);
   });

@@ -24,8 +24,9 @@ export function KindTag({ kind }: { kind: RefugeKind }) {
   return <Tag label={t(`kinds.${kind}`)} background={colors.kind[kind].ground} color={colors.kind[kind].text} />;
 }
 
-export type ProposalStatusTone = 'pending' | 'approved' | 'rejected';
+export type ProposalStatusTone = 'to_check' | 'pending' | 'approved' | 'rejected';
 const statusOf = themed((colors) => ({
+  to_check: { background: colors.warning, color: colors.warningSoft },
   pending: { background: colors.warningSoft, color: colors.warning },
   approved: { background: colors.surfaceAccent, color: colors.accentText },
   rejected: { background: colors.dangerSoft, color: colors.danger },

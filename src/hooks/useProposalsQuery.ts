@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient, type QueryClient, type QueryKey 
 import { proposalRepository, sessionRepository } from '../repositories';
 import { ALREADY_REVIEWED_CODE, PROPOSAL_NOT_FOUND_CODE } from '../repositories/errorCodes';
 import { queryKeys } from '../config/queryClient';
-import { RefugeProposalStatus, Location, RefugeProposal } from '../models';
+import { RefugeProposalStatus, Location, ProposalChanges, RefugeProposal } from '../models';
 import { offerNotifications } from './usePush';
 
 function statusOf(queryKey: QueryKey): string | undefined {
@@ -76,7 +76,7 @@ function usePropose<V>(send: (variables: V) => Promise<RefugeProposal>) {
   return useMutation({
     mutationFn: send,
     onSuccess: async (proposal) => {
-      patchLists(queryClient, (list, status) => (status === 'pending' || status === undefined ? [proposal, ...list] : list));
+      patchLists(queryClient, (list, status) => (status === proposal.status || status === undefined ? [proposal, ...list] : list));
       await queryClient.invalidateQueries({ queryKey: queryKeys.proposals, refetchType: 'none' });
       offerNotifications();
     },
@@ -114,7 +114,20 @@ export function useRejectProposal() {
 }
 
 export function useCreateRefugeProposal() {
-  return usePropose(({ payload, comment }: { payload: Location; comment?: string }) => proposalRepository.proposeCreate(payload, comment));
+  return usePropose(({ payload, comment, completeMissing }: { payload: Location; comment?: string; completeMissing?: boolean }) =>
+    proposalRepository.proposeCreate(payload, comment, completeMissing));
+}
+
+export function useConfirmProposal() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ proposalId, changes }: { proposalId: string; changes: ProposalChanges }) => proposalRepository.confirm(proposalId, changes),
+    onSuccess: (proposal) => {
+      patchLists(queryClient, (list) => list.map((item) => (item.id === proposal.id ? proposal : item)));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.proposals }),
+  });
 }
 
 export function useUpdateRefugeProposal() {

@@ -24,7 +24,7 @@ export function RefugeScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Refuge'>>();
   const { id, section = 'info' } = params;
   const { refuge, isError, retry, photos, photosReady, photosLoading, week, today, experienceCount, lastExperience } = useRefugeSheet(id);
-  const reload = useReload(['refuges', 'detail', id], ['refugeMedia', id], ['experiences', 'refuge', id], ['refugeVisits', 'refuge', id], ['renovations', 'refuge', id]);
+  const reload = useReload(['refuges', 'detail', id], ['refugeMedia', id], ['experiences', 'refuge', id], ['refugeVisits', 'refuge', id], ['renovations', 'list']);
   const index = SECTIONS.indexOf(section);
   const position = usePagePosition(index);
   const setSection = (next: RefugeSection) => navigation.setParams({ section: next } as never);

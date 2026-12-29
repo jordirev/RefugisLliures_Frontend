@@ -3,7 +3,7 @@ import type { Location, User } from '../models';
 
 export interface ProfileExtras {
   counts: Pick<User, 'num_renovated_refuges' | 'num_shared_experiences' | 'uploaded_photos_keys'>;
-  proposals: { pending: number; rejected: number };
+  proposals: { toCheck?: number; pending: number; rejected: number };
   lastRefuges: Location[];
 }
 

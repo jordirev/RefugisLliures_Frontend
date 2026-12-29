@@ -11,7 +11,6 @@
     "outside": "Cap bulletin de lauegi cobrís aguest refugi",
     "outsideText": "Non vò díder que non i age perilh.",
     "failed": "Non s’a pogut cargar eth perilh de lauegi",
-    "failedText": "Tòca entà tornar-ac a provar.",
     "layer": "Perilh de lauegi",
     "layerText": "Pinte cada zòna damb eth nivèu d’aué",
     "layerNote": "Eth color ei eth de tota era zòna. Non ditz quini vessants son seguri.",
@@ -180,6 +179,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Entà repassar",
       "pending": "Pendenta",
       "approved": "Aprovada",
       "rejected": "Refusada"
@@ -553,6 +553,7 @@
     "partly": "Era experiéncia ja s’a publicat, mès es cambis dera ficha non s’an pogut enviar. Torna-ac a provar."
   },
   "refugePage": {
+    "notices": "Avisi",
     "sections": {
       "info": "Informacion",
       "experiences": "Experiéncies",
@@ -896,6 +897,9 @@
   },
   "reform": {
     "title": "Reformes",
+    "noticeSoon": "I aurà ua reforma",
+    "noticeNow": "Ara i a ua reforma",
+    "noticeOpen": "Veir era reforma",
     "detail": "Reforma",
     "mineDetail": "Era tua reforma",
     "all": "Totes",
@@ -1003,6 +1007,8 @@
       "photos_other": "fotos pujades"
     },
     "proposals": "Es mies prepauses",
+    "proposalsToCheck_one": "{{count}} entà repassar",
+    "proposalsToCheck_other": "{{count}} entà repassar",
     "proposalsPending_one": "{{count}} pendenta",
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} refusada",
@@ -1263,6 +1269,7 @@
       "result": "Resultat"
     },
     "status": {
+      "to_check": "Enviada eth {{date}}. Repassa-la entà que la posque veir un administrador. Dempús ja non la poderàs cambiar.",
       "pending": "Enviada eth {{date}}. Un administrador la revisarà e veiràs eth resultat ací.",
       "approved": "Aprovada eth {{date}}. Eth cambi ja ei ena app.",
       "rejected": "Refusada eth {{date}}."
@@ -1307,7 +1314,16 @@
     "rejectSubmit": "Refusar e enviar",
     "sent": "Prepausa enviada",
     "explainAny": "Explica-ac",
-    "whyReject": "Per qué?"
+    "whyReject": "Per qué?",
+    "check": {
+      "title": "Repassa a on ei",
+      "text": "La heres sense connexion e auem sajat d’aumplir çò que mancaue segons eth punt deth mapa. Ei aproximat: corregís o complèta çò que calgue.",
+      "moved": "As botjat eth punt. Compròva qu’eth municipi, era region e era altitud encara siguen corrèctes.",
+      "rest": "Era rèsta de donades",
+      "accept": "Enviar",
+      "cancel": "Anullar",
+      "done": "Aguesta proposta ja non se pòt cambiar"
+    }
   },
   "newRefuge": {
     "title": "Refugi nau",

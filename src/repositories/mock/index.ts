@@ -1,4 +1,4 @@
-import { NOTIFICATION_KINDS, type Answer, type DataExport, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
+import { NOTIFICATION_KINDS, PLACE_FIELDS, type Answer, type DataExport, type ImageMetadata, type Location, type NotificationSettings, type RefugeProposal, type TextReportKind } from '../../models';
 import { ApiError } from '../../services/apiErrors';
 import { serverStatus } from '../../services/serverStatus';
 import { toISODate } from '../../utils/dates';
@@ -98,9 +98,9 @@ const checkPassword = (password = '') => {
   if (password.length < 8) throw authError('auth/wrong-password');
 };
 
-const createProposal = (action: RefugeProposal['action'], refugeId: string | null, payload: any, comment?: string) =>
+const createProposal = (action: RefugeProposal['action'], refugeId: string | null, payload: any, comment?: string, fields_to_check?: RefugeProposal['fields_to_check']) =>
   respond(() => {
-    const item: RefugeProposal = { id: nextId('p'), action, refuge_id: refugeId, refuge_snapshot: refugeId ? clone(refugeOf(refugeId)) : null, payload, comment: comment ?? null, status: 'pending', creator_uid: seed.ME, created_at: now(), reviewer_uid: null, reviewed_at: null };
+    const item: RefugeProposal = { id: nextId('p'), action, refuge_id: refugeId, refuge_snapshot: refugeId ? clone(refugeOf(refugeId)) : null, payload, comment: comment ?? null, status: fields_to_check ? 'to_check' : 'pending', fields_to_check, creator_uid: seed.ME, created_at: now(), reviewer_uid: null, reviewed_at: null };
     db.proposals.unshift(item);
     return item;
   });
@@ -295,15 +295,27 @@ const remote: Omit<Repositories, 'downloads'> = {
     listMine: () => respond(() => db.proposals.filter((item) => item.creator_uid === seed.ME)),
     approve: (id) => review(id, 'approved'),
     reject: (id, reason) => review(id, 'rejected', reason),
+    confirm: (id, { payload, comment }) =>
+      respond(() => {
+        const item = required(db.proposals.find((proposal) => proposal.id === id), 'Proposta');
+        if (item.status !== 'to_check') throw new ApiError('Ja confirmada', 'proposal_already_confirmed', 409);
+        Object.assign(item, { status: 'pending', payload: { ...item.payload, ...payload }, ...(comment === undefined ? null : { comment }) });
+        return clone(item);
+      }),
+    proposeCreate: (payload, comment, completeMissing) => {
+      const { region, departement, altitude } = payload;
+      const missing = PLACE_FIELDS.filter((field) => payload[field] === undefined);
+      if (!completeMissing || !missing.length) return createProposal('create', null, payload, comment);
+      return createProposal('create', null, { ...payload, region: region ?? 'Seira', departement: departement ?? 'Aragó', altitude: altitude ?? 1855 }, comment, missing);
+    },
     cancel: (id) => respond(() => {
-      if (db.proposals.some((item) => item.id === id && item.status !== 'pending')) throw new ApiError('Ja revisada', 'already_reviewed', 409);
+      if (db.proposals.some((item) => item.id === id && (item.status === 'approved' || item.status === 'rejected'))) throw new ApiError('Ja revisada', 'already_reviewed', 409);
       db.proposals = db.proposals.filter((item) => item.id !== id);
     }),
     remove: (id) => respond(() => {
       if (db.proposals.some((item) => item.id === id && item.status === 'approved')) throw new ApiError('Ja revisada', 'already_reviewed', 409);
       db.proposals = db.proposals.map((item) => (item.id === id ? { ...item, creator_uid: 'unknown', comment: null } : item));
     }),
-    proposeCreate: (payload, comment) => createProposal('create', null, payload, comment),
     proposeUpdate: (refugeId, payload, comment) => createProposal('update', refugeId, payload, comment),
     proposeDelete: (refugeId, comment) => createProposal('delete', refugeId, null, comment),
   },

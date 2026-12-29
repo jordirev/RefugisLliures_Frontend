@@ -11,7 +11,6 @@
     "outside": "Ningún boletín de aludes cobre este refuxio",
     "outsideText": "Non quere dicir que non haxa perigo.",
     "failed": "Non se puido cargar o perigo de aludes",
-    "failedText": "Toca para tentalo de novo.",
     "layer": "Perigo de aludes",
     "layerText": "Pinta cada zona co nivel de hoxe",
     "layerNote": "A cor é a de toda a zona. Non di que ladeiras son seguras.",
@@ -180,6 +179,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Por revisar",
       "pending": "Pendente",
       "approved": "Aprobada",
       "rejected": "Rexeitada"
@@ -553,6 +553,7 @@
     "partly": "A recensión xa se publicou, pero os cambios da ficha non se puideron enviar. Téntao de novo."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Información",
       "experiences": "Experiencias",
@@ -896,6 +897,9 @@
   },
   "reform": {
     "title": "Reformas",
+    "noticeSoon": "Haberá unha reforma",
+    "noticeNow": "Agora hai unha reforma",
+    "noticeOpen": "Ver a reforma",
     "detail": "Reforma",
     "mineDetail": "A túa reforma",
     "all": "Todas",
@@ -1003,6 +1007,8 @@
       "photos_other": "fotos subidas"
     },
     "proposals": "As miñas propostas",
+    "proposalsToCheck_one": "{{count}} por revisar",
+    "proposalsToCheck_other": "{{count}} por revisar",
     "proposalsPending_one": "{{count}} pendente",
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} rexeitada",
@@ -1263,6 +1269,7 @@
       "result": "Resultado"
     },
     "status": {
+      "to_check": "Enviada o {{date}}. Revísaa para que a poida ver un administrador. Despois xa non a poderás cambiar.",
       "pending": "Enviada o {{date}}. Un administrador revisaraa e verás o resultado aquí.",
       "approved": "Aprobada o {{date}}. O cambio xa está na app.",
       "rejected": "Rexeitada o {{date}}."
@@ -1307,7 +1314,16 @@
     "rejectSubmit": "Rexeitar e enviar",
     "sent": "Proposta enviada",
     "explainAny": "Explícao",
-    "whyReject": "Por que?"
+    "whyReject": "Por que?",
+    "check": {
+      "title": "Revisa onde está",
+      "text": "Fixéchela sen conexión e tentamos encher o que faltaba segundo o punto do mapa. É aproximado: corrixe ou completa o que faga falta.",
+      "moved": "Moviches o punto. Comproba que o municipio, a rexión e a altitude sigan sendo correctos.",
+      "rest": "O resto dos datos",
+      "accept": "Enviar",
+      "cancel": "Cancelar",
+      "done": "Esta proposta xa non se pode cambiar"
+    }
   },
   "newRefuge": {
     "title": "Refuxio novo",

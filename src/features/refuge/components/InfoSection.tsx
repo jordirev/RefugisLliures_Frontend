@@ -15,7 +15,7 @@ import { useRefugePdf } from '../pdf/useRefugePdf';
 import { useIsCutOff } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
-import { AvalancheCard } from './AvalancheCard';
+import { NoticesSection } from './NoticesSection';
 import { StaticMap } from './StaticMap';
 import { linesOf } from '../../../utils/lines';
 
@@ -143,7 +143,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   return (
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
-      <AvalancheCard refuge={refuge} />
+      <NoticesSection refuge={refuge} />
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (

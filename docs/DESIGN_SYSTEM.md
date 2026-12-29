@@ -59,8 +59,10 @@ Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/use
 ## Moviment
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop. Uns quants `DisclosureRow` seguits van dins d'un `Accordion`: en obrir-ne un es tanca l'altre. En obrir-ne un, el `Body` es desplaça just el que cal perquè es vegi sencer per sobre de la barra del sistema (`components/reveal.ts`).
+- `Footer floating` amb `Body underFooter`: el contingut passa per sota dels botons i s'esvaeix cap avall, sense franja opaca. És un degradat i no un difuminat perquè es vegi igual a qualsevol Android.
 - Els camps fan el mateix: mentre s'hi escriu (`Field`) o en obrir-ne les opcions (`SelectField`, `DisclosureField`), el `Body` els ensenya sencers, entre la capçalera i el peu i per sobre del teclat. El que ajuda a omplir un camp i s'ha de veure alhora, com `PasswordRules`, va a `below`.
-- `Calendar`: els dies triats són rodons i, entre el primer i l'últim, hi ha una sola franja clara per setmana.
+- `NoticeList`: avisos que no es poden passar per alt, tots en un sol requadre ambre, amb la informació a dins i una sola acció petita. No els apilis en targetes separades.
+- `Calendar`: els dies triats són rodons i, entre el primer i l'últim, hi ha una sola franja clara per setmana. Si no hi caben, les rodones es fan més petites, també a `WeekStrip`: mai no s'aixafen. Porten `maxWidth` i `maxHeight` alhora perquè Android calcula l'alt abans de retallar l'ample.
 - `RefugeCard`: amb `arrow` (`withArrow` a `RefugeListItem`), la fletxa és part del botó i tota la targeta obre el refugi. `right` és per a un altre botó.
 - `RefugeListItem` (`features/shared`) és la targeta de refugi de les llistes (Mapa › llista, Desats, Perfil, Reformes): no en facis cap de pròpia. La cerca fa servir files més petites, a posta (decisió d'en Jordi, 29/12/2026). `withHeart` hi posa el cor i `onUnmark`, el botó rodó de visitat (`VisitedButton`), al mateix lloc. La targeta del mapa (`SelectionCard`) és una altra peça: porta el perill d'allaus i el botó per obrir la fitxa.
 - `Photo` ensenya primer la miniatura i hi posa la completa a sobre quan cal (dues imatges: canviar la font d'una de sola parpelleja a Android); `onLoading` diu si encara se'n baixa alguna.
@@ -73,6 +75,7 @@ Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/use
 - `AvatarStack`: cares solapades, amb un número si no hi caben totes.
 - `colors.veil`: fons que deixa veure la pantalla de sota. `BlurredBehind`, a `RootNavigator`, la difumina en lloc d'enfosquir-la; abans d'Android 12 (`canBlur`) cal el vel. `colors.scrim` és per a text sobre una foto. Per a unes quantes línies al peu d'una foto, `PhotoCaption`: l'ombra creix amb el text i en garanteix el contrast fins i tot sobre una foto blanca.
 - Les marques d'estat, les icones i les dels tipus són camins (`icons/`) que també fa servir el PDF.
+- La icona `avalanche` és un dibuix propi, amb la muntanya, el rastre i el núvol de neu que fan servir els serveis europeus. No diu cap nivell: per al nivell, `DangerMark`.
 - La icona `pdf` (full amb la cantonada doblegada i les lletres) és per a tot el que baixa un PDF fet per l'app; `download`, per als altres fitxers.
 - Amb «reduir el moviment» activat, els desplaçaments es treuen i el loader fa un pols.
 

@@ -158,6 +158,51 @@ describe('RefugeProposalsService', () => {
     });
   });
 
+  describe('completar i confirmar', () => {
+    const answer = (status: number, body: object) => mockedApiClient.apiPost.mockResolvedValue({ ok: status < 400, status, statusText: '', json: async () => body } as Response);
+
+    it('només demana completar el que falta quan toca', async () => {
+      answer(201, mockProposalDTO);
+      await RefugeProposalsService.proposalCreateRefuge(mockLocation);
+      expect(mockedApiClient.apiPost.mock.calls[0][1]).not.toHaveProperty('complete_missing');
+      await RefugeProposalsService.proposalCreateRefuge(mockLocation, undefined, true);
+      expect(mockedApiClient.apiPost.mock.calls[1][1]).toHaveProperty('complete_missing', true);
+    });
+
+    it('confirma només amb el que canvia, i un camp buidat va com a null', async () => {
+      answer(200, { ...mockProposalDTO, status: 'pending' });
+      const result = await RefugeProposalsService.confirmProposal('p1', { payload: { name: 'Nou', region: null, altitude: 0 } as any, comment: null });
+      expect(mockedApiClient.apiPost).toHaveBeenCalledWith(expect.stringContaining('/refuges-proposals/p1/confirm/'), { payload: { name: 'Nou', region: null, altitude: 0 }, comment: null });
+      expect(result.status).toBe('pending');
+      await RefugeProposalsService.confirmProposal('p1', { payload: {} });
+      expect(mockedApiClient.apiPost.mock.lastCall![1]).toEqual({ payload: {} });
+    });
+
+    it.each([
+      ['proposal_already_confirmed', { status: 409 }],
+      ['possible_duplicates', { duplicates: [{ id: 'r1', name: 'Vell', distance_m: 40 }] }],
+    ])('un 409 real, que només es pot llegir un cop, conserva el codi %s', async (code, expected) => {
+      const body = { error: code, code, possible_duplicates: [{ id: 'r1', name: 'Vell', distance_m: 40 }] };
+      mockedApiClient.apiPost.mockResolvedValue(new Response(JSON.stringify(body), { status: 409 }));
+      await expect(RefugeProposalsService.confirmProposal('p1', { payload: {} })).rejects.toMatchObject({ code, ...expected });
+    });
+
+    it('si ja estava confirmada, l\'error porta el codi', async () => {
+      answer(409, { error: 'Ja confirmada', code: 'proposal_already_confirmed' });
+      await expect(RefugeProposalsService.confirmProposal('p1', { payload: {} })).rejects.toMatchObject({ code: 'proposal_already_confirmed', status: 409 });
+    });
+
+    it('si ja no existeix, l\'error porta el codi', async () => {
+      answer(404, { error: 'Proposal not found', code: 'proposal_not_found' });
+      await expect(RefugeProposalsService.confirmProposal('p1', { payload: {} })).rejects.toMatchObject({ code: 'proposal_not_found', status: 404 });
+    });
+
+    it.each([400, 401, 404, 500])('un %i també falla', async (status) => {
+      answer(status, {});
+      await expect(RefugeProposalsService.confirmProposal('p1', { payload: {} })).rejects.toThrow();
+    });
+  });
+
   describe('listProposals', () => {
     it('should list all proposals', async () => {
       mockedApiClient.apiGet.mockResolvedValue({

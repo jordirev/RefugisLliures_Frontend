@@ -131,7 +131,8 @@ export const renovations: Renovation[] = [
   { id: 'r4', creator_uid: ME, refuge_id: 'sauzet', ini_date: `${nextYear}-06-19`, fin_date: `${nextYear}-06-20`, description: 'Pintar portes i finestres i netejar l’entorn.', materials_needed: 'Pinzells i roba vella\nBosses per a la brossa', group_link: 'https://chat.whatsapp.com/SauzetSauzetSauzetSau', participants_uids: ['nuria', 'arnau'] },
   { id: 'r5', creator_uid: ME, refuge_id: 'armena', ini_date: daysAgo(41), fin_date: daysAgo(40), description: 'Canviar la porta i untar les frontisses.', materials_needed: 'Tornavís', group_link: 'https://t.me/+armena', participants_uids: ['pau', 'julia'] },
   { id: 'r6', creator_uid: 'quim', refuge_id: 'gabriel', ini_date: daysAgo(200), fin_date: daysAgo(200), description: 'Netejar la font i el camí d’accés.', materials_needed: null, group_link: 'https://t.me/+gabriel', participants_uids: [ME, 'nuria'] },
-  { id: 'r7', creator_uid: ME, refuge_id: 'clarans', ini_date: daysAgo(1), fin_date: daysAgo(-1), description: 'Refer els llits i greixar l’estufa.', materials_needed: 'Guants de feina', group_link: 'https://chat.whatsapp.com/ClaransClaransClarans', participants_uids: ['julia', 'pau', 'nuria'] },
+  { id: 'r7', creator_uid: 'julia', refuge_id: 'armena', ini_date: daysAgo(-9), fin_date: daysAgo(-10), description: 'Arreglar la porta i tapar les goteres del sostre.', materials_needed: 'Guants de feina', group_link: 'https://t.me/+armena', participants_uids: ['pau'] },
+  { id: 'r8', creator_uid: ME, refuge_id: 'clarans', ini_date: daysAgo(1), fin_date: daysAgo(-1), description: 'Refer els llits i greixar l’estufa.', materials_needed: 'Guants de feina', group_link: 'https://chat.whatsapp.com/ClaransClaransClarans', participants_uids: ['julia', 'pau', 'nuria'] },
 ];
 
 const byId = (id: string) => refuges.find((item) => item.id === id)!;
@@ -143,6 +144,7 @@ export const proposals: RefugeProposal[] = [
   proposal('p1', 'update', ME, daysAgo(3), 'pending', 'armena', armenaChange, 'Hi ha una latrina nova des de l’octubre. Hem comptat 18 places.'),
   proposal('p2', 'create', ME, daysAgo(21), 'rejected', null, { name: 'Orri de la Coma', coord: { lat: 42.61, long: 1.51 }, type: 'orri' }, 'És a la dreta del camí.', 'Ja existia amb un altre nom'),
   proposal('p3', 'update', ME, daysAgo(39), 'approved', 'aula', { info_comp: { eau: 1 } }, 'Hi ha una font a cinc minuts.'),
+  { ...proposal('p8', 'create', ME, daysAgo(1), 'to_check', null, { name: 'Cabana del Clot', coord: { lat: 42.52041, long: 0.36012 }, altitude: 1912, places: 4, region: 'Seira', departement: 'Aragó', type: OPEN, info_comp: { bois: 1 } }, 'La vam trobar baixant del coll.'), fields_to_check: ['region', 'departement', 'altitude'] },
   proposal('p4', 'update', 'pau', daysAgo(3), 'pending', 'armena', armenaChange, 'Hi ha una latrina nova des de l’octubre. Hem comptat 18 places.'),
   proposal('p5', 'create', 'nuria', daysAgo(4), 'pending', null, { name: 'Cabana de la Colladeta', coord: { lat: 42.51578, long: 0.35481 }, altitude: 1855, places: 6, region: 'Seira', departement: 'Aragó', type: OPEN, condition: 1, info_comp: { cheminee: 1, eau: 1 }, description: 'Cabana petita de pedra amb una taula i lloc per a sis persones.' }, 'Hi vaig dormir a l’octubre.'),
   proposal('p6', 'delete', 'arnau', daysAgo(8), 'pending', 'gabriel', null, 'És una casa particular, i els propietaris demanen que no s’hi vagi.'),

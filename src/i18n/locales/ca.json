@@ -11,7 +11,6 @@
     "outside": "Cap butlletí d’allaus cobreix aquest refugi",
     "outsideText": "No vol dir que no hi hagi perill.",
     "failed": "No s’ha pogut carregar el perill d’allaus",
-    "failedText": "Toca per tornar-ho a provar.",
     "layer": "Perill d’allaus",
     "layerText": "Pinta cada zona amb el nivell d’avui",
     "layerNote": "El color és el de tota la zona. No diu quins vessants són segurs.",
@@ -180,6 +179,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Per revisar",
       "pending": "Pendent",
       "approved": "Aprovada",
       "rejected": "Rebutjada"
@@ -553,6 +553,7 @@
     "partly": "La ressenya ja s’ha publicat, però els canvis de la fitxa no s’han pogut enviar. Torna-ho a provar."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Informació",
       "experiences": "Experiències",
@@ -896,6 +897,9 @@
   },
   "reform": {
     "title": "Reformes",
+    "noticeSoon": "Hi haurà una reforma",
+    "noticeNow": "Ara hi ha una reforma",
+    "noticeOpen": "Veure la reforma",
     "detail": "Reforma",
     "mineDetail": "La teva reforma",
     "all": "Totes",
@@ -1003,6 +1007,8 @@
       "photos_other": "fotos pujades"
     },
     "proposals": "Les meves propostes",
+    "proposalsToCheck_one": "{{count}} per revisar",
+    "proposalsToCheck_other": "{{count}} per revisar",
     "proposalsPending_one": "{{count}} pendent",
     "proposalsPending_other": "{{count}} pendents",
     "proposalsRejected_one": "{{count}} rebutjada",
@@ -1263,6 +1269,7 @@
       "result": "Resultat"
     },
     "status": {
+      "to_check": "Enviada el {{date}}. Revisa-la perquè la pugui veure un administrador. Després ja no la podràs canviar.",
       "pending": "Enviada el {{date}}. Un administrador la revisarà i veuràs el resultat aquí.",
       "approved": "Aprovada el {{date}}. El canvi ja és a l’app.",
       "rejected": "Rebutjada el {{date}}."
@@ -1307,7 +1314,16 @@
     "rejectSubmit": "Rebutjar i enviar",
     "sent": "Proposta enviada",
     "explainAny": "Explica-ho",
-    "whyReject": "Per què?"
+    "whyReject": "Per què?",
+    "check": {
+      "title": "Revisa on és",
+      "text": "La vas fer sense connexió i hem mirat d’omplir el que faltava segons el punt del mapa. És aproximat: corregeix o completa el que calgui.",
+      "moved": "Has mogut el punt. Comprova que el municipi, la regió i l’altitud encara siguin correctes.",
+      "rest": "La resta de dades",
+      "accept": "Enviar",
+      "cancel": "Cancel·lar",
+      "done": "Aquesta proposta ja no es pot canviar"
+    }
   },
   "newRefuge": {
     "title": "Refugi nou",
