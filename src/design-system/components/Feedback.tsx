@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type DimensionValue } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -33,7 +33,7 @@ export type SnackbarKind = 'done' | 'warning';
 
 const glide = Easing.bezier(...EASE_OUT_POINTS);
 
-export function Snackbar({ text, kind = 'done', action, onAction, lift = 0 }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void; lift?: number }) {
+export function Snackbar({ text, kind = 'done', action, onAction }: { text: string; kind?: SnackbarKind; action?: string; onAction?: () => void }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const reduced = useReducedMotion();
@@ -41,7 +41,7 @@ export function Snackbar({ text, kind = 'done', action, onAction, lift = 0 }: { 
     <Animated.View
       entering={reduced ? FadeIn.duration(duration.snack) : FadeInDown.duration(duration.snack).easing(glide)}
       exiting={reduced ? FadeOut.duration(duration.snackOut) : FadeOutDown.duration(duration.snackOut)}
-      style={[styles.snack, action ? null : styles.snackAlone, { marginBottom: lift }]}
+      style={styles.snack}
       accessibilityLiveRegion="polite"
     >
       <Icon name={kind === 'done' ? 'check' : 'warning'} size={20} color={colors.accentOnDark} strokeWidth={2.2} />
@@ -51,9 +51,8 @@ export function Snackbar({ text, kind = 'done', action, onAction, lift = 0 }: { 
   );
 }
 
-type Anchor = React.RefObject<React.ComponentRef<typeof View> | null>;
-interface Message { id: number; text: string; undo?: () => void; kind: SnackbarKind; stays: boolean; above?: Anchor }
-interface SnackbarOptions { stays?: boolean; ms?: number; above?: Anchor }
+interface Message { id: number; text: string; undo?: () => void; kind: SnackbarKind; stays: boolean }
+interface SnackbarOptions { stays?: boolean }
 interface SnackbarApi { messages: readonly Message[]; message: Message | null; show: (text: string, undo?: () => void, kind?: SnackbarKind, options?: SnackbarOptions) => () => void; close: (id: number) => void; hide: () => void }
 const SnackbarContext = createContext<SnackbarApi>({ messages: [], message: null, show: () => () => undefined, close: () => undefined, hide: () => undefined });
 const SNACKBAR_MS = 5000;
@@ -67,10 +66,10 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
     timers.current.delete(id);
     setMessages((all) => all.filter((item) => item.id !== id));
   }, []);
-  const show = useCallback((text: string, undo?: () => void, kind: SnackbarKind = 'done', { stays = false, ms = SNACKBAR_MS, above }: SnackbarOptions = {}) => {
+  const show = useCallback((text: string, undo?: () => void, kind: SnackbarKind = 'done', { stays = false }: SnackbarOptions = {}) => {
     const id = ++lastId.current;
-    timers.current.set(id, setTimeout(() => close(id), ms));
-    setMessages((all) => [...all.filter((item) => item.stays), { id, text, undo, kind, stays, above }]);
+    timers.current.set(id, setTimeout(() => close(id), SNACKBAR_MS));
+    setMessages((all) => [...all.filter((item) => item.stays), { id, text, undo, kind, stays }]);
     AccessibilityInfo.announceForAccessibility?.(text);
     return () => close(id);
   }, [close]);
@@ -84,25 +83,24 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
 }
 export const useSnackbar = () => useContext(SnackbarContext);
 
-function HostedSnackbar({ message: { id, text, kind, undo, above }, host }: { message: Message; host: Anchor }) {
-  const { t } = useTranslation();
-  const { close } = useSnackbar();
-  const [lift, setLift] = useState(0);
-  useLayoutEffect(() => {
-    above?.current?.measureInWindow((_x, top) => {
-      host.current?.measureInWindow((_left, y, _width, height) => setLift(Math.max(0, y + height - top + spacing.s8)));
-    });
-  }, [above, host]);
-  return <Snackbar text={text} kind={kind} lift={lift} action={undo ? t('ds.undo') : undefined} onAction={() => { undo?.(); close(id); }} />;
-}
-
 export function SnackbarHost({ bottom }: { bottom: number }) {
   const styles = useThemed(sheet);
-  const { messages } = useSnackbar();
-  const host = useRef<React.ComponentRef<typeof View>>(null);
+  const { t } = useTranslation();
+  const { messages, close } = useSnackbar();
   return (
-    <View ref={host} collapsable={false} style={[styles.host, { bottom }]} pointerEvents="box-none">
-      {messages.map((message) => <HostedSnackbar key={message.id} message={message} host={host} />)}
+    <View style={[styles.host, { bottom }]} pointerEvents="box-none">
+      {messages.map(({ id, text, kind, undo }) => (
+        <Snackbar
+          key={id}
+          text={text}
+          kind={kind}
+          action={undo ? t('ds.undo') : undefined}
+          onAction={() => {
+            undo?.();
+            close(id);
+          }}
+        />
+      ))}
     </View>
   );
 }
@@ -165,9 +163,8 @@ const sheet = themed((colors) => StyleSheet.create({
   note: { flexDirection: 'row', gap: spacing.s10, paddingVertical: spacing.s14, paddingHorizontal: spacing.s16, borderRadius: radius.note },
   snack: {
     minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.s10, paddingVertical: spacing.s4, paddingLeft: 18, paddingRight: spacing.s8,
-    borderRadius: 26, backgroundColor: colors.brandDark, boxShadow: shadows.high,
+    borderRadius: radius.pill, backgroundColor: colors.brandDark, boxShadow: shadows.high,
   },
-  snackAlone: { paddingVertical: spacing.s10, paddingRight: 18 },
   snackAction: { paddingHorizontal: spacing.s14 },
   host: { position: 'absolute', left: spacing.s16, right: spacing.s16, maxWidth: 568, alignSelf: 'center', marginHorizontal: 'auto', gap: spacing.s8 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },

@@ -84,6 +84,7 @@ export function useDeleteRenovation() {
       return { id, refugeId };
     },
     onSuccess: ({ id, refugeId }) => {
+      queryClient.setQueryData<Renovation[]>(queryKeys.renovationsList(), (list) => list?.filter((item) => item.id !== id));
       void queryClient.invalidateQueries({
         queryKey: queryKeys.renovations,
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === id),

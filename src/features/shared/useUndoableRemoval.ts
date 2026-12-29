@@ -49,9 +49,10 @@ const send = (id: string): Promise<boolean> | undefined => {
 };
 
 export const sendPendingRemovals = () => Promise.all([...pending.keys()].map(send));
-export const forgetPendingRemovals = (matches: (id: string) => boolean = () => true) => [...pending.keys()].filter(matches).forEach(restore);
+export const forgetPendingRemovals = () => [...pending.keys()].forEach(restore);
 /** Cert si l'eliminació que s'estava enviant ha anat bé, o si no se n'enviava cap. */
 export const removalSent = (id: string) => sending.get(id) ?? Promise.resolve(true);
+export const sendRemovalNow = (id: string) => send(id) ?? removalSent(id);
 
 /** En segon pla, Android atura els temporitzadors, i pot tancar l'app sense avisar. */
 export function startSendingRemovals(): () => void {

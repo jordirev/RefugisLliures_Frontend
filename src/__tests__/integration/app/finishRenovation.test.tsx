@@ -1,14 +1,13 @@
 /** Donar una reforma per acabada, i les fotos de com ha quedat. */
 import { mockControl, mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
-import { gone, isolateTests, press, ready, seeText, type, wait, WAIT } from '../../testHelpers/actions';
+import { gone, isolateTests, press, ready, seeText, type, WAIT } from '../../testHelpers/actions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { queryClient } from '../../../config/queryClient';
 import { PhotoViewerScreen, RefugeScreen, UploadPhotosScreen } from '../../../features/refuge';
 import { RenovationResultScreen, RenovationScreen } from '../../../features/renovations';
 import * as outbox from '../../../features/shared/outbox';
-import { EXPLAINED_MS, READ_MS } from '../../../features/shared/useTwoTaps';
 import type { ImageMetadata, Renovation } from '../../../models';
 import { mediaRepository, renovationRepository } from '../../../repositories';
 import { addDays } from '../../../utils/dates';
@@ -26,52 +25,14 @@ const open = async (change: Partial<Renovation>, testID: string, photos: ImageMe
   await renderScreen(RenovationScreen, { id: 'rx' });
   await screen.findByTestId(testID, {}, WAIT);
 };
-const confirmFinish = async () => {
-  const clock = jest.spyOn(Date, 'now');
-  const start = Date.now();
-  clock.mockReturnValue(start);
-  await press('finish-renovation');
-  clock.mockReturnValue(start + READ_MS + 1);
-  await press('finish-renovation');
-  clock.mockRestore();
-};
-
 describe('Donar-la per acabada', () => {
-  it('el que passarà es diu en prémer el botó, no abans, i marxa quan ja no es pot confirmar', async () => {
-    await open({}, 'renovation-organiser');
-    const text = t('reform.finishText', { count: 1 });
-    jest.useFakeTimers();
-    expect(screen.queryByText(text)).toBeNull();
-    await press('finish-renovation');
-    expect(screen.getByText(text)).toBeTruthy();
-    await wait(EXPLAINED_MS - 100);
-    expect(screen.getByText(text)).toBeTruthy();
-    expect(screen.getByTestId('finish-renovation').props.accessibilityLabel).toBe(t('reform.tapToConfirm'));
-    await wait(200);
-    expect(screen.queryByText(text)).toBeNull();
-    expect(screen.getByTestId('finish-renovation').props.accessibilityLabel).toBe(t('reform.finish'));
-  });
-
-  it('passar d\'un botó a l\'altre canvia l\'avís: mai n\'hi ha dos', async () => {
+  it('un sol toc porta a la pantalla nova, sense tancar res ni treure cap avís', async () => {
+    const finish = jest.spyOn(renovationRepository, 'finish');
     await open({}, 'renovation-organiser');
     await press('finish-renovation');
-    await press('cancel-renovation');
-    expect(screen.getByText(t('reform.cancelText', { count: 1 }))).toBeTruthy();
-    expect(screen.queryByText(t('reform.finishText', { count: 1 }))).toBeNull();
-  });
-
-  it('demana dos tocs, i després porta a explicar com ha anat', async () => {
-    const finish = jest.spyOn(renovationRepository, 'finish').mockResolvedValue({ ...base, ...ended });
-    await open({}, 'renovation-organiser');
-    await press('finish-renovation');
-    expect(finish).not.toHaveBeenCalled();
-    expect(screen.getByText(t('reform.finishText', { count: 1 }))).toBeTruthy();
-    jest.mocked(renovationRepository.getById).mockResolvedValue({ ...base, ...ended });
-    await confirmFinish();
-    await screen.findByTestId('renovation-over', {}, WAIT);
-    expect(finish.mock.calls).toEqual([['rx']]);
-    expect(screen.getByTestId('add-renovation-photos')).toBeTruthy();
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationResult', { id: 'rx' });
+    expect(finish).not.toHaveBeenCalled();
+    expect(screen.queryByText(t('reform.tapToConfirm'))).toBeNull();
     expect(screen.queryByText(t('reform.finishText', { count: 1 }))).toBeNull();
   });
 
@@ -91,14 +52,6 @@ describe('Donar-la per acabada', () => {
     expect(screen.queryByTestId('finish-renovation')).toBeNull();
   });
 
-  it('si falla ho diu i la reforma segueix oberta', async () => {
-    jest.spyOn(renovationRepository, 'finish').mockRejectedValue(Object.assign(new Error('x'), { code: 'renovation_not_started' }));
-    await open({}, 'renovation-organiser');
-    await confirmFinish();
-    await seeText(t('contentErrors.renovationNotStarted'));
-    expect(screen.getByTestId('renovation-organiser')).toBeTruthy();
-  });
-
   it('acabada abans de la data prevista ja no es pot editar ni cancel·lar', async () => {
     await open({ ...ended, fin_date: addDays(today, 3) }, 'renovation-over');
     for (const testID of ['edit-renovation', 'cancel-renovation', 'finish-renovation']) expect(screen.queryByTestId(testID)).toBeNull();
@@ -106,64 +59,101 @@ describe('Donar-la per acabada', () => {
 });
 
 describe('Què es va fer i fotos, en acabar-la', () => {
+  const calls: string[] = [];
   const openResult = async (change: Partial<Renovation> = {}) => {
-    jest.spyOn(renovationRepository, 'getById').mockResolvedValue({ ...base, ...ended, ...change });
+    calls.length = 0;
+    let current: Renovation = { ...base, ...change };
+    jest.spyOn(renovationRepository, 'getById').mockImplementation(async () => current);
+    const save = jest.spyOn(renovationRepository, 'update').mockImplementation(async (_id, input) => { calls.push('text'); return (current = { ...current, ...input } as Renovation); });
+    const finish = jest.spyOn(renovationRepository, 'finish').mockImplementation(async () => { calls.push('finish'); return (current = { ...current, ...ended }); });
+    const upload = jest.spyOn(mediaRepository, 'upload').mockImplementation(async () => { calls.push('photos'); return { uploaded: [photo('n', 'rx')], failed: [] }; });
     await renderScreen(RenovationResultScreen, { id: 'rx' });
+    return { save, finish, upload };
   };
-  const update = () => jest.spyOn(renovationRepository, 'update').mockResolvedValue({ ...base, ...ended });
   const toPhotos = async () => { await press('result-next'); await screen.findByTestId('add-media', {}, WAIT); };
+  const addPhoto = async () => { await press('add-media'); await ready('result-done'); };
+  const isBack = () => waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
 
-  it('es pot passar de llarg de tot sense enviar res', async () => {
-    const save = update();
-    const upload = jest.spyOn(mediaRepository, 'upload');
-    await openResult();
+  it('el que passarà hi surt com a text, i no es tanca fins al botó final', async () => {
+    const { finish } = await openResult();
+    expect(await screen.findByTestId('finish-text', {}, WAIT)).toHaveTextContent(t('reform.finishText', { count: 1 }));
     await toPhotos();
+    expect(finish).not.toHaveBeenCalled();
     await press('result-done');
-    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
-    expect(save).not.toHaveBeenCalled();
-    expect(upload).not.toHaveBeenCalled();
+    await isBack();
+    expect(calls).toEqual(['finish']);
   });
 
-  it('surt el text que hi havia, i el nou es desa en passar a les fotos', async () => {
-    const save = update();
+  it('sortir amb la creu, fins i tot amb text nou, no tanca ni desa res', async () => {
     await openResult();
+    await type('result-what', 'Teulada');
+    await toPhotos();
+    await press('header-back');
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+    expect(calls).toEqual([]);
+  });
+
+  it('desa el text, la tanca i llavors penja les fotos, sense cap avís', async () => {
+    const { save, upload } = await openResult();
     expect((await screen.findByTestId('result-what', {}, WAIT)).props.value).toBe('Canviar la porta');
     await type('result-what', '  Porta i teulada ');
     await toPhotos();
-    expect(save.mock.calls).toEqual([['rx', { description: 'Porta i teulada' }]]);
+    await addPhoto();
+    await press('result-done');
+    await isBack();
+    expect(calls).toEqual(['text', 'finish', 'photos']);
+    expect(save).toHaveBeenCalledWith('rx', { description: 'Porta i teulada' });
+    expect(upload.mock.calls[0][0]).toMatchObject({ target: 'renovation', refugeId: 'armena', renovationId: 'rx' });
   });
 
-  it('deixar-lo buit manté el que hi havia', async () => {
-    const save = update();
+  it('deixar el text buit manté el que hi havia', async () => {
     await openResult();
     await type('result-what', '  ');
     await toPhotos();
-    expect(save).not.toHaveBeenCalled();
-  });
-
-  it('si el text no es pot desar, ho diu i no el perd', async () => {
-    update().mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'user_blocked' }));
-    await openResult();
-    await type('result-what', 'Teulada');
-    await press('result-next');
-    await seeText(t('contentErrors.userBlocked'));
-    expect(screen.queryByTestId('add-media')).toBeNull();
-    expect(screen.getByTestId('result-what').props.value).toBe('Teulada');
-  });
-
-  it('les fotos van a la reforma, sense cap avís de fotos publicades', async () => {
-    const upload = jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [photo('n', 'rx')], failed: [] });
-    await openResult();
-    await toPhotos();
-    await press('add-media');
-    await ready('result-done');
     await press('result-done');
-    await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
-    expect(upload.mock.calls[0][0]).toMatchObject({ target: 'renovation', refugeId: 'armena', renovationId: 'rx' });
-    expect(screen.queryByTestId('snackbar-action')).toBeNull();
+    await isBack();
+    expect(calls).toEqual(['finish']);
   });
 
-  it.each([['no l\'organitza', { creator_uid: 'pau', participants_uids: ['marta'] }], ['encara dura', { finished_at: null, fin_date: addDays(today, 2) }]])('si %s, porta a la fitxa', async (_why, change) => {
+  it('si no es pot tancar, ho diu, i tornar-hi no repeteix el text', async () => {
+    const { finish } = await openResult();
+    finish.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'user_blocked' }));
+    await type('result-what', 'Teulada');
+    await toPhotos();
+    await addPhoto();
+    await press('result-done');
+    await seeText(t('contentErrors.userBlocked'));
+    expect(calls).toEqual(['text']);
+    await press('result-done');
+    await isBack();
+    expect(calls).toEqual(['text', 'finish', 'photos']);
+  });
+
+  it('si fallen les fotos, la reforma queda tancada i tornar-hi només envia les fotos', async () => {
+    const { finish, upload } = await openResult();
+    upload.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 403, code: 'not_participant' }));
+    await toPhotos();
+    await addPhoto();
+    await press('result-done');
+    await seeText(t('media.errors.notParticipant'));
+    expect(screen.getByText(t('reform.finishDone'))).toBeTruthy();
+    await press('result-done');
+    await isBack();
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['finish', 'photos']);
+  });
+
+  it('una que ja és acabada no es torna a tancar ni ho anuncia', async () => {
+    await openResult({ fin_date: addDays(today, -1) });
+    await screen.findByTestId('result-what', {}, WAIT);
+    expect(screen.queryByTestId('finish-text')).toBeNull();
+    await toPhotos();
+    await press('result-done');
+    await isBack();
+    expect(calls).toEqual([]);
+  });
+
+  it.each([['no l\'organitza', { creator_uid: 'pau', participants_uids: ['marta'] }], ['encara no ha començat', { ini_date: addDays(today, 1) }]])('si %s, porta a la fitxa', async (_why, change) => {
     await openResult(change);
     await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
     expect(screen.queryByTestId('result-what')).toBeNull();
