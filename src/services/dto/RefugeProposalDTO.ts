@@ -13,6 +13,7 @@ export interface RefugeProposalDTO {
   reviewer_uid: string | null;
   reviewed_at: string | null;
   rejection_reason?: string | null;
+  fields_to_check?: string[];
 }
 
 export interface RefugeProposalCreateDTO {

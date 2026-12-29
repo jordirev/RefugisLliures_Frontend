@@ -9,6 +9,7 @@ interface PlaceCheckProps {
   onChange: (change: Partial<PlaceDraft>) => void;
   errors: DraftErrors;
   hasMoved: boolean;
+  marks: React.ComponentProps<typeof PlaceFields>['marks'];
 }
 
 export function PlaceCheck({ hasMoved, ...props }: PlaceCheckProps) {

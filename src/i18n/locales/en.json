@@ -1252,7 +1252,7 @@
       "result": "Result"
     },
     "status": {
-      "to_check": "Sent on {{date}}. Check it so an admin can see it.",
+      "to_check": "Sent on {{date}}. Check it so an admin can see it. After that you won’t be able to change it.",
       "pending": "Sent on {{date}}. An admin will review it and you’ll see the result here.",
       "approved": "Approved on {{date}}. The change is in the app.",
       "rejected": "Rejected on {{date}}."
@@ -1303,8 +1303,8 @@
       "text": "You made it offline, so we tried to fill in what was missing from the point on the map. It’s approximate: correct or complete anything that needs it.",
       "moved": "You’ve moved the point. Check that the town, region and altitude are still correct.",
       "rest": "Everything else",
-      "note": "Once you accept it, an admin will review it and you won’t be able to change it.",
-      "accept": "Accept and send",
+      "accept": "Send",
+      "cancel": "Cancel",
       "accepted": "Proposal accepted",
       "done": "This proposal can’t be changed any more"
     }

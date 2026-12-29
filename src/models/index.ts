@@ -209,6 +209,9 @@ export interface Renovation {
 export type RefugeProposalAction = 'create' | 'update' | 'delete';
 export type RefugeProposalStatus = 'to_check' | 'pending' | 'approved' | 'rejected';
 
+export const PLACE_FIELDS = ['region', 'departement', 'altitude'] as const;
+export type PlaceField = (typeof PLACE_FIELDS)[number];
+
 export interface ProposalChanges {
   payload: Partial<Location>;
   comment?: string | null;
@@ -221,6 +224,7 @@ export interface RefugeProposal {
   action: RefugeProposalAction;
   payload: any;
   unreadable_fields?: string[];
+  fields_to_check?: readonly PlaceField[];
   comment: string | null;
   status: RefugeProposalStatus;
   creator_uid: string;

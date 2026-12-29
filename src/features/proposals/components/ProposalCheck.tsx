@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Body, Column, Field, Footer, SubmitButton, SubmitError, Text, spacing, useSnackbar } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
-import type { Location, ProposalChanges, RefugeProposal } from '../../../models';
+import { PLACE_FIELDS, type Location, type ProposalChanges, type RefugeProposal } from '../../../models';
 import { ALREADY_CONFIRMED_CODE, POSSIBLE_DUPLICATES_CODE, type PossibleDuplicate } from '../../../repositories';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
@@ -40,6 +40,9 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
     setErrors((current) => ({ ...current, latitude: undefined, longitude: undefined }));
     setOpen('coord');
   });
+  const hasMoved = isChanged(original, draft, FIELDS.coord);
+  const marks = Object.fromEntries(PLACE_FIELDS.filter((field) => hasMoved || proposal.fields_to_check?.includes(field) || isChanged(original, draft, [field]))
+    .map((field) => [field, isChanged(original, draft, [field]) ? 'done' : 'check'] as const));
   const pickOnMap = () => {
     const { latitude, longitude } = parseCoordinates(draft) ? draft : original;
     navigation.navigate('ProposalPoint', { id: proposal.id, latitude, longitude });
@@ -67,28 +70,30 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
     <>
       <Body aboveFooter gap={26} padding={styles.body}>
         {status}
-        <PlaceCheck value={draft} onChange={set} errors={errors} hasMoved={isChanged(original, draft, FIELDS.coord)} />
+        <PlaceCheck value={draft} onChange={set} errors={errors} hasMoved={hasMoved} marks={marks} />
         <Column gap={spacing.s10}>
           <Text variant="section">{t('propose.check.rest')}</Text>
           <DraftSections sections={SECTIONS} original={original} draft={draft} onChange={set} errors={errors} open={open} onOpen={setOpen} onPickPoint={pickOnMap} />
         </Column>
         <Field testID="check-comment" label={t('newRefuge.comment')} optional area={48} maxLength={LIMITS.comment} placeholder={t('newRefuge.commentPlaceholder')} value={comment} onChangeText={setComment} />
-        <WithdrawProposal proposal={proposal} />
         <DuplicateNotes duplicates={duplicates} />
         <SubmitError />
       </Body>
-      <Footer vertical note={t('propose.check.note')}>
-        <SubmitButton
-          testID="confirm-proposal"
-          label={t('propose.check.accept')}
-          validate={validate}
-          action={accept}
-          errorText={errorText}
-          onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
-        />
+      <Footer>
+        <View style={styles.half}><WithdrawProposal proposal={proposal} label={t('propose.check.cancel')} /></View>
+        <View style={styles.half}>
+          <SubmitButton
+            testID="confirm-proposal"
+            label={t('propose.check.accept')}
+            validate={validate}
+            action={accept}
+            errorText={errorText}
+            onDone={() => { show(t('propose.check.accepted')); navigation.popTo('MyProposals'); }}
+          />
+        </View>
       </Footer>
     </>
   );
 }
 
-const styles = StyleSheet.create({ body: { paddingTop: spacing.s14, paddingBottom: 28 } });
+const styles = StyleSheet.create({ body: { paddingTop: spacing.s14, paddingBottom: 28 }, half: { flex: 1 } });

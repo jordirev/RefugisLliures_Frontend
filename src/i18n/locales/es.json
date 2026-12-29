@@ -1252,7 +1252,7 @@
       "result": "Resultado"
     },
     "status": {
-      "to_check": "Enviada el {{date}}. Revísala para que la pueda ver un administrador.",
+      "to_check": "Enviada el {{date}}. Revísala para que la pueda ver un administrador. Después ya no la podrás cambiar.",
       "pending": "Enviada el {{date}}. Un administrador la revisará y verás el resultado aquí.",
       "approved": "Aprobada el {{date}}. El cambio ya está en la app.",
       "rejected": "Rechazada el {{date}}."
@@ -1303,8 +1303,8 @@
       "text": "La hiciste sin conexión y hemos intentado rellenar lo que faltaba según el punto del mapa. Es aproximado: corrige o completa lo que haga falta.",
       "moved": "Has movido el punto. Comprueba que el municipio, la región y la altitud sigan siendo correctos.",
       "rest": "El resto de datos",
-      "note": "Cuando la aceptes, la revisará un administrador y ya no la podrás cambiar.",
-      "accept": "Aceptar y enviar",
+      "accept": "Enviar",
+      "cancel": "Cancelar",
       "accepted": "Propuesta aceptada",
       "done": "Esta propuesta ya no se puede cambiar"
     }

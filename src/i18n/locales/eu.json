@@ -1252,7 +1252,7 @@
       "result": "Emaitza"
     },
     "status": {
-      "to_check": "Bidaltze-eguna: {{date}}. Berrikusi, administratzaile batek ikus dezan.",
+      "to_check": "Bidaltze-eguna: {{date}}. Berrikusi, administratzaile batek ikus dezan. Gero ezingo duzu gehiago aldatu.",
       "pending": "Bidaltze-eguna: {{date}}. Administratzaile batek berrikusiko du, eta hemen ikusiko duzu emaitza.",
       "approved": "Onartze-eguna: {{date}}. Aldaketa aplikazioan dago jada.",
       "rejected": "Baztertze-eguna: {{date}}."
@@ -1303,8 +1303,8 @@
       "text": "Konexiorik gabe egin zenuen, eta falta zena maparen puntuaren arabera betetzen saiatu gara. Gutxi gorabeherakoa da: zuzendu edo osatu behar dena.",
       "moved": "Puntua mugitu duzu. Egiaztatu udalerria, eskualdea eta altitudea oraindik zuzenak direla.",
       "rest": "Gainerako datuak",
-      "note": "Onartu ondoren, administratzaile batek berrikusiko du eta ezingo duzu gehiago aldatu.",
-      "accept": "Onartu eta bidali",
+      "accept": "Bidali",
+      "cancel": "Utzi",
       "accepted": "Proposamena onartuta",
       "done": "Proposamen hau ezin da gehiago aldatu"
     }

@@ -1,4 +1,4 @@
-import { RefugeProposal, RefugeProposalAction, RefugeProposalStatus } from '../../models';
+import { PLACE_FIELDS, RefugeProposal, RefugeProposalAction, RefugeProposalStatus } from '../../models';
 import { RefugeProposalDTO } from '../dto/RefugeProposalDTO';
 import { mapRefugiFromDTO } from './RefugiMapper';
 import { RefugiDTO } from '../dto/RefugiDTO';
@@ -41,6 +41,7 @@ export function mapRefugeProposalFromDTO(dto: RefugeProposalDTO): RefugeProposal
       reviewer_uid: dto.reviewer_uid,
       reviewed_at: dto.reviewed_at,
       rejection_reason: textOrNull(dto.rejection_reason),
+      ...(Array.isArray(dto.fields_to_check) && dto.fields_to_check.length ? { fields_to_check: PLACE_FIELDS.filter((field) => dto.fields_to_check!.includes(field)) } : null),
     };
   } catch (error) {
     console.error('[RefugeProposalMapper] Error mapping proposal:', dto.id, error);

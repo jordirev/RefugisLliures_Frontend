@@ -436,10 +436,27 @@ describe('Revisar un refugi proposat sense connexió', () => {
     await waitFor(() => expect(confirm).toHaveBeenCalledWith('p8', { payload: {} }), WAIT);
   });
 
+  it('els camps que faltaven surten marcats fins que es canvien, i els altres no', async () => {
+    const mine = await proposalRepository.listMine();
+    jest.spyOn(proposalRepository, 'listMine').mockResolvedValue(mine.map((item) => (item.id === 'p8' ? { ...item, fields_to_check: ['region', 'altitude'] } : item)));
+    await renderScreen(ProposalScreen, { id: 'p8' });
+    expect(await screen.findByTestId('refuge-region-check', {}, WAIT)).toBeTruthy();
+    expect(screen.getByTestId('refuge-altitude-check')).toBeTruthy();
+    expect(screen.queryByTestId('refuge-departement-check')).toBeNull();
+    await type('refuge-region', 'Benasc');
+    expect(screen.getByTestId('refuge-region-done')).toBeTruthy();
+    await type('refuge-region', 'Seira');
+    expect(screen.getByTestId('refuge-region-check')).toBeTruthy();
+    await press('correct-coord');
+    await type('correct-latitude-input', '42.53000');
+    expect(screen.getByTestId('refuge-departement-check')).toBeTruthy();
+  });
+
   it('també es pot cancel·lar sense acceptar-la', async () => {
     const cancel = jest.spyOn(proposalRepository, 'cancel').mockResolvedValue(undefined);
     await renderScreen(ProposalScreen, { id: 'p8' });
-    expect(await seeText(t('propose.withdraw.pending.text'))).toBeTruthy();
+    expect(await seeText(t('propose.check.cancel'))).toBeTruthy();
+    expect(screen.queryByText(t('propose.withdraw.pending.text'))).toBeNull();
     await press('withdraw-proposal');
     expect(cancel).not.toHaveBeenCalled();
     await new Promise((resolve) => setTimeout(resolve, READ_MS + 20));

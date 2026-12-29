@@ -1252,7 +1252,7 @@
       "result": "Resultat"
     },
     "status": {
-      "to_check": "Enviada eth {{date}}. Repassa-la entà que la posque veir un administrador.",
+      "to_check": "Enviada eth {{date}}. Repassa-la entà que la posque veir un administrador. Dempús ja non la poderàs cambiar.",
       "pending": "Enviada eth {{date}}. Un administrador la revisarà e veiràs eth resultat ací.",
       "approved": "Aprovada eth {{date}}. Eth cambi ja ei ena app.",
       "rejected": "Refusada eth {{date}}."
@@ -1303,8 +1303,8 @@
       "text": "La heres sense connexion e auem sajat d’aumplir çò que mancaue segons eth punt deth mapa. Ei aproximat: corregís o complèta çò que calgue.",
       "moved": "As botjat eth punt. Compròva qu’eth municipi, era region e era altitud encara siguen corrèctes.",
       "rest": "Era rèsta de donades",
-      "note": "Quan l’acceptes, la revisarà un administrador e ja non la poderàs cambiar.",
-      "accept": "Acceptar e enviar",
+      "accept": "Enviar",
+      "cancel": "Anullar",
       "accepted": "Proposta acceptada",
       "done": "Aguesta proposta ja non se pòt cambiar"
     }

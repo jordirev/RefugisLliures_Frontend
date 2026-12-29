@@ -8,7 +8,7 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { useTwoTaps } from '../../shared/useTwoTaps';
 import { REVIEW_ERRORS } from '../proposalView';
 
-export function WithdrawProposal({ proposal: { id, status } }: { proposal: RefugeProposal }) {
+export function WithdrawProposal({ proposal: { id, status }, label }: { proposal: RefugeProposal; label?: string }) {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { show } = useSnackbar();
@@ -23,14 +23,14 @@ export function WithdrawProposal({ proposal: { id, status } }: { proposal: Refug
       <SubmitButton
         testID="withdraw-proposal"
         kind={armed ? 'danger' : 'dangerSoft'}
-        label={armed ? prompt : text('action')}
+        label={armed ? prompt : label ?? text('action')}
         retryLabel={armed ? prompt : undefined}
         validate={() => tap(id, `${prompt}. ${text('text')}`)}
         action={() => (isReviewed ? remove(id) : cancel(id))}
         errorText={(error) => submitErrorText(error, t, REVIEW_ERRORS)}
         onDone={() => { show(text('done')); navigation.popTo('MyProposals'); }}
       />
-      <Text variant="small" tone="soft" align="center">{text('text')}</Text>
+      {label ? null : <Text variant="small" tone="soft" align="center">{text('text')}</Text>}
     </Column>
   );
 }

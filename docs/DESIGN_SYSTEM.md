@@ -59,6 +59,7 @@ Un formulari amb canvis per desar pot aturar la sortida amb `features/shared/use
 ## Moviment
 - Reanimated 4 amb animacions CSS. Els estils amb `animationName` van en un `const motion = {...} as any`, **fora** de `StyleSheet.create`, que només valida estils normals.
 - Entrar i respondre: `easeOut`. Moure's d'un lloc a un altre: `easeInOut`. Plegar (`Fold`): `easeFoldAway`, perquè amb `easeOut` el que hi ha a sota puja de cop. Uns quants `DisclosureRow` seguits van dins d'un `Accordion`: en obrir-ne un es tanca l'altre. En obrir-ne un, el `Body` es desplaça just el que cal perquè es vegi sencer per sobre de la barra del sistema (`components/reveal.ts`).
+- `Field` amb `mark`: `check` (groc, per repassar) o `done` (verd, ja canviat).
 - Els camps fan el mateix: mentre s'hi escriu (`Field`) o en obrir-ne les opcions (`SelectField`, `DisclosureField`), el `Body` els ensenya sencers, entre la capçalera i el peu i per sobre del teclat. El que ajuda a omplir un camp i s'ha de veure alhora, com `PasswordRules`, va a `below`.
 - `Calendar`: els dies triats són rodons i, entre el primer i l'últim, hi ha una sola franja clara per setmana.
 - `RefugeCard`: amb `arrow` (`withArrow` a `RefugeListItem`), la fletxa és part del botó i tota la targeta obre el refugi. `right` és per a un altre botó.
