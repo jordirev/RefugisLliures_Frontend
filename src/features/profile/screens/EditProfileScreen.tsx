@@ -36,7 +36,7 @@ export function EditProfileScreen() {
   return (
     <Screen testID="edit-profile">
       <Header title={t('editProfilePage.title')} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         <Column gap={spacing.s12} align="center" style={styles.photo}>
           <Press testID="avatar-button" accessibilityLabel={t('editProfilePage.photo')} onPress={() => navigation.navigate('ProfilePhoto')}>
             <Avatar name={name} uri={photo?.url} cacheKey={photo?.key} size={132} />
@@ -47,13 +47,8 @@ export function EditProfileScreen() {
         <Field testID="edit-username" label={t('editProfilePage.name')} value={name} onChangeText={(text) => { setName(text); stay(); }} error={nameError} hint={t('editProfilePage.nameHint')} autoComplete="username-new" autoCorrect={false} />
         <SubmitError />
       </Body>
-      <Footer vertical>
-        {asking ? (
-          <>
-            <Text weight="medium" align="center">{t('editProfilePage.unsaved')}</Text>
-            <Button testID="leave-unsaved" kind="neutral" label={t('editProfilePage.leave')} onPress={leave} />
-          </>
-        ) : null}
+      <Footer vertical note={asking ? <Text weight="medium" align="center">{t('editProfilePage.unsaved')}</Text> : null}>
+        {asking ? <Button testID="leave-unsaved" kind="neutral" label={t('editProfilePage.leave')} onPress={leave} /> : null}
         <SubmitButton testID="save-profile" label={t('editProfilePage.save')} validate={validate} action={submit} errorText={(error) => submitErrorText(error, t)} onDone={() => { show(t('editProfilePage.saved')); navigation.goBack(); }} />
       </Footer>
     </Screen>

@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { Avatar, Caret, Card, Column, EmptyState, Fold, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, breakpoints, layout, radius, shadows, spacing, typography, usePullToReload, useScreenBlocked, useScreenInsets, useSnackbar, useSubmitOwner, themed, useColors, useThemed } from '../../../design-system';
+import { Avatar, Caret, Card, Column, EmptyState, Fold, Footer, IconButton, Press, Row, Skeleton, SubmitError, Text, TextAction, breakpoints, layout, radius, shadows, spacing, typography, usePullToReload, useFooterSpace, useScreenBlocked, useSnackbar, useSubmitOwner, themed, useColors, useThemed } from '../../../design-system';
 import { useCreateAnswer, useCreateDoubt, useDeleteAnswer, useDeleteDoubt, useDoubts } from '../../../hooks/useDoubtsQuery';
 import { useIsAdmin } from '../../../hooks/useIsAdmin';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -87,7 +87,7 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { t } = useTranslation();
-  const { bottom } = useScreenInsets();
+  const footer = useFooterSpace();
   const { show } = useSnackbar();
   const queuedText = useQueuedText();
   const pending = useUnsent((job) => (job.kind === 'doubt' || job.kind === 'answer') && job.refugeId === refugeId);
@@ -130,21 +130,21 @@ export function DoubtsSection({ refugeId }: { refugeId: string }) {
   const { width } = useWindowDimensions();
   const placeholder = replyTo ? t('doubt.replyTo', { name: replyName }) : t('doubt.ask');
   return (
-    <View style={styles.flex}>
+    <>
       {isError && !data && !pending.length ? <ErrorState title={t('state.errorGeneric')} onRetry={refetch} /> : isLoading ? (
         <Column gap={spacing.s10} flex={1} style={styles.list}><Skeleton width="100%" height={170} rounded={radius.card} /><Skeleton width="100%" height={140} rounded={radius.card} /></Column>
       ) : (
-        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListHeaderComponent={pending.length ? <View style={styles.pending}><UnsentCards atRefuge items={pending} /></View> : null} ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+        <FlatList testID="doubt-list" refreshControl={refreshControl} style={styles.flex} data={doubts} keyExtractor={(item) => item.id} renderItem={({ item }) => <DoubtCard doubt={item} refugeId={refugeId} onReply={reply} />} ItemSeparatorComponent={Gap} ListHeaderComponent={pending.length ? <View style={styles.pending}><UnsentCards atRefuge items={pending} /></View> : null} ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('doubt.emptyTitle')} text={t('doubt.emptyText')} />} contentContainerStyle={[styles.list, { paddingBottom: spacing.s12 + footer }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
       )}
-      <Column gap={spacing.s8} style={[styles.composer, { paddingBottom: bottom - 2 }]}>
+      <Footer vertical>
         <SubmitError />
         <Row gap={spacing.s6} style={styles.box}>
           {replyTo ? <IconButton testID="cancel-reply" icon="close" iconSize={18} color={colors.textSoft} label={t('doubt.cancelReply')} onPress={() => setReplyTo(null)} style={styles.cancel} /> : null}
           <TextInput ref={input} testID="doubt-input" value={text} onChangeText={setText} editable={!blocked} multiline {...ONE_ROW} maxLength={MESSAGE_MAX} placeholder={placeholder} placeholderTextColor={colors.textSoft} accessibilityLabel={replyTo ? placeholder : t('doubt.askLabel')} maxFontSizeMultiplier={1.4} style={[styles.input, width < breakpoints.compact ? styles.inputCompact : null]} />
           <IconButton testID="doubt-send" icon="arrowUp" look="solid" strokeWidth={2.2} label={t('doubt.send')} busy={isBusy} disabled={!message} onPress={send} />
         </Row>
-      </Column>
-    </View>
+      </Footer>
+    </>
   );
 }
 
@@ -165,8 +165,7 @@ const sheet = themed((colors) => StyleSheet.create({
   answers: { paddingTop: spacing.s4, paddingBottom: spacing.s8, borderTopWidth: 1, borderTopColor: colors.line },
   answer: { paddingVertical: spacing.s12, paddingHorizontal: spacing.s16 },
   answerAction: { marginVertical: -10, marginRight: -12 },
-  composer: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingTop: spacing.s8, paddingHorizontal: layout.gutter },
-  box: { minHeight: 54, paddingVertical: 4, paddingRight: 4, paddingLeft: 19, borderRadius: 27, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, boxShadow: shadows.low },
+  box: { minHeight: 54, marginBottom: -2, paddingVertical: 4, paddingRight: 4, paddingLeft: 19, borderRadius: 27, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, boxShadow: shadows.low },
   cancel: { marginLeft: -15 },
   inputCompact: { fontSize: typography.small.fontSize },
   input: { ...typography.body, lineHeight: 20, flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, paddingTop: 12, paddingBottom: 12, color: colors.text, outlineStyle: 'none' } as any,

@@ -36,7 +36,7 @@ export function RejectProposalScreen() {
   return (
     <Screen testID="reject-screen">
       <Header title={t('propose.rejectTitle')} subtitle={nameOf(proposal)} />
-      <Body aboveFooter gap={22} padding={styles.body}>
+      <Body gap={22} padding={styles.body}>
         <Column gap={spacing.s10}>
           <Text variant="card">{t('propose.whyReject')}</Text>
           <Card><Rows>{REASONS.map((value) => <RadioRow key={value} testID={`reason-${value}`} title={t(`propose.rejectReasons.${value}`)} selected={reason === value} onPress={() => setReason(value)} />)}</Rows></Card>

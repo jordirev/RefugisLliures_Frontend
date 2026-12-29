@@ -25,7 +25,7 @@ function CreatePassword() {
   return (
     <Screen testID="create-password">
       <Header title={t('newPass.title')} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         <Text>{t('newPass.text', { email: firebaseUser?.email ?? '' })}</Text>
         <Field testID="new-password" label={t('changePass.new')} password value={next} onChangeText={setNext} error={error} autoComplete="new-password" below={<PasswordRules password={next} />} />
         <SubmitError />
@@ -53,7 +53,7 @@ function ChangePassword() {
   return (
     <Screen testID="change-password">
       <Header title={t('changePass.title')} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         <Field testID="current-password" label={t('changePass.current')} password value={current} onChangeText={setCurrent} error={errors.current} autoComplete="current-password" />
         <Field testID="new-password" label={t('changePass.new')} password value={next} onChangeText={setNext} error={errors.next} autoComplete="new-password" below={<PasswordRules password={next} />} />
         <SubmitError />

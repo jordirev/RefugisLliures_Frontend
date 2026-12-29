@@ -128,7 +128,7 @@ export function RenovationScreen() {
   return (
     <Screen testID="renovation-visitor">
       <Header title={t('reform.detail')} />
-      <Body aboveFooter gap={26} padding={styles.visitorBody}>
+      <Body gap={26} padding={styles.visitorBody}>
         {when(t('reform.peopleJoined', { count: people.length }))}
         {place}
         {plan}

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
-import { Button, EmptyState, spacing } from '../../design-system';
+import { Button, EmptyState, spacing, useFooterSpace } from '../../design-system';
 import { useTranslation } from '../../hooks/useTranslation';
 import { serverStatus } from '../../services/serverStatus';
 import { useIsOffline } from './useConnectivity';
@@ -11,6 +11,7 @@ export function ErrorState({ title, onRetry, inList = false }: { title: string; 
   const { t } = useTranslation();
   const isOffline = useIsOffline();
   const server = useServerState();
+  const footer = useFooterSpace();
   useEffect(() => serverStatus.suspect(), []);
   const reason = isOffline ? 'state.errorOffline' : server === 'down' ? 'state.errorText' : 'state.errorOther';
   const message = (
@@ -19,7 +20,7 @@ export function ErrorState({ title, onRetry, inList = false }: { title: string; 
     </EmptyState>
   );
   if (inList) return message;
-  return <UpperThird style={styles.host}>{message}</UpperThird>;
+  return <UpperThird style={[styles.host, { paddingBottom: spacing.s8 + footer }]}>{message}</UpperThird>;
 }
 
 const styles = StyleSheet.create({

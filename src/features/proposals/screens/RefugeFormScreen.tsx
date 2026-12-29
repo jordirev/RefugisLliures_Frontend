@@ -150,7 +150,7 @@ export function RefugeFormScreen() {
     <Screen testID="refuge-form">
       <Header title={t('newRefuge.title')} subtitle={t('newRefuge.step', { step: step + 1, total: STEPS.length })} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
       <Steps steps={steps} current={step} from={previous} />
-      <Body aboveFooter key={step} gap={step === 3 ? spacing.s16 : step === 2 ? spacing.s24 : spacing.s20} padding={styles.body}>
+      <Body key={step} gap={step === 3 ? spacing.s16 : step === 2 ? spacing.s24 : spacing.s20} padding={styles.body}>
         {step === 1 ? (
           <>
             {approximate || approximateAltitude ? <Note kind="warning" text={t(approximate && approximateAltitude ? 'newRefuge.autofillAll' : approximate ? 'newRefuge.autofill' : 'newRefuge.autofillAltitude')} /> : null}
