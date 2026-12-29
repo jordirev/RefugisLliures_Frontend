@@ -109,8 +109,10 @@
       "ageNotConfirmed": "Has de confirmar la teva edat abans de pujar fotos o vídeos",
       "userBlocked": "El teu compte està bloquejat per incompliment de les normes i no pot publicar contingut",
       "notOwner": "Només el creador de l'experiència hi pot afegir fotos",
+      "renovationNotFinished": "Podràs penjar fotos quan s’acabi la reforma.",
+      "notParticipant": "Només hi poden penjar fotos les persones que van anar a la reforma.",
       "tooManyPendingUploads": "Tens massa pujades en curs. Espera que acabin i torna-ho a provar",
-      "notFound": "El refugi o l'experiència ja no existeix",
+      "notFound": "El refugi, l’experiència o la reforma ja no existeix",
       "uploadFailed": "No s'han pogut pujar els fitxers. Torna-ho a provar",
       "noSpace": "No hi ha prou espai al mòbil per desar els fitxers. Allibera’n o tria’n menys."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "El teu compte està bloquejat per incompliment de les normes i no pot publicar contingut",
     "ageNotConfirmed": "Has de confirmar que tens 16 anys o més abans de publicar contingut",
     "notOwner": "No tens permís per eliminar aquest contingut: només el seu creador o un administrador ho pot fer",
-    "expelled": "El creador t'ha expulsat d'aquesta reforma i no t'hi pots tornar a unir"
+    "expelled": "El creador t'ha expulsat d'aquesta reforma i no t'hi pots tornar a unir",
+    "renovationFinished": "Aquesta reforma ja s’ha acabat i les dates no es poden canviar.",
+    "renovationNotStarted": "Encara no ha començat. Si no es farà, cancel·la-la."
   },
   "ds": {
     "letters": "Salta a una lletra",
@@ -743,6 +747,8 @@
       "other": "«{{name}}» no s’ha pogut preparar i no s’enviarà."
     },
     "source": "Foto de {{name}}. Obre la pàgina del refugi",
+    "seeRenovation": "Veure la reforma",
+    "renovation": "Reforma",
     "viewer": {
       "close": "Tancar",
       "count": "{{index}} de {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Treure {{name}} de la reforma",
     "kicked": "Has tret {{name}}",
     "cancel": "Cancel·lar la reforma",
+    "photosAsk": "Si tens fotos de com ha quedat el refugi, penja-les. Sortiran aquí i a la fitxa del refugi.",
+    "photos": "Com ha quedat",
+    "finishDone": "Reforma acabada",
+    "finishText_other": "Es tancarà avui i avisarem les {{count}} persones apuntades perquè pengin fotos de com ha quedat. No es pot desfer.",
+    "finishText_one": "Es tancarà avui i avisarem la persona apuntada perquè pengi fotos de com ha quedat. No es pot desfer.",
+    "finishText_zero": "Es tancarà avui i hi podràs penjar fotos de com ha quedat. No es pot desfer.",
+    "finish": "Ja s’ha acabat la reforma",
     "cancelText_zero": "No es pot desfer.",
     "cancelText_one": "La persona apuntada la deixarà de veure. No es pot desfer.",
     "cancelText_other": "Les {{count}} persones apuntades la deixaran de veure. No es pot desfer.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "Gent a la teva reforma",
         "text": "Quan algú s’apunta a una reforma que organitzes"
+      },
+      "renovation_finished": {
+        "title": "Reformes acabades",
+        "text": "Quan s’acaba una reforma on vas, per si en vols penjar fotos"
       },
       "doubt_answers": {
         "title": "Respostes als teus dubtes",

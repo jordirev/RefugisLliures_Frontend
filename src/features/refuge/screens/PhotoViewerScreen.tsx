@@ -16,9 +16,9 @@ import { useAuthor } from '../../shared/useAuthor';
 import { VideoPlayer } from '../../shared/VideoPlayer';
 import { useUndoableRemoval } from '../../shared/useUndoableRemoval';
 import { ZoomablePhoto } from '../../shared/ZoomablePhoto';
-import { SourceTag, sourceName } from '../components/SourceTag';
-import { photoDate } from '../photoGroups';
-import { useRefugePhotos } from '../useRefugeSheet';
+import { RenovationTag, SourceTag, sourceName } from '../../shared/PhotoTags';
+import { photoDate } from '../../shared/photoGroups';
+import { useRefugePhotos } from '../../shared/useRefugePhotos';
 
 function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; width: number; height: number; active: boolean; onZoom: (zoomed: boolean) => void }) {
   const styles = useThemed(sheet);
@@ -33,7 +33,7 @@ function Page({ photo, width, height, active, onZoom }: { photo: ImageMetadata; 
 
 const textKey = (photo: ImageMetadata, text: 'more' | 'report' | 'moderate' | 'delete' | 'deleted') => `photo.viewer.${isVideo(photo) ? 'video.' : ''}${text}`;
 
-function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }) {
+function Caption({ photo, inRenovation, onMore }: { photo: ImageMetadata; inRenovation: boolean; onMore: () => void }) {
   const { t, i18n } = useTranslation();
   const { name, avatar } = useAuthor(photo.creator_uid);
   const imported = sourceName(photo.external_source_url) !== null;
@@ -43,11 +43,14 @@ function Caption({ photo, onMore }: { photo: ImageMetadata; onMore: () => void }
       <Column flex={1} gap={imported ? spacing.s4 : 0}>
         {imported ? <SourceTag url={photo.external_source_url} /> : <Text weight="semibold" tone="onBrand" numberOfLines={1}>{name}</Text>}
         <Text variant="small" tone="onBrandSoft">{formatLongDate(photoDate(photo), i18n.language)}</Text>
+        {inRenovation ? null : <RenovationTag id={photo.renovation_id} style={captionStyles.renovation} />}
       </Column>
       <IconButton testID="photo-more" icon="more" iconSize={24} look="onDark" label={t(textKey(photo, 'more'))} onPress={onMore} />
     </Row>
   );
 }
+
+const captionStyles = StyleSheet.create({ renovation: { marginTop: spacing.s6 } });
 
 export function PhotoViewerScreen() {
   const styles = useThemed(sheet);
@@ -55,7 +58,7 @@ export function PhotoViewerScreen() {
   const navigation = useAppNavigation();
   const goBack = useGoBack();
   const { params } = useRoute<RouteProp<RootStackParamList, 'PhotoViewer'>>();
-  const { refugeId, photoKey } = params;
+  const { refugeId, photoKey, renovationId } = params;
   const { width } = useWindowDimensions();
   const { top, bottom } = useScreenInsets();
   const { firebaseUser } = useAuth();
@@ -63,7 +66,7 @@ export function PhotoViewerScreen() {
   const { data: reports } = useMediaReports('pending', isAdmin);
   const { hidden, remove } = useUndoableRemoval();
   const { mutateAsync: deletePhoto } = useDeleteRefugeMedia();
-  const { photos: all, isLoading } = useRefugePhotos(refugeId);
+  const { photos: all, isLoading } = useRefugePhotos(refugeId, renovationId);
   const photos = all.filter((item) => !hidden.has(item.key));
   const [currentKey, setCurrentKey] = useState(photoKey);
   const [zoomed, setZoomed] = useState(false);
@@ -127,7 +130,7 @@ export function PhotoViewerScreen() {
         {!isLoading && !photo ? <View style={styles.gone}><Text tone="onBrand" align="center">{t('photo.viewer.gone')}</Text></View> : null}
       </View>
       {menuOpen ? <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel={t('photo.viewer.close')} /> : null}
-      {photo ? <View style={[styles.caption, { paddingBottom: bottom + 12 }]}><Caption photo={photo} onMore={() => setMenuOpen(!menuOpen)} /></View> : null}
+      {photo ? <View style={[styles.caption, { paddingBottom: bottom + 12 }]}><Caption photo={photo} inRenovation={!!renovationId} onMore={() => setMenuOpen(!menuOpen)} /></View> : null}
       {menuOpen ? <View style={[styles.menu, { bottom: bottom + 66 }]}><Menu items={menu} /></View> : null}
     </Screen>
   );

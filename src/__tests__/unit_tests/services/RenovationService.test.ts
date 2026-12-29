@@ -55,6 +55,31 @@ describe('RenovationService', () => {
     });
   });
 
+  describe('finishRenovation', () => {
+    const answer = (status: number, body: unknown) => (apiPost as jest.Mock).mockResolvedValue({ ok: status < 400, status, statusText: '', json: jest.fn().mockResolvedValue(body) });
+
+    it('la dona per acabada', async () => {
+      answer(200, { id: 'r', finished_at: 'x' });
+      await expect(RenovationService.finishRenovation('r')).resolves.toEqual({ id: 'r', finished_at: 'x' });
+      expect(apiPost).toHaveBeenCalledWith(`${API_BASE_URL}/renovations/r/finish/`, {});
+    });
+
+    it.each([
+      [409, { error: 'x', code: 'renovation_not_started', message: 'Encara no' }, 'renovation_not_started'],
+      [403, { error: 'x', code: 'not_owner', message: 'No' }, 'not_owner'],
+      [403, { error: 'No ets el creador' }, 'not_owner'],
+      [403, { error: 'user_blocked', code: 'user_blocked' }, 'user_blocked'],
+    ])('%s %j', async (status, body, code) => {
+      answer(status, body);
+      await expect(RenovationService.finishRenovation('r')).rejects.toMatchObject({ status, code });
+    });
+  });
+
+  it('canviar les dates d\'una d\'acabada no es confon amb un solapament', async () => {
+    (apiPatch as jest.Mock).mockResolvedValue({ ok: false, status: 409, json: jest.fn().mockResolvedValue({ error: 'renovation_finished', code: 'renovation_finished', message: 'Ja' }) });
+    await expect(RenovationService.updateRenovation('r', { fin_date: '2026-01-01' })).rejects.toMatchObject({ name: 'ApiError', code: 'renovation_finished' });
+  });
+
   describe('getFinishedRenovations', () => {
     it('demana les acabades de l\'usuari', async () => {
       (apiGet as jest.Mock).mockResolvedValue({ ok: true, json: jest.fn().mockResolvedValue([{ id: 'r' }]) });

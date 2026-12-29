@@ -14,7 +14,8 @@ export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...
 export const descriptionOf = ({ creator_uid, description }: Renovation) => (creator_uid === ERASED_USER && description === '-' ? '' : description);
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
-export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < getTodayMadridDateString();
+export const isOver = (item: Pick<Renovation, 'fin_date' | 'finished_at'>) => !!item.finished_at || item.fin_date < getTodayMadridDateString();
+export const hasStarted = (item: Pick<Renovation, 'ini_date'>) => item.ini_date <= getTodayMadridDateString();
 
 const sameMonth = (from: string, to: string) => from.slice(0, 7) === to.slice(0, 7);
 

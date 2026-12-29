@@ -11,6 +11,7 @@ export interface UploadMediaVariables {
   target: UploadTarget;
   refugeId?: string;
   experienceId?: string;
+  renovationId?: string;
   uid?: string;
   files: PreparedMediaFile[];
 }
@@ -25,6 +26,8 @@ const UPLOAD_ERRORS: Record<string, string> = {
   age_not_confirmed: 'media.errors.ageNotConfirmed',
   user_blocked: 'media.errors.userBlocked',
   not_owner: 'media.errors.notOwner',
+  not_participant: 'media.errors.notParticipant',
+  renovation_not_finished: 'media.errors.renovationNotFinished',
   too_many_pending_uploads: 'media.errors.tooManyPendingUploads',
   not_found: 'media.errors.notFound',
   rate_limited: 'contentErrors.rateLimited',

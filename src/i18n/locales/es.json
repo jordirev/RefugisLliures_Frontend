@@ -109,8 +109,10 @@
       "ageNotConfirmed": "Debes confirmar tu edad antes de subir fotos o vídeos",
       "userBlocked": "Tu cuenta está bloqueada por incumplir las normas y no puede publicar contenido",
       "notOwner": "Solo el creador de la experiencia puede añadirle fotos",
+      "renovationNotFinished": "Podrás subir fotos cuando termine la reforma.",
+      "notParticipant": "Solo pueden subir fotos las personas que fueron a la reforma.",
       "tooManyPendingUploads": "Tienes demasiadas subidas en curso. Espera a que terminen e inténtalo de nuevo",
-      "notFound": "El refugio o la experiencia ya no existe",
+      "notFound": "El refugio, la experiencia o la reforma ya no existe",
       "uploadFailed": "No se han podido subir los archivos. Vuelve a intentarlo",
       "noSpace": "No hay espacio suficiente en el móvil para guardar los archivos. Libera espacio o elige menos."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "Tu cuenta está bloqueada por incumplir las normas y no puede publicar contenido",
     "ageNotConfirmed": "Debes confirmar que tienes 16 años o más antes de publicar contenido",
     "notOwner": "No tienes permiso para eliminar este contenido: solo su creador o un administrador puede hacerlo",
-    "expelled": "El creador te ha expulsado de esta reforma y no puedes volver a unirte"
+    "expelled": "El creador te ha expulsado de esta reforma y no puedes volver a unirte",
+    "renovationFinished": "Esta reforma ya ha terminado y las fechas no se pueden cambiar.",
+    "renovationNotStarted": "Todavía no ha empezado. Si no se va a hacer, cancélala."
   },
   "ds": {
     "letters": "Saltar a una letra",
@@ -743,6 +747,8 @@
       "other": "«{{name}}» no se ha podido preparar y no se enviará."
     },
     "source": "Foto de {{name}}. Abre la página del refugio",
+    "seeRenovation": "Ver la reforma",
+    "renovation": "Reforma",
     "viewer": {
       "close": "Cerrar",
       "count": "{{index}} de {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Quitar a {{name}} de la reforma",
     "kicked": "Has quitado a {{name}}",
     "cancel": "Cancelar la reforma",
+    "photosAsk": "Si tienes fotos de cómo ha quedado el refugio, súbelas. Saldrán aquí y en la ficha del refugio.",
+    "photos": "Cómo ha quedado",
+    "finishDone": "Reforma terminada",
+    "finishText_other": "Se cerrará hoy y avisaremos a las {{count}} personas apuntadas para que suban fotos de cómo ha quedado. No se puede deshacer.",
+    "finishText_one": "Se cerrará hoy y avisaremos a la persona apuntada para que suba fotos de cómo ha quedado. No se puede deshacer.",
+    "finishText_zero": "Se cerrará hoy y podrás subir fotos de cómo ha quedado. No se puede deshacer.",
+    "finish": "La reforma ya se ha terminado",
     "cancelText_zero": "No se puede deshacer.",
     "cancelText_one": "La persona apuntada dejará de verla. No se puede deshacer.",
     "cancelText_other": "Las {{count}} personas apuntadas dejarán de verla. No se puede deshacer.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "Gente en tu reforma",
         "text": "Cuando alguien se apunta a una reforma que organizas"
+      },
+      "renovation_finished": {
+        "title": "Reformas terminadas",
+        "text": "Cuando termina una reforma a la que vas, por si quieres subir fotos"
       },
       "doubt_answers": {
         "title": "Respuestas a tus dudas",

@@ -4,6 +4,8 @@ export const CODE_TO_KEY: Record<string, string> = {
   user_blocked: 'contentErrors.userBlocked',
   age_not_confirmed: 'contentErrors.ageNotConfirmed',
   not_owner: 'contentErrors.notOwner',
+  renovation_not_started: 'contentErrors.renovationNotStarted',
+  renovation_finished: 'contentErrors.renovationFinished',
   expelled: 'contentErrors.expelled',
   rate_limited: 'contentErrors.rateLimited',
   temporarily_blocked: 'contentErrors.temporarilyBlocked',

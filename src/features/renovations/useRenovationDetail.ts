@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useDeleteRenovation, useJoinRenovation, useLeaveRenovation, useRenovation, useRenovations } from '../../hooks/useRenovationsQuery';
+import { useDeleteRenovation, useFinishRenovation, useJoinRenovation, useLeaveRenovation, useRenovation, useRenovations } from '../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useKnownRefuge } from '../shared/useKnownRefuge';
 import { forgetPendingRemovals, removalSent, useUndoableRemoval } from '../shared/useUndoableRemoval';
@@ -18,6 +18,7 @@ export function useRenovationDetail(id: string) {
   const { mutateAsync: joinRenovation } = useJoinRenovation();
   const { mutateAsync: removeParticipant } = useLeaveRenovation();
   const { mutateAsync: deleteRenovation } = useDeleteRenovation();
+  const { mutateAsync: finishRenovation } = useFinishRenovation();
   const peopleIn = useRenovationPeople();
   const people = useMemo(() => (renovation ? peopleIn(renovation) : []), [peopleIn, renovation]);
   const role: 'organiser' | 'participant' | 'visitor' = renovation?.creator_uid === uid ? 'organiser' : uid && people.includes(uid) ? 'participant' : 'visitor';
@@ -34,6 +35,7 @@ export function useRenovationDetail(id: string) {
     retry: query.refetch,
     join,
     leave: () => removePerson(uid!, t('reform.left')),
+    finish: () => finishRenovation(id),
     cancel: async () => {
       await deleteRenovation({ id: renovation!.id, refugeId: renovation!.refuge_id });
       forgetPendingRemovals((place) => place.startsWith(placeIn(id, '')));

@@ -115,6 +115,7 @@ const remote: Omit<Repositories, 'downloads'> = {
     },
     create: async (input) => mapRenovationFromDTO(await RenovationService.createRenovation(input)),
     update: async (id, input) => mapRenovationFromDTO(await RenovationService.updateRenovation(id, input)),
+    finish: async (id) => mapRenovationFromDTO(await RenovationService.finishRenovation(id)),
     remove: (id) => RenovationService.deleteRenovation(id),
     join: async (id) => mapRenovationFromDTO(await RenovationService.joinRenovation(id)),
     removeParticipant: async (id, uid) => mapRenovationFromDTO(await RenovationService.removeParticipant(id, uid)),

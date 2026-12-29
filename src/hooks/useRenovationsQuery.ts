@@ -63,6 +63,18 @@ export function useUpdateRenovation() {
   });
 }
 
+export function useFinishRenovation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => renovationRepository.finish(id),
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKeys.renovation(data.id), data);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.renovations });
+    },
+  });
+}
+
 export function useDeleteRenovation() {
   const queryClient = useQueryClient();
 

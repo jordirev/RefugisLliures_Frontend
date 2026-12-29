@@ -89,6 +89,7 @@ export interface RenovationRepository {
   getById(id: string): Promise<Renovation | null>;
   create(input: CreateRenovationRequest): Promise<Renovation>;
   update(id: string, input: UpdateRenovationRequest): Promise<Renovation>;
+  finish(id: string): Promise<Renovation>;
   remove(id: string): Promise<void>;
   join(id: string): Promise<Renovation>;
   removeParticipant(id: string, uid: string): Promise<Renovation>;

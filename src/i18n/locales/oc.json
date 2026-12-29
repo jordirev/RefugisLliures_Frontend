@@ -109,8 +109,10 @@
       "ageNotConfirmed": "As de confirmar era tua edat abans de pujar fotos o vidèos",
       "userBlocked": "Eth tòn compde ei bloquejat per incompliment des nòrmes e non pòt publicar contengut",
       "notOwner": "Sonque eth creador dera experiéncia i pòt híger fotos",
+      "renovationNotFinished": "Poderàs híger fotos quan s’acabe era reforma.",
+      "notParticipant": "Sonque es persones que i anèren pòden híger fotos.",
       "tooManyPendingUploads": "As massa pujades en cors. Demòra qu'acaben e torna-ac a provar",
-      "notFound": "Eth refugi o era experiéncia ja non existís",
+      "notFound": "Eth refugi, era experiéncia o era reforma ja non existís",
       "uploadFailed": "Non s'an pogut pujar es fichèrs. Torna-ac a provar",
       "noSpace": "Non i a pro espaci en mobil entà sauvar es fichèrs. Libèra’n o escuelh-ne mens."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "Eth tòn compde ei bloquejat per incompliment des nòrmes e non pòt publicar contengut",
     "ageNotConfirmed": "As de confirmar qu'as 16 ans o mès abans de publicar contengut",
     "notOwner": "Non as permís entà eliminar aguest contengut: sonque eth sòn creador o un administrador ac pòt hèr",
-    "expelled": "Eth creador t'a expulsat d'aguesta reforma e non t'i pòdes tornar a júnher"
+    "expelled": "Eth creador t'a expulsat d'aguesta reforma e non t'i pòdes tornar a júnher",
+    "renovationFinished": "Aguesta reforma ja s’a acabat e es dates non se pòden cambiar.",
+    "renovationNotStarted": "Encara non a començat. Se non se harà, anulla-la."
   },
   "ds": {
     "letters": "Sauta a ua letra",
@@ -743,6 +747,8 @@
       "other": "«{{name}}» non s’a pogut preparar e non s’enviarà."
     },
     "source": "Foto de {{name}}. Dubrís era pagina deth refugi",
+    "seeRenovation": "Veir era reforma",
+    "renovation": "Reforma",
     "viewer": {
       "close": "Barrar",
       "count": "{{index}} de {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Trèir a {{name}} dera reforma",
     "kicked": "As trèt a {{name}}",
     "cancel": "Anullar era reforma",
+    "photosAsk": "S’as fotos de com a quedat eth refugi, hig-les. Sortiràn ací e ena ficha deth refugi.",
+    "photos": "Com a quedat",
+    "finishDone": "Reforma acabada",
+    "finishText_other": "Se barrarà aué e avisaram as {{count}} persones apuntades entà que higen fotos de com a quedat. Non se pòt des·hèr.",
+    "finishText_one": "Se barrarà aué e avisaram ara persona apuntada entà que hige fotos de com a quedat. Non se pòt des·hèr.",
+    "finishText_zero": "Se barrarà aué e i poderàs híger fotos de com a quedat. Non se pòt des·hèr.",
+    "finish": "Era reforma ja s’a acabat",
     "cancelText_zero": "Non se pòt des·hèr.",
     "cancelText_one": "Era persona apuntada la deisharà de veir. Non se pòt des·hèr.",
     "cancelText_other": "Es {{count}} persones apuntades la deisharàn de veir. Non se pòt des·hèr.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "Gent ena tua refòrma",
         "text": "Quan quauqu’un s’apunte a ua refòrma qu’organizes"
+      },
+      "renovation_finished": {
+        "title": "Reformes acabades",
+        "text": "Quan s’acabe ua reforma a on vas, per se vòs híger fotos"
       },
       "doubt_answers": {
         "title": "Respòstes as tòns dobtes",

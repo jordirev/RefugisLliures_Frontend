@@ -24,6 +24,7 @@ const STALE: Record<NotificationKind, readonly string[]> = {
   renovation_changes: queryKeys.renovations,
   renovation_on_visit: queryKeys.renovations,
   renovation_joined: queryKeys.renovations,
+  renovation_finished: queryKeys.renovations,
   doubt_answers: ['doubts'],
   proposals: queryKeys.proposals,
   moderation: queryKeys.users,

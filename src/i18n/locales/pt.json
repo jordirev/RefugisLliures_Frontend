@@ -109,8 +109,10 @@
       "ageNotConfirmed": "Tens de confirmar a tua idade antes de enviares fotos ou vídeos",
       "userBlocked": "A tua conta está bloqueada por incumprimento das regras e não pode publicar conteúdo",
       "notOwner": "Só o criador da experiência lhe pode adicionar fotos",
+      "renovationNotFinished": "Poderás adicionar fotos quando a renovação terminar.",
+      "notParticipant": "Só as pessoas que participaram na renovação podem adicionar fotos.",
       "tooManyPendingUploads": "Tens demasiados envios em curso. Espera que terminem e tenta novamente",
-      "notFound": "O refúgio ou a experiência já não existe",
+      "notFound": "O refúgio, a experiência ou a renovação já não existe",
       "uploadFailed": "Não foi possível enviar os ficheiros. Tenta novamente",
       "noSpace": "Não há espaço suficiente no telemóvel para guardar os ficheiros. Liberta espaço ou escolhe menos."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "A tua conta está bloqueada por incumprimento das regras e não pode publicar conteúdo",
     "ageNotConfirmed": "Tens de confirmar que tens 16 anos ou mais antes de publicares conteúdo",
     "notOwner": "Não tens permissão para eliminar este conteúdo: só o seu criador ou um administrador o pode fazer",
-    "expelled": "O criador expulsou-te desta renovação e não podes voltar a juntar-te"
+    "expelled": "O criador expulsou-te desta renovação e não podes voltar a juntar-te",
+    "renovationFinished": "Esta renovação já terminou e as datas não se podem alterar.",
+    "renovationNotStarted": "Ainda não começou. Se não se vai fazer, cancela-a."
   },
   "ds": {
     "letters": "Ir para uma letra",
@@ -743,6 +747,8 @@
       "other": "Não foi possível preparar «{{name}}» e não será enviado."
     },
     "source": "Foto de {{name}}. Abre a página do refúgio",
+    "seeRenovation": "Ver a renovação",
+    "renovation": "Renovação",
     "viewer": {
       "close": "Fechar",
       "count": "{{index}} de {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Remover {{name}} da renovação",
     "kicked": "Removeste {{name}}",
     "cancel": "Cancelar a renovação",
+    "photosAsk": "Se tens fotos de como ficou o refúgio, adiciona-as. Vão aparecer aqui e na ficha do refúgio.",
+    "photos": "Como ficou",
+    "finishDone": "Renovação concluída",
+    "finishText_other": "Fecha hoje e avisaremos as {{count}} pessoas inscritas para que adicionem fotos de como ficou. Não é possível anular.",
+    "finishText_one": "Fecha hoje e avisaremos a pessoa inscrita para que adicione fotos de como ficou. Não é possível anular.",
+    "finishText_zero": "Fecha hoje e poderás adicionar fotos de como ficou. Não é possível anular.",
+    "finish": "A renovação já terminou",
     "cancelText_zero": "Não é possível anular.",
     "cancelText_one": "A pessoa inscrita deixará de a ver. Não é possível anular.",
     "cancelText_other": "As {{count}} pessoas inscritas deixarão de a ver. Não é possível anular.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "Pessoas na tua renovação",
         "text": "Quando alguém se inscreve numa renovação que organizas"
+      },
+      "renovation_finished": {
+        "title": "Renovações concluídas",
+        "text": "Quando termina uma renovação em que participas, caso queiras adicionar fotos"
       },
       "doubt_answers": {
         "title": "Respostas às tuas dúvidas",

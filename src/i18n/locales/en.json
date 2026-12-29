@@ -109,8 +109,10 @@
       "ageNotConfirmed": "You must confirm your age before uploading photos or videos",
       "userBlocked": "Your account is blocked for breaching the rules and cannot publish content",
       "notOwner": "Only the creator of the experience can add photos to it",
+      "renovationNotFinished": "You can add photos once the repair is finished.",
+      "notParticipant": "Only the people who took part can add photos here.",
       "tooManyPendingUploads": "You have too many uploads in progress. Wait for them to finish and try again",
-      "notFound": "The refuge or experience no longer exists",
+      "notFound": "The refuge, experience or repair no longer exists",
       "uploadFailed": "The files could not be uploaded. Please try again",
       "noSpace": "There isn’t enough space on your phone to save the files. Free some up or choose fewer."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "Your account is blocked for breaching the rules and cannot publish content",
     "ageNotConfirmed": "You must confirm that you are 16 or older before publishing content",
     "notOwner": "You are not allowed to delete this content: only its creator or an admin can",
-    "expelled": "The creator has removed you from this renovation and you cannot join again"
+    "expelled": "The creator has removed you from this renovation and you cannot join again",
+    "renovationFinished": "This repair is already finished, so its dates can’t be changed.",
+    "renovationNotStarted": "It hasn’t started yet. If it won’t go ahead, cancel it."
   },
   "ds": {
     "letters": "Jump to a letter",
@@ -743,6 +747,8 @@
       "other": "“{{name}}” couldn’t be prepared and won’t be sent."
     },
     "source": "Photo from {{name}}. Opens the refuge page",
+    "seeRenovation": "See the repair",
+    "renovation": "Repair",
     "viewer": {
       "close": "Close",
       "count": "{{index}} of {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Remove {{name}} from the repair",
     "kicked": "You removed {{name}}",
     "cancel": "Cancel the repair",
+    "photosAsk": "If you have photos of how the refuge turned out, add them. They’ll show here and on the refuge’s page.",
+    "photos": "How it turned out",
+    "finishDone": "Repair finished",
+    "finishText_other": "It will close today and we’ll ask the {{count}} people who joined for photos of how it turned out. This can’t be undone.",
+    "finishText_one": "It will close today and we’ll ask the person who joined for photos of how it turned out. This can’t be undone.",
+    "finishText_zero": "It will close today and you can add photos of how it turned out. This can’t be undone.",
+    "finish": "The repair is finished",
     "cancelText_zero": "This can’t be undone.",
     "cancelText_one": "The person signed up will no longer see it. This can’t be undone.",
     "cancelText_other": "The {{count}} people signed up will no longer see it. This can’t be undone.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "People joining your repair",
         "text": "When someone joins a repair you organise"
+      },
+      "renovation_finished": {
+        "title": "Finished repairs",
+        "text": "When a repair you’re part of ends, in case you want to add photos"
       },
       "doubt_answers": {
         "title": "Answers to your questions",

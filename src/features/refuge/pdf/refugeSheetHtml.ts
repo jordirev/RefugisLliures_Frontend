@@ -4,8 +4,8 @@ import type { Doubt, Experience, ImageMetadata, Location } from '../../../models
 import { capitalize, formatLongDate, formatMonthYear, localDay } from '../../../utils/dates';
 import { formatAltitude, formatCoordinate } from '../../../utils/numbers';
 import { AMENITIES, conditionOf, kindOf, placeOf } from '../../shared/refugeView';
-import { sourceName } from '../components/SourceTag';
-import { photoDate } from '../photoGroups';
+import { sourceName } from '../../shared/PhotoTags';
+import { photoDate } from '../../shared/photoGroups';
 import { esc, pageStyles, paragraphs, type PdfFonts } from '../../shared/pdf/page';
 
 export const MAP = { width: 694, height: 300 };

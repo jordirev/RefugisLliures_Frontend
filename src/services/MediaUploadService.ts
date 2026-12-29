@@ -47,11 +47,11 @@ const INTENT_TIMEOUT_MS = 30_000;
 const CONFIRM_TIMEOUT_MS = 3 * 60_000;
 const STALL_MS = 30_000;
 
-export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', 'not_owner'] as const;
+export const UPLOAD_INTENT_ERROR_CODES = ['age_not_confirmed', 'user_blocked', 'not_owner', 'not_participant'] as const;
 
 export const TOO_MANY_PENDING_UPLOADS_CODE = 'too_many_pending_uploads';
 
-export type UploadTarget = 'refuge' | 'experience' | 'avatar';
+export type UploadTarget = 'refuge' | 'experience' | 'renovation' | 'avatar';
 
 export interface PickedAsset {
   uri: string;
@@ -89,6 +89,7 @@ export interface UploadIntentRequestDTO {
   target: UploadTarget;
   refuge_id?: string;
   experience_id?: string;
+  renovation_id?: string;
   rights_confirmed: true;
   files: Array<{ content_type: string; size: number; taken_at?: string }>;
 }
@@ -125,6 +126,7 @@ export interface UploadFilesParams {
   target: UploadTarget;
   refugeId?: string;
   experienceId?: string;
+  renovationId?: string;
   files: PreparedMediaFile[];
   onProgress?: (progress: number) => void;
 }
@@ -194,7 +196,7 @@ function isGone(uri: string): boolean {
 }
 
 const spareIntents = new Map<string, { intent: UploadIntentDTO; until: number }>();
-const spareKey = ({ target, refugeId, experienceId }: UploadFilesParams, file: PreparedMediaFile) => [target, refugeId, experienceId, file.uri].join('|');
+const spareKey = ({ target, refugeId, experienceId, renovationId }: UploadFilesParams, file: PreparedMediaFile) => [target, refugeId, experienceId, renovationId, file.uri].join('|');
 
 export class MediaUploadService {
   static validateAsset(asset: PickedAsset, options: { imagesOnly?: boolean } = {}): MediaValidationResult {
@@ -407,7 +409,7 @@ export class MediaUploadService {
   }
 
   private static async intentsFor(params: UploadFilesParams): Promise<Array<UploadIntentDTO | undefined>> {
-    const { target, refugeId, experienceId, files } = params;
+    const { target, refugeId, experienceId, renovationId, files } = params;
     const spare = files.map((file) => {
       const found = spareIntents.get(spareKey(params, file));
       return found && found.until > Date.now() ? found.intent : undefined;
@@ -422,6 +424,7 @@ export class MediaUploadService {
     };
     if (refugeId && target !== 'avatar') body.refuge_id = refugeId;
     if (experienceId && target === 'experience') body.experience_id = experienceId;
+    if (renovationId && target === 'renovation') body.renovation_id = renovationId;
     const created = await MediaUploadService.createUploadIntents(body);
     return files.map((file, index) => spare[index] ?? created[missing.indexOf(file)]);
   }
@@ -507,6 +510,7 @@ export class MediaUploadService {
       const code = extractApiErrorCode(data, [TOO_MANY_PENDING_UPLOADS_CODE]) || TOO_MANY_PENDING_UPLOADS_CODE;
       return new MediaUploadError(String(message), code, status, data);
     }
+    if (status === 409) return new MediaUploadError(String(message), extractApiErrorCode(data, ['renovation_not_finished']) || 'unknown', status, data);
     if (status === 404) return new MediaUploadError(String(message), 'not_found', status, data);
     if (status === 400) return new MediaUploadError(String(message), 'validation', status, data);
     if (status === 401) return new MediaUploadError(String(message), 'unauthenticated', status, data);

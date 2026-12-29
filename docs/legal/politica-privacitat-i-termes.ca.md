@@ -19,7 +19,7 @@ Aquesta política s'aplica als usuaris de l'app **Refugis Lliures** (l'«App») 
 | Compte | Nom d'usuari, correu electrònic, idioma, identificador de Firebase. La contrasenya la gestiona Firebase Authentication i nosaltres no la veiem. | Tu / Google (si entres amb Google) |
 | Verificació d'edat | Data i hora en què vas confirmar que tens 16 anys o més. **No guardem la teva data de naixement**: només la fem servir en el moment de comprovar l'edat. | Tu |
 | Perfil i activitat | Avatar, refugis preferits i visitats, visites/ocupació previstes, experiències i comentaris, dubtes i respostes, propostes de canvi de refugis, reformes, comptadors (fotos, experiències) | Tu |
-| Fotografies i vídeos | Imatges i vídeos que puges a refugis, experiències o com a avatar | Tu |
+| Fotografies i vídeos | Imatges i vídeos que puges a refugis, experiències, reformes o com a avatar | Tu |
 | Metadades de les fotos | Data de presa, mida i dimensions. **Eliminem en pujar el fitxer la ubicació GPS, el model del dispositiu i la resta de metadades incrustades.** La data de presa, la data de pujada i l'autoria es desen només a la base de dades de l'App, no dins del fitxer. | El fitxer / l'App |
 | Moderació | Denúncies que fas o que reps, motius, decisions, avisos i infraccions acumulades | Tu / altres usuaris / nosaltres |
 | Dades tècniques | Registres d'accés i d'accions (identificador d'usuari, acció, data), adreça IP, que rep el servidor i que només desem convertida en un codi per al control d'abusos; dades de l'app i del telèfon per comprovar que són autèntics. Si actives les notificacions, l'identificador del mòbil | Automàtic |
@@ -46,7 +46,7 @@ No demanem ni analitzem de manera intencionada categories especials de dades (sa
 
 ## 4. Les teves fotografies
 
-- **Visibilitat.** Les fotos de refugis i experiències són visibles per a **tots els usuaris registrats** de l'App. L'avatar és visible per als altres usuaris al costat del teu contingut. No hi ha fotos privades.
+- **Visibilitat.** Les fotos de refugis, experiències i reformes són visibles per a **tots els usuaris registrats** de l'App. L'avatar és visible per als altres usuaris al costat del teu contingut. No hi ha fotos privades.
 - **Emmagatzematge privat.** Els fitxers es guarden en un emmagatzematge no públic. Només s'hi accedeix amb enllaços temporals signats (caduquen en 1 hora) i amb noms aleatoris no previsibles.
 - **Eliminem la ubicació GPS i les dades del dispositiu** de cada fitxer en pujar-lo. Les imatges es tornen a codificar i se'n generen versions reduïdes per agilitzar la descàrrega.
 - **Només les fem servir per oferir el servei.** No les venem, no les fem servir per a publicitat ni per entrenar models d'intel·ligència artificial.

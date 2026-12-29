@@ -10,4 +10,5 @@ export interface RenovationDTO {
      * (també a les reformes passades d'un creador esborrat, `creator_uid: 'unknown'`) */
     group_link?: string;
     participants_uids?: string[] | null;
+    finished_at?: string | null;
 }

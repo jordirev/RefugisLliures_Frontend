@@ -19,7 +19,7 @@ export function UploadPhotosScreen() {
   const { t } = useTranslation();
   const navigation = useAppNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, 'UploadPhotos'>>();
-  const { refugeId } = params;
+  const { refugeId, renovationId } = params;
   const { refuge } = useKnownRefuge(refugeId);
   const { show } = useSnackbar();
   const picker = useMediaPicker();
@@ -27,7 +27,7 @@ export function UploadPhotosScreen() {
   const queuedText = useQueuedText();
 
   const publish = async () => {
-    const { uploaded, failed, queued } = await sendMedia({ refugeId }, picker.files);
+    const { uploaded, failed, queued } = await sendMedia({ refugeId, renovationId }, picker.files);
     if (!failed.length) {
       show(queued ? queuedText : t('photo.upload.done', { count: uploaded.length }));
       return;
@@ -60,7 +60,7 @@ export function UploadPhotosScreen() {
           action={publish}
           timeoutMs={UPLOAD_TIMEOUT_MS}
           errorText={(error) => error?.uploadReason ?? t(getUploadErrorKey(error?.code), { max: MAX_FILES, seconds: 60 })}
-          onDone={() => navigation.popTo('Refuge', { id: refugeId, section: 'photos' })}
+          onDone={() => (renovationId ? navigation.popTo('Renovation', { id: renovationId }) : navigation.popTo('Refuge', { id: refugeId, section: 'photos' }))}
         />
       </Footer>
     </Screen>

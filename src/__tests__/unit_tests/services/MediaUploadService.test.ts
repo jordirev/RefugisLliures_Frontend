@@ -235,6 +235,7 @@ describe('MediaUploadService', () => {
       [{ error: 'age_not_confirmed' }, 'age_not_confirmed'],
       [{ code: 'user_blocked', message: 'Compte bloquejat' }, 'user_blocked'],
       [{ detail: 'not_owner' }, 'not_owner'],
+      [{ error: 'not_participant', code: 'not_participant' }, 'not_participant'],
     ])('tradueix el 403 %o al codi %s', async (respBody, code) => {
       mockedApiPost.mockResolvedValue(jsonResponse(403, respBody));
       await expect(MediaUploadService.createUploadIntents(body)).rejects.toMatchObject({ code, status: 403 });
@@ -258,6 +259,11 @@ describe('MediaUploadService', () => {
         code: 'too_many_pending_uploads',
         status: 429,
       });
+    });
+
+    it('409 d\'una reforma que encara no s\'ha acabat', async () => {
+      mockedApiPost.mockResolvedValue(jsonResponse(409, { error: 'renovation_not_finished', code: 'renovation_not_finished', message: 'Encara no' }));
+      await expect(MediaUploadService.createUploadIntents(body)).rejects.toMatchObject({ code: 'renovation_not_finished', status: 409 });
     });
 
     it('404 → not_found i 400 → validation', async () => {
@@ -294,6 +300,12 @@ describe('MediaUploadService', () => {
       { uri: 'file:///a.webp', contentType: 'image/webp', size: 100, mediaType: 'image' as const },
       { uri: 'file:///b.mp4', contentType: 'video/mp4', size: 300, mediaType: 'video' as const },
     ];
+
+    it('una foto de reforma porta la reforma i el refugi', async () => {
+      mockedApiPost.mockRejectedValueOnce(new Error('prou'));
+      await expect(MediaUploadService.uploadFiles({ target: 'renovation', refugeId: 'r1', renovationId: 'reno', files })).rejects.toThrow();
+      expect(mockedApiPost.mock.calls.at(-1)![1]).toMatchObject({ target: 'renovation', refuge_id: 'r1', renovation_id: 'reno' });
+    });
 
     it('envia la data de cada foto que en porta, però mai la de l’avatar', async () => {
       const dated = [{ ...files[0], takenAt: '2024-07-14T18:03:11' }, files[1]];

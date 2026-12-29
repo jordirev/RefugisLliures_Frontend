@@ -109,8 +109,10 @@
       "ageNotConfirmed": "Zure adina berretsi behar duzu argazkiak edo bideoak igo aurretik",
       "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
       "notOwner": "Esperientziaren sortzaileak bakarrik gehi ditzake argazkiak",
+      "renovationNotFinished": "Auzolana amaitzen denean igo ahal izango dituzu argazkiak.",
+      "notParticipant": "Auzolanera joan zirenek bakarrik igo ditzakete argazkiak.",
       "tooManyPendingUploads": "Igoera gehiegi dituzu martxan. Itxaron amaitu arte eta saiatu berriro",
-      "notFound": "Aterpea edo esperientzia ez da jada existitzen",
+      "notFound": "Aterpea, esperientzia edo auzolana ez da jada existitzen",
       "uploadFailed": "Ezin izan dira fitxategiak igo. Saiatu berriro",
       "noSpace": "Mugikorrean ez dago leku nahikorik fitxategiak gordetzeko. Egin lekua edo aukeratu gutxiago."
     },
@@ -132,7 +134,9 @@
     "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
     "ageNotConfirmed": "16 urte edo gehiago dituzula berretsi behar duzu edukia argitaratu aurretik",
     "notOwner": "Ez duzu eduki hau ezabatzeko baimenik: sortzaileak edo administratzaile batek bakarrik egin dezake",
-    "expelled": "Sortzaileak auzolan honetatik kendu zaitu, eta ezin duzu berriro izena eman"
+    "expelled": "Sortzaileak auzolan honetatik kendu zaitu, eta ezin duzu berriro izena eman",
+    "renovationFinished": "Auzolan hau amaitu da, eta datak ezin dira aldatu.",
+    "renovationNotStarted": "Oraindik ez da hasi. Egingo ez bada, utzi bertan behera."
   },
   "ds": {
     "letters": "Joan letra batera",
@@ -743,6 +747,8 @@
       "other": "«{{name}}» ezin izan da prestatu, eta ez da bidaliko."
     },
     "source": "{{name}} webguneko argazkia. Aterpearen orria irekitzen du",
+    "seeRenovation": "Ikusi auzolana",
+    "renovation": "Auzolana",
     "viewer": {
       "close": "Itxi",
       "count": "{{index}} / {{total}}",
@@ -941,6 +947,13 @@
     "kickLabel": "Kendu auzolanetik: {{name}}",
     "kicked": "Kendu duzu: {{name}}",
     "cancel": "Bertan behera utzi auzolana",
+    "photosAsk": "Aterpea nola geratu den erakusten duten argazkirik baduzu, igo itzazu. Hemen eta aterpearen fitxan agertuko dira.",
+    "photos": "Nola geratu den",
+    "finishDone": "Auzolana amaituta",
+    "finishText_other": "Gaur itxiko da eta izena emandako {{count}} pertsonei argazkiak igotzeko eskatuko diegu. Ezin da desegin.",
+    "finishText_one": "Gaur itxiko da eta izena emandako pertsonari argazkiak igotzeko eskatuko diogu. Ezin da desegin.",
+    "finishText_zero": "Gaur itxiko da eta nola geratu den erakusten duten argazkiak igo ahal izango dituzu. Ezin da desegin.",
+    "finish": "Auzolana amaitu da",
     "cancelText_zero": "Ezin da desegin.",
     "cancelText_one": "Apuntatutako pertsonak ez du gehiago ikusiko. Ezin da desegin.",
     "cancelText_other": "Apuntatutako {{count}} pertsonek ez dute gehiago ikusiko. Ezin da desegin.",
@@ -1523,6 +1536,10 @@
       "renovation_joined": {
         "title": "Jendea zure auzolanean",
         "text": "Norbaitek zuk antolatutako auzolan batean izena ematen duenean"
+      },
+      "renovation_finished": {
+        "title": "Amaitutako auzolanak",
+        "text": "Parte hartzen duzun auzolan bat amaitzen denean, argazkiak igo nahi badituzu"
       },
       "doubt_answers": {
         "title": "Zure galderen erantzunak",

@@ -6,7 +6,7 @@ import { isDay } from '../../utils/dates';
 import { isSafeId } from '../../utils/ids';
 import type { RefugeSection, ReportTarget, RootStackParamList, TabParamList } from './types';
 
-const ID_PARAMS = ['id', 'refugeId', 'experienceId'];
+const ID_PARAMS = ['id', 'refugeId', 'experienceId', 'renovationId'];
 type LinkState = NonNullable<ReturnType<typeof getStateFromPath>>;
 type ListOf<Tab extends 'Saved' | 'Renovations'> = NonNullable<NonNullable<TabParamList[Tab]>['list']>;
 

@@ -12,10 +12,12 @@ import { useTwoTaps } from '../../shared/useTwoTaps';
 import { DateBlock } from '../components/DateBlock';
 import { GroupButton } from '../components/GroupButton';
 import { People } from '../components/People';
-import { descriptionOf, formatRange, isOver, materialsOf } from '../renovationView';
+import { RenovationPhotos } from '../components/RenovationPhotos';
+import { descriptionOf, formatRange, hasStarted, isOver, materialsOf } from '../renovationView';
 import { useRenovationDetail } from '../useRenovationDetail';
 
 const CANCEL = 'cancel-renovation';
+const FINISH = 'finish-renovation';
 
 function Materials({ items }: { items: readonly string[] }) {
   const styles = useThemed(sheet);
@@ -40,7 +42,7 @@ export function RenovationScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Renovation'>>();
   const { show } = useSnackbar();
   const taps = useTwoTaps();
-  const { renovation, refuge, people, role, uid, isError, retry, join, leave, cancel, removePerson } = useRenovationDetail(params.id);
+  const { renovation, refuge, people, role, uid, isError, retry, join, leave, finish, cancel, removePerson } = useRenovationDetail(params.id);
 
   if (isError) return <Screen><Header title={t('reform.detail')} /><ErrorState title={t('state.errorRenovations')} onRetry={retry} /></Screen>;
   if (!renovation) return <Screen><Header title={t('reform.detail')} /><Body><Skeleton width="100%" height={80} rounded={14} /><Skeleton width="100%" height={92} rounded={20} /><Skeleton width="100%" height={160} rounded={20} /></Body></Screen>;
@@ -72,6 +74,7 @@ export function RenovationScreen() {
             <GroupButton link={role === 'visitor' ? null : renovation.group_link} />
           </Column>
           {place}
+          <RenovationPhotos renovation={renovation} canAdd={role !== 'visitor'} />
           {descriptionOf(renovation) ? <Column gap={spacing.s8}><Text variant="section">{t('reform.whatDone')}</Text><Text style={styles.paragraph}>{renovation.description}</Text></Column> : null}
           <People title={t('reform.whoDone')} people={people} creatorUid={renovation.creator_uid} me={uid} />
         </Body>
@@ -80,6 +83,8 @@ export function RenovationScreen() {
   }
 
   if (role === 'organiser') {
+    const isFinishArmed = taps.armed === FINISH;
+    const outcome = t('reform.finishText', { count: people.length - 1 });
     const isCancelArmed = taps.armed === CANCEL;
     const consequences = t('reform.cancelText', { count: people.length - 1 });
     return (
@@ -93,6 +98,12 @@ export function RenovationScreen() {
           {place}
           {plan}
           <People people={people} creatorUid={renovation.creator_uid} me={uid} kick={{ taps, remove: (person, name) => removePerson(person, t('reform.kicked', { name })) }} />
+          {hasStarted(renovation) ? (
+            <Column gap={spacing.s8}>
+              <Text variant="small" tone="soft" align="center">{outcome}</Text>
+              <SubmitButton testID="finish-renovation" label={t(isFinishArmed ? 'reform.tapToConfirm' : 'reform.finish')} retryLabel={isFinishArmed ? t('reform.tapToConfirm') : undefined} validate={() => taps.tap(FINISH, `${t('reform.tapToConfirm')}. ${outcome}`)} action={async () => { await finish(); show(t('reform.finishDone')); }} errorText={errorText} />
+            </Column>
+          ) : null}
           <Column gap={spacing.s8}>
             <SubmitButton testID="cancel-renovation" kind={isCancelArmed ? 'danger' : 'dangerSoft'} label={isCancelArmed ? t('reform.tapToConfirm') : t('reform.cancel')} retryLabel={isCancelArmed ? t('reform.tapToConfirm') : undefined} validate={() => taps.tap(CANCEL, `${t('reform.tapToConfirm')}. ${consequences}`)} action={cancel} errorText={errorText} onDone={() => { show(t('reform.cancelled')); back(); }} />
             <Text variant="small" tone="soft" align="center">{consequences}</Text>
