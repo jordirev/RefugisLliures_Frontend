@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Auzolanak",
+    "noticeSoon": "Auzolana egongo da",
+    "noticeNow": "Auzolana dago orain",
     "detail": "Auzolana",
     "mineDetail": "Zure auzolana",
     "all": "Guztiak",

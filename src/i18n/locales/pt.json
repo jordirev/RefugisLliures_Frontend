@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Renovações",
+    "noticeSoon": "Vai haver uma renovação",
+    "noticeNow": "Há uma renovação a decorrer",
     "detail": "Renovação",
     "mineDetail": "A tua renovação",
     "all": "Todas",

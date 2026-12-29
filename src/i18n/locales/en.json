@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Repairs",
+    "noticeSoon": "Repairs coming up",
+    "noticeNow": "Repairs under way",
     "detail": "Repair",
     "mineDetail": "Your repair",
     "all": "All",

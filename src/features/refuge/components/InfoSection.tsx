@@ -10,6 +10,7 @@ import { capitalize, formatDay, formatLongDate, formatWeekday, localDay } from '
 import { isWebLink, siteOf } from '../../../utils/links';
 import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
+import { RenovationNotice } from '../../renovations';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
 import { useRefugePdf } from '../pdf/useRefugePdf';
 import { useIsCutOff } from '../../shared/useConnectivity';
@@ -144,6 +145,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
       <AvalancheCard refuge={refuge} />
+      <RenovationNotice refugeId={refuge.id} today={today} />
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (

@@ -1,0 +1,62 @@
+import { mockNavigation, renderScreen } from '../../testHelpers/renderScreen';
+import { t } from '../../testHelpers/realCatalan';
+import { isolateTests, press, seeText, WAIT } from '../../testHelpers/actions';
+import { act, screen, waitFor } from '@testing-library/react-native';
+import { RefugeScreen } from '../../../features/refuge';
+import { formatRange } from '../../../features/renovations/renovationView';
+import { renovationRepository } from '../../../repositories';
+import type { Renovation } from '../../../models';
+import { addDays, toISODate } from '../../../utils/dates';
+
+isolateTests();
+const REFUGE = 'armena';
+const inDays = (days: number) => addDays(toISODate(new Date()), days);
+const renovation = (id: string, from: number, to: number, refuge_id = REFUGE): Renovation =>
+  ({ id, refuge_id, creator_uid: 'pau', ini_date: inDays(from), fin_date: inDays(to), description: 'Sostre', participants_uids: [] });
+const rangeOf = (item: Renovation) => formatRange(item.ini_date, item.fin_date, 'ca', t);
+
+async function openRefuge(items: Renovation[]) {
+  const list = jest.spyOn(renovationRepository, 'list').mockResolvedValue(items);
+  await renderScreen(RefugeScreen, { id: REFUGE });
+  await screen.findByTestId('refuge-screen', {}, WAIT);
+  await waitFor(() => expect(list).toHaveBeenCalled(), WAIT);
+  await act(async () => { await Promise.resolve(); });
+  return list;
+}
+const notices = () => screen.queryAllByTestId(/^renovation-notice-/).map(({ props }) => props.testID.replace('renovation-notice-', ''));
+
+describe('Avís de reforma a la fitxa del refugi', () => {
+  it('diu quins dies n\'hi haurà una, i en tocar-lo s\'obre', async () => {
+    const soon = renovation('soon', 5, 7);
+    await openRefuge([soon]);
+    await seeText(t('reform.noticeSoon'));
+    expect(screen.getByText(rangeOf(soon))).toBeTruthy();
+    await press('renovation-notice-soon');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('Renovation', { id: 'soon' });
+  });
+
+  it('surt des de dues setmanes abans fins a l\'últim dia, de la més propera a la més llunyana', async () => {
+    await openRefuge([renovation('day15', 15, 16), renovation('day14', 14, 30), renovation('tomorrow', 1, 1), renovation('lastDay', -2, 0), renovation('over', -3, -1)]);
+    await seeText(t('reform.noticeNow'));
+    expect(notices()).toEqual(['lastDay', 'tomorrow', 'day14']);
+  });
+
+  it('el mateix dia que comença ja diu que s\'està fent', async () => {
+    await openRefuge([renovation('today', 0, 1)]);
+    await seeText(t('reform.noticeNow'));
+    expect(screen.queryByText(t('reform.noticeSoon'))).toBeNull();
+  });
+
+  it('no avisa de les d\'un altre refugi', async () => {
+    await openRefuge([renovation('other', 3, 3, 'aula'), renovation('here', 4, 4)]);
+    await seeText(t('reform.noticeSoon'));
+    expect(notices()).toEqual(['here']);
+  });
+
+  it('si no es poden carregar, la fitxa surt igual', async () => {
+    jest.spyOn(renovationRepository, 'list').mockRejectedValue(new Error('x'));
+    await renderScreen(RefugeScreen, { id: REFUGE });
+    await seeText(t('refugePage.arrive'));
+    expect(notices()).toEqual([]);
+  });
+});

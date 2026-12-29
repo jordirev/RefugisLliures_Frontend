@@ -14,6 +14,7 @@
 - Rutes i previsió del temps són a la vista; el desplegable «Baixar el refugi» té la còpia per veure'l sense connexió, el PDF, el GPX i el KML.
 - **Comptador de fotos** (`RefugeHero`): mentre arriba la llista diu «Carregant fotos», i porta un loader fins que la foto de dalt es veu sencera.
 - **Full en PDF** (`features/refuge/pdf`): `useRefugePdf` reuneix refugi, experiències, dubtes i les 9 fotos més noves; `refugeSheetHtml` en fa un HTML (pur, sempre en mode clar) i `expo-print` l'imprimeix en A4. Les imatges i les lletres van a dins del mateix HTML. Si no es poden llegir les experiències, els dubtes o la llista de fotos, no se'n fa cap; una foto que falla s'omet, i el mapa només hi surt si en té totes les peces. No porta el perill d'allaus, que canvia cada dia. **[NO VERIFICAT]** en un telèfon: només s'ha imprès amb Chrome.
+- **Avís de reforma** (`RenovationNotice`, de `features/renovations`): si en aquest refugi hi ha una reforma que comença d'aquí a 14 dies o menys, o que s'està fent, ho diu a Informació amb les dates, i en tocar-lo s'obre. Surt de la llista de reformes vigents (`useRenovations`), sense cap petició pròpia per refugi; si la llista no arriba, no hi ha avís **[FET]**.
 - Si no se sap què hi ha a dins, un botó (`propose-inside`) obre la correcció pels equipaments.
 
 ## Entrades

@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Travaux",
+    "noticeSoon": "Des travaux sont prévus",
+    "noticeNow": "Travaux en cours",
     "detail": "Travaux",
     "mineDetail": "Tes travaux",
     "all": "Tous",

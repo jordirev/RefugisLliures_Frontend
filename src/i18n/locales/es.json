@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Reformas",
+    "noticeSoon": "Habrá una reforma",
+    "noticeNow": "Ahora hay una reforma",
     "detail": "Reforma",
     "mineDetail": "Tu reforma",
     "all": "Todas",

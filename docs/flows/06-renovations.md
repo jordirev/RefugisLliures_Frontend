@@ -12,6 +12,7 @@
 - **«Cancel·lar la reforma»** també demana els dos tocs, però no es pot desfer: les conseqüències sempre surten sota el botó.
 - **«No hi podré anar»** es pot desfer durant 5 s (`useUndoableRemoval`), com treure algú: la baixa s'envia quan caduca. Mentrestant la fitxa, la llista i el recompte ja la donen per feta (`useRenovationPeople`), i «Apuntar-m'hi» la desfà sense cridar el servidor, perquè qui organitza no rebi un avís repetit. Si l'app es tanca abans dels 5 s, la baixa no s'envia.
 - En triar el refugi al formulari, en surt la targeta; en tocar-la s'obre la fitxa i enrere torna al formulari.
+- **Avís a la fitxa del refugi**: des de 14 dies abans fins que acaba (`soonAt`, [flux 8](08-refuge-detail.md)).
 - El material és un sol text: cada línia surt com una fila. L'enllaç del grup s'accepta de qualsevol aplicació i avisa si no porta cap invitació (`renovationView.ts`). El nom de l'aplicació surt del lloc exacte on porta l'enllaç, que també s'ensenya sota el botó (`src/utils/links.ts`). Compartir una reforma és una funció nova.
 - Les referències d'aquest document a `src/screens` i `src/components` descriuen la interfície **anterior**, esborrada el desembre de 2026 (és a l'historial de git). Serveis, endpoints, claus de cache i regles de negoci continuen vigents.
 

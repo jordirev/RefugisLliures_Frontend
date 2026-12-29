@@ -892,6 +892,8 @@
   },
   "reform": {
     "title": "Reformes",
+    "noticeSoon": "Hi haurà una reforma",
+    "noticeNow": "Ara hi ha una reforma",
     "detail": "Reforma",
     "mineDetail": "La teva reforma",
     "all": "Totes",
