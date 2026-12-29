@@ -11,7 +11,6 @@
     "outside": "Cap bulletin de lauegi cobrís aguest refugi",
     "outsideText": "Non vò díder que non i age perilh.",
     "failed": "Non s’a pogut cargar eth perilh de lauegi",
-    "failedText": "Tòca entà tornar-ac a provar.",
     "layer": "Perilh de lauegi",
     "layerText": "Pinte cada zòna damb eth nivèu d’aué",
     "layerNote": "Eth color ei eth de tota era zòna. Non ditz quini vessants son seguri.",
@@ -549,6 +548,7 @@
     "partly": "Era experiéncia ja s’a publicat, mès es cambis dera ficha non s’an pogut enviar. Torna-ac a provar."
   },
   "refugePage": {
+    "notices": "Avisi",
     "sections": {
       "info": "Informacion",
       "experiences": "Experiéncies",
@@ -894,6 +894,7 @@
     "title": "Reformes",
     "noticeSoon": "I aurà ua reforma",
     "noticeNow": "Ara i a ua reforma",
+    "noticeOpen": "Veir era reforma",
     "detail": "Reforma",
     "mineDetail": "Era tua reforma",
     "all": "Totes",

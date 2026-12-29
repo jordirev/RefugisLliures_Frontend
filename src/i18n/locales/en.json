@@ -11,7 +11,6 @@
     "outside": "No avalanche bulletin covers this refuge",
     "outsideText": "That does not mean there is no danger.",
     "failed": "Could not load the avalanche danger",
-    "failedText": "Tap to try again.",
     "layer": "Avalanche danger",
     "layerText": "Colours each area with today’s level",
     "layerNote": "The colour applies to the whole area. It does not tell you which slopes are safe.",
@@ -549,6 +548,7 @@
     "partly": "Your review is published, but the changes to the page couldn’t be sent. Try again."
   },
   "refugePage": {
+    "notices": "Alerts",
     "sections": {
       "info": "Info",
       "experiences": "Experiences",
@@ -894,6 +894,7 @@
     "title": "Repairs",
     "noticeSoon": "Repairs coming up",
     "noticeNow": "Repairs under way",
+    "noticeOpen": "See the repairs",
     "detail": "Repair",
     "mineDetail": "Your repair",
     "all": "All",

@@ -4,7 +4,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { renderScreen } from '../../testHelpers/renderScreen';
 import { t } from '../../testHelpers/realCatalan';
 import { isolateTests, press, seeText, WAIT } from '../../testHelpers/actions';
-import { AvalancheCard } from '../../../features/refuge/components/AvalancheCard';
+import { NoticesSection } from '../../../features/refuge/components/NoticesSection';
 import { zoneAt } from '../../../features/shared/avalanches';
 import type { AvalancheZone, Location } from '../../../models';
 import { avalancheRepository } from '../../../repositories';
@@ -20,7 +20,7 @@ const zone = (extra: Partial<AvalancheZone> = {}): AvalancheZone => ({
 });
 const show = async (zones: AvalancheZone[], lat = 42.2, long = 0.2) => {
   const list = jest.spyOn(avalancheRepository, 'listZones').mockResolvedValue(zones);
-  const Card = () => <AvalancheCard refuge={{ id: 'x', name: 'X', coord: { lat, long } } as Location} />;
+  const Card = () => <NoticesSection refuge={{ id: 'x', name: 'X', coord: { lat, long } } as Location} />;
   await renderScreen(Card);
   await waitFor(() => expect(list).toHaveBeenCalled(), WAIT);
 };
@@ -29,6 +29,7 @@ it('ensenya el nivell i en tocar-lo obre el butlletí oficial', async () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await show([zone()]);
   expect(await seeText(t('avalanche.danger', { level: 3, name: t('avalanche.level.3') }))).toBeTruthy();
+  expect(screen.getByText(t('avalanche.zoneNote', { zone: 'Pallaresa' }))).toBeTruthy();
   await press('avalanche-bulletin');
   expect(open).toHaveBeenCalledWith('https://bpa.icgc.cat/bpa.pdf');
 });
@@ -49,12 +50,12 @@ it('fora de totes les zones, ho diu', async () => {
 it('un butlletí caducat no és el perill d’avui', async () => {
   await show([zone({ valid_to: inHours(-1) })]);
   expect(screen.queryByTestId('avalanche-bulletin')).toBeNull();
-  expect(screen.queryByTestId('avalanche-outside')).toBeNull();
+  expect(screen.queryByText(t('refugePage.notices'))).toBeNull();
 });
 
 it('si no es pot carregar, ho diu i es pot tornar a provar', async () => {
   jest.spyOn(avalancheRepository, 'listZones').mockRejectedValueOnce(new Error('caigut')).mockResolvedValue([zone()]);
-  const Card = () => <AvalancheCard refuge={{ id: 'x', name: 'X', coord: { lat: 42.2, long: 0.2 } } as Location} />;
+  const Card = () => <NoticesSection refuge={{ id: 'x', name: 'X', coord: { lat: 42.2, long: 0.2 } } as Location} />;
   await renderScreen(Card);
   await press('avalanche-retry');
   expect(await screen.findByTestId('avalanche-bulletin', {}, WAIT)).toBeTruthy();

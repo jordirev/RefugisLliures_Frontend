@@ -10,13 +10,12 @@ import { capitalize, formatDay, formatLongDate, formatWeekday, localDay } from '
 import { isWebLink, siteOf } from '../../../utils/links';
 import { formatCoordinate } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
-import { RenovationNotice } from '../../renovations';
 import { exportPoint, type PointFormat } from '../../shared/exportPoint';
 import { useRefugePdf } from '../pdf/useRefugePdf';
 import { useIsCutOff } from '../../shared/useConnectivity';
 import { AMENITIES, kindOf } from '../../shared/refugeView';
 import { useDownload } from '../../shared/useDownloads';
-import { AvalancheCard } from './AvalancheCard';
+import { NoticesSection } from './NoticesSection';
 import { StaticMap } from './StaticMap';
 import { linesOf } from '../../../utils/lines';
 
@@ -144,8 +143,7 @@ export function InfoSection({ refuge, week, today }: { refuge: Location; week: r
   return (
     <Column gap={34} style={styles.section}>
       <CopyNote refuge={refuge} />
-      <AvalancheCard refuge={refuge} />
-      <RenovationNotice refugeId={refuge.id} />
+      <NoticesSection refuge={refuge} />
       {offline ? null : <WeekSection refuge={refuge} week={week} today={today} />}
       <InsideSection refuge={refuge} />
       {paragraphs.length ? (

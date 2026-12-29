@@ -11,7 +11,6 @@
     "outside": "Ez dago babesleku hau hartzen duen elur-jausi buletinik",
     "outsideText": "Horrek ez du esan nahi arriskurik ez dagoenik.",
     "failed": "Ezin izan da elur-jausi arriskua kargatu",
-    "failedText": "Ukitu berriro saiatzeko.",
     "layer": "Elur-jausi arriskua",
     "layerText": "Eremu bakoitza gaurko mailarekin margotzen du",
     "layerNote": "Kolorea eremu osoarena da. Ez du esaten zein hegal diren seguruak.",
@@ -549,6 +548,7 @@
     "partly": "Iritzia argitaratu da, baina fitxaren aldaketak ezin izan dira bidali. Saiatu berriro."
   },
   "refugePage": {
+    "notices": "Abisuak",
     "sections": {
       "info": "Informazioa",
       "experiences": "Esperientziak",
@@ -894,6 +894,7 @@
     "title": "Auzolanak",
     "noticeSoon": "Auzolana egongo da",
     "noticeNow": "Auzolana dago orain",
+    "noticeOpen": "Ikusi auzolana",
     "detail": "Auzolana",
     "mineDetail": "Zure auzolana",
     "all": "Guztiak",
