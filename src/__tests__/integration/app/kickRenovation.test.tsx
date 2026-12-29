@@ -79,6 +79,20 @@ describe('Treure algú d\'una reforma', () => {
     expect(isArmed('arnau')).toBe(false);
   });
 
+  it('treure dues persones seguides: cada una es pot desfer pel seu compte, i no s\'allarga el temps', async () => {
+    const kick = async (uid: string) => { await tap(uid); await wait(READ_MS); await tap(uid); };
+    await kick('nuria');
+    await wait(1000);
+    await kick('arnau');
+    expect(screen.getAllByText(t('ds.undo'))).toHaveLength(2);
+    await act(async () => { fireEvent.press(screen.getAllByText(t('ds.undo'))[0]); });
+    expect(screen.getByTestId('kick-nuria')).toBeTruthy();
+    expect(screen.getAllByText(t('ds.undo'))).toHaveLength(1);
+    await wait(UNDO_MS + 10);
+    expect(remove.mock.calls).toEqual([['r4', 'arnau']]);
+    expect(screen.queryByText(t('ds.undo'))).toBeNull();
+  });
+
   it('desplaçar la pantalla ho anul·la', async () => {
     await tap('nuria');
     await act(async () => { fireEvent(screen.getByTestId('kick-nuria'), 'scrollBeginDrag'); });
@@ -135,6 +149,25 @@ describe('Cancel·lar una reforma', () => {
     expect(label()).toBe(t('reform.cancel'));
     await tapCancel();
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('molts tocs ràpids seguits no la cancel·len', async () => {
+    for (let at = 0; at < 30; at++) { await tapCancel(); await wait(210); }
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('una expulsió pendent no s\'envia si es cancel·la la reforma', async () => {
+    const kick = jest.spyOn(renovationRepository, 'removeParticipant');
+    await press('see-people');
+    await tap('nuria');
+    await wait(READ_MS);
+    await tap('nuria');
+    await tapCancel();
+    await wait(READ_MS);
+    await tapCancel();
+    await wait(UNDO_MS * 2);
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(kick).not.toHaveBeenCalled();
   });
 
   it('treure algú i cancel·lar no queden mai a punt alhora', async () => {
