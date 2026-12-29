@@ -4,13 +4,10 @@ export const MAX_NUM_VISITORS = 100;
 
 export const MAX_VISIT_MONTHS_AHEAD = 12;
 
+const madridDay = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
+
 export function getTodayMadridDateString(now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: 'Europe/Madrid',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(now);
+  const parts = madridDay.formatToParts(now);
 
   const year = parts.find((p) => p.type === 'year')?.value ?? String(now.getFullYear());
   const month = parts.find((p) => p.type === 'month')?.value ?? String(now.getMonth() + 1).padStart(2, '0');
