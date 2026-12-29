@@ -12,7 +12,7 @@ export function MyDataScreen() {
   return (
     <Screen testID="my-data-screen">
       <Header title={t('prefs.downloadData')} />
-      <Body aboveFooter gap={spacing.s12} padding={styles.body}>
+      <Body gap={spacing.s12} padding={styles.body}>
         <Text>{t('myData.intro')}</Text>
         <Text variant="small" tone="soft">{t('myData.jsonText')}</Text>
       </Body>

@@ -110,7 +110,7 @@ function VisitReport({ refuge }: { refuge: Location }) {
     <>
       <Header title={t('visitReport.title')} subtitle={refuge.name} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
       <Steps steps={STEPS.map((key, index) => ({ label: t(`visitReport.steps.${key}`), onPress: () => goTo(index) }))} current={step} from={previous} />
-      <Body aboveFooter key={step} gap={spacing.s20} padding={styles.body}>
+      <Body key={step} gap={spacing.s20} padding={styles.body}>
         {step === 0 ? (
           <>
             <Column gap={spacing.s4}><Text variant="section">{t('experience.form.when')}</Text><Text tone="soft">{t('visitReport.intro')}</Text></Column>

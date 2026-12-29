@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +32,17 @@ function useKeyboardOpen() {
 export const BelowBannerContext = createContext(false);
 /** El que ocupa el que flota sobre la barra de pestanyes. */
 export const FloatingSpaceContext = createContext(0);
+
+const FooterContext = createContext<{ height: number; setHeight: (height: number) => void }>({ height: 0, setHeight: () => undefined });
+/** El que tapa el `Footer` de la mateixa `FooterArea`. */
+export const useFooterSpace = () => useContext(FooterContext).height;
+
+export function FooterArea({ children }: { children: React.ReactNode }) {
+  const styles = useThemed(sheet);
+  const [height, setHeight] = useState(0);
+  const footer = useMemo(() => ({ height, setHeight }), [height]);
+  return <FooterContext.Provider value={footer}><View style={styles.flex}>{children}</View></FooterContext.Provider>;
+}
 
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
@@ -67,7 +78,7 @@ export function Screen({ children, style, testID }: { children: React.ReactNode;
         {/* Android tampoc no aparta la finestra: amb l'app de vora a vora, el teclat s'hi posa al damunt */}
         <KeyboardAvoidingView behavior="padding" style={[styles.screen, style]} testID={testID}>
           {/* Una capa absoluta ignora el marge del pare: l'ha de tenir un nivell més amunt */}
-          <View style={styles.flex}>{children}</View>
+          <FooterArea>{children}</FooterArea>
         </KeyboardAvoidingView>
       </KeyboardContext.Provider>
     </SubmitProvider>
@@ -121,15 +132,14 @@ interface BodyProps extends Omit<ScrollViewProps, 'contentContainerStyle' | 'onS
   gap?: number;
   padding?: StyleProp<ViewStyle>;
   tabBar?: boolean;
-  aboveFooter?: boolean;
-  underFooter?: boolean;
   reload?: Reload;
 }
 
-export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter, underFooter, reload, ...rest }: BodyProps) {
+export function Body({ children, gap = spacing.s24, padding, tabBar, reload, ...rest }: BodyProps) {
   const styles = useThemed(sheet);
-  const { bottom, systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
-  const end = aboveFooter ? 0 : underFooter ? spacing.s12 + layout.buttonHeight + bottom : tabBar ? tabScrollEnd : scrollEnd;
+  const { systemBar, scrollEnd, tabScrollEnd } = useScreenInsets();
+  const footer = useFooterSpace();
+  const end = footer || (tabBar ? tabScrollEnd : scrollEnd);
   const inner = StyleSheet.flatten([styles.body, styles.column, { gap }, padding, tabBar ? { paddingBottom: layout.tabBarSpace + spacing.s12 } : null] as StyleProp<ViewStyle>) as ViewStyle;
   const refreshControl = usePullToReload(reload);
   const { scroll, reveal, track } = useRevealing(end);
@@ -142,7 +152,7 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
       ref={scroll}
       onScroll={track}
       scrollEventThrottle={32}
-      style={[styles.flex, aboveFooter || underFooter ? null : { marginBottom: systemBar }]}
+      style={[styles.flex, footer ? null : { marginBottom: systemBar }]}
       // Va a dins, com a `padding`: Android no compta els marges quan calcula fins on es pot desplaçar
       contentContainerStyle={[inner, { paddingBottom: Number(inner.paddingBottom) + end }]}
     >
@@ -151,15 +161,29 @@ export function Body({ children, gap = spacing.s24, padding, tabBar, aboveFooter
   );
 }
 
-export function Footer({ children, note, vertical, floating }: { children: React.ReactNode; note?: string; vertical?: boolean; floating?: boolean }) {
+interface FooterProps {
+  children: React.ReactNode;
+  /** Tot el text del peu va aquí: porta un fons sòlid perquè es llegeixi amb contingut a sota. */
+  note?: React.ReactNode;
+  vertical?: boolean;
+  testID?: string;
+}
+
+export function Footer({ children, note, vertical, testID = 'footer' }: FooterProps) {
   const colors = useColors();
   const styles = useThemed(sheet);
   const { bottom } = useScreenInsets();
+  const { setHeight } = useContext(FooterContext);
+  useEffect(() => () => setHeight(0), [setHeight]);
+  const clear = alpha(colors.background, 0);
+  const solid = bottom - spacing.s8;
   return (
-    <View pointerEvents="box-none" style={[styles.footer, styles.column, { paddingBottom: bottom }, floating ? styles.floating : null]}>
-      {floating ? <LinearGradient pointerEvents="none" colors={[alpha(colors.background, 0), alpha(colors.background, 0.72), colors.background]} locations={[0, 0.5, 0.82]} style={styles.footerFade} /> : null}
-      {note ? <Text variant="small" tone="soft" align="center">{note}</Text> : null}
-      <View style={vertical ? styles.footerColumn : styles.footerRow}>{children}</View>
+    <View testID={testID} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)} style={[styles.footer, styles.column]}>
+      <LinearGradient pointerEvents="none" {...(note ? { colors: [clear, colors.background] } : { colors: [clear, alpha(colors.background, 0.72), colors.background], locations: [0, 0.61, 1] })} style={[styles.fade, note ? styles.noteFade : { bottom: solid }]} />
+      <View testID={`${testID}-solid`} pointerEvents="none" style={[styles.solid, note ? styles.noteSolid : { height: solid }]} />
+      {typeof note === 'string' ? <Text variant="small" tone="soft" align="center">{note}</Text> : note}
+      {/* A dins: al web, `onLayout` no s'assabenta d'un canvi del `padding` propi */}
+      <View style={[vertical ? styles.footerColumn : styles.footerRow, { paddingBottom: bottom }]}>{children}</View>
     </View>
   );
 }
@@ -183,9 +207,11 @@ const sheet = themed((colors) => StyleSheet.create({
   },
   lowHeader: { minHeight: 0 },
   body: { flexGrow: 1, paddingHorizontal: layout.gutter, paddingTop: spacing.s8, paddingBottom: spacing.s28 },
-  footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
-  floating: { position: 'absolute', bottom: 0 },
-  footerFade: { position: 'absolute', left: 0, right: 0, top: -spacing.s16, bottom: 0 },
+  footer: { position: 'absolute', bottom: 0, paddingHorizontal: layout.gutter, paddingTop: spacing.s12, gap: spacing.s10 },
+  fade: { position: 'absolute', left: 0, right: 0, top: -spacing.s16 },
+  noteFade: { top: -spacing.s8, height: spacing.s16 },
+  solid: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.background },
+  noteSolid: { top: spacing.s8 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s10 },
   footerColumn: { gap: spacing.s8 },
 }));

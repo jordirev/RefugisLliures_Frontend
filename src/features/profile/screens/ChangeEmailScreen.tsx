@@ -16,7 +16,7 @@ function GoogleEmail() {
   return (
     <Screen testID="google-email">
       <Header title={t('changeMail.title')} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         <Text>{t('changeMail.current')} <Text weight="semibold">{firebaseUser?.email ?? ''}</Text></Text>
         <Text>{t('newPass.forEmail')}</Text>
       </Body>
@@ -45,7 +45,7 @@ function ChangeEmail() {
   return (
     <Screen testID="change-email">
       <Header title={t('changeMail.title')} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         <Text>{t('changeMail.current')} <Text weight="semibold">{current}</Text></Text>
         <Field testID="new-email" label={t('changeMail.new')} value={email} onChangeText={setEmail} error={errors.email} hint={t('changeMail.newHint')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         <Field testID="email-password" label={t('changeMail.password')} password value={password} onChangeText={setPassword} error={errors.password} autoComplete="current-password" />

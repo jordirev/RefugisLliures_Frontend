@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { usePreventRemove, useRoute, type RouteProp } from '@react-navigation/native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
 import type { RefugeSection, RootStackParamList } from '../../../shell/navigation/types';
-import { Button, Column, Footer, Header, Screen, SectionTabs, Skeleton, layout, radius, spacing, usePagePosition } from '../../../design-system';
+import { Button, Column, Footer, FooterArea, Header, Screen, SectionTabs, Skeleton, layout, radius, spacing, usePagePosition } from '../../../design-system';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { ErrorState } from '../../shared/ErrorState';
 import { placeOf } from '../../shared/refugeView';
@@ -61,15 +61,15 @@ export function RefugeScreen() {
         placeholder={<View style={[styles.loading, styles.placeholder]}><Skeleton width="100%" height={150} rounded={radius.card} /><Skeleton width="100%" height={150} rounded={radius.card} /></View>}
       >
         {[
-          <View key="experiences" style={styles.flex}>
+          <FooterArea key="experiences">
             <ExperiencesSection refuge={refuge} />
             <Footer vertical><Button testID="tell-experience" label={t('experience.tell')} onPress={() => navigation.navigate('ExperienceForm', { refugeId: id })} /></Footer>
-          </View>,
-          <DoubtsSection key="doubts" refugeId={id} />,
-          <View key="photos" style={styles.flex}>
+          </FooterArea>,
+          <FooterArea key="doubts"><DoubtsSection refugeId={id} /></FooterArea>,
+          <FooterArea key="photos">
             <PhotosSection refugeId={id} />
             <Footer vertical><Button testID="add-photos" icon="camera" label={t('photo.add')} onPress={() => navigation.navigate('UploadPhotos', { refugeId: id })} /></Footer>
-          </View>,
+          </FooterArea>,
         ]}
       </RefugePages>
     </Screen>

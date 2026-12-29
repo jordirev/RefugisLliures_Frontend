@@ -22,7 +22,7 @@ export function PhotosSection({ refugeId }: { refugeId: string }) {
   const titleOf = (group: PhotoGroup) => (group.kind === 'month' ? formatMonthOf(group.month, i18n.language) : t(`photo.season.${group.season}`, { year: group.year }));
   if (isError && !data && !pending.length) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
   return (
-    <Body reload={reload} aboveFooter gap={20} padding={styles.body}>
+    <Body reload={reload} gap={20} padding={styles.body}>
       {isLoading ? <Column gap={spacing.s6}><Skeleton width="100%" height={200} rounded={radius.note} /><Row gap={spacing.s6}><View style={styles.photo}><Skeleton width="100%" height={140} rounded={radius.note} /></View><View style={styles.photo}><Skeleton width="100%" height={140} rounded={radius.note} /></View></Row></Column> : null}
       <UnsentCards atRefuge items={pending} />
       {!isLoading && !photos.length && !pending.length ? <EmptyState icon={{ name: 'camera', tone: 'accent' }} title={t('photo.emptyTitle')} text={t('photo.emptyText')} /> : null}
