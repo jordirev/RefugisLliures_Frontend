@@ -19,6 +19,7 @@ import { ExplorerProvider } from '../features/map/ExplorerContext';
 import { startOutbox } from '../features/shared/outbox';
 import { RootNavigator } from './navigation/RootNavigator';
 import { ConnectionFrame } from './ConnectionFrame';
+import { startSendingRemovals } from '../features/shared/useUndoableRemoval';
 import { startSessionCleanup } from './sessionCleanup';
 
 export function App() {
@@ -31,6 +32,7 @@ function Main() {
   const [fontsLoaded, fontError] = useFonts({ HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   useEffect(() => startOutbox(queryClient), []);
   useEffect(() => startSessionCleanup(), []);
+  useEffect(() => startSendingRemovals(), []);
   useEffect(() => {
     const refetch = () => { void queryClient.invalidateQueries({ queryKey: queryKeys.refuges }); };
     i18n.on('languageChanged', refetch);

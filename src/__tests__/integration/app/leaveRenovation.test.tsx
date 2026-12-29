@@ -97,4 +97,32 @@ describe('No hi podré anar', () => {
     expect(screen.queryByText(t('reform.sectionJoined'))).toBeNull();
     await wait(UNDO_MS);
   });
+
+  it('si falla, torna a demanar com està la reforma', async () => {
+    const { leave } = await openJoined();
+    leave.mockRejectedValueOnce(new Error('x'));
+    const get = jest.spyOn(renovationRepository, 'getById');
+    await press('leave-renovation');
+    get.mockClear();
+    await wait(UNDO_MS + 2000);
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledWith('r2');
+    expect(screen.getByText(t('ds.submitFailed'))).toBeTruthy();
+  });
+
+  it('tornar-s\'hi a apuntar mentre s\'envia la baixa espera que acabi', async () => {
+    const without = (await renovationRepository.getById('r2'))!;
+    const { leave, join } = await openJoined();
+    let finish = () => {};
+    leave.mockImplementationOnce(() => new Promise((resolve) => { finish = () => resolve(without); }));
+    join.mockResolvedValueOnce(without);
+    await press('leave-renovation');
+    await wait(UNDO_MS + 10);
+    await press('join-renovation');
+    await wait(100);
+    expect(join).not.toHaveBeenCalled();
+    await act(async () => finish());
+    await wait(100);
+    expect(join).toHaveBeenCalledTimes(1);
+  });
 });
