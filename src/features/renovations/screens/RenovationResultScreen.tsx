@@ -70,7 +70,7 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
     <>
       <Header title={title} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
       <Steps current={step} from={previous} steps={[{ label: t('reform.whatDone'), onPress: () => goTo(0) }, { label: t('reform.photos') }]} />
-      <Body aboveFooter key={step} gap={spacing.s20} padding={styles.body}>
+      <Body key={step} gap={spacing.s20} padding={styles.body}>
         {step === 0 ? (
           <>
             {isOpen ? <Text testID="finish-text">{t('reform.finishText', { count: others })}</Text> : null}
