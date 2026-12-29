@@ -175,6 +175,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "To check",
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected"
@@ -991,6 +992,8 @@
       "photos_other": "photos uploaded"
     },
     "proposals": "My suggestions",
+    "proposalsToCheck_one": "{{count}} to check",
+    "proposalsToCheck_other": "{{count}} to check",
     "proposalsPending_one": "{{count}} pending",
     "proposalsPending_other": "{{count}} pending",
     "proposalsRejected_one": "{{count}} rejected",
@@ -1251,6 +1254,7 @@
       "result": "Result"
     },
     "status": {
+      "to_check": "Sent on {{date}}. Check it so an admin can see it. After that you won’t be able to change it.",
       "pending": "Sent on {{date}}. An admin will review it and you’ll see the result here.",
       "approved": "Approved on {{date}}. The change is in the app.",
       "rejected": "Rejected on {{date}}."
@@ -1295,7 +1299,16 @@
     "rejectSubmit": "Reject and send",
     "sent": "Suggestion sent",
     "explainAny": "Explain why",
-    "whyReject": "Why?"
+    "whyReject": "Why?",
+    "check": {
+      "title": "Check where it is",
+      "text": "You made it offline, so we tried to fill in what was missing from the point on the map. It’s approximate: correct or complete anything that needs it.",
+      "moved": "You’ve moved the point. Check that the town, region and altitude are still correct.",
+      "rest": "Everything else",
+      "accept": "Send",
+      "cancel": "Cancel",
+      "done": "This proposal can’t be changed any more"
+    }
   },
   "newRefuge": {
     "title": "New hut",

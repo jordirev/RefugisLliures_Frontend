@@ -7,12 +7,13 @@ export interface RefugeProposalDTO {
   action: 'create' | 'update' | 'delete';
   payload: Partial<RefugiBodyDTO> | null;
   comment: string | null;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'to_check' | 'pending' | 'approved' | 'rejected';
   creator_uid: string;
   created_at: string;
   reviewer_uid: string | null;
   reviewed_at: string | null;
   rejection_reason?: string | null;
+  fields_to_check?: string[];
 }
 
 export interface RefugeProposalCreateDTO {
@@ -20,7 +21,10 @@ export interface RefugeProposalCreateDTO {
   action: 'create' | 'update' | 'delete';
   payload?: Partial<RefugiBodyDTO> | null;
   comment?: string | null;
+  complete_missing?: boolean;
 }
+
+export type RefugeProposalConfirmDTO = Pick<RefugeProposalCreateDTO, 'payload' | 'comment'>;
 
 export interface RefugeProposalRejectDTO {
   reason?: string;

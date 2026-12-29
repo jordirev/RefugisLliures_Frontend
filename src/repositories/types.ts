@@ -1,7 +1,7 @@
 import type {
   DataExport,
   Answer, AvalancheZone, Doubt, Experience, ImageMetadata, Location, MediaReport, MediaReportAction, MediaReportReason, ModerationNotice, NotificationKind, NotificationSettings,
-  RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
+  ProposalChanges, RefugeProposal, RefugeProposalStatus, RefugeVisit, Renovation, TextReport, TextReportKind, User, VisitedRefuge,
 } from '../models';
 import type { LoginData, SignUpData } from '../services/AuthService';
 import type { CreateRenovationRequest, UpdateRenovationRequest } from '../services/RenovationService';
@@ -99,9 +99,11 @@ export interface ProposalRepository {
   listMine(): Promise<RefugeProposal[]>;
   approve(id: string): Promise<unknown>;
   reject(id: string, reason?: string): Promise<unknown>;
+  confirm(id: string, changes: ProposalChanges): Promise<RefugeProposal>;
+  /** `completeMissing`: qui proposa no ha pogut veure els suggeriments, i el servidor omple municipi, regió i altitud. */
+  proposeCreate(payload: Location, comment?: string, completeMissing?: boolean): Promise<RefugeProposal>;
   cancel(id: string): Promise<void>;
   remove(id: string): Promise<void>;
-  proposeCreate(payload: Location, comment?: string): Promise<RefugeProposal>;
   proposeUpdate(refugeId: string, payload: Partial<Location>, comment?: string): Promise<RefugeProposal>;
   proposeDelete(refugeId: string, comment?: string): Promise<RefugeProposal>;
 }

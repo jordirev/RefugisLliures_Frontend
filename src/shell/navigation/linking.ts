@@ -10,7 +10,7 @@ const ID_PARAMS = ['id', 'refugeId', 'experienceId'];
 type LinkState = NonNullable<ReturnType<typeof getStateFromPath>>;
 type ListOf<Tab extends 'Saved' | 'Renovations'> = NonNullable<NonNullable<TabParamList[Tab]>['list']>;
 
-const REQUIRED: Record<string, readonly string[]> = { Report: ['target', 'id', 'refugeId'], RefugePoint: ['latitude', 'longitude'] };
+const REQUIRED: Record<string, readonly string[]> = { Report: ['target', 'id', 'refugeId'], RefugePoint: ['latitude', 'longitude'], ProposalPoint: ['latitude', 'longitude'] };
 const SAVED: readonly ListOf<'Saved'>[] = ['favourites', 'visited', 'downloaded'];
 const RENOVATIONS: readonly ListOf<'Renovations'>[] = ['all', 'mine'];
 const SECTIONS: readonly RefugeSection[] = ['info', 'experiences', 'doubts', 'photos'];
@@ -104,6 +104,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       MyProposals: 'propostes',
       ManageProposals: 'gestio-propostes',
       Proposal: 'proposta/:id',
+      ProposalPoint: 'proposta/:id/mapa',
       RejectProposal: 'proposta/:id/rebutjar',
       RefugeForm: 'refugi-nou',
       EditRefuge: 'refugi/:id/editar',

@@ -175,6 +175,7 @@
   },
   "proposal": {
     "status": {
+      "to_check": "Entà repassar",
       "pending": "Pendenta",
       "approved": "Aprovada",
       "rejected": "Refusada"
@@ -991,6 +992,8 @@
       "photos_other": "fotos pujades"
     },
     "proposals": "Es mies prepauses",
+    "proposalsToCheck_one": "{{count}} entà repassar",
+    "proposalsToCheck_other": "{{count}} entà repassar",
     "proposalsPending_one": "{{count}} pendenta",
     "proposalsPending_other": "{{count}} pendentes",
     "proposalsRejected_one": "{{count}} refusada",
@@ -1251,6 +1254,7 @@
       "result": "Resultat"
     },
     "status": {
+      "to_check": "Enviada eth {{date}}. Repassa-la entà que la posque veir un administrador. Dempús ja non la poderàs cambiar.",
       "pending": "Enviada eth {{date}}. Un administrador la revisarà e veiràs eth resultat ací.",
       "approved": "Aprovada eth {{date}}. Eth cambi ja ei ena app.",
       "rejected": "Refusada eth {{date}}."
@@ -1295,7 +1299,16 @@
     "rejectSubmit": "Refusar e enviar",
     "sent": "Prepausa enviada",
     "explainAny": "Explica-ac",
-    "whyReject": "Per qué?"
+    "whyReject": "Per qué?",
+    "check": {
+      "title": "Repassa a on ei",
+      "text": "La heres sense connexion e auem sajat d’aumplir çò que mancaue segons eth punt deth mapa. Ei aproximat: corregís o complèta çò que calgue.",
+      "moved": "As botjat eth punt. Compròva qu’eth municipi, era region e era altitud encara siguen corrèctes.",
+      "rest": "Era rèsta de donades",
+      "accept": "Enviar",
+      "cancel": "Anullar",
+      "done": "Aguesta proposta ja non se pòt cambiar"
+    }
   },
   "newRefuge": {
     "title": "Refugi nau",

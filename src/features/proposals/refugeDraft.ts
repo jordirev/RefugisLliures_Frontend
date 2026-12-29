@@ -24,6 +24,7 @@ export interface RefugeForm {
   comment: string;
   approximate: boolean;
   approximateAltitude: boolean;
+  unsuggested?: boolean;
   dismissedIds: readonly string[];
 }
 
@@ -34,11 +35,13 @@ export const LIMITS = { name: 100, place: 100, places: 999, description: 3000, c
 
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value));
 
+const degrees = (value: number) => (/\.\d{3,}$/.test(String(value)) ? String(value) : value.toFixed(3));
+
 export function draftOf(refuge: Location): RefugeDraft {
   return {
     name: refuge.name,
-    latitude: text(refuge.coord.lat),
-    longitude: text(refuge.coord.long),
+    latitude: degrees(refuge.coord.lat),
+    longitude: degrees(refuge.coord.long),
     region: text(refuge.region),
     departement: text(refuge.departement),
     altitude: text(refuge.altitude),
@@ -73,6 +76,8 @@ export function refugeOfDraft(draft: RefugeDraft): Location {
   } as Location;
 }
 
+export type PlaceDraft = Pick<RefugeDraft, 'region' | 'departement' | 'altitude'>;
+
 const same = (a: RefugeDraft[DraftField], b: RefugeDraft[DraftField]) =>
   Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((item) => b.includes(item)) : typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : a === b;
 
@@ -89,6 +94,7 @@ export function correctionOf(before: RefugeDraft, after: RefugeDraft): Partial<L
     ...(changed('altitude') ? { altitude: full.altitude ?? null } : null),
     ...(changed('places') ? { places: full.places ?? null } : null),
     ...(changed('kind') ? { type: full.type } : null),
+    ...(changed('condition') ? { condition: full.condition ?? null } : null),
     ...(changed('description') ? { description: full.description ?? null } : null),
     ...(changed('links') ? { links: full.links } : null),
     ...(changed('amenities', 'brokenWall') ? { info_comp: full.info_comp } : null),
@@ -103,12 +109,14 @@ const inRange = (value: string, max: number) => COORDINATE.test(value.trim()) &&
 export const parseCoordinates = ({ latitude, longitude }: Pick<RefugeDraft, 'latitude' | 'longitude'>) =>
   inRange(latitude, 90) && inRange(longitude, 180) ? { lat: Number(latitude), long: Number(longitude) } : null;
 
+const isAltitude = (value: string) => !value.trim() || (/^\d+$/.test(value.trim()) && Number(value) <= 8800);
+
 export function draftErrors(draft: RefugeDraft, t: Translate): DraftErrors {
   const errors: DraftErrors = {};
   if (!draft.name.trim()) errors.name = t('newRefuge.nameRequired');
   if (!inRange(draft.latitude, 90)) errors.latitude = t('newRefuge.coordError');
   if (!inRange(draft.longitude, 180)) errors.longitude = t('newRefuge.coordError');
-  if (draft.altitude.trim() && (!/^\d+$/.test(draft.altitude.trim()) || Number(draft.altitude) > 8800)) errors.altitude = t('newRefuge.altitudeError');
+  if (!isAltitude(draft.altitude)) errors.altitude = t('newRefuge.altitudeError');
   const links = linesOf(draft.links);
   if (links.some((link) => !/^https?:\/\/\S+$/i.test(link) || link.length > LIMITS.link) || new Set(links).size !== links.length) errors.links = t('newRefuge.linksError');
   return errors;

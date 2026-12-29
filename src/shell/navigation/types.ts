@@ -48,7 +48,8 @@ export type RootStackParamList = {
   About: undefined;
   MyProposals: undefined;
   ManageProposals: undefined;
-  Proposal: { id: string; review?: boolean };
+  Proposal: { id: string; review?: boolean; latitude?: string; longitude?: string };
+  ProposalPoint: { id: string; latitude: string; longitude: string };
   RejectProposal: { id: string };
   RefugeForm: { step?: string; queued?: string } | undefined;
   EditRefuge: { id: string; section?: 'amenities'; latitude?: string; longitude?: string };

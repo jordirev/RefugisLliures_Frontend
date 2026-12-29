@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
@@ -11,12 +11,14 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatAltitude } from '../../../utils/numbers';
 import { useExplorer } from '../../map';
 import { discard, queuedRefuge } from '../../shared/outbox';
+import { useIsCutOff } from '../../shared/useConnectivity';
 import { distanceKm } from '../../shared/refugeView';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useQueuedText } from '../../shared/useUnsent';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { AmenityPicker } from '../components/AmenityPicker';
 import { DataFields } from '../components/DataFields';
+import { DuplicateNotes } from '../components/DuplicateNotes';
 import { KindPicker } from '../components/KindPicker';
 import { PlaceStep } from '../components/PlaceStep';
 import { draftErrors, hasErrors, LIMITS, parseCoordinates, refugeOfDraft, type DraftErrors, type DraftField, type RefugeDraft, type RefugeForm } from '../refugeDraft';
@@ -42,6 +44,7 @@ export function RefugeFormScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'RefugeForm'>>();
   const { show } = useSnackbar();
   const queuedText = useQueuedText();
+  const isCutOff = useIsCutOff();
   const { all } = useExplorer();
   const { mutateAsync: propose } = useCreateRefugeProposal();
   const [queued] = useState(() => queuedRefuge(params?.queued));
@@ -49,11 +52,20 @@ export function RefugeFormScreen() {
   const { step, previous, goTo: moveTo, leave, leaving, sending } = useFormSteps(parseCoordinates(form.draft) ? Math.min(STEPS.length, Math.max(1, Number(params?.step) || 1)) - 1 : 0);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [duplicates, setDuplicates] = useState<PossibleDuplicate[]>([]);
+  const isGone = useRef(false);
+  useEffect(() => {
+    isGone.current = false;
+    return () => { isGone.current = true; };
+  }, []);
   const { draft, comment, approximate, approximateAltitude, dismissedIds } = form;
 
   const keep = (next: RefugeForm) => (queued ? next : keepRefugeDraft(next));
   const update = (next: Partial<RefugeForm>) => setForm((current) => keep({ ...current, ...next }));
-  const set = (change: Partial<RefugeDraft>) => setForm((current) => keep({ ...current, draft: { ...current.draft, ...change } }));
+  const set = (change: Partial<RefugeDraft>) => setForm((current) => {
+    const hasMoved = (['latitude', 'longitude'] as const).some((field) => field in change && change[field] !== current.draft[field]);
+    const altitude = hasMoved && current.approximateAltitude ? '' : change.altitude ?? current.draft.altitude;
+    return keep({ ...current, approximateAltitude: current.approximateAltitude && altitude === current.draft.altitude, draft: { ...current.draft, ...change, altitude } });
+  });
   const text = (field: DraftField) => ({ value: draft[field] as string, onChangeText: (value: string) => set({ [field]: value }), error: errors[field], testID: `refuge-${field}` });
   const goTo = (next: number) => {
     setErrors({});
@@ -72,18 +84,20 @@ export function RefugeFormScreen() {
     const fill = approximate || (!draft.region && !draft.departement);
     update({
       approximate: fill && !!neighbour,
+      unsuggested: form.unsuggested || !draft.altitude.trim(),
       draft: fill ? { ...draft, region: neighbour?.refuge.region ?? '', departement: neighbour?.refuge.departement ?? '' } : draft,
     });
     goTo(1);
     void fillAltitude(point);
   };
   const fillAltitude = async (point: { lat: number; long: number }) => {
-    if (draft.altitude.trim() && !approximateAltitude) return;
+    if (draft.altitude.trim()) return;
     const metres = await refugeRepository.getElevation(point.lat, point.long).catch(() => null);
-    if (metres === null) return;
+    if (metres === null || leaving.current || isGone.current) return;
     setForm((current) => {
-      const untouched = current.draft.altitude === draft.altitude && current.draft.latitude === draft.latitude && current.draft.longitude === draft.longitude;
-      return untouched ? keep({ ...current, approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } }) : current;
+      if (current.draft.latitude !== draft.latitude || current.draft.longitude !== draft.longitude) return current;
+      const suggested = current.draft.altitude.trim() ? null : { approximateAltitude: true, draft: { ...current.draft, altitude: String(Math.round(metres)) } };
+      return keep({ ...current, unsuggested: false, ...suggested });
     });
   };
   const validate = () => {
@@ -98,8 +112,8 @@ export function RefugeFormScreen() {
     sending.current = true;
     setDuplicates([]);
     try {
-      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined };
-      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form }, () => propose(proposal));
+      const proposal = { payload: refugeOfDraft(draft), comment: comment.trim() || undefined, completeMissing: isCutOff || !!form.unsuggested };
+      const state = await sendOrQueue({ kind: 'refuge', ...proposal, form: { ...form, unsuggested: proposal.completeMissing } }, () => propose(proposal));
       if (queued) await discard(queued.id);
       return state;
     } finally {
@@ -168,12 +182,7 @@ export function RefugeFormScreen() {
             <Field label={t('newRefuge.description')} optional area={70} maxLength={LIMITS.description} hint={t('newRefuge.characters', { count: draft.description.length })} {...text('description')} />
             <Field label={t('newRefuge.links')} optional multiline hint={t('newRefuge.linksHint')} placeholder="https://" keyboardType="url" autoCapitalize="none" autoCorrect={false} {...text('links')} />
             <Field testID="refuge-comment" label={t('newRefuge.comment')} optional area={48} maxLength={LIMITS.comment} placeholder={t('newRefuge.commentPlaceholder')} value={comment} onChangeText={(value) => update({ comment: value })} />
-            {duplicates.map(({ id, name, distance_m }) => (
-              <Column key={id} gap={spacing.s8}>
-                <Note kind="error" text={t('newRefuge.duplicate', { name, distance: Math.round(distance_m) })} />
-                <Button testID={`duplicate-${id}`} kind="secondary" label={t('newRefuge.openDuplicate', { name })} onPress={() => navigation.navigate('Refuge', { id })} />
-              </Column>
-            ))}
+            <DuplicateNotes duplicates={duplicates} />
             <SubmitError />
           </>
         ) : null}

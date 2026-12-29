@@ -289,7 +289,7 @@ describe('useCreateRefugeProposal', () => {
       await result.current.mutateAsync({ payload });
     });
 
-    expect(mockedService.proposalCreateRefuge).toHaveBeenCalledWith(payload, undefined);
+    expect(mockedService.proposalCreateRefuge).toHaveBeenCalledWith(payload, undefined, undefined);
   });
 
   it('should create a refuge proposal with comment', async () => {
@@ -311,7 +311,7 @@ describe('useCreateRefugeProposal', () => {
       await result.current.mutateAsync({ payload, comment: 'Please review' });
     });
 
-    expect(mockedService.proposalCreateRefuge).toHaveBeenCalledWith(payload, 'Please review');
+    expect(mockedService.proposalCreateRefuge).toHaveBeenCalledWith(payload, 'Please review', undefined);
   });
 
   it('should handle error', async () => {

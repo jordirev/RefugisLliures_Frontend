@@ -14,6 +14,7 @@ import { useKnownRefuge } from '../../shared/useKnownRefuge';
 import { useLastSeen } from '../../shared/useLastSeen';
 import { ChangeCard } from '../components/ChangeCard';
 import { MissingProposal } from '../components/MissingProposal';
+import { ProposalCheck } from '../components/ProposalCheck';
 import { WithdrawProposal } from '../components/WithdrawProposal';
 import { REVIEW_ERRORS, changesOf, nameOf, outdatedFieldsOf, rejectionOf } from '../proposalView';
 import { useProposal } from '../useProposal';
@@ -34,12 +35,12 @@ function CommentCard({ proposal, subtitle }: { proposal: RefugeProposal; subtitl
 function StatusCard({ proposal }: { proposal: RefugeProposal }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
-  const isDone = proposal.status !== 'pending';
+  const isDone = proposal.status === 'approved' || proposal.status === 'rejected';
   const rejection = rejectionOf(proposal, t);
   const date = formatDay((isDone && proposal.reviewed_at) || proposal.created_at, i18n.language);
   return (
     <Column gap={spacing.s8}>
-      <Card><Steps style={styles.steps} current={isDone ? 2 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
+      <Card><Steps style={styles.steps} current={isDone ? 2 : proposal.status === 'to_check' ? 0 : 1} steps={(['sent', 'review', 'result'] as const).map((step) => ({ label: t(`propose.steps.${step}`) }))} /></Card>
       {rejection ? <Note kind="error" title={t('propose.rejectedWhy')} text={rejection} /> : null}
       <Text variant="small" tone="soft">{t(`propose.status.${proposal.status}`, { date })}</Text>
     </Column>
@@ -47,17 +48,29 @@ function StatusCard({ proposal }: { proposal: RefugeProposal }) {
 }
 
 export function ProposalScreen() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
+  return <ProposalDetail key={params.id} params={params} />;
+}
+
+function ProposalDetail({ params }: { params: RootStackParamList['Proposal'] }) {
   const styles = useThemed(sheet);
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
-  const { params } = useRoute<RouteProp<RootStackParamList, 'Proposal'>>();
   const { show } = useSnackbar();
-  const { proposal: found, approvedBefore, canReview, uid, isLoading, approve } = useProposal(params.id, !!params.review);
+  const { proposal: found, approvedBefore, canReview, canConfirm, uid, isLoading, approve, confirm } = useProposal(params.id, !!params.review);
   const proposal = useLastSeen(found ?? undefined, params.id);
   const isReview = !!params.review;
   const { refuge: current } = useKnownRefuge(isReview && proposal?.action === 'update' ? proposal.refuge_id ?? undefined : undefined);
   if (!proposal) return <MissingProposal title={t('propose.manage')} isLoading={isLoading} />;
   const isMine = proposal.creator_uid === uid;
+  if (canConfirm) {
+    return (
+      <Screen testID="proposal-screen">
+        <Header title={t(`propose.action.${proposal.action}`)} subtitle={nameOf(proposal)} />
+        <ProposalCheck proposal={proposal} picked={params} status={<StatusCard proposal={proposal} />} confirm={confirm} />
+      </Screen>
+    );
+  }
   const changes = changesOf(proposal, i18n.language, t);
   const outdated = proposal.status === 'pending' && current ? outdatedFieldsOf(proposal, current, i18n.language, t) : [];
   const isNew = proposal.action === 'create';
