@@ -11,7 +11,6 @@
     "outside": "Cap butlletí d’allaus cobreix aquest refugi",
     "outsideText": "No vol dir que no hi hagi perill.",
     "failed": "No s’ha pogut carregar el perill d’allaus",
-    "failedText": "Toca per tornar-ho a provar.",
     "layer": "Perill d’allaus",
     "layerText": "Pinta cada zona amb el nivell d’avui",
     "layerNote": "El color és el de tota la zona. No diu quins vessants són segurs.",
@@ -549,6 +548,7 @@
     "partly": "La ressenya ja s’ha publicat, però els canvis de la fitxa no s’han pogut enviar. Torna-ho a provar."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Informació",
       "experiences": "Experiències",
@@ -892,6 +892,9 @@
   },
   "reform": {
     "title": "Reformes",
+    "noticeSoon": "Hi haurà una reforma",
+    "noticeNow": "Ara hi ha una reforma",
+    "noticeOpen": "Veure la reforma",
     "detail": "Reforma",
     "mineDetail": "La teva reforma",
     "all": "Totes",

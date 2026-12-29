@@ -26,3 +26,4 @@ export * from './PullToReload';
 export * from './SwitchRow';
 export * from './LetterScroller';
 export * from './DangerMark';
+export * from './NoticeList';

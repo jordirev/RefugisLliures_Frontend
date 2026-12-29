@@ -1,6 +1,6 @@
 import type { Renovation } from '../../models';
 import { siteOf } from '../../utils/links';
-import { capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
+import { addDays, capitalize, dayOfMonth, daysBetween, formatDay, formatWeekday } from '../../utils/dates';
 import { getTodayMadridDateString } from '../../utils/visitLimits';
 import { linesOf } from '../../utils/lines';
 
@@ -15,6 +15,12 @@ export const descriptionOf = ({ creator_uid, description }: Renovation) => (crea
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
 export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < getTodayMadridDateString();
+
+const NOTICE_DAYS = 14;
+export const soonAt = (items: readonly Renovation[], refugeId: string, today: string) =>
+  items
+    .filter((item) => item.refuge_id === refugeId && item.fin_date >= today && item.ini_date <= addDays(today, NOTICE_DAYS))
+    .sort((a, b) => a.ini_date.localeCompare(b.ini_date));
 
 const sameMonth = (from: string, to: string) => from.slice(0, 7) === to.slice(0, 7);
 

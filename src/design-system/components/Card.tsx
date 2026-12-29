@@ -102,7 +102,7 @@ export function TextAction({ label, onPress, tone = 'accent', large, icon, testI
   const color = tone === 'danger' ? colors.danger : tone === 'onDarkAccent' ? colors.accentOnDark : colors.accentText;
   return (
     <Press testID={testID} feedback="fade" onPress={onPress} accessibilityLabel={label} style={styles.textAction}>
-      <Text variant={large ? 'body' : 'small'} weight="semibold" color={color}>{label}</Text>
+      <Text variant={large ? 'body' : 'small'} weight="semibold" color={color} style={styles.shrink}>{label}</Text>
       {icon ? <Icon name={icon} size={16} color={color} strokeWidth={2.2} /> : null}
     </Press>
   );
@@ -114,6 +114,7 @@ const sheet = themed((colors) => StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.line },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.s14, paddingVertical: spacing.s10, paddingLeft: spacing.s16, paddingRight: spacing.s14 },
   flex: { flex: 1 },
+  shrink: { flexShrink: 1 },
   sectionWithAction: { marginVertical: -10 },
   textAction: { minHeight: layout.touch, flexDirection: 'row', alignItems: 'center', gap: 5 },
 }));

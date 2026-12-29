@@ -11,7 +11,6 @@
     "outside": "Ningún boletín de aludes cubre este refugio",
     "outsideText": "No significa que no haya peligro.",
     "failed": "No se ha podido cargar el peligro de aludes",
-    "failedText": "Toca para volver a intentarlo.",
     "layer": "Peligro de aludes",
     "layerText": "Pinta cada zona con el nivel de hoy",
     "layerNote": "El color es el de toda la zona. No dice qué laderas son seguras.",
@@ -549,6 +548,7 @@
     "partly": "La reseña ya se ha publicado, pero los cambios de la ficha no se han podido enviar. Vuelve a probarlo."
   },
   "refugePage": {
+    "notices": "Avisos",
     "sections": {
       "info": "Información",
       "experiences": "Experiencias",
@@ -892,6 +892,9 @@
   },
   "reform": {
     "title": "Reformas",
+    "noticeSoon": "Habrá una reforma",
+    "noticeNow": "Ahora hay una reforma",
+    "noticeOpen": "Ver la reforma",
     "detail": "Reforma",
     "mineDetail": "Tu reforma",
     "all": "Todas",

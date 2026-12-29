@@ -131,6 +131,7 @@ export const renovations: Renovation[] = [
   { id: 'r4', creator_uid: ME, refuge_id: 'sauzet', ini_date: `${nextYear}-06-19`, fin_date: `${nextYear}-06-20`, description: 'Pintar portes i finestres i netejar l’entorn.', materials_needed: 'Pinzells i roba vella\nBosses per a la brossa', group_link: 'https://chat.whatsapp.com/SauzetSauzetSauzetSau', participants_uids: ['nuria', 'arnau'] },
   { id: 'r5', creator_uid: ME, refuge_id: 'armena', ini_date: daysAgo(41), fin_date: daysAgo(40), description: 'Canviar la porta i untar les frontisses.', materials_needed: 'Tornavís', group_link: 'https://t.me/+armena', participants_uids: ['pau', 'julia'] },
   { id: 'r6', creator_uid: 'quim', refuge_id: 'gabriel', ini_date: daysAgo(200), fin_date: daysAgo(200), description: 'Netejar la font i el camí d’accés.', materials_needed: null, group_link: 'https://t.me/+gabriel', participants_uids: [ME, 'nuria'] },
+  { id: 'r7', creator_uid: 'julia', refuge_id: 'armena', ini_date: daysAgo(-9), fin_date: daysAgo(-10), description: 'Arreglar la porta i tapar les goteres del sostre.', materials_needed: 'Guants de feina', group_link: 'https://t.me/+armena', participants_uids: ['pau'] },
 ];
 
 const byId = (id: string) => refuges.find((item) => item.id === id)!;
