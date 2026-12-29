@@ -38,11 +38,10 @@ interface ProposalListProps {
   withAuthor?: boolean;
   empty: { title: string; text: string };
   onOpen: (id: string) => void;
-  aboveFooter?: boolean;
   waiting?: React.ReactNode;
 }
 
-export function ProposalList({ query, initialFilter, withAuthor = false, aboveFooter, empty, onOpen, waiting }: ProposalListProps) {
+export function ProposalList({ query, initialFilter, withAuthor = false, empty, onOpen, waiting }: ProposalListProps) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<ProposalFilter>(initialFilter);
   const { data, isLoading, isError, refetch } = query;
@@ -58,7 +57,7 @@ export function ProposalList({ query, initialFilter, withAuthor = false, aboveFo
     const isInitial = kind === initialFilter;
     const shownWaiting = kind === 'all' || kind === 'pending' ? waiting : null;
     return (
-      <Body key={kind} reload={reload} aboveFooter={aboveFooter} gap={spacing.s8} padding={styles.body}>
+      <Body key={kind} reload={reload} gap={spacing.s8} padding={styles.body}>
         {shownWaiting}
         {failed}
         {isLoading ? loading : null}

@@ -62,7 +62,7 @@ function Correction({ refuge, picked }: { refuge: Location; picked: RootStackPar
   };
   return (
     <>
-      <Body aboveFooter gap={18} padding={styles.body}>
+      <Body gap={18} padding={styles.body}>
         <Text tone="soft">{t('editRefugePage.intro', { count: changed.length })}</Text>
         <DraftSections sections={SECTIONS} original={original} draft={draft} onChange={set} errors={errors} open={open} onOpen={setOpen} onPickPoint={pickOnMap} />
         {nothing ? <Text variant="small" tone="danger" accessibilityRole="alert">{t('editRefugePage.nothing')}</Text> : null}

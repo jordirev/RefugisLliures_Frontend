@@ -81,7 +81,7 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
   };
   return (
     <>
-      <Body underFooter gap={26} padding={styles.body}>
+      <Body gap={26} padding={styles.body}>
         {status}
         <PlaceCheck original={original} draft={draft} onChange={set} errors={errors} hasMoved={hasMoved} toCheck={proposal.fields_to_check ?? []} />
         <Column gap={spacing.s10}>
@@ -92,7 +92,7 @@ export function ProposalCheck({ proposal, picked, status, confirm }: ProposalChe
         <DuplicateNotes duplicates={duplicates} />
         <SubmitError />
       </Body>
-      <Footer floating>
+      <Footer>
         <View style={styles.half}><Button testID="cancel-proposal" kind="neutral" label={t('propose.check.cancel')} onPress={cancel} /></View>
         <View style={styles.half}>
           <SubmitButton

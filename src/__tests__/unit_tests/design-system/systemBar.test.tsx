@@ -26,7 +26,6 @@ it.each([
   expect(await room({})).toEqual({ outside, room: 28 + plain });
   expect(await room({ padding: { paddingBottom: 24 } })).toEqual({ outside, room: 24 + plain });
   expect(await room({ tabBar: true })).toEqual({ outside, room: 102 + withTabs });
-  expect(await room({ aboveFooter: true })).toEqual({ outside: 0, room: 28 });
 });
 
 it.each([

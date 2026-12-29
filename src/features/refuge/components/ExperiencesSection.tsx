@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, Photo, layout, radius, spacing, usePullToReload, themed, useThemed, type ConditionLevel } from '../../../design-system';
+import { Card, Column, ConditionMark, ConditionTag, EmptyState, Press, Row, Skeleton, Text, Photo, layout, radius, spacing, useFooterSpace, usePullToReload, themed, useThemed, type ConditionLevel } from '../../../design-system';
 import { useDeleteExperience, useExperiences } from '../../../hooks/useExperiencesQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Experience, Location } from '../../../models';
@@ -99,6 +99,7 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
   const { hidden } = useUndoableRemoval();
   const pending = useUnsent((job) => (job.kind === 'experience' || (job.kind === 'media' && !!job.experienceId)) && job.refugeId === refuge.id);
   const refreshControl = usePullToReload(reload);
+  const footer = useFooterSpace();
   if (isError && !data && !pending.length) return <ErrorState title={t('state.errorGeneric')} onRetry={refetch} />;
   if (isLoading) return <Column gap={spacing.s10} style={styles.list}><Skeleton width="100%" height={136} rounded={radius.card} /><Skeleton width="100%" height={230} rounded={radius.card} /><Skeleton width="100%" height={150} rounded={radius.card} /></Column>;
   const experiences = (data ?? []).filter((item) => !hidden.has(item.id)).sort((a, b) => (b.visited_on ?? b.modified_at).localeCompare(a.visited_on ?? a.modified_at));
@@ -113,7 +114,7 @@ export function ExperiencesSection({ refuge }: { refuge: Location }) {
       ListHeaderComponent={experiences.length || pending.length ? <View style={styles.header}>{experiences.length ? <Summary refuge={refuge} experiences={experiences} /> : null}<UnsentCards atRefuge items={pending} /></View> : null}
       ListEmptyComponent={pending.length ? null : <EmptyState icon={{ name: 'chat', tone: 'accent' }} title={t('experience.emptyTitle')} text={t('experience.emptyText')} />}
       ItemSeparatorComponent={Gap}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: spacing.s8 + footer }]}
       showsVerticalScrollIndicator={false}
     />
   );

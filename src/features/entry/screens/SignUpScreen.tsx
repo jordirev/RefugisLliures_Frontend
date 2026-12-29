@@ -53,7 +53,7 @@ export function SignUpScreen() {
     <Screen testID="signup-screen">
       <Header title={t('entry.signUp.title')} subtitle={t('entry.signUp.stepOf', { step: step + 1, total: 2 })} onBack={step === 0 ? goBack : () => setStep(0)} />
       <Steps current={step} steps={[{ label: t('entry.signUp.who'), onPress: () => setStep(0) }, { label: t('entry.signUp.access') }]} />
-      <Body aboveFooter padding={styles.body}>
+      <Body padding={styles.body}>
         {step === 0 ? (
           <>
             <Field testID="signup-username" label={t('entry.signUp.username')} hint={t('entry.signUp.usernameHint')} value={form.username} onChangeText={set('username')} error={errors.username} maxLength={USERNAME_MAX} autoComplete="username-new" />
@@ -68,24 +68,21 @@ export function SignUpScreen() {
           </>
         )}
       </Body>
-      <Footer vertical>
+      <Footer vertical note={step === 0 ? null : <TermsNotice prefix="createPrefix" />}>
         {step === 0 ? (
           <Button testID="signup-next" label={t('entry.signUp.next')} onPress={goNext} />
         ) : (
-          <>
-            <TermsNotice prefix="createPrefix" />
-            <SubmitButton
-              testID="signup-submit"
-              label={t('entry.signUp.submit')}
-              validate={validate}
-              action={submit}
-              errorText={errorText}
-              onDone={() => {
-                rememberPending(form.email.trim(), form.password);
-                navigation.navigate('VerifyEmail', { email: form.email.trim() });
-              }}
-            />
-          </>
+          <SubmitButton
+            testID="signup-submit"
+            label={t('entry.signUp.submit')}
+            validate={validate}
+            action={submit}
+            errorText={errorText}
+            onDone={() => {
+              rememberPending(form.email.trim(), form.password);
+              navigation.navigate('VerifyEmail', { email: form.email.trim() });
+            }}
+          />
         )}
       </Footer>
     </Screen>

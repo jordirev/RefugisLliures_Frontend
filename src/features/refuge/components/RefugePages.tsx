@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedRef, useAnimatedStyle, useReducedMotion, useScrollOffset, type SharedValue } from 'react-native-reanimated';
-import { duration, easeOut, layout, spacing, SwipedProvider, usePageSwipe, usePaintedPages, usePullToReload, useScreenInsets, themed, useThemed, type Reload } from '../../../design-system';
+import { duration, easeOut, layout, spacing, SwipedProvider, usePageSwipe, usePaintedPages, usePullToReload, useFooterSpace, useScreenInsets, themed, useThemed, type Reload } from '../../../design-system';
 
 interface RefugePagesProps {
   index: number;
@@ -21,6 +21,7 @@ interface RefugePagesProps {
 export function RefugePages({ index, onChange, position, hero, header, tabs, info, infoFooter, children, placeholder, reload }: RefugePagesProps) {
   const styles = useThemed(sheet);
   const { top } = useScreenInsets();
+  const footer = useFooterSpace();
   const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
   const refreshControl = usePullToReload(reload, top);
@@ -60,6 +61,7 @@ export function RefugePages({ index, onChange, position, hero, header, tabs, inf
         onScroll={({ nativeEvent }) => { at.current = nativeEvent.contentOffset.y; setFolded(at.current >= foldAt - 1); }}
         onContentSizeChange={() => { if (covered) fold(false); }}
         style={styles.flex}
+        contentContainerStyle={{ paddingBottom: footer }}
       >
         <View testID="refuge-hero" {...hidden(0)} onLayout={({ nativeEvent }) => setHeroHeight(nativeEvent.layout.height)} style={{ marginBottom: -headerHeight }}>{hero}</View>
         <View>
@@ -70,7 +72,7 @@ export function RefugePages({ index, onChange, position, hero, header, tabs, inf
           <Animated.View collapsable={false} {...hidden(0)} style={away}><SwipedProvider value>{info}</SwipedProvider></Animated.View>
         </GestureDetector>
       </Animated.ScrollView>
-      <Animated.View {...hidden(0)} style={away}>{infoFooter}</Animated.View>
+      <Animated.View {...hidden(0)} pointerEvents="box-none" style={[StyleSheet.absoluteFill, away]}>{infoFooter}</Animated.View>
       <GestureDetector gesture={swipe()}>
         <Animated.View collapsable={false} pointerEvents={covered ? 'auto' : 'none'} style={[styles.pages, { top: headerHeight + tabsHeight, width: width * last }, under]}>
           <SwipedProvider value>{children.map((page, place) => <View key={page.key} style={[styles.page, { width }]} {...hidden(place + 1)}>{painted.has(place + 1) ? page : placeholder}</View>)}</SwipedProvider>
