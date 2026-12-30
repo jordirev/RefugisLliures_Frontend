@@ -66,17 +66,20 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
     navigation.popTo('Renovation', { id: renovation.id });
   };
 
+  const note = step > 0 && (files.length > 0 || isOpen) ? (
+    <Column gap={spacing.s4}>
+      {files.length ? <Text variant="small" tone="soft" align="center">{t('experience.form.rights')}</Text> : null}
+      {isOpen ? <Text testID="finish-text" variant="small" tone="soft" align="center">{t('reform.finishText', { count: others })}</Text> : null}
+    </Column>
+  ) : undefined;
+
   return (
     <>
       <Header title={title} backIcon="close" backLabel={t('newRefuge.close')} onBack={leave} />
       <Steps current={step} from={previous} steps={[{ label: t('reform.whatDone'), onPress: () => goTo(0) }, { label: t('reform.photos') }]} />
       <Body key={step} gap={spacing.s20} padding={styles.body}>
         {step === 0 ? (
-          <>
-            <Text tone="soft">{t('reform.resultWhat')}</Text>
-            <Field testID="result-what" label={t('reform.whatDone')} optional area={140} value={description} onChangeText={setDescription} maxLength={DESCRIPTION_MAX} placeholder={descriptionOf(renovation) ?? undefined} hint={t('experience.form.counter', { count: description.length, max: formatNumber(DESCRIPTION_MAX, i18n.language) })} />
-            {isOpen ? <Text variant="small" tone="soft" testID="finish-text">{t('reform.finishText', { count: others })}</Text> : null}
-          </>
+          <Field testID="result-what" label={t('reform.whatDone')} optional area={140} value={description} onChangeText={setDescription} maxLength={DESCRIPTION_MAX} placeholder={descriptionOf(renovation) ?? undefined} hint={t('experience.form.counter', { count: description.length, max: formatNumber(DESCRIPTION_MAX, i18n.language) })} />
         ) : (
           <>
             <Column gap={spacing.s4}><Text variant="section">{t('reform.photos')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><Text tone="soft">{t('reform.resultPhotos')}</Text></Column>
@@ -86,7 +89,7 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
         )}
         <SubmitError />
       </Body>
-      <Footer note={photos.note ?? (step > 0 && files.length ? t('experience.form.rights') : undefined)}>
+      <Footer note={photos.note ?? note}>
         {step > 0 ? <View style={styles.back}><Button testID="result-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(0)} /></View> : null}
         <View style={styles.flex}>
           {step === 0

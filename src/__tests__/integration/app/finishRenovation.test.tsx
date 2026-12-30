@@ -75,14 +75,19 @@ describe('Què es va fer i fotos, en acabar-la', () => {
   const addPhoto = async () => { await press('add-media'); await ready('result-done'); };
   const isBack = () => waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
 
-  it('el que passarà hi surt com a text, i no es tanca fins al botó final', async () => {
+  it('el que passarà surt al costat del botó final, i no es tanca fins al botó final', async () => {
     const { finish } = await openResult();
-    expect(await screen.findByTestId('finish-text', {}, WAIT)).toHaveTextContent(t('reform.finishText', { count: 1 }));
+    await screen.findByTestId('result-next', {}, WAIT);
+    expect(screen.queryByTestId('finish-text')).toBeNull();
     await toPhotos();
+    expect(screen.getByTestId('finish-text')).toHaveTextContent(t('reform.finishText', { count: 1 }));
+    await addPhoto();
+    expect(screen.getByTestId('finish-text')).toBeTruthy();
+    expect(screen.getByText(t('experience.form.rights'))).toBeTruthy();
     expect(finish).not.toHaveBeenCalled();
     await press('result-done');
     await isBack();
-    expect(calls).toEqual(['finish']);
+    expect(calls).toEqual(['finish', 'photos']);
   });
 
   it('sortir amb la creu, fins i tot amb text nou, no tanca ni desa res', async () => {
