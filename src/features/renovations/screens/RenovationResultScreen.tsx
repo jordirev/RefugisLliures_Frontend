@@ -73,9 +73,9 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
       <Body key={step} gap={spacing.s20} padding={styles.body}>
         {step === 0 ? (
           <>
-            {isOpen ? <Text testID="finish-text">{t('reform.finishText', { count: others })}</Text> : null}
             <Text tone="soft">{t('reform.resultWhat')}</Text>
             <Field testID="result-what" label={t('reform.whatDone')} optional area={140} value={description} onChangeText={setDescription} maxLength={DESCRIPTION_MAX} placeholder={descriptionOf(renovation) ?? undefined} hint={t('experience.form.counter', { count: description.length, max: formatNumber(DESCRIPTION_MAX, i18n.language) })} />
+            {isOpen ? <Text variant="small" tone="soft" testID="finish-text">{t('reform.finishText', { count: others })}</Text> : null}
           </>
         ) : (
           <>
