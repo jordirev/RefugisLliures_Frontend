@@ -956,9 +956,9 @@
     "resultPhotos": "Si en tens, penja-les. Sortiran a la reforma i a la fitxa del refugi.",
     "resultTitle": "Acabar la reforma",
     "finishDone": "Reforma acabada",
-    "finishText_other": "Es tancarà avui i avisarem les {{count}} persones apuntades perquè pengin fotos de com ha quedat. No es pot desfer.",
-    "finishText_one": "Es tancarà avui i avisarem la persona apuntada perquè pengi fotos de com ha quedat. No es pot desfer.",
-    "finishText_zero": "Es tancarà avui i hi podràs penjar fotos de com ha quedat. No es pot desfer.",
+    "finishText_other": "Es tancarà avui i avisarem les {{count}} persones apuntades perquè pengin fotos de com ha quedat.",
+    "finishText_one": "Es tancarà avui i avisarem la persona apuntada perquè pengi fotos de com ha quedat.",
+    "finishText_zero": "Es tancarà avui i hi podràs penjar fotos de com ha quedat.",
     "finish": "Ja s’ha acabat la reforma",
     "cancelled": "Reforma cancel·lada",
     "form": {

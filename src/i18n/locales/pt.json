@@ -956,9 +956,9 @@
     "resultPhotos": "Se tiveres, adiciona-as. Vão aparecer na renovação e na ficha do refúgio.",
     "resultTitle": "Concluir a renovação",
     "finishDone": "Renovação concluída",
-    "finishText_other": "Fecha hoje e avisaremos as {{count}} pessoas inscritas para que adicionem fotos de como ficou. Não é possível anular.",
-    "finishText_one": "Fecha hoje e avisaremos a pessoa inscrita para que adicione fotos de como ficou. Não é possível anular.",
-    "finishText_zero": "Fecha hoje e poderás adicionar fotos de como ficou. Não é possível anular.",
+    "finishText_other": "Fecha hoje e avisaremos as {{count}} pessoas inscritas para que adicionem fotos de como ficou.",
+    "finishText_one": "Fecha hoje e avisaremos a pessoa inscrita para que adicione fotos de como ficou.",
+    "finishText_zero": "Fecha hoje e poderás adicionar fotos de como ficou.",
     "finish": "A renovação já terminou",
     "cancelled": "Renovação cancelada",
     "form": {

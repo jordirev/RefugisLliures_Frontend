@@ -956,9 +956,9 @@
     "resultPhotos": "If you have any, add them. They’ll show on the repair and on the refuge’s page.",
     "resultTitle": "Finish the repair",
     "finishDone": "Repair finished",
-    "finishText_other": "It will close today and we’ll ask the {{count}} people who joined for photos of how it turned out. This can’t be undone.",
-    "finishText_one": "It will close today and we’ll ask the person who joined for photos of how it turned out. This can’t be undone.",
-    "finishText_zero": "It will close today and you can add photos of how it turned out. This can’t be undone.",
+    "finishText_other": "It will close today and we’ll ask the {{count}} people who joined for photos of how it turned out.",
+    "finishText_one": "It will close today and we’ll ask the person who joined for photos of how it turned out.",
+    "finishText_zero": "It will close today and you can add photos of how it turned out.",
     "finish": "The repair is finished",
     "cancelled": "Repair cancelled",
     "form": {

@@ -956,9 +956,9 @@
     "resultPhotos": "Argazkirik baduzu, igo itzazu. Auzolanean eta aterpearen fitxan agertuko dira.",
     "resultTitle": "Amaitu auzolana",
     "finishDone": "Auzolana amaituta",
-    "finishText_other": "Gaur itxiko da eta izena emandako {{count}} pertsonei argazkiak igotzeko eskatuko diegu. Ezin da desegin.",
-    "finishText_one": "Gaur itxiko da eta izena emandako pertsonari argazkiak igotzeko eskatuko diogu. Ezin da desegin.",
-    "finishText_zero": "Gaur itxiko da eta nola geratu den erakusten duten argazkiak igo ahal izango dituzu. Ezin da desegin.",
+    "finishText_other": "Gaur itxiko da eta izena emandako {{count}} pertsonei argazkiak igotzeko eskatuko diegu.",
+    "finishText_one": "Gaur itxiko da eta izena emandako pertsonari argazkiak igotzeko eskatuko diogu.",
+    "finishText_zero": "Gaur itxiko da eta nola geratu den erakusten duten argazkiak igo ahal izango dituzu.",
     "finish": "Auzolana amaitu da",
     "cancelled": "Auzolana bertan behera geratu da",
     "form": {

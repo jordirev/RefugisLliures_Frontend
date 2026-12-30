@@ -956,9 +956,9 @@
     "resultPhotos": "Si tienes, súbelas. Saldrán en la reforma y en la ficha del refugio.",
     "resultTitle": "Terminar la reforma",
     "finishDone": "Reforma terminada",
-    "finishText_other": "Se cerrará hoy y avisaremos a las {{count}} personas apuntadas para que suban fotos de cómo ha quedado. No se puede deshacer.",
-    "finishText_one": "Se cerrará hoy y avisaremos a la persona apuntada para que suba fotos de cómo ha quedado. No se puede deshacer.",
-    "finishText_zero": "Se cerrará hoy y podrás subir fotos de cómo ha quedado. No se puede deshacer.",
+    "finishText_other": "Se cerrará hoy y avisaremos a las {{count}} personas apuntadas para que suban fotos de cómo ha quedado.",
+    "finishText_one": "Se cerrará hoy y avisaremos a la persona apuntada para que suba fotos de cómo ha quedado.",
+    "finishText_zero": "Se cerrará hoy y podrás subir fotos de cómo ha quedado.",
     "finish": "La reforma ya se ha terminado",
     "cancelled": "Reforma cancelada",
     "form": {

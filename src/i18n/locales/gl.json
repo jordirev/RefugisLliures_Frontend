@@ -956,9 +956,9 @@
     "resultPhotos": "Se tes, súbeas. Sairán na reforma e na ficha do refuxio.",
     "resultTitle": "Rematar a reforma",
     "finishDone": "Reforma rematada",
-    "finishText_other": "Pecharase hoxe e avisaremos as {{count}} persoas apuntadas para que suban fotos de como quedou. Non se pode desfacer.",
-    "finishText_one": "Pecharase hoxe e avisaremos a persoa apuntada para que suba fotos de como quedou. Non se pode desfacer.",
-    "finishText_zero": "Pecharase hoxe e poderás subir fotos de como quedou. Non se pode desfacer.",
+    "finishText_other": "Pecharase hoxe e avisaremos as {{count}} persoas apuntadas para que suban fotos de como quedou.",
+    "finishText_one": "Pecharase hoxe e avisaremos a persoa apuntada para que suba fotos de como quedou.",
+    "finishText_zero": "Pecharase hoxe e poderás subir fotos de como quedou.",
     "finish": "A reforma xa rematou",
     "cancelled": "Reforma cancelada",
     "form": {
