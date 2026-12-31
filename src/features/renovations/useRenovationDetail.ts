@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useDeleteRenovation, useJoinRenovation, useLeaveRenovation, useRenovation, useRenovations } from '../../hooks/useRenovationsQuery';
+import { useDeleteRenovation, useFinishRenovation, useJoinRenovation, useLeaveRenovation, useRenovation, useRenovations } from '../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useKnownRefuge } from '../shared/useKnownRefuge';
-import { forgetPendingRemovals, removalSent, useUndoableRemoval } from '../shared/useUndoableRemoval';
+import { cancelledId } from '../shared/useOpenRenovations';
+import { removalSent, sendRemovalNow, useUndoableRemoval } from '../shared/useUndoableRemoval';
 import { placeIn, useRenovationPeople } from './useRenovationPeople';
+import { peopleOf } from './renovationView';
 
 export function useRenovationDetail(id: string) {
   const { t } = useTranslation();
@@ -18,10 +20,12 @@ export function useRenovationDetail(id: string) {
   const { mutateAsync: joinRenovation } = useJoinRenovation();
   const { mutateAsync: removeParticipant } = useLeaveRenovation();
   const { mutateAsync: deleteRenovation } = useDeleteRenovation();
+  const { mutateAsync: finishRenovation } = useFinishRenovation();
   const peopleIn = useRenovationPeople();
   const people = useMemo(() => (renovation ? peopleIn(renovation) : []), [peopleIn, renovation]);
   const role: 'organiser' | 'participant' | 'visitor' = renovation?.creator_uid === uid ? 'organiser' : uid && people.includes(uid) ? 'participant' : 'visitor';
   const removePerson = (person: string, text: string) => remove(placeIn(id, person), text, () => removeParticipant({ renovationId: id, participantUid: person }));
+  const sendKicks = () => Promise.all((renovation ? peopleOf(renovation) : []).map((person) => sendRemovalNow(placeIn(id, person))));
   const join = async () => {
     const place = placeIn(id, uid!);
     if (restore(place)) return;
@@ -34,10 +38,14 @@ export function useRenovationDetail(id: string) {
     retry: query.refetch,
     join,
     leave: () => removePerson(uid!, t('reform.left')),
-    cancel: async () => {
-      await deleteRenovation({ id: renovation!.id, refugeId: renovation!.refuge_id });
-      forgetPendingRemovals((place) => place.startsWith(placeIn(id, '')));
+    finish: async () => {
+      await sendKicks();
+      await finishRenovation(id);
     },
+    cancel: () => remove(cancelledId(id), t('reform.cancelled'), async () => {
+      await sendKicks();
+      await deleteRenovation({ id, refugeId: renovation!.refuge_id });
+    }),
     removePerson,
   };
 }

@@ -31,6 +31,7 @@ export interface ImageMetadataDTO {
   blurhash?: string | null;
   taken_at?: string | null;
   external_source_url?: string | null;
+  renovation_id?: string | null;
 }
 
 

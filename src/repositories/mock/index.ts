@@ -47,7 +47,7 @@ function required<T>(item: T | undefined, what: string): T {
 }
 const userOf = (uid: string) => required(db.users.find((user) => user.uid === uid), 'Usuari');
 const refugeOf = (id: string) => required(db.refuges.find((refuge) => refuge.id === id), 'Refugi');
-const isOver = (item: { fin_date: string }) => item.fin_date < toISODate(new Date());
+const isOver = (item: { fin_date: string; finished_at?: string | null }) => !!item.finished_at || item.fin_date < toISODate(new Date());
 const renovationOf = (id: string) => required(db.renovations.find((item) => item.id === id), 'Reforma');
 const textOf = (kind: TextReportKind, id: string) => {
   if (kind === 'experience') {
@@ -274,6 +274,7 @@ const remote: Omit<Repositories, 'downloads'> = {
         return item;
       }),
     update: (id, input) => respond(() => Object.assign(renovationOf(id), input)),
+    finish: (id) => respond(() => ({ ...Object.assign(renovationOf(id), { fin_date: toISODate(new Date()), finished_at: now() }) })),
     remove: (id) => respond(() => void (db.renovations = db.renovations.filter((item) => item.id !== id))),
     join: (id) =>
       respond(() => {
@@ -337,10 +338,11 @@ const remote: Omit<Repositories, 'downloads'> = {
       if ((asset.duration ?? 0) > 60_000) throw new ApiError('Massa llarg', 'too_long', 0);
       return { uri: asset.uri, contentType: 'image/jpeg', size: 1000, mediaType: 'image' };
     },
-    upload: async ({ target, refugeId, experienceId, files, onProgress }) => {
+    discard: async (asset) => (asset.duration ? seed.photo('ext', seed.ME, now()).url : undefined),
+    upload: async ({ target, refugeId, experienceId, renovationId, files, onProgress }) => {
       for (const sent of [0.25, 0.5, 0.75, 1]) await respond(() => onProgress?.(sent));
       return respond(() => {
-        const uploaded = files.map((file): ImageMetadata => ({ key: nextId('mock/photo'), url: file.uri, uploaded_at: now(), creator_uid: seed.ME, experience_id: experienceId ?? null, media_type: file.mediaType }));
+        const uploaded = files.map((file): ImageMetadata => ({ key: nextId('mock/photo'), url: file.uri, uploaded_at: now(), creator_uid: seed.ME, experience_id: experienceId ?? null, renovation_id: renovationId ?? null, media_type: file.mediaType }));
         if (target !== 'avatar') userOf(seed.ME).uploaded_photos_keys?.push(...uploaded.map(({ key }) => key));
         if (target === 'avatar') userOf(seed.ME).avatar_metadata = uploaded[0];
         else if (refugeId) refugeOf(refugeId).images_metadata = [...uploaded, ...(refugeOf(refugeId).images_metadata ?? [])];

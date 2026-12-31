@@ -42,7 +42,7 @@ Fotos, vídeos i avatar **ja no** es pugen en multipart: es fa amb URL PUT prefi
 |---|---|---|
 | Usuaris | `POST /users/` (+ `birth_date`), `GET/PATCH/DELETE /users/{uid}/` (el `DELETE` esborra dades **i** el compte de Firebase; 204 = ok, 500 `{error, error_id}` = dades ja esborrades però compte Firebase viu o R2 caigut, idempotent: el client reintenta un cop i després mostra `delete_failed`; 401/403 → `delete_unauthorized`), `DELETE /users/{uid}/avatar/`, `PATCH /users/{uid}/age-confirmation/`, `GET /users/{uid}/moderation-notices/`, `.../favorite-refuges/`, `.../visited-refuges/` | `POST /users/` envia `email` de més; idioma en majúscules des de Settings |
 | Visites | `GET /refuges/{id}/visits/`, `GET /users/{uid}/visits/`, `POST/PATCH/DELETE /refuges/{id}/visits/{date}/` | coincideix; `num_visitors` ≤ 100 i data `YYYY-MM-DD` estricta (vegeu més avall) |
-| Renovations | `GET/POST /renovations/`, `GET/PATCH/DELETE /renovations/{id}/`, participants, `GET /refuges/{id}/renovations/` | `?id=` redundant a PATCH/DELETE; DELETE trencat des de la UI |
+| Renovations | `GET/POST /renovations/`, `GET/PATCH/DELETE /renovations/{id}/`, `POST /renovations/{id}/finish/` (409 `renovation_not_started`), participants, `GET /refuges/{id}/renovations/` | `?id=` redundant a PATCH/DELETE; DELETE trencat des de la UI |
 | Llista de refugis | `GET /refuges/` i `GET /refuges/?altitude_min=0` | sense filtres només hi ha nom i punt: `src/services/allRefuges.ts` ajunta les dues respostes |
 | Refugis, fotos, propostes, experiències, dubtes | vegeu fluxos 07-11 | |
 
@@ -51,7 +51,7 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 
 | Endpoint | Cos / resposta | Client |
 |---|---|---|
-| `POST /api/media/upload-intents/` | `{target: "refuge"\|"experience"\|"avatar", refuge_id?, experience_id?, rights_confirmed: true, files: [{content_type, size, taken_at?}]}` (màx. 10; `taken_at` = quan es va fer la foto, ISO 8601, llegida de l'EXIF abans de comprimir; sense desplaçament és hora de Madrid; no s'envia per a l'avatar) → `201 {uploads: [{upload_id, put_url, headers, expires_in: 600}]}`. Errors: 400 · 403 `age_not_confirmed` / `user_blocked` / `not_owner` · 404 | `MediaUploadService.createUploadIntents` |
+| `POST /api/media/upload-intents/` | `{target: "refuge"\|"experience"\|"renovation"\|"avatar", refuge_id?, experience_id?, renovation_id?, rights_confirmed: true, files: [{content_type, size, taken_at?}]}` (màx. 10; `taken_at` = quan es va fer la foto, ISO 8601, llegida de l'EXIF abans de comprimir; sense desplaçament és hora de Madrid; no s'envia per a l'avatar) → `201 {uploads: [{upload_id, put_url, headers, expires_in: 600}]}`. Errors: 400 · 403 `age_not_confirmed` / `user_blocked` / `not_owner` · 404 | `MediaUploadService.createUploadIntents` |
 | `PUT {put_url}` (R2) | cos binari, capçaleres retornades (`Content-Type`), **sense Bearer** | `MediaUploadService.putFile` (`expo-file-system/legacy` `createUploadTask`, amb progrés; fetch+Blob a web) |
 | `POST /api/media/upload-intents/confirm/` | `{upload_ids}` → `200 {uploaded: MediaItem[], failed: [{upload_id, reason}]}`; `reason ∈ missing_object\|too_large\|invalid_type\|processing_error\|moderation_blocked` (el client hi afegeix `put_failed`) | `MediaUploadService.confirmUploads` |
 | `POST /api/experiences/`, `PATCH /api/experiences/{id}/` | JSON sense fitxers (`{refuge_id, comment}` / `{comment}`); els fitxers van després per intents amb `target=experience` | `ExperienceService` |
@@ -65,7 +65,7 @@ Contracte compartit amb el backend (`Backend/.../docs/flows/03-refuge-media-uplo
 | `PUT /api/users/{uid}/push-devices/` | `{token}` → 204 | `NotificationsService.registerDevice` |
 | `GET/PATCH /api/users/{uid}/notification-settings/` | `{<tipus>: bool}` | `NotificationsService.getSettings` / `updateSettings` |
 
-`MediaItem = {key, url, thumb_url, media_type, width, height, blurhash, creator_uid, uploaded_at, taken_at, experience_id, external_source_url}` → model `ImageMetadata` (àlies `MediaItem`); el mapper només afegeix els camps nous si hi són (fallback per a items antics). El GET d'usuari exposa `age_confirmed` (bool) → `User.age_confirmed`.
+`MediaItem = {key, url, thumb_url, media_type, width, height, blurhash, creator_uid, uploaded_at, taken_at, experience_id, renovation_id, external_source_url}` → model `ImageMetadata` (àlies `MediaItem`); el mapper només afegeix els camps nous si hi són (fallback per a items antics). El GET d'usuari exposa `age_confirmed` (bool) → `User.age_confirmed`.
 
 **Detalls confirmats pel backend** [FET a ambdós repos]:
 - Errors amb codi: `{"error": "<code>", "code": "<code>", "message": "<text>"}` (es llegeix `code`, i `error` com a reserva; mai el text). Codis: `user_blocked`, `age_not_confirmed`, `not_owner`, `underage`, `own_media` (403), `already_reported` (409), `already_resolved` (409), `moderation_blocked` (403, avatar antic). Validació 400: `{"error": "Dades invàlides", "details": {...}}`.

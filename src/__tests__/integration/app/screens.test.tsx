@@ -35,6 +35,7 @@ const CASES: Case[] = [
   ['reformes', Renovations.RenovationsScreen, undefined, 'renovations-screen'],
   ['reforma sense apuntar-s\'hi', Renovations.RenovationScreen, { id: 'r1' }, 'renovation-visitor'],
   ['reforma que organitzo', Renovations.RenovationScreen, { id: 'r4' }, 'renovation-organiser'],
+  ['explicar com ha anat una reforma', Renovations.RenovationResultScreen, { id: 'r5' }, 'renovation-result'],
   ['organitzar una reforma', Renovations.RenovationFormScreen, undefined, 'renovation-form'],
   ['perfil', Profile.ProfileScreen, undefined, 'profile-screen'],
   ['avisos', Profile.NoticesScreen, undefined, 'notices-screen'],

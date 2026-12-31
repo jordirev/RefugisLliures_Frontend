@@ -7,7 +7,7 @@ export function kindKey(job: OutboxJob) {
   return job.kind;
 }
 
-type PlaceName = 'Refuge' | 'RefugeVisits' | 'MyProposals';
+type PlaceName = 'Refuge' | 'RefugeVisits' | 'Renovation' | 'MyProposals';
 type Place = { [Name in PlaceName]: { name: Name; params: RootStackParamList[Name] } }[PlaceName];
 
 export function placeOfUnsent(job: OutboxJob): Place {
@@ -18,6 +18,7 @@ export function placeOfUnsent(job: OutboxJob): Place {
     case 'experience':
       return { name: 'Refuge', params: { id: job.refugeId, section: 'experiences' } };
     case 'media':
+      if (job.renovationId) return { name: 'Renovation', params: { id: job.renovationId } };
       return { name: 'Refuge', params: { id: job.refugeId, section: job.experienceId ? 'experiences' : 'photos' } };
     case 'visit':
       return { name: 'RefugeVisits', params: { id: job.refugeId, date: job.date } };

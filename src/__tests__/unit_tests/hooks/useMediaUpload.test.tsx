@@ -36,7 +36,7 @@ describe('useMediaUpload', () => {
     const { result } = await renderUpload();
     const picked = await run(() => result.current.pick());
     expect(mockedPicker.launchImageLibraryAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, selectionLimit: 10 }));
-    expect(picked).toEqual({ status: 'picked', files: [expect.objectContaining({ contentType: 'image/webp', mediaType: 'image' })], rejected: [{ name: 'doc', code: 'invalid_type' }] });
+    expect(picked).toEqual({ status: 'picked', files: [expect.objectContaining({ contentType: 'image/webp', mediaType: 'image' })], rejected: [expect.objectContaining({ name: 'doc', code: 'invalid_type', mediaType: 'image' })] });
     expect(uploadSpy).not.toHaveBeenCalled();
   });
 
@@ -45,7 +45,20 @@ describe('useMediaUpload', () => {
     const { result } = await renderUpload();
     const picked: any = await run(() => result.current.pick({ limit: 1 }));
     expect(picked.files).toHaveLength(1);
-    expect(picked.rejected).toEqual([{ name: 'segona', code: 'too_many_files' }]);
+    expect(picked.rejected).toEqual([expect.objectContaining({ name: 'segona', code: 'too_many_files' })]);
+  });
+
+  it('d\'un vídeo rebutjat en torna la portada, i si no se\'n pot treure, el vídeo sense portada', async () => {
+    const clip = { uri: 'file:///clip.mp4', fileName: 'clip.mp4', mimeType: 'video/mp4', duration: 94_000 };
+    mockedPicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [clip, { ...clip, uri: 'file:///altre.mp4', fileName: 'altre.mp4' }] } as any);
+    const previewOf = jest.spyOn(MediaUploadService, 'previewOf').mockImplementation(async ({ uri }) => (uri === clip.uri ? 'file:///clip.jpeg' : undefined));
+    const { result } = await renderUpload();
+    const picked: any = await run(() => result.current.pick());
+    expect(picked.rejected).toEqual([
+      { name: 'clip', code: 'too_long', mediaType: 'video', preview: 'file:///clip.jpeg' },
+      { name: 'altre', code: 'too_long', mediaType: 'video' },
+    ]);
+    previewOf.mockRestore();
   });
 
   it('avatar: una sola imatge, i un vídeo es rebutja', async () => {

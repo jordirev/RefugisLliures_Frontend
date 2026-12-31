@@ -22,6 +22,7 @@ export interface ImageMetadata {
   blurhash?: string | null;
   taken_at?: string | null;
   external_source_url?: string | null;
+  renovation_id?: string | null;
 }
 
 export type MediaItem = ImageMetadata;
@@ -203,6 +204,7 @@ export interface Renovation {
   /** Absent si l'usuari no és creador, participant ni admin (o creador esborrat) */
   group_link?: string
   participants_uids?: string[] | null
+  finished_at?: string | null
 }
 
 
@@ -290,6 +292,6 @@ export interface AvalancheZone {
   geometry: { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] };
 }
 
-export const NOTIFICATION_KINDS = ['renovation_changes', 'renovation_on_visit', 'renovation_joined', 'doubt_answers', 'proposals', 'moderation'] as const;
+export const NOTIFICATION_KINDS = ['renovation_changes', 'renovation_on_visit', 'renovation_joined', 'renovation_finished', 'doubt_answers', 'proposals', 'moderation'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export type NotificationSettings = Record<NotificationKind, boolean>;

@@ -53,7 +53,7 @@ const refuge = (id: string, name: string, town: string, area: string, lat: numbe
 
 const armenaPhotos = [
   photo('ext', 'pau', '2026-07-12'), photo('int', ME, '2026-12-12', { experience_id: 'e1' }), photo('cui', ME, '2026-12-12', { experience_id: 'e1' }),
-  photo('rad', 'julia', '2026-12-02'), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03', { taken_at: '2012-08-19T20:27:55+02:00', external_source_url: 'https://www.pyrenees-refuges.com/cabane/cabane-d-en-dela-903' }), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
+  photo('rad', 'julia', '2026-12-02', { renovation_id: 'r5' }), photo('mun', 'pau', '2026-11-01', { experience_id: 'e2' }), photo('extv', 'arnau', '2026-08-03', { taken_at: '2012-08-19T20:27:55+02:00', external_source_url: 'https://www.pyrenees-refuges.com/cabane/cabane-d-en-dela-903' }), photo('fac', 'arnau', '2026-08-02', { media_type: 'image' }),
 ];
 
 const named: Location[] = [
@@ -132,6 +132,7 @@ export const renovations: Renovation[] = [
   { id: 'r5', creator_uid: ME, refuge_id: 'armena', ini_date: daysAgo(41), fin_date: daysAgo(40), description: 'Canviar la porta i untar les frontisses.', materials_needed: 'Tornavís', group_link: 'https://t.me/+armena', participants_uids: ['pau', 'julia'] },
   { id: 'r6', creator_uid: 'quim', refuge_id: 'gabriel', ini_date: daysAgo(200), fin_date: daysAgo(200), description: 'Netejar la font i el camí d’accés.', materials_needed: null, group_link: 'https://t.me/+gabriel', participants_uids: [ME, 'nuria'] },
   { id: 'r7', creator_uid: 'julia', refuge_id: 'armena', ini_date: daysAgo(-9), fin_date: daysAgo(-10), description: 'Arreglar la porta i tapar les goteres del sostre.', materials_needed: 'Guants de feina', group_link: 'https://t.me/+armena', participants_uids: ['pau'] },
+  { id: 'r8', creator_uid: ME, refuge_id: 'clarans', ini_date: daysAgo(1), fin_date: daysAgo(-1), description: 'Refer els llits i greixar l’estufa.', materials_needed: 'Guants de feina', group_link: 'https://chat.whatsapp.com/ClaransClaransClarans', participants_uids: ['julia', 'pau', 'nuria'] },
 ];
 
 const byId = (id: string) => refuges.find((item) => item.id === id)!;

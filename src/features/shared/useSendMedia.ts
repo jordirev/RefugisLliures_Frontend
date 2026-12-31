@@ -4,18 +4,18 @@ import { useCreateExperience } from '../../hooks/useExperiencesQuery';
 import { useMediaUpload } from '../../hooks/useMediaUpload';
 import { isRetriable, type CreateExperienceInput, type MediaUploadResult, type PreparedMediaFile } from '../../repositories';
 import { serverStatus } from '../../services/serverStatus';
-import { enqueue, hasNotArrived } from './outbox';
+import { enqueue, hasNotArrived, uploadTargetOf, type MediaPlace } from './outbox';
 import { sendOrQueue } from './sendOrQueue';
 
 export function useSendMedia() {
   const { firebaseUser } = useAuth();
   const uid = firebaseUser?.uid;
   const { upload, progress, isUploading } = useMediaUpload();
-  const sendMedia = useCallback(async (target: { refugeId: string; experienceId?: string }, files: PreparedMediaFile[]) => {
+  const sendMedia = useCallback(async (target: MediaPlace, files: PreparedMediaFile[]) => {
     const nothing: MediaUploadResult = { uploaded: [], failed: [], unsent: files };
     const { uploaded, failed, unsent = [] } = (await serverStatus.isUnreachable())
       ? nothing
-      : await upload({ ...target, target: target.experienceId ? 'experience' : 'refuge', uid, files }).catch(async (error) => {
+      : await upload({ ...target, target: uploadTargetOf(target), uid, files }).catch(async (error) => {
         if (await hasNotArrived(error)) return nothing;
         throw error;
       });

@@ -70,10 +70,18 @@ describe('Còpies del que es tria a la galeria', () => {
     expect([...mockDisk]).toEqual(['cache/ImageManipulator/1.webp']);
   });
 
-  it("també s'esborra si la foto no s'accepta, i l'error arriba igual", async () => {
+  it("si no s'accepta, se'n fa la miniatura abans d'esborrar-lo, i s'esborra encara que no se'n pugui fer cap", async () => {
+    const previewOf = jest.spyOn(MediaUploadService, 'previewOf');
     prepare.mockRejectedValue(new Error('invalid_type'));
     await expect(devicePhotos.prepare(original, { avatar: false })).rejects.toThrow('invalid_type');
+    previewOf.mockImplementationOnce(async () => (mockDisk.has(original.uri) ? 'file:///cache/ImageManipulator/petita.webp' : undefined));
+    await expect(devicePhotos.discard(original)).resolves.toBe('file:///cache/ImageManipulator/petita.webp');
     expect(mockDisk.size).toBe(0);
+    mockDisk.add(original.uri);
+    previewOf.mockResolvedValueOnce(undefined);
+    await expect(devicePhotos.discard(original)).resolves.toBeUndefined();
+    expect(mockDisk.size).toBe(0);
+    previewOf.mockRestore();
   });
 
   it("no s'esborra si és el fitxer que s'ha de pujar, ni si és fora de la còpia del selector", async () => {

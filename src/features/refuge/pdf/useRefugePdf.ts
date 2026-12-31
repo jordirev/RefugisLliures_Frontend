@@ -11,7 +11,7 @@ import { coverOf, fullSource, isHidden, isVideo } from '../../shared/refugeView'
 import { embedDrawing, embedFonts, embedPhoto } from '../../shared/pdf/embed';
 import { savePdf } from '../../shared/pdf/savePdf';
 import { useHiddenIds } from '../../shared/useUndoableRemoval';
-import { photoDate } from '../photoGroups';
+import { photoDate } from '../../shared/photoGroups';
 import { MAP, refugeSheetHtml } from './refugeSheetHtml';
 
 const MAX_PHOTOS = 9;

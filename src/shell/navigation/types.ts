@@ -26,11 +26,12 @@ export type RootStackParamList = {
   RefugeVisits: { id: string; date?: string };
   ExperienceForm: { refugeId: string; experienceId?: string };
   VisitReport: { refugeId: string };
-  UploadPhotos: { refugeId: string };
-  PhotoViewer: { refugeId: string; photoKey: string };
+  UploadPhotos: { refugeId: string; renovationId?: string };
+  PhotoViewer: { refugeId: string; photoKey: string; renovationId?: string };
   Report: { target: ReportTarget; id: string; refugeId: string };
   Emergency: { refugeId?: string } | undefined;
   Renovation: { id: string };
+  RenovationResult: { id: string };
   RenovationForm: { id?: string; refugeId?: string } | undefined;
   Notices: undefined;
   Unsent: undefined;

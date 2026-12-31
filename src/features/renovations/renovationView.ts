@@ -6,6 +6,7 @@ import { linesOf } from '../../utils/lines';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+export const DESCRIPTION_MAX = 1000;
 const ERASED_USER = 'unknown';
 
 export const lengthOf = (item: Pick<Renovation, 'ini_date' | 'fin_date'>) => daysBetween(item.ini_date, item.fin_date) + 1;
@@ -14,7 +15,8 @@ export const peopleOf = (item: Renovation) => [...new Set([item.creator_uid, ...
 export const descriptionOf = ({ creator_uid, description }: Renovation) => (creator_uid === ERASED_USER && description === '-' ? '' : description);
 export const materialsOf = (item: Renovation) => linesOf(item.materials_needed);
 
-export const isOver = (item: Pick<Renovation, 'fin_date'>) => item.fin_date < getTodayMadridDateString();
+export const isOver = (item: Pick<Renovation, 'fin_date' | 'finished_at'>) => !!item.finished_at || item.fin_date < getTodayMadridDateString();
+export const hasStarted = (item: Pick<Renovation, 'ini_date'>) => item.ini_date <= getTodayMadridDateString();
 
 const NOTICE_DAYS = 14;
 export const soonAt = (items: readonly Renovation[], refugeId: string, today: string) =>

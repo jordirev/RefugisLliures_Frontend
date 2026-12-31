@@ -108,8 +108,10 @@
       "ageNotConfirmed": "Vous devez confirmer votre âge avant d'envoyer des photos ou des vidéos",
       "userBlocked": "Votre compte est bloqué pour non-respect des règles et ne peut pas publier de contenu",
       "notOwner": "Seul le créateur de l'expérience peut y ajouter des photos",
+      "renovationNotFinished": "Tu pourras ajouter des photos quand les travaux seront terminés.",
+      "notParticipant": "Seules les personnes qui ont participé aux travaux peuvent ajouter des photos.",
       "tooManyPendingUploads": "Vous avez trop d'envois en cours. Attendez qu'ils se terminent et réessayez",
-      "notFound": "Le refuge ou l'expérience n'existe plus",
+      "notFound": "Le refuge, l’expérience ou les travaux n’existent plus",
       "uploadFailed": "Les fichiers n'ont pas pu être envoyés. Réessayez",
       "noSpace": "Il n’y a pas assez de place sur ton téléphone pour enregistrer les fichiers. Libère de l’espace ou choisis-en moins."
     },
@@ -131,7 +133,9 @@
     "userBlocked": "Votre compte est bloqué pour non-respect des règles et ne peut pas publier de contenu",
     "ageNotConfirmed": "Vous devez confirmer que vous avez 16 ans ou plus avant de publier du contenu",
     "notOwner": "Vous n'avez pas l'autorisation de supprimer ce contenu : seuls son créateur ou un administrateur peuvent le faire",
-    "expelled": "Le créateur vous a exclu de cette rénovation et vous ne pouvez plus la rejoindre"
+    "expelled": "Le créateur vous a exclu de cette rénovation et vous ne pouvez plus la rejoindre",
+    "renovationFinished": "Ces travaux sont terminés : les dates ne peuvent plus être modifiées.",
+    "renovationNotStarted": "Ils n’ont pas encore commencé. S’ils n’auront pas lieu, annule-les."
   },
   "ds": {
     "letters": "Aller à une lettre",
@@ -708,7 +712,6 @@
     "position": "Photo {{index}} sur {{total}}",
     "moveBefore": "Déplacer avant",
     "moveAfter": "Déplacer après",
-    "orderHint": "Maintiens une photo appuyée et déplace-la pour les ordonner. La première s’affichera en premier.",
     "remove": "Retirer la photo",
     "alt": "Photo de {{name}}",
     "altVideo": "Vidéo de {{name}}",
@@ -731,8 +734,6 @@
       "note": "Toute personne ayant un compte les verra. Nous retirons d’abord la position GPS et les données de l’appareil.",
       "submit": "Je confirme et je publie",
       "progress": "Envoi, {{percent}} %",
-      "done_one": "Photo publiée",
-      "done_other": "{{count}} photos publiées",
       "partial": "{{uploaded}} publiées et {{failed}} non : {{reason}}",
       "preparing": "Préparation des fichiers"
     },
@@ -744,6 +745,8 @@
       "other": "« {{name}} » n’a pas pu être préparé et ne sera pas envoyé."
     },
     "source": "Photo de {{name}}. Ouvre la page du refuge",
+    "seeRenovation": "Voir les travaux",
+    "renovation": "Travaux",
     "viewer": {
       "close": "Fermer",
       "count": "{{index}} sur {{total}}",
@@ -945,9 +948,16 @@
     "kickLabel": "Retirer {{name}} des travaux",
     "kicked": "Tu as retiré {{name}}",
     "cancel": "Annuler les travaux",
-    "cancelText_zero": "C’est irréversible.",
-    "cancelText_one": "La personne inscrite ne la verra plus. C’est irréversible.",
-    "cancelText_other": "Les {{count}} personnes inscrites ne la verront plus. C’est irréversible.",
+    "photosAsk": "Si tu as des photos du refuge après les travaux, ajoute-les. Elles apparaîtront ici et sur la fiche du refuge.",
+    "photos": "Le résultat",
+    "resultEdit": "Modifier ce qui a été fait",
+    "resultPhotos": "Si tu en as, ajoute-les. Elles apparaîtront sur les travaux et sur la fiche du refuge.",
+    "resultTitle": "Terminer les travaux",
+    "finishDone": "Travaux terminés",
+    "finished_other": "Travaux terminés. Nous prévenons les {{count}} personnes inscrites.",
+    "finished_one": "Travaux terminés. Nous prévenons la personne inscrite.",
+    "finished_zero": "Travaux terminés.",
+    "finish": "Les travaux sont terminés",
     "cancelled": "Travaux annulés",
     "form": {
       "new": "Nouveaux travaux",
@@ -1539,6 +1549,10 @@
       "renovation_joined": {
         "title": "Participants à tes travaux",
         "text": "Quand quelqu’un s’inscrit à des travaux que tu organises"
+      },
+      "renovation_finished": {
+        "title": "Travaux terminés",
+        "text": "Quand des travaux auxquels tu participes se terminent, pour ajouter des photos"
       },
       "doubt_answers": {
         "title": "Réponses à tes questions",

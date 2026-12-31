@@ -2,9 +2,9 @@ import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMyProposals } from '../../hooks/useProposalsQuery';
-import { useRenovations } from '../../hooks/useRenovationsQuery';
 import { useUser, useVisitedRefugesWithDates } from '../../hooks/useUsersQuery';
 import { keepExtras, readExtras } from '../../services/profileCopy';
+import { useOpenRenovations } from '../shared/useOpenRenovations';
 import { useVisitedIds } from '../shared/useSavedRefuge';
 
 export function useProfileSummary() {
@@ -12,7 +12,7 @@ export function useProfileSummary() {
   const visitedRefugeIds = useVisitedIds();
   const uid = firebaseUser?.uid;
   const { data: proposals } = useMyProposals(!!uid);
-  const { data: renovations } = useRenovations();
+  const { data: renovations } = useOpenRenovations();
   const { data: fresh } = useUser(uid);
   const { data: copy } = useQuery({ queryKey: ['users', uid, 'profileCopy'], queryFn: () => readExtras(uid!), enabled: !!uid, staleTime: Infinity, networkMode: 'always' });
   const counts = fresh ?? copy?.counts ?? backendUser;

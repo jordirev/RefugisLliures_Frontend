@@ -108,8 +108,10 @@
       "ageNotConfirmed": "Zure adina berretsi behar duzu argazkiak edo bideoak igo aurretik",
       "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
       "notOwner": "Esperientziaren sortzaileak bakarrik gehi ditzake argazkiak",
+      "renovationNotFinished": "Auzolana amaitzen denean igo ahal izango dituzu argazkiak.",
+      "notParticipant": "Auzolanera joan zirenek bakarrik igo ditzakete argazkiak.",
       "tooManyPendingUploads": "Igoera gehiegi dituzu martxan. Itxaron amaitu arte eta saiatu berriro",
-      "notFound": "Aterpea edo esperientzia ez da jada existitzen",
+      "notFound": "Aterpea, esperientzia edo auzolana ez da jada existitzen",
       "uploadFailed": "Ezin izan dira fitxategiak igo. Saiatu berriro",
       "noSpace": "Mugikorrean ez dago leku nahikorik fitxategiak gordetzeko. Egin lekua edo aukeratu gutxiago."
     },
@@ -131,7 +133,9 @@
     "userBlocked": "Zure kontua blokeatuta dago arauak ez betetzeagatik, eta ezin du edukirik argitaratu",
     "ageNotConfirmed": "16 urte edo gehiago dituzula berretsi behar duzu edukia argitaratu aurretik",
     "notOwner": "Ez duzu eduki hau ezabatzeko baimenik: sortzaileak edo administratzaile batek bakarrik egin dezake",
-    "expelled": "Sortzaileak auzolan honetatik kendu zaitu, eta ezin duzu berriro izena eman"
+    "expelled": "Sortzaileak auzolan honetatik kendu zaitu, eta ezin duzu berriro izena eman",
+    "renovationFinished": "Auzolan hau amaitu da, eta datak ezin dira aldatu.",
+    "renovationNotStarted": "Oraindik ez da hasi. Egingo ez bada, utzi bertan behera."
   },
   "ds": {
     "letters": "Joan letra batera",
@@ -708,7 +712,6 @@
     "position": "{{index}}. argazkia, {{total}} guztira",
     "moveBefore": "Mugitu aurrera",
     "moveAfter": "Mugitu atzera",
-    "orderHint": "Eduki sakatuta argazki bat eta mugitu ordenatzeko. Lehena izango da lehenik ikusiko dena.",
     "remove": "Kendu argazkia",
     "alt": "Argazkiaren egilea: {{name}}",
     "altVideo": "Bideoaren egilea: {{name}}",
@@ -731,8 +734,6 @@
       "note": "Kontua duten guztiek ikusiko dituzte. Aurretik GPS kokapena eta gailuaren datuak kentzen ditugu.",
       "submit": "Berretsi eta argitaratu",
       "progress": "Igotzen, % {{percent}}",
-      "done_one": "Argazkia argitaratu da",
-      "done_other": "{{count}} argazki argitaratu dira",
       "partial": "{{uploaded}} argitaratu dira eta {{failed}} ez: {{reason}}",
       "preparing": "Fitxategiak prestatzen"
     },
@@ -744,6 +745,8 @@
       "other": "«{{name}}» ezin izan da prestatu, eta ez da bidaliko."
     },
     "source": "{{name}} webguneko argazkia. Aterpearen orria irekitzen du",
+    "seeRenovation": "Ikusi auzolana",
+    "renovation": "Auzolana",
     "viewer": {
       "close": "Itxi",
       "count": "{{index}} / {{total}}",
@@ -945,9 +948,16 @@
     "kickLabel": "Kendu auzolanetik: {{name}}",
     "kicked": "Kendu duzu: {{name}}",
     "cancel": "Bertan behera utzi auzolana",
-    "cancelText_zero": "Ezin da desegin.",
-    "cancelText_one": "Apuntatutako pertsonak ez du gehiago ikusiko. Ezin da desegin.",
-    "cancelText_other": "Apuntatutako {{count}} pertsonek ez dute gehiago ikusiko. Ezin da desegin.",
+    "photosAsk": "Aterpea nola geratu den erakusten duten argazkirik baduzu, igo itzazu. Hemen eta aterpearen fitxan agertuko dira.",
+    "photos": "Nola geratu den",
+    "resultEdit": "Editatu zer egin zen",
+    "resultPhotos": "Argazkirik baduzu, igo itzazu. Auzolanean eta aterpearen fitxan agertuko dira.",
+    "resultTitle": "Amaitu auzolana",
+    "finishDone": "Auzolana amaituta",
+    "finished_other": "Auzolana amaituta. Izena emandako {{count}} pertsonei jakinarazten ari gara.",
+    "finished_one": "Auzolana amaituta. Izena emandako pertsonari jakinarazten ari gara.",
+    "finished_zero": "Auzolana amaituta.",
+    "finish": "Auzolana amaitu da",
     "cancelled": "Auzolana bertan behera geratu da",
     "form": {
       "new": "Auzolan berria",
@@ -1539,6 +1549,10 @@
       "renovation_joined": {
         "title": "Jendea zure auzolanean",
         "text": "Norbaitek zuk antolatutako auzolan batean izena ematen duenean"
+      },
+      "renovation_finished": {
+        "title": "Amaitutako auzolanak",
+        "text": "Parte hartzen duzun auzolan bat amaitzen denean, argazkiak igo nahi badituzu"
       },
       "doubt_answers": {
         "title": "Zure galderen erantzunak",

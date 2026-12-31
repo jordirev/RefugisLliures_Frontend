@@ -108,8 +108,10 @@
       "ageNotConfirmed": "Tes que confirmar a túa idade antes de subir fotos ou vídeos",
       "userBlocked": "A túa conta está bloqueada por incumprir as normas e non pode publicar contido",
       "notOwner": "Só o creador da experiencia pode engadirlle fotos",
+      "renovationNotFinished": "Poderás subir fotos cando remate a reforma.",
+      "notParticipant": "Só poden subir fotos as persoas que foron á reforma.",
       "tooManyPendingUploads": "Tes demasiadas subidas en curso. Agarda a que rematen e téntao de novo",
-      "notFound": "O refuxio ou a experiencia xa non existe",
+      "notFound": "O refuxio, a experiencia ou a reforma xa non existe",
       "uploadFailed": "Non se puideron subir os ficheiros. Téntao de novo",
       "noSpace": "Non hai espazo suficiente no móbil para gardar os ficheiros. Libera espazo ou escolle menos."
     },
@@ -131,7 +133,9 @@
     "userBlocked": "A túa conta está bloqueada por incumprir as normas e non pode publicar contido",
     "ageNotConfirmed": "Tes que confirmar que tes 16 anos ou máis antes de publicar contido",
     "notOwner": "Non tes permiso para eliminar este contido: só o seu creador ou un administrador pode facelo",
-    "expelled": "O creador expulsoute desta reforma e non podes volver unirte"
+    "expelled": "O creador expulsoute desta reforma e non podes volver unirte",
+    "renovationFinished": "Esta reforma xa rematou e as datas non se poden cambiar.",
+    "renovationNotStarted": "Aínda non comezou. Se non se vai facer, cancélaa."
   },
   "ds": {
     "letters": "Saltar a unha letra",
@@ -708,7 +712,6 @@
     "position": "Foto {{index}} de {{total}}",
     "moveBefore": "Movela antes",
     "moveAfter": "Movela despois",
-    "orderHint": "Mantén premida unha foto e móvea para ordenalas. A primeira é a que se verá antes.",
     "remove": "Quitar a foto",
     "alt": "Foto de {{name}}",
     "altVideo": "Vídeo de {{name}}",
@@ -731,8 +734,6 @@
       "note": "Veraas todo o que teña conta. Antes quitamos a localización GPS e os datos do dispositivo.",
       "submit": "Confírmoo e publico",
       "progress": "Subindo, {{percent}} %",
-      "done_one": "Foto publicada",
-      "done_other": "{{count}} fotos publicadas",
       "partial": "{{uploaded}} publicadas e {{failed}} non: {{reason}}",
       "preparing": "Preparando os ficheiros"
     },
@@ -744,6 +745,8 @@
       "other": "«{{name}}» non se puido preparar e non se enviará."
     },
     "source": "Foto de {{name}}. Abre a páxina do refuxio",
+    "seeRenovation": "Ver a reforma",
+    "renovation": "Reforma",
     "viewer": {
       "close": "Pechar",
       "count": "{{index}} de {{total}}",
@@ -945,9 +948,16 @@
     "kickLabel": "Quitar a {{name}} da reforma",
     "kicked": "Quitaches a {{name}}",
     "cancel": "Cancelar a reforma",
-    "cancelText_zero": "Non se pode desfacer.",
-    "cancelText_one": "A persoa apuntada deixará de vela. Non se pode desfacer.",
-    "cancelText_other": "As {{count}} persoas apuntadas deixarán de vela. Non se pode desfacer.",
+    "photosAsk": "Se tes fotos de como quedou o refuxio, súbeas. Sairán aquí e na ficha do refuxio.",
+    "photos": "Como quedou",
+    "resultEdit": "Editar que se fixo",
+    "resultPhotos": "Se tes, súbeas. Sairán na reforma e na ficha do refuxio.",
+    "resultTitle": "Rematar a reforma",
+    "finishDone": "Reforma rematada",
+    "finished_other": "Reforma rematada. Avisamos as {{count}} persoas apuntadas.",
+    "finished_one": "Reforma rematada. Avisamos a persoa apuntada.",
+    "finished_zero": "Reforma rematada.",
+    "finish": "A reforma xa rematou",
     "cancelled": "Reforma cancelada",
     "form": {
       "new": "Nova reforma",
@@ -1539,6 +1549,10 @@
       "renovation_joined": {
         "title": "Xente na túa reforma",
         "text": "Cando alguén se anota nunha reforma que organizas"
+      },
+      "renovation_finished": {
+        "title": "Reformas rematadas",
+        "text": "Cando remata unha reforma á que vas, por se queres subir fotos"
       },
       "doubt_answers": {
         "title": "Respostas ás túas dúbidas",

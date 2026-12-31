@@ -238,11 +238,70 @@ describe('Pujar fotos', () => {
     await press('add-media');
     expect(await seeText(t('photo.rejected.too_long', { name: 'IMG_2041' }))).toBeTruthy();
     const marks = screen.getAllByLabelText(t('photo.remove'));
-    expect(marks).toHaveLength(2);
+    expect(marks).toHaveLength(3);
     await act(async () => { fireEvent.press(marks[0]); });
     await press('upload-submit');
     await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Refuge', { id: 'armena', section: 'photos' }), WAIT);
     expect(upload.mock.calls[0][0].files).toHaveLength(1);
+  });
+
+  describe('els fitxers que no s\'enviaran', () => {
+    const REJECTED: Record<string, string> = { 'llarg.mp4': 'too_long', 'pesat.mp4': 'too_large', 'estrany.gif': 'invalid_type', 'trencada.jpg': 'compression_failed' };
+    const reason = (code: string, name: string) => t(`photo.rejected.${code}`, { name });
+    const pick = async (...names: string[]) => {
+      jest.spyOn(mediaRepository, 'pick').mockResolvedValue(names.map((name) => ({ uri: `file:///${name}`, fileName: name, type: name.endsWith('mp4') ? 'video' : 'image' })));
+      await press('add-media');
+    };
+    beforeEach(async () => {
+      jest.spyOn(mediaRepository, 'discard').mockImplementation(async ({ uri }) => (uri.includes('llarg') ? 'file:///llarg.jpeg' : undefined));
+      jest.spyOn(mediaRepository, 'prepare').mockImplementation(async ({ uri, fileName }) => {
+        const code = REJECTED[fileName!];
+        if (code) throw Object.assign(new Error(code), { code });
+        return { uri, contentType: 'image/webp', size: 1, mediaType: 'image' };
+      });
+      await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
+    });
+
+    it('surten després dels bons, cadascun amb el seu motiu, i no compten per a l\'ordre ni per publicar', async () => {
+      const upload = jest.spyOn(mediaRepository, 'upload');
+      await pick('llarg.mp4', 'bona.jpg', 'pesat.mp4', 'estrany.gif', 'trencada.jpg');
+      expect((await screen.findByTestId('rejected-0', {}, WAIT)).props.accessibilityLabel).toBe(reason('too_long', 'llarg'));
+      expect(screen.getByTestId('rejected-1').props.accessibilityLabel).toBe(reason('too_large', 'pesat'));
+      expect(screen.getByTestId('rejected-2').props.accessibilityLabel).toBe(reason('invalid_type', 'estrany'));
+      expect(screen.getByTestId('rejected-3').props.accessibilityLabel).toBe(reason('other', 'trencada'));
+      expect(screen.getByTestId('rejected-image-0').props.source).toEqual({ uri: 'file:///llarg.jpeg' });
+      expect(screen.queryByTestId('rejected-image-1')).toBeNull();
+      expect(screen.queryByText('llarg')).toBeNull();
+      expect(screen.getByLabelText(t('photo.position', { index: 1, total: 1 }))).toBeTruthy();
+      await press('upload-submit');
+      await waitFor(() => expect(upload).toHaveBeenCalled(), WAIT);
+      expect(upload.mock.calls[0][0].files.map(({ uri }) => uri)).toEqual(['file:///bona.jpg']);
+    });
+
+    it('treure\'n un en treu el missatge i deixa els altres', async () => {
+      await pick('llarg.mp4', 'pesat.mp4');
+      await screen.findByTestId('rejected-1', {}, WAIT);
+      await press('remove-rejected-0');
+      expect(screen.queryByText(reason('too_long', 'llarg'))).toBeNull();
+      expect(screen.getByText(reason('too_large', 'pesat'))).toBeTruthy();
+      expect(screen.getByTestId('rejected-0').props.accessibilityLabel).toBe(reason('too_large', 'pesat'));
+    });
+
+    it('si tots són rebutjats no es pot publicar, i tornar a triar els substitueix', async () => {
+      await pick('llarg.mp4');
+      await screen.findByTestId('rejected-0', {}, WAIT);
+      expect(screen.getByTestId('upload-submit').props.accessibilityState.disabled).toBe(true);
+      await pick('bona.jpg');
+      await screen.findByTestId('media-0', {}, WAIT);
+      expect(screen.queryByTestId('rejected-0')).toBeNull();
+    });
+
+    it('amb deu de bons, el que en sobra surt com a rebutjat', async () => {
+      await pick(...Array.from({ length: 11 }, (_, index) => `foto${index}.jpg`));
+      expect((await screen.findByTestId('rejected-0', {}, WAIT)).props.accessibilityLabel).toBe(reason('too_many_files', 'foto10'));
+      expect(screen.getByTestId('media-9')).toBeTruthy();
+      expect(screen.queryByTestId('add-media')).toBeNull();
+    });
   });
 
   it('si no se\'n publica cap, diu per què i no surt de la pantalla', async () => {
@@ -263,7 +322,7 @@ describe('Ordenar les fotos abans de publicar', () => {
     const upload = jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [], failed: [] });
     await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
     await press('add-media');
-    expect(await seeText(t('photo.orderHint'))).toBeTruthy();
+    await screen.findByTestId('media-2', {}, WAIT);
     await action(2, 'before');
     await action(1, 'before');
     await press('upload-submit');

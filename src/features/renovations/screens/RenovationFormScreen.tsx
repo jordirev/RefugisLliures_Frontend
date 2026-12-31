@@ -15,9 +15,8 @@ import { searchRefuges } from '../../map/search';
 import { RefugeListItem } from '../../shared/RefugeListItem';
 import { placeOf } from '../../shared/refugeView';
 import { useKnownRefuge } from '../../shared/useKnownRefuge';
-import { checkGroupLink, formatRange, lengthOf } from '../renovationView';
+import { checkGroupLink, DESCRIPTION_MAX, formatRange, lengthOf } from '../renovationView';
 
-const DESCRIPTION_MAX = 1000;
 const MATERIALS_MAX = 500;
 const SUGGESTIONS = 4;
 type Errors = Partial<Record<'refuge' | 'days' | 'description' | 'link', string | null>>;

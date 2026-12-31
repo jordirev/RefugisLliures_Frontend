@@ -1,4 +1,4 @@
-import { groupPhotos, photoDate, photoRows } from '../../../features/refuge/photoGroups';
+import { groupPhotos, photoDate, photoRows } from '../../../features/shared/photoGroups';
 import { buildGpx, buildKml } from '../../../features/shared/exportPoint';
 import { tilesAround } from '../../../features/shared/mapTiles';
 import { fileNameOf } from '../../../features/shared/saveFile';

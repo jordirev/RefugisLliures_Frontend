@@ -9,11 +9,14 @@ import { invalidateMediaQueries } from '../../hooks/mediaInvalidation';
 import type { RefugeForm } from '../proposals/refugeDraft';
 import { doubtRepository, experienceRepository, mediaRepository, NO_NETWORK_CODE, proposalRepository, sessionRepository, userRepository, visitRepository, type CreateExperienceInput, type PreparedMediaFile } from '../../repositories';
 
+export interface MediaPlace { refugeId: string; experienceId?: string; renovationId?: string }
+export const uploadTargetOf = ({ experienceId, renovationId }: MediaPlace) => (experienceId ? 'experience' : renovationId ? 'renovation' : 'refuge');
+
 export type OutboxJob =
   | { kind: 'doubt'; refugeId: string; message: string }
   | { kind: 'answer'; refugeId: string; doubtId: string; message: string }
   | { kind: 'experience'; refugeId: string; input: CreateExperienceInput; files?: PreparedMediaFile[] }
-  | { kind: 'media'; refugeId: string; experienceId?: string; files: PreparedMediaFile[] }
+  | ({ kind: 'media'; files: PreparedMediaFile[] } & MediaPlace)
   | { kind: 'visit'; refugeId: string; date: string; people: number; change?: boolean }
   | { kind: 'visited'; refugeId: string; date: string | null }
   | { kind: 'favourite'; refugeId: string; on: boolean }
@@ -58,10 +61,10 @@ function followUp(job: OutboxJob, answer: unknown): OutboxJob | undefined {
 }
 
 async function sendFile(job: MediaJob, onProgress: (progress: number) => void): Promise<Step> {
-  const { refugeId, experienceId } = job;
+  const { refugeId, experienceId, renovationId } = job;
   const files = job.files.slice(-1);
   const rest = job.files.slice(0, -1);
-  const { uploaded, failed, unsent: left, isCut } = await mediaRepository.upload({ target: experienceId ? 'experience' : 'refuge', refugeId, experienceId, files, onProgress });
+  const { uploaded, failed, unsent: left, isCut } = await mediaRepository.upload({ target: uploadTargetOf(job), refugeId, experienceId, renovationId, files, onProgress });
   if (left?.length) throw Object.assign(new Error('put_failed'), { code: isCut ? NO_NETWORK_CODE : 'put_failed', job: { ...job, files: [...rest, ...left] } });
   const next = rest.length ? { ...job, files: rest } : undefined;
   return uploaded.length ? { next } : { next, refused: { job: { ...job, files }, code: failed[0]?.reason ?? 'unknown' } };

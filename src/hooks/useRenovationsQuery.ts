@@ -59,7 +59,19 @@ export function useUpdateRenovation() {
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateRenovationRequest }) => {
       return await renovationRepository.update(id, updates);
     },
-    onSuccess: (data) => invalidateRenovation(queryClient, data.id),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: queryKeys.renovations }); },
+  });
+}
+
+export function useFinishRenovation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => renovationRepository.finish(id),
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKeys.renovation(data.id), data);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.renovations });
+    },
   });
 }
 
@@ -72,6 +84,7 @@ export function useDeleteRenovation() {
       return { id, refugeId };
     },
     onSuccess: ({ id, refugeId }) => {
+      queryClient.setQueryData<Renovation[]>(queryKeys.renovationsList(), (list) => list?.filter((item) => item.id !== id));
       void queryClient.invalidateQueries({
         queryKey: queryKeys.renovations,
         predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === id),

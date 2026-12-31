@@ -12,5 +12,6 @@ export function mapRenovationFromDTO(renovationDTO: RenovationDTO): Renovation {
     materials_needed: renovationDTO.materials_needed || null,
     group_link: renovationDTO.group_link ?? undefined,
     participants_uids: renovationDTO.participants_uids || [],
+    ...(renovationDTO.finished_at ? { finished_at: renovationDTO.finished_at } : null),
   };
 }

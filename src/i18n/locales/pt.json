@@ -108,8 +108,10 @@
       "ageNotConfirmed": "Tens de confirmar a tua idade antes de enviares fotos ou vídeos",
       "userBlocked": "A tua conta está bloqueada por incumprimento das regras e não pode publicar conteúdo",
       "notOwner": "Só o criador da experiência lhe pode adicionar fotos",
+      "renovationNotFinished": "Poderás adicionar fotos quando a renovação terminar.",
+      "notParticipant": "Só as pessoas que participaram na renovação podem adicionar fotos.",
       "tooManyPendingUploads": "Tens demasiados envios em curso. Espera que terminem e tenta novamente",
-      "notFound": "O refúgio ou a experiência já não existe",
+      "notFound": "O refúgio, a experiência ou a renovação já não existe",
       "uploadFailed": "Não foi possível enviar os ficheiros. Tenta novamente",
       "noSpace": "Não há espaço suficiente no telemóvel para guardar os ficheiros. Liberta espaço ou escolhe menos."
     },
@@ -131,7 +133,9 @@
     "userBlocked": "A tua conta está bloqueada por incumprimento das regras e não pode publicar conteúdo",
     "ageNotConfirmed": "Tens de confirmar que tens 16 anos ou mais antes de publicares conteúdo",
     "notOwner": "Não tens permissão para eliminar este conteúdo: só o seu criador ou um administrador o pode fazer",
-    "expelled": "O criador expulsou-te desta renovação e não podes voltar a juntar-te"
+    "expelled": "O criador expulsou-te desta renovação e não podes voltar a juntar-te",
+    "renovationFinished": "Esta renovação já terminou e as datas não se podem alterar.",
+    "renovationNotStarted": "Ainda não começou. Se não se vai fazer, cancela-a."
   },
   "ds": {
     "letters": "Ir para uma letra",
@@ -708,7 +712,6 @@
     "position": "Foto {{index}} de {{total}}",
     "moveBefore": "Mover para antes",
     "moveAfter": "Mover para depois",
-    "orderHint": "Mantém uma foto premida e move-a para as ordenares. A primeira é a que se verá antes.",
     "remove": "Remover a foto",
     "alt": "Foto de {{name}}",
     "altVideo": "Vídeo de {{name}}",
@@ -731,8 +734,6 @@
       "note": "Serão visíveis para todos os que tenham conta. Antes, removemos a localização GPS e os dados do dispositivo.",
       "submit": "Confirmo e publico",
       "progress": "A enviar, {{percent}} %",
-      "done_one": "Foto publicada",
-      "done_other": "{{count}} fotos publicadas",
       "partial": "{{uploaded}} publicadas e {{failed}} não: {{reason}}",
       "preparing": "A preparar os ficheiros"
     },
@@ -744,6 +745,8 @@
       "other": "Não foi possível preparar «{{name}}» e não será enviado."
     },
     "source": "Foto de {{name}}. Abre a página do refúgio",
+    "seeRenovation": "Ver a renovação",
+    "renovation": "Renovação",
     "viewer": {
       "close": "Fechar",
       "count": "{{index}} de {{total}}",
@@ -945,9 +948,16 @@
     "kickLabel": "Remover {{name}} da renovação",
     "kicked": "Removeste {{name}}",
     "cancel": "Cancelar a renovação",
-    "cancelText_zero": "Não é possível anular.",
-    "cancelText_one": "A pessoa inscrita deixará de a ver. Não é possível anular.",
-    "cancelText_other": "As {{count}} pessoas inscritas deixarão de a ver. Não é possível anular.",
+    "photosAsk": "Se tens fotos de como ficou o refúgio, adiciona-as. Vão aparecer aqui e na ficha do refúgio.",
+    "photos": "Como ficou",
+    "resultEdit": "Editar o que foi feito",
+    "resultPhotos": "Se tiveres, adiciona-as. Vão aparecer na renovação e na ficha do refúgio.",
+    "resultTitle": "Concluir a renovação",
+    "finishDone": "Renovação concluída",
+    "finished_other": "Renovação concluída. Avisamos as {{count}} pessoas inscritas.",
+    "finished_one": "Renovação concluída. Avisamos a pessoa inscrita.",
+    "finished_zero": "Renovação concluída.",
+    "finish": "A renovação já terminou",
     "cancelled": "Renovação cancelada",
     "form": {
       "new": "Nova renovação",
@@ -1539,6 +1549,10 @@
       "renovation_joined": {
         "title": "Pessoas na tua renovação",
         "text": "Quando alguém se inscreve numa renovação que organizas"
+      },
+      "renovation_finished": {
+        "title": "Renovações concluídas",
+        "text": "Quando termina uma renovação em que participas, caso queiras adicionar fotos"
       },
       "doubt_answers": {
         "title": "Respostas às tuas dúvidas",

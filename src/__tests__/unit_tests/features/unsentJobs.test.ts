@@ -8,6 +8,7 @@ const jobs: [string, OutboxJob, string, object | undefined][] = [
   ['una experiència', { kind: 'experience', refugeId: 'a', input: { refuge_id: 'a', comment: 'x', condition: 3 } }, 'Refuge', { id: 'a', section: 'experiences' }],
   ['les fotos d\'una experiència', { kind: 'media', refugeId: 'a', experienceId: 'e', files: [file] }, 'Refuge', { id: 'a', section: 'experiences' }],
   ['les fotos d\'un refugi', { kind: 'media', refugeId: 'a', files: [file] }, 'Refuge', { id: 'a', section: 'photos' }],
+  ['les fotos d\'una reforma', { kind: 'media', refugeId: 'a', renovationId: 'r', files: [file] }, 'Renovation', { id: 'r' }],
   ['una nit', { kind: 'visit', refugeId: 'a', date: '2026-12-30', people: 2 }, 'RefugeVisits', { id: 'a', date: '2026-12-30' }],
   ['un refugi visitat', { kind: 'visited', refugeId: 'a', date: '2026-12-20' }, 'Refuge', { id: 'a' }],
   ['un refugi desmarcat', { kind: 'visited', refugeId: 'a', date: null }, 'Refuge', { id: 'a' }],

@@ -1,6 +1,6 @@
 import { apiGet, apiPost, apiPatch, apiDelete } from './apiClient';
 import { RenovationDTO } from './dto/RenovationDTO';
-import { buildApiError, contentWriteError, detailLines, failure, readJsonSafe } from './apiErrors';
+import { ApiError, buildApiError, contentWriteError, detailLines, failure, readJsonSafe } from './apiErrors';
 import { pathId } from './apiPath';
 import { API_BASE_URL } from '../config/api';
 
@@ -28,8 +28,9 @@ export class OverlapError extends Error {
   }
 }
 
-async function overlapError(response: Response): Promise<OverlapError> {
+async function datesError(response: Response): Promise<Error> {
   const data = await readJsonSafe(response);
+  if (data?.code === 'renovation_finished') return new ApiError(data.message, data.code, response.status, data);
   return new OverlapError(data?.error, data?.overlapping_renovation);
 }
 
@@ -70,7 +71,7 @@ export class RenovationService {
     const response = await apiPost(`${API_BASE_URL}/renovations/`, renovation);
     if (response.status === 403) throw await contentWriteError(response, 'No tens permís per crear la renovation');
     if (response.status === 404) throw await buildApiError(response, 'Refugi no trobat', { defaultCode: 'not_found' });
-    if (response.status === 409) throw await overlapError(response);
+    if (response.status === 409) throw await datesError(response);
     if (!response.ok) {
       const data = await readJsonSafe(response);
       if (data?.details) throw new Error([data.error, ...detailLines(data.details)].join('\n'));
@@ -84,7 +85,17 @@ export class RenovationService {
     if (response.status === 403) {
       throw await contentWriteError(response, 'Només el creador pot actualitzar aquesta renovation', ['not_owner'], 'not_owner');
     }
-    if (response.status === 409) throw await overlapError(response);
+    if (response.status === 409) throw await datesError(response);
+    if (!response.ok) throw await failure(response, { fixed: NOT_FOUND });
+    return response.json();
+  }
+
+  static async finishRenovation(id: string): Promise<RenovationDTO> {
+    const response = await apiPost(`${API_BASE_URL}/renovations/${pathId(id)}/finish/`, {});
+    if (response.status === 403) {
+      throw await contentWriteError(response, 'Només el creador pot donar per acabada aquesta renovation', ['not_owner'], 'not_owner');
+    }
+    if (response.status === 409) throw await buildApiError(response, 'Aquesta renovation encara no ha començat');
     if (!response.ok) throw await failure(response, { fixed: NOT_FOUND });
     return response.json();
   }
