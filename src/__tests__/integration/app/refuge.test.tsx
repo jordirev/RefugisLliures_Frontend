@@ -273,7 +273,6 @@ describe('Pujar fotos', () => {
       expect(screen.queryByTestId('rejected-image-1')).toBeNull();
       expect(screen.queryByText('llarg')).toBeNull();
       expect(screen.getByLabelText(t('photo.position', { index: 1, total: 1 }))).toBeTruthy();
-      expect(screen.queryByText(t('photo.orderHint'))).toBeNull();
       await press('upload-submit');
       await waitFor(() => expect(upload).toHaveBeenCalled(), WAIT);
       expect(upload.mock.calls[0][0].files.map(({ uri }) => uri)).toEqual(['file:///bona.jpg']);
@@ -323,7 +322,7 @@ describe('Ordenar les fotos abans de publicar', () => {
     const upload = jest.spyOn(mediaRepository, 'upload').mockResolvedValue({ uploaded: [], failed: [] });
     await renderScreen(UploadPhotosScreen, { refugeId: 'armena' });
     await press('add-media');
-    expect(await seeText(t('photo.orderHint'))).toBeTruthy();
+    await screen.findByTestId('media-2', {}, WAIT);
     await action(2, 'before');
     await action(1, 'before');
     await press('upload-submit');

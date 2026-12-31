@@ -139,7 +139,6 @@ export function MediaTiles({ picker }: { picker: MediaPicker }) {
           </Press>
         ) : null}
       </View>
-      {files.length > 1 ? <Text variant="small" tone="soft">{t('photo.orderHint')}</Text> : null}
       {rejected.map(({ name, reason }, index) => <Note key={`${index}-${name}`} kind="warning" text={reason} />)}
     </Column>
   );

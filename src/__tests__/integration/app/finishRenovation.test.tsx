@@ -89,19 +89,13 @@ describe('Què es va fer i fotos, en acabar-la', () => {
     expect(said()).toBeTruthy();
   });
 
-  it('els drets de les fotos són en un requadre que s\'obre i es tanca en tocar-lo', async () => {
+  it('els drets de les fotos surten al peu, a sobre del botó, només si n\'hi ha', async () => {
     await openResult();
     await toPhotos();
-    expect(screen.queryByTestId('rights-note')).toBeNull();
-    await addPhoto();
     const rights = t('experience.form.rights');
     expect(screen.queryByText(rights)).toBeNull();
-    expect(screen.getByLabelText(t('experience.form.rightsLabel'))).toBeTruthy();
-    await press('rights-note');
-    expect(screen.getByText(rights)).toBeTruthy();
-    expect(screen.getByTestId('rights-note').props.accessibilityState).toMatchObject({ expanded: true });
-    await press('rights-note');
-    expect(screen.queryByText(rights)).toBeNull();
+    await addPhoto();
+    expect(within(screen.getByTestId('footer')).getByText(rights)).toBeTruthy();
   });
 
   it('sense ningú apuntat, el toast només diu que és acabada', async () => {

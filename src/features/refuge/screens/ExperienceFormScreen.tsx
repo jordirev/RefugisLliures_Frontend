@@ -13,7 +13,6 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatLongDate, toISODate } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/numbers';
 import { MediaTiles } from '../../shared/MediaTiles';
-import { RightsNote } from '../../shared/RightsNote';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { useVisitedRefuge } from '../../shared/useSavedRefuge';
 import { useSendExperience, useSendMedia } from '../../shared/useSendMedia';
@@ -85,12 +84,11 @@ function ExperienceForm({ refugeId, refugeName, experience }: { refugeId: string
         <Column gap={spacing.s10}>
           <Text variant="card">{t('experience.form.media')}</Text>
           <MediaTiles picker={picker} />
-          {picker.files.length ? <RightsNote /> : null}
         </Column>
         {!experience ? <CheckRow testID="experience-visited" checked={markVisited} onToggle={() => setMarkVisited(!markVisited)} title={t(markVisited ? 'experience.visited.on' : 'experience.visited.off')} subtitle={t(markVisited ? 'experience.visited.onText' : 'experience.visited.offText')} /> : null}
         <SubmitError />
       </Body>
-      <Footer vertical>
+      <Footer vertical note={picker.files.length ? t('experience.form.rights') : undefined}>
         <SubmitButton
           testID="experience-publish"
           label={t(experience ? 'experience.form.save' : 'experience.form.publish')}

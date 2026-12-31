@@ -11,7 +11,6 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatNumber } from '../../../utils/numbers';
 import { ErrorState } from '../../shared/ErrorState';
 import { MediaTiles } from '../../shared/MediaTiles';
-import { RightsNote } from '../../shared/RightsNote';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { usePublishMedia } from '../../shared/usePublishMedia';
@@ -80,13 +79,12 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
           <>
             <Column gap={spacing.s4}><Text variant="section">{t('reform.photos')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><Text tone="soft">{t('reform.resultPhotos')}</Text></Column>
             <MediaTiles picker={picker} />
-            {files.length ? <RightsNote /> : null}
             {files.length ? <Text variant="small" tone="soft">{t('photo.upload.note')}</Text> : null}
           </>
         )}
         <SubmitError />
       </Body>
-      <Footer note={photos.note}>
+      <Footer note={photos.note ?? (step > 0 && files.length ? t('experience.form.rights') : undefined)}>
         {step > 0 ? <View style={styles.back}><Button testID="result-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(0)} /></View> : null}
         <View style={styles.flex}>
           {step === 0
