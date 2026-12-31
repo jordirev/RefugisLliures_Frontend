@@ -11,15 +11,17 @@ export function usePublishMedia(place: MediaPlace, files: PreparedMediaFile[]) {
   const { show } = useSnackbar();
   const { sendMedia, progress, isUploading } = useSendMedia();
   const queuedText = useQueuedText();
-  const publish = async () => {
+  /** Torna si ja ha dit alguna cosa: que esperen connexió o que n'ha fallat alguna. */
+  const publish = async (): Promise<boolean> => {
     const { uploaded, failed, queued } = await sendMedia(place, files);
     if (!failed.length) {
       if (queued) show(queuedText);
-      return;
+      return queued;
     }
     const reason = t(getFailureReasonKey(failed[0].reason)).toLowerCase();
     if (!uploaded.length && !queued) throw Object.assign(new Error(reason), { uploadReason: reason });
     show(t('photo.upload.partial', { uploaded: uploaded.length, failed: failed.length, reason }), undefined, 'warning');
+    return true;
   };
   return {
     publish,

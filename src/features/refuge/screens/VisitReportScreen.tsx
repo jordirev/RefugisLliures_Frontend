@@ -15,6 +15,7 @@ import { formatNumber } from '../../../utils/numbers';
 import { AmenityPicker, correctionOf, DataFields, draftErrors, draftOf, hasErrors, KindPicker, LIMITS, type DraftErrors, type DraftField, type RefugeDraft } from '../../proposals';
 import { ErrorState } from '../../shared/ErrorState';
 import { MediaTiles } from '../../shared/MediaTiles';
+import { RightsNote } from '../../shared/RightsNote';
 import { sendOrQueue } from '../../shared/sendOrQueue';
 import { useIsCutOff } from '../../shared/useConnectivity';
 import { useFormSteps } from '../../shared/useFormSteps';
@@ -137,13 +138,14 @@ function VisitReport({ refuge }: { refuge: Location }) {
             <Column gap={spacing.s10}>
               <Text variant="card">{t('experience.form.media')}</Text>
               <MediaTiles picker={picker} />
+              {files.length ? <RightsNote /> : null}
             </Column>
             {corrected ? <Note kind="info" text={t('visitReport.reviewed')} /> : null}
           </>
         ) : null}
         <SubmitError />
       </Body>
-      <Footer note={step === LAST && files.length ? t('experience.form.rights') : undefined}>
+      <Footer>
         {step > 0 ? <View style={styles.back}><Button testID="visit-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(step - 1)} /></View> : null}
         {quick ? <View style={styles.flex}><SubmitButton testID="visit-quick" kind="secondary" label={t('visitReport.save')} {...submit} /></View> : null}
         <View style={styles.flex}>

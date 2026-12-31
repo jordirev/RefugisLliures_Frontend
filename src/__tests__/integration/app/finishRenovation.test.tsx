@@ -34,7 +34,7 @@ describe('Donar-la per acabada', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('RenovationResult', { id: 'rx' });
     expect(finish).not.toHaveBeenCalled();
     expect(screen.queryByText(t('reform.tapToConfirm'))).toBeNull();
-    expect(screen.queryByText(t('reform.finishText', { count: 1 }))).toBeNull();
+    expect(screen.queryByText(t('reform.finished', { count: 1 }))).toBeNull();
   });
 
   it('l\'últim dia i el primer també es pot', async () => {
@@ -75,19 +75,52 @@ describe('Què es va fer i fotos, en acabar-la', () => {
   const addPhoto = async () => { await press('add-media'); await ready('result-done'); };
   const isBack = () => waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalledWith('Renovation', { id: 'rx' }), WAIT);
 
-  it('el que passarà surt al costat del botó final, i no es tanca fins al botó final', async () => {
+  const said = (count = 1) => screen.queryByText(t('reform.finished', { count }));
+
+  it('no es tanca fins al botó final, i un cop tancada un toast diu que s\'avisa els apuntats', async () => {
     const { finish } = await openResult();
-    await screen.findByTestId('result-next', {}, WAIT);
-    expect(screen.queryByTestId('finish-text')).toBeNull();
     await toPhotos();
-    expect(screen.getByTestId('finish-text')).toHaveTextContent(t('reform.finishText', { count: 1 }));
     await addPhoto();
-    expect(screen.getByTestId('finish-text')).toBeTruthy();
-    expect(screen.getByText(t('experience.form.rights'))).toBeTruthy();
     expect(finish).not.toHaveBeenCalled();
+    expect(said()).toBeNull();
     await press('result-done');
     await isBack();
     expect(calls).toEqual(['finish', 'photos']);
+    expect(said()).toBeTruthy();
+  });
+
+  it('els drets de les fotos són en un requadre que s\'obre i es tanca en tocar-lo', async () => {
+    await openResult();
+    await toPhotos();
+    expect(screen.queryByTestId('rights-note')).toBeNull();
+    await addPhoto();
+    const rights = t('experience.form.rights');
+    expect(screen.queryByText(rights)).toBeNull();
+    expect(screen.getByLabelText(t('experience.form.rightsLabel'))).toBeTruthy();
+    await press('rights-note');
+    expect(screen.getByText(rights)).toBeTruthy();
+    expect(screen.getByTestId('rights-note').props.accessibilityState).toMatchObject({ expanded: true });
+    await press('rights-note');
+    expect(screen.queryByText(rights)).toBeNull();
+  });
+
+  it('sense ningú apuntat, el toast només diu que és acabada', async () => {
+    await openResult({ participants_uids: [] });
+    await toPhotos();
+    await press('result-done');
+    await isBack();
+    expect(said(0)).toBeTruthy();
+  });
+
+  it('si falla alguna foto, el toast és el de les fotos', async () => {
+    const { upload } = await openResult();
+    upload.mockResolvedValueOnce({ uploaded: [photo('n', 'rx')], failed: [{ reason: 'too_large' }] } as any);
+    await toPhotos();
+    await addPhoto();
+    await press('result-done');
+    await isBack();
+    expect(said()).toBeNull();
+    expect(screen.getByText(new RegExp(t('media.failureReasons.too_large').toLowerCase()))).toBeTruthy();
   });
 
   it('sortir amb la creu, fins i tot amb text nou, no tanca ni desa res', async () => {
@@ -99,7 +132,7 @@ describe('Què es va fer i fotos, en acabar-la', () => {
     expect(calls).toEqual([]);
   });
 
-  it('desa el text, la tanca i llavors penja les fotos, sense cap avís', async () => {
+  it('desa el text, la tanca i llavors penja les fotos, i ho diu un cop', async () => {
     const { save, upload } = await openResult();
     expect((await screen.findByTestId('result-what', {}, WAIT)).props.value).toBe('Canviar la porta');
     await type('result-what', '  Porta i teulada ');
@@ -129,6 +162,7 @@ describe('Què es va fer i fotos, en acabar-la', () => {
     await addPhoto();
     await press('result-done');
     await seeText(t('contentErrors.userBlocked'));
+    expect(said()).toBeNull();
     expect(calls).toEqual(['text']);
     await press('result-done');
     await isBack();
@@ -152,11 +186,11 @@ describe('Què es va fer i fotos, en acabar-la', () => {
   it('una que ja és acabada no es torna a tancar ni ho anuncia', async () => {
     await openResult({ fin_date: addDays(today, -1) });
     await screen.findByTestId('result-what', {}, WAIT);
-    expect(screen.queryByTestId('finish-text')).toBeNull();
     await toPhotos();
     await press('result-done');
     await isBack();
     expect(calls).toEqual([]);
+    expect(said()).toBeNull();
   });
 
   it.each([['no l\'organitza', { creator_uid: 'pau', participants_uids: ['marta'] }], ['encara no ha començat', { ini_date: addDays(today, 1) }]])('si %s, porta a la fitxa', async (_why, change) => {

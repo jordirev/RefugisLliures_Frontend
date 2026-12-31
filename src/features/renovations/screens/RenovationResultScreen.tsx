@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../shell/navigation/types';
 import { useAppNavigation } from '../../../shell/navigation/useAppNavigation';
-import { Body, Button, Column, Field, Footer, Header, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, radius, spacing } from '../../../design-system';
+import { Body, Button, Column, Field, Footer, Header, Screen, Skeleton, Steps, SubmitButton, SubmitError, Text, radius, spacing, useSnackbar } from '../../../design-system';
 import { useUpdateRenovation } from '../../../hooks/useRenovationsQuery';
 import { useTranslation } from '../../../hooks/useTranslation';
 import type { Renovation } from '../../../models';
@@ -11,6 +11,7 @@ import { submitErrorText } from '../../../utils/apiErrorMessage';
 import { formatNumber } from '../../../utils/numbers';
 import { ErrorState } from '../../shared/ErrorState';
 import { MediaTiles } from '../../shared/MediaTiles';
+import { RightsNote } from '../../shared/RightsNote';
 import { useFormSteps } from '../../shared/useFormSteps';
 import { useMediaPicker } from '../../shared/useMediaPicker';
 import { usePublishMedia } from '../../shared/usePublishMedia';
@@ -22,13 +23,14 @@ const TWO_SENDS_MS = 30_000;
 function RenovationResult({ renovation, others, finish }: { renovation: Renovation; others: number; finish: () => Promise<void> }) {
   const { t, i18n } = useTranslation();
   const navigation = useAppNavigation();
+  const { show } = useSnackbar();
   const { mutateAsync: update } = useUpdateRenovation();
   const { step, previous, goTo, leave, leaving, sending } = useFormSteps();
   const [description, setDescription] = useState(renovation.description);
   const picker = useMediaPicker();
   const { files } = picker;
   const photos = usePublishMedia({ refugeId: renovation.refuge_id, renovationId: renovation.id }, files);
-  const sent = useRef({ text: renovation.description, closed: false, photosFailed: false });
+  const sent = useRef({ text: renovation.description, closed: false, photosFailed: false, photosSaid: false });
   const isOpen = !isOver(renovation);
 
   const sendAll = async () => {
@@ -45,7 +47,7 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
     }
     if (!files.length) return;
     try {
-      await photos.publish();
+      progress.photosSaid = await photos.publish();
     } catch (error) {
       progress.photosFailed = true;
       throw error;
@@ -63,15 +65,9 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
   const title = t(isOpen ? 'reform.resultTitle' : 'reform.finishDone');
   const done = () => {
     leaving.current = true;
+    if (sent.current.closed && !sent.current.photosSaid) show(t('reform.finished', { count: others }));
     navigation.popTo('Renovation', { id: renovation.id });
   };
-
-  const note = step > 0 && (files.length > 0 || isOpen) ? (
-    <Column gap={spacing.s4}>
-      {files.length ? <Text variant="small" tone="soft" align="center">{t('experience.form.rights')}</Text> : null}
-      {isOpen ? <Text testID="finish-text" variant="small" tone="soft" align="center">{t('reform.finishText', { count: others })}</Text> : null}
-    </Column>
-  ) : undefined;
 
   return (
     <>
@@ -84,12 +80,13 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
           <>
             <Column gap={spacing.s4}><Text variant="section">{t('reform.photos')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><Text tone="soft">{t('reform.resultPhotos')}</Text></Column>
             <MediaTiles picker={picker} />
+            {files.length ? <RightsNote /> : null}
             {files.length ? <Text variant="small" tone="soft">{t('photo.upload.note')}</Text> : null}
           </>
         )}
         <SubmitError />
       </Body>
-      <Footer note={photos.note ?? note}>
+      <Footer note={photos.note}>
         {step > 0 ? <View style={styles.back}><Button testID="result-back" kind="secondary" label={t('newRefuge.back')} onPress={() => goTo(0)} /></View> : null}
         <View style={styles.flex}>
           {step === 0
