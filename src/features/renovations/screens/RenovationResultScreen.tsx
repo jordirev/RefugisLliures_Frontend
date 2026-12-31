@@ -79,7 +79,6 @@ function RenovationResult({ renovation, others, finish }: { renovation: Renovati
           <>
             <Column gap={spacing.s4}><Text variant="section">{t('reform.photos')}<Text variant="small" tone="soft">{` ${t('ds.optional')}`}</Text></Text><Text tone="soft">{t('reform.resultPhotos')}</Text></Column>
             <MediaTiles picker={picker} />
-            {files.length ? <Text variant="small" tone="soft">{t('photo.upload.note')}</Text> : null}
           </>
         )}
         <SubmitError />
